@@ -1,6 +1,6 @@
 # P-NP — exact complexity research laboratory
 
-**External complexity research (November 30, 2026):** [VP/VNP, ETH and Family 379 source ledger and native acceptance gates](docs/EXTERNAL_COMPLEXITY_20261130.md). External results are reported, independent replay is pending, and unrestricted P vs NP remains OPEN.
+**External complexity research (November 30, 2026):** [VP/VNP, ETH and Family 379 source ledger and native acceptance gates](docs/EXTERNAL_COMPLEXITY_20261130.md). Primary target: exact finite-universe SAT decision and witness discovery under predeclared finite resource budgets. External results are comparison tools; independent replay is pending. Unrestricted asymptotic P vs NP is outside the project scope.
 
 ## Mandatory native software acceptance (November 17–18, 2026)
 
