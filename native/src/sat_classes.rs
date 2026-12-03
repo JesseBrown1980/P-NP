@@ -80,7 +80,7 @@ fn representative(groups: &[Vec<usize>], counts: &[usize], n: usize) -> Vec<Trit
 fn exact_count(cnf: &Cnf, groups: &[Vec<usize>], source: &Clauses, work: &mut Work)
     -> Option<(u128, Option<Vec<Trit>>)>
 {
-    if !verify(cnf.variables,source,groups,work) { return None; }
+    if cnf.variables > 81 || *source != canonical(cnf) || !verify(cnf.variables,source,groups,work) { return None; }
     let limit = groups.iter().try_fold(1_u64, |a,g| a.checked_mul((g.len()+1) as u64))?;
     // Explicit budget: unsupported large quotients remain HOLD.
     if limit > 1_000_000 { return None; }
