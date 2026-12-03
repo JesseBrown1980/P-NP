@@ -41,7 +41,7 @@ struct Model { sizes:[usize;3], diagonal:[i64;3], weights:[[i64;3];3] }
 
 impl Model {
     fn three(n:usize)->Self {
-        Self{sizes:[n/3,(n+1)/3,(n+2)/3],diagonal:[2,3,5],weights:[[2,4,6],[4,3,7],[6,7,5]]}
+        Self{sizes:[n/3,(n+1)/3,n.div_ceil(3)],diagonal:[2,3,5],weights:[[2,4,6],[4,3,7],[6,7,5]]}
     }
     fn two(n:usize)->Self {
         Self{sizes:[n/2,n-n/2,0],diagonal:[2,3,0],weights:[[2,4,0],[4,3,0],[0,0,0]]}
