@@ -1,0 +1,32 @@
+from collections import Counter
+from itertools import product
+from math import comb
+
+def hist(n):
+    # Two groups, distinct positive within-group and cross-group weights.
+    m=n//2; k=n-m
+    out=Counter(); steps=0
+    for p in range(m+1):
+      for q in range(m-p+1):
+        a=p+q;s=p-q; c=comb(m,p)*comb(m-p,q)
+        for r in range(k+1):
+          for t in range(k-r+1):
+            b=r+t;u=r-t
+            e=2*a+3*b+2*(m*a-s*s)+3*(k*b-u*u)+4*(k*a+m*b-2*s*u)
+            out[e]+=c*comb(k,r)*comb(k-r,t);steps+=1
+    assert sum(out.values())==3**n
+    return out,steps
+
+def brute(n):
+    m=n//2;out=Counter()
+    for z in product((-1,0,1),repeat=n):
+      e=sum((2 if i<m else 3)*x*x for i,x in enumerate(z))
+      e+=sum((2 if j<m else 3 if i>=m else 4)*(z[i]-z[j])**2 for i in range(n) for j in range(i+1,n))
+      out[e]+=1
+    return out
+if __name__=='__main__':
+    for n in range(2,11):
+      assert hist(n)[0]==brute(n)
+    print('exhaustive comparisons: 9 PASS')
+    for n in (27,60,81):
+      h,s=hist(n);print(n,3**n,s,len(h),h[0])
