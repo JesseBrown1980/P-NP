@@ -27,6 +27,8 @@ pub mod solver;
 pub mod ternary;
 #[cfg(test)]
 mod ternary_energy;
+#[cfg(test)]
+mod sat_classes;
 pub mod tls_memory;
 pub mod tls_stochastic;
 pub mod tls_omnibit_gc;
