@@ -1,5 +1,7 @@
 # P-NP — exact complexity research laboratory
 
+**External complexity research (November 30, 2026):** [VP/VNP, ETH and Family 379 source ledger and native acceptance gates](docs/EXTERNAL_COMPLEXITY_20261130.md). Primary target: exact finite-universe SAT decision and witness discovery under predeclared finite resource budgets. External results are comparison tools; independent replay is pending. Unrestricted asymptotic P vs NP is outside the project scope.
+
 ## Mandatory native software acceptance (November 17–18, 2026)
 
 **The Yang–Mills engineering standard now governs every P-NP implementation, retrospectively and prospectively.** Rust **1.81.0**, exact integers/trits, zero floating point, **zero Node.js / JSON / V8 runtime**, offline locked builds, Clippy `-D warnings`, original-source SHA pins, separate independent checks, tamper rejection, exact HBP/HBI receipts and independently rechecked archives.
