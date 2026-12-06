@@ -1,0 +1,16 @@
+# CIPC29 — mixed Omega composition registry
+Precommit 9ff9cf321bd5896aea7006a95e89feef25adb8aa. Authenticated frozen 21M bank SHA 9c0dfc42f2f057f4f4a1eb6ec443b598965918340e8fa9707d235e544b16e780, C=3^16=43046721, 13290711 retained observations, 11433537 occupied contexts. No new mining. Constructed dynamics driven by frozen counts, not trained prediction.
+
+Gather map (j,r)->(j+d_r,pi(r)) with M=C/3, pi permutation of three lanes. Affine sources canonical sums of shifted frozen counts and repeat-count channels, coefficients mod p=1299079. Composition and inverse follow substitution, exact symbolic associativity for tested grouping. For a pi cycle of length k and net d, g=gcd(M,d), there are g orbits of length L=k*M/g. After qL steps each orbit translates by qH mod p, H the frozen orbit source sum. Exact operator period lcm of L*p if H nonzero, L otherwise, over all orbits (not necessarily minimal state period). Compact registry rejects g>81 and open-orbit requests, not arbitrary program analysis.
+
+Four precommitted schedules:
+index | orbit lengths | modular sums | exact period | raw constant bytes | full cert JSON bytes
+0 | 43046721 | 726302 | 55921091269959 | 4 | 362
+1 | 3 x 14348907 | 700048,578470,746863 | 18640363756653 | 12 | 508
+2 | 2 x 14348907, 3 x 4782969 | 392263,234830,715114,547693,438874 | 18640363756653 | 20 | 582
+3 | 43046721 | 1029695 | 55921091269959 | 4 | 452
+All passed full-state direct comparison at 1/3/9 blocks, inverse composition and playback, signed 3^80 closed jumps, period identity, 10 full materialized-source orbit-sum checks, four prior CIPC28 signed fingerprint matches, restored certificates recomputed. 8 open orbit requests refused, 4 altered sum certificates detected. Initial JSON tuple/list mismatch fixed and tests rerun. Full certificates exclude original bank, code and external metadata.
+
+Exploratory recursive Q=composition of frozen schedules 2 then 3, order reversal differs. New one-orbit law, H=760311, closure 43046721, exact operator period 55921091269959. Full one-block primitive comparison, inverse, period identity, 260 independent scalar address and source checks, 2 full Omega phase conjugation checks at 3^80, stationary compact refusal. Certificate SHA b3cc0d219398d0266e693b3fb4de000e475e11da43ef9da3180a3f4a90c80685; forward full-state SHA 88e67b4ef3f37e33ec16906a335031f658fa51e7886bd6620db01689c45eb18d. Raw sums 4 bytes, descriptor 355, full certificate 607 bytes. Parent certificate hashes retained. Long mixed jumps justified by exact orbit theorem, not direct 3^80 iteration.
+
+Local single timings: closed materialized playback 166–194ms across 4 schedules, setup 64–141ms approximately; excludes bank load, hashing, I/O; no native comparison. Archive [Drive](https://drive.google.com/file/d/1pwq0ZrNyLw0GcrzvYsateW1UdrNRzEqN/view), SHA 7c22fd76f28074d43ec1c1d3422f4e6454de38dfd5fa579f47c0fff32509fec6, ZIP CRC passed. Source, full descriptors, receipts and manifest. Native Rust unavailable; original Shadow Play not invoked. No new training, no prediction advantage or P=NP proof, no background process. Next: general open-orbit exact prefix fallback and mixed typed closure across affine NTT and nonlinear conjugate families, bounded by representation and verification costs; advance information pump from 21M separately.
