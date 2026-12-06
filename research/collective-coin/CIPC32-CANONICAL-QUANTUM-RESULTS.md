@@ -1,0 +1,15 @@
+# CIPC32 — canonical quantum Omega paths
+Protocol 0e4d5006febeacbd1481c502c63a722d38a8eb86. CIPC31 SHA256SUMS all verified. Parent engine SHA 8160ef27de1cde4c7fd32bdc968bc4deaca1662cb6e8aeeacf09599965d10c5e. No new mining. Integer-only Python/NumPy. Native Rust unavailable; invalid/streaming command rejected before execution, bounded runs succeeded.
+
+Solve GF3 path constraints, select first independent output rows and parameterize visible coordinates and hidden kernel, sum hidden variables by exact quadratic Gauss sums and impose residual linear character constraints, recanonicalize injective support, factor scalar and constant phase into Eisenstein weight. Canonical descriptors merge with exact complex weight addition at equal Fourier normalization; remove zero. Expand one gate from live terms then reduce, not generate full path tree. Not a minimum arbitrary state decomposition.
+
+120 random constrained paths: 3600 exhaustive coefficient comparisons, 23 zero paths. 120 random invertible affine path reparameterization comparisons: 109 nonzero identical key and weight, 11 zero pairs. Opposite-weight and 1+w+w² cancellation controls passed.
+
+12 fresh circuits (4/6 qutrits, 1..6 cubic gates): 68040 coefficient comparisons after every gate against exact parent dense engine, all normalization checks passed. All 12 nonuniform final one-site marginals, nine independent pair-overlap marginal checks (three skipped due to pair count; all coefficients still verified). Final raw -> live:
+4q 3->3, 9->3, 27->9, 81->81, 243->18, 729->55.
+6q 3->3, 9->3, 27->9, 81->27, 243->9, 729->57.
+Sum final raw 2184 -> live277 (87.32% reduction); all gate terms unreduced analytic 13032 vs actual generated3087 (76.31% reduction). 222 zero branches,237 merges,40 cancelled keys over all gates, not disjoint final totals. Peak descriptor+weight bytes9768, max weight bits7; excludes code, arrays and object overhead. No measured general speedup.
+
+Inherited 16-qutrit CIPC31 circuit: 9 previously dense-verified marginals reproduced, 256 coefficients match original path engine; one branch 927 descriptor+weight bytes; setup30047173ns, measurement4047106ns. Same two-cubic extension: all9 survive; 27 previously verified marginal probabilities reproduced,256 coefficients agree with raw path sum; extension setup82995497ns includes raw path evolution, measurement858667886ns. No new dense 43M array run. Timings single-run, no optimized native baseline. 21M coin bank unchanged.
+
+Archive [Drive](https://drive.google.com/file/d/1NFt5sLE03K7LicjyhejUfDGdZcHVf2ze/view), SHA256 d87ac89f01ee4cd094aca402ed183d549648f14c665bd6e0a0662560d759eec2, CRC and all manifest entries passed. Full executable source, original parent engine and graph certificate, test data and receipts. Next: gate-level operator composition before branching, repeated non-Clifford/independent controls, shared GF3 constraint certificates across NP/BQP and total resource scaling; no proof of P=NP or P=BQP, no background process.
