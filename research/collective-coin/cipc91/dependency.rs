@@ -132,6 +132,10 @@ fn run91()->Res<()>{
     let cold=run_circuit91(&c,&q,limit,false);let cached=run_circuit91(&c,&q,limit,true);
     assert_eq!(cold.values,cached.values);
     assert!(cached.work<=cold.work);
+    let start_check=Instant::now();
+    let exact=slice89(&c,&p,cold.values[0].0 as usize)?.0;
+    assert_eq!(residue91(&exact),cold.values[0].1);
+    println!("CIPC91_FIRST_SLICE_CHECK|id={}|status=EXACT_INTEGER_MOD_MATCH|check_ns={}",cold.values[0].0,start_check.elapsed().as_nanos());
     if limit==total{assert_eq!(cold.work,q.baseline);assert_eq!(cached.work,q.reuse);}
     let sum=cold.values.iter().fold(0,|a,&(_,z)|(a+z)%P91);
     println!("CIPC91_TRIAL|slices={limit}/{total}|prime={P91}|sum_mod={sum}|cold_work={}|cached_work={}|cold_ns={}|cached_ns={}|hits={}|misses={}|status=EXACT_MATCH",cold.work,cached.work,cold.ns,cached.ns,cached.hits,cached.misses);
