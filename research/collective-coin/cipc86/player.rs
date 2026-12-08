@@ -48,7 +48,8 @@ impl Factor{
 // rejects malformed headers and out-of-range literals; tautologies are neutral.
 fn parse(s:&str)->Res<(usize,Vec<Vec<i32>>)>{
     let mut head=None;let mut clauses=Vec::new();let mut c=Vec::new();
-    for line in s.lines(){let line=line.trim();if line.is_empty()||line.starts_with('c'){continue;}if line.starts_with('%'){break;}
+    for line in s.lines(){let line=line.trim();if line.is_empty()||line.starts_with('c'){continue;}
+        if line.starts_with('%'){break;}
         if line.starts_with('p'){let p:Vec<_>=line.split_whitespace().collect();if head.is_some()||p.len()!=4||p[1]!="cnf"{return Err(refusal("bad_header"));}
             head=Some((p[2].parse::<usize>().map_err(|_|refusal("bad_n"))?,p[3].parse::<usize>().map_err(|_|refusal("bad_m"))?));continue;}
         let(n,_)=head.ok_or_else(||refusal("missing_header"))?;
