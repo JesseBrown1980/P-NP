@@ -64,11 +64,8 @@ def factors_parts(latent,left,right,fs,aa,bb):
     # Thus each factor is internal to E, or connects E to one retained side.
     z=np.arange(1<<len(latent),dtype=np.uint64)
     epos={v:i for i,v in enumerate(latent)}
-    apos={v:i for i,v in enumerate(left)}
-    bpos={v:i for i,v in enumerate(right)}
     d=np.ones(len(z),dtype=np.uint64);support=np.ones(len(z),dtype=bool)
-    u=np.ones((len(aa),len(z)),dtype=np.uint64)
-    v=np.ones((len(bb),len(z)),dtype=np.uint64)
+    unary={x:np.ones((2,len(z)),dtype=np.uint64) for x in left+right}
     for s,t in fs:
         vals=np.array([int(x)%PRIME for x in t],dtype=np.uint64)
         if all(x in epos for x in s):
@@ -78,12 +75,17 @@ def factors_parts(latent,left,right,fs,aa,bb):
         else:
             ext=[x for x in s if x not in epos]
             assert len(ext)==1 and len(s)==2
-            x=ext[0];rows,positions,target=(aa,apos,u) if x in apos else (bb,bpos,v)
-            idx=np.zeros(target.shape,dtype=np.uint64)
-            for j,y in enumerate(s):
-                bits=((rows>>positions[y])&1)[:,None] if y==x else ((z>>epos[y])&1)[None,:]
-                idx|=bits<<j
-            np.multiply(target,vals[idx],out=target);np.remainder(target,PRIME,out=target)
+            x=ext[0];y=next(y for y in s if y!=x)
+            idx=((z>>epos[y])&1)<<s.index(y)
+            for b in (0,1):
+                unary[x][b]=unary[x][b]*vals[idx|(b<<s.index(x))]%PRIME
+    def side_matrix(side,rows):
+        target=np.ones((len(rows),len(z)),dtype=np.uint64)
+        for j,x in enumerate(side):
+            np.multiply(target,unary[x][(rows>>j)&1],out=target)
+            np.remainder(target,PRIME,out=target)
+        return target
+    u=side_matrix(left,aa);v=side_matrix(right,bb)
     return d,support,u,v
 
 def minor(latent,left,right,fs,aa,bb):
