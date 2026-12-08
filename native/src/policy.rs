@@ -303,21 +303,38 @@ mod tests {
     }
 
     #[test]
-    fn exploratory_is_pending_separate_and_unverified_by_default() {
+    fn exploratory_is_pending_and_separate() {
         let exploratory = pinned_exploratory().expect("exploratory manifest parses");
         assert!(!exploratory.is_empty());
         // The research machinery really is pinned here.
         assert!(exploratory.contains_key(".github/workflows/cipc82-native.yml"));
         assert!(exploratory.contains_key("research/collective-coin/cipc89/cutset.rs"));
-        // Three categories stay disjoint: no path is both legacy and exploratory.
+        // Three categories stay disjoint: no path is both legacy and exploratory, and
+        // none claims the accepted workflow or a native source.
         let legacy = pinned_legacy().expect("pinned");
         for path in exploratory.keys() {
             assert!(!legacy.contains_key(path), "{path} is in both manifests");
             assert_ne!(path, ACCEPTED_WORKFLOW);
+            assert!(!path.starts_with("native/src/"), "{path} claims a native source");
         }
-        // Pinning asserts control, never that the mathematics was verified.
-        let verified = exploratory.values().filter(|(_, e)| e == "VERIFIED").count();
-        assert_eq!(verified, 0, "no file may be auto-stamped VERIFIED");
+        // Do NOT assert the production manifest stays entirely UNVERIFIED: deliberate
+        // evidence certification must remain possible. The evidence axis is exercised on
+        // a synthetic manifest below instead.
+    }
+
+    #[test]
+    fn exploratory_evidence_axis_is_preserved_not_forced() {
+        // The tier supports deliberate certification: a VERIFIED record parses and keeps
+        // its value, and nothing forces every record to UNVERIFIED.
+        let b1 = "0123456789abcdef0123456789abcdef01234567";
+        let b2 = "89abcdef0123456789abcdef0123456789abcdef";
+        let text = format!(
+            "EXPLORATORY|path=research/a.rs|blob={b1}|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0\n\
+             EXPLORATORY|path=research/b.rs|blob={b2}|software_status=ACCEPTANCE_PENDING|evidence=VERIFIED|json=0"
+        );
+        let parsed = parse_exploratory(&text).expect("synthetic manifest parses");
+        assert_eq!(parsed.get("research/a.rs").map(|(_, e)| e.as_str()), Some("UNVERIFIED"));
+        assert_eq!(parsed.get("research/b.rs").map(|(_, e)| e.as_str()), Some("VERIFIED"));
     }
 
     #[test]
