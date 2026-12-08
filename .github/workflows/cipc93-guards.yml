@@ -1,0 +1,31 @@
+name: CIPC93 counterexample guard learning control
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/collective-coin-8949000]
+    paths: ['research/collective-coin/cipc93/guards.rs','.github/workflows/cipc93-guards.yml']
+permissions:
+  contents: read
+jobs:
+  guards:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Authenticate source-linked seed and native integer controls
+        run: |
+          set -euo pipefail
+          test "$(git hash-object research/collective-coin/cipc93/seed.json)" = 93eb0df871182a756121fe455db7368add39a961
+          rustup toolchain install 1.81.0 --profile minimal --component clippy
+          mkdir receipts
+          rustup run 1.81.0 clippy-driver --edition=2021 -O -D warnings -F unsafe_code -F clippy::float_arithmetic -F clippy::float_cmp -F clippy::cast_precision_loss research/collective-coin/cipc93/guards.rs -o guards
+          ./guards | tee receipts/guard-learning.log
+          sha256sum guards research/collective-coin/cipc93/seed.json research/collective-coin/cipc93/guards.rs > receipts/SOURCES.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cipc93-guard-receipts
+          path: receipts/
+          if-no-files-found: warn
