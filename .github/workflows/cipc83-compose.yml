@@ -1,0 +1,89 @@
+name: CIPC83 hereditary boundary composition
+on:
+  push:
+    branches: [research/collective-coin-8949000]
+    paths: ['.github/workflows/cipc83-compose.yml','research/collective-coin/cipc83/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  freeze:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Authenticate accepted native bank and compile
+        run: |
+          set -euo pipefail
+          gh run download 48064017800 -n cipc82-paid-root -D parent
+          gh run download 48064017800 -n cipc82-acceptance -D accepted
+          grep -F 'CIPC82_ACCEPT|status=PASS|modules=9|addresses=6480|count_checks=77760|witness_checks=56160|polarity_misses=6480|same_signature_misses=437|bank_bytes=399|' accepted/ACCEPT.hbp
+          (cd parent; sha256sum -c SHA256SUMS)
+          echo '18258fafd743da98515b3622653dba752d93b3e47a70d4fba6b16495396f5531  parent/bank.bin' | sha256sum -c -
+          test "$(git hash-object research/collective-coin/cipc82/native.rs)" = bb803aaa7f5a91ee3574c15836f17e5edcbdf240
+          rustup toolchain install 1.81.0 --profile minimal --component clippy
+          sed '/^fn main()/,$d' research/collective-coin/cipc82/native.rs > compose.rs
+          cat research/collective-coin/cipc83/compose.rs >> compose.rs
+          rustup run 1.81.0 clippy-driver --edition=2021 -O -D warnings -A dead_code -A unused_imports -A clippy::needless_range_loop -F unsafe_code -F clippy::float_arithmetic -F clippy::float_cmp -F clippy::cast_precision_loss compose.rs -o player
+          strip player
+      - name: Freeze new network recipes and audit inherited answers
+        run: |
+          set -euo pipefail
+          mkdir root
+          cp parent/bank.bin root/
+          ./player generate root/networks.bin
+          ./player play root/bank.bin root/networks.bin | tee FREEZE.hbp
+          xz -6 -c player > root/player.xz
+          cat > root/play.sh <<'SH'
+          #!/bin/bash
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          xz -dc player.xz > "$work/player"
+          chmod 700 "$work/player"
+          "$work/player" play bank.bin networks.bin
+          SH
+          (cd root; sha256sum bank.bin networks.bin player.xz play.sh > SHA256SUMS)
+          printf 'CIPC83_PAID|bank_bytes=399|recipe_bytes=%s|paid_root=%s\n' "$(stat -c%s root/networks.bin)" "$(find root -type f -printf '%s\n' | awk '{s+=$1}END{print s}')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cipc83-paid-root
+          path: root/
+          compression-level: 0
+  play:
+    needs: freeze
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: cipc83-paid-root
+          path: root
+      - name: Independent offline replay and malformed packet rejection
+        working-directory: root
+        run: |
+          set -euo pipefail
+          paid=$(find . -type f -printf '%s\n' | awk '{s+=$1}END{print s}')
+          mkdir ../result
+          sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups env -i PATH=/usr/bin:/bin HOME="$PWD" bash play.sh | tee ../result/ACCEPT.hbp
+          grep -F 'CIPC83_ACCEPT|status=PASS|networks=96|modules=576|' ../result/ACCEPT.hbp
+          mv networks.bin ../saved
+          if bash play.sh; then exit 1; fi
+          mv ../saved networks.bin
+          cp networks.bin ../saved
+          printf '\377' | dd of=networks.bin bs=1 seek=12 conv=notrunc status=none
+          if bash play.sh; then exit 1; fi
+          mv ../saved networks.bin
+          sha256sum -c SHA256SUMS
+          printf 'CIPC83_PAID|bank_bytes=399|recipe_bytes=%s|paid_root=%s|isolated=1|negative_controls=2\n' "$(stat -c%s networks.bin)" "$paid" | tee -a ../result/ACCEPT.hbp
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cipc83-acceptance
+          path: result/
