@@ -29,14 +29,14 @@ fn eval97(c:&Core89,p:&Plan89,id:usize)->(Vec<u64>,u128,u128){
     for(i,f)in factors.iter().enumerate(){for(j,&v)in f.vars.iter().enumerate(){incidence[v].push((i,1usize<<j));}}
     let mut order=p.order.vars.clone();order.sort_by_key(|&v|(incidence[v].len(),v));
     assert!(order.len()<=14);
-    let mut index=vec![0;factors.len()];let mut product=vec![1];let mut zeros=0usize;let mut limbs=0u128;let mut reads=factors.len()as u128;
-    for f in &factors{let x=f.get(0)[0];if x==0{zeros+=1;}else if x!=1{scale97(&mut product,x,&mut limbs);}}
+    let mut index=vec![0;factors.len()];let mut previous:Vec<_>=factors.iter().map(|f|f.get(0)[0]).collect();let mut product=vec![1];let mut zeros=0usize;let mut limbs=0u128;let mut reads=factors.len()as u128;
+    for &x in &previous{if x==0{zeros+=1;}else if x!=1{scale97(&mut product,x,&mut limbs);}}
     let mut total=vec![0];
     for step in 0..1usize<<order.len(){
         if step!=0{
             let v=order[step.trailing_zeros()as usize];
             for &(i,b) in &incidence[v]{
-                let old=factors[i].get(index[i])[0];index[i]^=b;let new=factors[i].get(index[i])[0];reads+=1;
+                let old=previous[i];index[i]^=b;let new=factors[i].get(index[i])[0];previous[i]=new;reads+=1;
                 if old==new{continue;}
                 if old==0{zeros-=1;}else if old!=1{divide97(&mut product,old,&mut limbs);}
                 if new==0{zeros+=1;}else if new!=1{scale97(&mut product,new,&mut limbs);}
