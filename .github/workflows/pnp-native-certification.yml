@@ -96,7 +96,37 @@ jobs:
           set -euo pipefail
           native/target/release/pnp-native audit . | tee PNP_AUDIT.hbp
           grep -Fq 'PNP_LEGACY_AUDIT|legacy_failed=54|python_scripts=44|old_workflows=10|' PNP_AUDIT.hbp
+          grep -Fq '|exploratory_pending=69|exploratory_rust_scanned=20|exploratory_evidence_verified=0|' PNP_AUDIT.hbp
           grep -Fq '|software_status=LEGACY_FAIL|json=0' PNP_AUDIT.hbp
+      - name: Negative controls — unregistered, tampered, non-integer and self-promoted all rejected
+        run: |
+          set -euo pipefail
+          audit() { native/target/release/pnp-native audit . ; }
+          # Green: the controlled tree passes.
+          audit >/dev/null
+          # Red: an unregistered tracked workflow is rejected.
+          cp .github/workflows/cipc98-frontier.yml .github/workflows/zzz-unregistered.yml
+          git add .github/workflows/zzz-unregistered.yml
+          if audit >/dev/null 2>&1; then echo "FAIL: unregistered workflow accepted"; exit 1; fi
+          git rm -q -f .github/workflows/zzz-unregistered.yml
+          # Red: an unregistered tracked shell script is rejected.
+          printf '#!/bin/sh\necho hi\n' > research/collective-coin/zzz.sh
+          git add research/collective-coin/zzz.sh
+          if audit >/dev/null 2>&1; then echo "FAIL: unregistered shell script accepted"; exit 1; fi
+          git rm -q -f research/collective-coin/zzz.sh
+          # Red: tampering a pinned exploratory source is rejected (working-tree edit only).
+          printf '\n// tamper\n' >> research/collective-coin/cipc89/cutset.rs
+          if audit >/dev/null 2>&1; then echo "FAIL: tampered exploratory source accepted"; exit 1; fi
+          git checkout -- research/collective-coin/cipc89/cutset.rs
+          # Red: a new tracked Rust file outside native/ and not pinned is rejected
+          # (the integer-only scan on pinned exploratory Rust is covered by unit tests).
+          mkdir -p research/collective-coin/zz && printf 'pub fn f() { let x: f64 = 1.0; let _ = x; }\n' > research/collective-coin/zz/bad.rs
+          git add research/collective-coin/zz/bad.rs
+          if audit >/dev/null 2>&1; then echo "FAIL: unregistered exploratory Rust accepted"; exit 1; fi
+          git rm -q -f research/collective-coin/zz/bad.rs && rmdir research/collective-coin/zz || true
+          # Green again: the tree is restored and passes.
+          audit >/dev/null
+          echo 'PNP_NEGATIVE_CONTROLS|unregistered_workflow=REJECTED|unregistered_shell=REJECTED|tampered_exploratory=REJECTED|unregistered_rust=REJECTED|restored=PASS|json=0'
       - name: Fetch and verify the original Constellation kernels, keys, master table, and disk GGUF
         shell: bash
         run: |

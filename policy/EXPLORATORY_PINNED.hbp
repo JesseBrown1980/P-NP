@@ -1,0 +1,85 @@
+# P-NP exploratory research manifest — software acceptance PENDING
+#
+# Governs research machinery (cipc8x/cipc9x experiments, recovered historical
+# Rust/Python, analysis workflows) that is NOT yet a Rust 1.81 native-accepted
+# implementation and is NOT frozen legacy. Each file is pinned to its exact Git
+# blob, so any edit fails the native acceptance gate until this manifest is
+# regenerated (reviewed) and re-committed. See policy/NATIVE_ACCEPTANCE.md.
+#
+# software_status is ACCEPTANCE_PENDING for every record: pinned and controlled,
+# but never promoted to native acceptance without full Rust 1.81 certification.
+# evidence is a SEPARATE axis (UNVERIFIED | VERIFIED | NOT_COMPUTED): pinning a
+# file does NOT assert its mathematics was independently verified; default is
+# UNVERIFIED and must be set deliberately per file.
+#
+# Regenerate (reviewed changes only):  make pin-exploratory   then review the diff.
+EXPLORATORY|path=.github/workflows/cipc82-native.yml|blob=f806e8d1753e9f7ae761f74a5db269baa8e3291d|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=.github/workflows/cipc83-compose.yml|blob=5617df0fa230f2dadb6f913f011ffdf41f7c0412|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=.github/workflows/cipc84-discover.yml|blob=fbdf13ad2be094e784d3cdbbe3e7aedf8d73cb34|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=.github/workflows/cipc85-acquire.yml|blob=0cfe8b7ceefa5b6c848965a89ad04484a2229837|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=.github/workflows/cipc86-adapter.yml|blob=0abdc989faa078a4e5da22d8b5f9cbe463153c78|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=.github/workflows/cipc86-long-dense.yml|blob=b7018816c05ab662db330a8c3176027cd40f9cc0|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=.github/workflows/cipc87-diagram.yml|blob=6c9c148ad358f5388b421ab32e4d632a564adb88|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=.github/workflows/cipc88-weighted.yml|blob=0e657fd5b6ee242d9f605e3e8db98056e41b10a7|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=.github/workflows/cipc89-audit.yml|blob=6adfc1548aeb57c866589629042bc182aea2f88f|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=.github/workflows/cipc89-cutset.yml|blob=6537206d9303d218d5b0464c3cd7224e26e2db38|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=.github/workflows/cipc90-crt.yml|blob=23c91c1ea75f18e61a62fb043b971c0689860cc0|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=.github/workflows/cipc90-rank.yml|blob=bf66d0425dbbb437b0db1f15d62678ed9471fba7|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=.github/workflows/cipc91-dependency.yml|blob=ba804179d31fc68f838b919f6579b3a3c3b2f6c3|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=.github/workflows/cipc92-census.yml|blob=13ffef363f230fed628d2610fb208f73abb4b947|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=.github/workflows/cipc93-corpus.yml|blob=57715571d6cbb7ac316b7c38c57e65cb27695412|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=.github/workflows/cipc93-guards.yml|blob=6a3ce18242fcb7d0c9b475bfc1671e773ae2979d|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=.github/workflows/cipc94-treewidth.yml|blob=656110e46cffb02630960d645c37a54d95639b20|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=.github/workflows/cipc95-rank-minors.yml|blob=e0f7447b083497e067ddc230418ea3667929fb51|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=.github/workflows/cipc96-virtual-matrix.yml|blob=c7573783779aa951d51873644017e5597914bca4|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=.github/workflows/cipc97-wave-gate.yml|blob=163196ead344930ed8ce6e8135171ba1aeff4b97|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=.github/workflows/cipc98-frontier.yml|blob=2a24eab8c5725c47ce774cf76c508f3ddc6a992f|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc63_alternating_control.rs|blob=bbd9f6670e990522ce318319f1143340cfed8303|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc82/native.rs|blob=bb803aaa7f5a91ee3574c15836f17e5edcbdf240|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc83/compose.rs|blob=f637c4681d09ec4a73d858e8b9ae84533a5e26a5|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc84/discover.rs|blob=275e0fec62cd2e217dbd3292c84e0dfeb3cd5b2e|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc85/acquire.rs|blob=3ccb7aaa644ddee2b5db74a8cb4a57fbab88c2ea|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc86/long_dense_inputs.py|blob=53413195344ce91710d93ded245b5cc6cb20071e|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc86/long_dense_run.py|blob=b0e6919463b106e4b0b056720ba1908a60f81d53|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc86/player.rs|blob=33c74d6bef4bc3c0888a2373cf3b9616ff9a2b29|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc87/diagram.rs|blob=80f3a47807462452d26d78f35d2466155b1844b8|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc87/fixtures.py|blob=92dbf7f1987cd99b6a74021db0c8df76ac53b0f5|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc88/weighted.rs|blob=d89c4382e02b665bbbd6fe439d6ae55dd384ecc2|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc89-audit/structure.py|blob=10570f2080eaf906cd6fa24c1e3afc4f3814922f|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc89/RECONCILIATION-MODULAR-CROSSCHECK.json|blob=285a7384e1ed6d366e696570e88ce08115f932ec|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc89/cutset.rs|blob=8bbfa25a294ae4025a6b88d2b3452d459e98db08|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc89/run_cutset.py|blob=77c5295fd7c9036a8bcb2f17f83b14b9fba241a2|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc90/FINAL-VERIFICATION.json|blob=35f81c06cf6748fdea6ac92e1ad413f03bdb218c|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc90/SCALING-PRE-SOLVE.json|blob=5f8c89413923c61d620a05467c1573ad3c6396ae|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc90/crt_audit.py|blob=a2d93a6c3e6a7b6174846461237c53c968af067b|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc90/freeze_extension.py|blob=1732323f228dd9bc14a09fe48c139be27163f7f0|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc90/rank_profile.py|blob=327a29d7ba0e0d49745c81a75f43d120c6c4edb6|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc91/dependency.rs|blob=2cab9239144497e26e63cf9dd442732501cc7120|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc92/CENSUS-RESULTS.json|blob=b5b2710e9ef4ca2158ce36b894dab58ff98ee903|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc92/census.py|blob=c4d2cc78719fa18ae51823ca0fb70980de666c5e|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc93/corpus.py|blob=c13c0568821008200f68aa5127dca291d34b8306|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc93/guards.rs|blob=0ce10b4841d3131a4646e438c6106fccde620553|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc93/seed.json|blob=93eb0df871182a756121fe455db7368add39a961|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc94/ACCEPTED-WIDTHS.json|blob=71ed68b516038f4377b10cff7984a84dfadd9c2f|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc94/EXPECTED-GRAPHS.json|blob=829a4dad15a33fd7db62e507fcddb523e8bf0906|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc94/check.rs|blob=fe8ebeca7df5e8732d61ab791b6fb83d1fe202fc|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc95/CIPC90-FULL-RANK-AUDIT.json|blob=6fcdd782d6218078d8c2ac759552add521ba34b9|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc95/RESULTS.json|blob=614d15ba0977a6dbd9ed86ebbf92eefb0085ddf8|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc95/rank_minors.py|blob=2b316827509d30dd3197f4e75a367282c1f97830|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc96/prepare.py|blob=ad6f55ac95ed51e4981debb64dd32f21230a3225|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc96/virtual_matrix.rs|blob=9f067acf77c677620715884286089c6019a11d9b|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc97/RESULTS.json|blob=cdc9b49c8dd69d462d2da7a9fa24f5424b8d18b4|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc97/wave_gate.rs|blob=666fd62f3a61f9e7dfbfc7ffa084ab5c7466aa52|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc98/PILOT-AND-MINPOLY-REPLAY.json|blob=8fd1426654c2d0cc21cea537f7549b93295d7cf6|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc98/frontier.py|blob=a9e670cc4489e3729701d332e62c5a369db4405a|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/recovered-hotels/omega/reference/omega-floor-codec-v0/omega_floor_codec_v0.rs|blob=3de220c4e9125400c32229f2a827b4aa096bd853|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/recovered-hotels/omega/reference/omega-hyper-codec-integration-v0/omega_hyper_codec_v0.rs|blob=de50c5c6157104c30ff06348218c912e972c4f07|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/recovered-hotels/omega/reference/omega-operator-catalog-v0/omega_operator_catalog.rs|blob=1535e158b21b1c2b9ece4dce84e0e9779498ec19|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/recovered-hotels/omega/reference/omega-path123-v0/omega_path123.rs|blob=6e06516e2f3a722d6ce72195a054d174f9ae1ffd|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/recovered-hotels/omega/src/asolaria_tournament/commitment.py|blob=55732e60ba9c48a567c569bb766a26faba04ecda|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/recovered-hotels/omega/src/asolaria_tournament/relic_engine.py|blob=4cac9c32d91a75c91fae6840d4df72cc719d69c1|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/recovered-hotels/omni/engines/omni_hotel.py|blob=0ec3ba2d6ce0e16bef0182e5a158d19e64bc1d40|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/recovered-hotels/room81/src/lib.rs|blob=fcc50af45c2015d21ba9d159cea0a2e2b5c55fc5|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/recovered-hotels/room81/tests/contract81.rs|blob=7069eb15518aa5e29902f1eef9c5d47188a4d59a|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=tools/pin_exploratory.py|blob=274f301d5202c6450d59d5519fb248b01321fb22|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY_INVENTORY|count=69|workflows=21|rust=20|python=17|json=11|evidence_verified=0|json=0

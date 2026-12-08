@@ -1,12 +1,21 @@
 //! Fail-closed, source-pinned cutover gate. Historical implementations stay
 //! byte-for-byte immutable and receive FAIL_NATIVE_ACCEPTANCE, never promotion.
 //! New executable implementation is allowed only in the Rust 1.81 native tree.
+//!
+//! Three disjoint categories, none weakening another:
+//!   * legacy (`LEGACY_PINNED.hbp`): immutable historical software, FAIL_NATIVE_ACCEPTANCE.
+//!   * exploratory (`EXPLORATORY_PINNED.hbp`): research machinery, hash-pinned and
+//!     controlled but ACCEPTANCE_PENDING — never promoted without full native
+//!     certification. `evidence` is a SEPARATE axis and is not asserted by pinning.
+//!   * accepted native: Rust 1.81 sources under `native/src/`, the only promoted tier.
+//! A tracked executable file in none of these manifests is rejected.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::process::Command;
 
 const MANIFEST: &str = include_str!("../../policy/LEGACY_PINNED.hbp");
+const EXPLORATORY: &str = include_str!("../../policy/EXPLORATORY_PINNED.hbp");
 const ACCEPTED_WORKFLOW: &str = ".github/workflows/pnp-native-certification.yml";
 const EXPECTED_LEGACY: usize = 54;
 
@@ -16,6 +25,9 @@ pub struct Audit {
     pub pinned_workflows: usize,
     pub pinned_scripts: usize,
     pub accepted_native_sources: usize,
+    pub exploratory_pending: usize,
+    pub exploratory_rust_scanned: usize,
+    pub exploratory_evidence_verified: usize,
 }
 
 fn exec_git(root: &Path, args: &[&str]) -> Result<Vec<u8>, String> {
@@ -63,9 +75,53 @@ fn pinned_legacy() -> Result<BTreeMap<String, String>, String> {
     Ok(found)
 }
 
+/// Exploratory research manifest: path -> (git blob, evidence axis). Software status
+/// is ACCEPTANCE_PENDING on every record; any attempt to record a different status
+/// (e.g. a self-promotion to accepted) is rejected as malformed.
+fn pinned_exploratory() -> Result<BTreeMap<String, (String, String)>, String> {
+    parse_exploratory(EXPLORATORY)
+}
+
+fn parse_exploratory(text: &str) -> Result<BTreeMap<String, (String, String)>, String> {
+    let mut found = BTreeMap::new();
+    for line in text.lines().filter(|line| line.starts_with("EXPLORATORY|")) {
+        let mut path = None;
+        let mut blob = None;
+        let mut pending = false;
+        let mut evidence = None;
+        for field in line.split('|').skip(1) {
+            if let Some(value) = field.strip_prefix("path=") {
+                path = Some(value.to_owned());
+            }
+            if let Some(value) = field.strip_prefix("blob=") {
+                blob = Some(value.to_owned());
+            }
+            if field == "software_status=ACCEPTANCE_PENDING" {
+                pending = true;
+            }
+            if let Some(value) = field.strip_prefix("evidence=") {
+                evidence = Some(value.to_owned());
+            }
+        }
+        let path = path.ok_or("missing exploratory path")?;
+        let blob = blob.ok_or("missing exploratory hash")?;
+        let evidence = evidence.ok_or_else(|| format!("missing exploratory evidence axis: {path}"))?;
+        if !pending || blob.len() != 40 || !blob.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return Err(format!("malformed exploratory record (status must be ACCEPTANCE_PENDING): {path}"));
+        }
+        if !matches!(evidence.as_str(), "UNVERIFIED" | "VERIFIED" | "NOT_COMPUTED") {
+            return Err(format!("exploratory evidence must be UNVERIFIED, VERIFIED or NOT_COMPUTED: {path}"));
+        }
+        if found.insert(path.clone(), (blob, evidence)).is_some() {
+            return Err(format!("duplicate exploratory path: {path}"));
+        }
+    }
+    Ok(found)
+}
+
 fn executable_legacy(path: &str) -> bool {
     path.starts_with(".github/workflows/")
-        || [".py", ".js", ".cjs", ".mjs", ".jsx", ".ts", ".tsx", ".json"]
+        || [".py", ".js", ".cjs", ".mjs", ".jsx", ".ts", ".tsx", ".json", ".sh"]
             .iter()
             .any(|suffix| path.ends_with(suffix))
 }
@@ -88,6 +144,7 @@ fn forbidden_native_identifiers(source: &str) -> Result<(), String> {
 
 pub fn check_repository(root: &Path) -> Result<Audit, String> {
     let original = pinned_legacy()?;
+    let exploratory = pinned_exploratory()?;
     let tracked = exec_git(root, &["ls-files", "-z"])?;
     let filenames: Vec<String> = tracked.split(|byte| *byte == 0)
         .filter(|name| !name.is_empty())
@@ -111,25 +168,49 @@ pub fn check_repository(root: &Path) -> Result<Audit, String> {
             scripts += 1;
         }
     }
+    for (file, (blob, _evidence)) in &exploratory {
+        if original.contains_key(file) {
+            return Err(format!("path pinned as both legacy and exploratory: {file}"));
+        }
+        if !current.contains(file) {
+            return Err(format!("pinned exploratory evidence removed: {file}"));
+        }
+        let hash = exec_git(root, &["hash-object", file])?;
+        let actual = String::from_utf8(hash).map_err(|_| "invalid git hash")?;
+        if actual.trim() != *blob {
+            return Err(format!("exploratory source changed without recertification: {file}"));
+        }
+    }
     let mut native = 0;
+    let mut exploratory_rust = 0;
     for file in &filenames {
         if executable_legacy(file) && file != ACCEPTED_WORKFLOW
             && !original.contains_key(file)
+            && !exploratory.contains_key(file)
         {
             return Err(format!("non-native executable is not accepted: {file}"));
         }
         if file.ends_with(".rs") {
-            if !file.starts_with("native/src/") {
-                return Err(format!("new Rust implementation outside native crate: {file}"));
-            }
-            native += 1;
-            // The auditor's own literal fixture strings have names of
-            // forbidden tokens; scan every OTHER executable Rust module.
-            if file != "native/src/policy.rs" {
+            if file.starts_with("native/src/") {
+                native += 1;
+                // The auditor's own literal fixture strings have names of
+                // forbidden tokens; scan every OTHER executable Rust module.
+                if file != "native/src/policy.rs" {
+                    let body = std::fs::read_to_string(root.join(file))
+                        .map_err(|e| format!("cannot inspect {file}: {e}"))?;
+                    forbidden_native_identifiers(&body)
+                        .map_err(|e| format!("{file}: {e}"))?;
+                }
+            } else if exploratory.contains_key(file) {
+                // Exploratory Rust: hash-pinned above, integer-only scanned here
+                // (mandatory, no exemptions), and never counted as native-accepted.
                 let body = std::fs::read_to_string(root.join(file))
                     .map_err(|e| format!("cannot inspect {file}: {e}"))?;
                 forbidden_native_identifiers(&body)
                     .map_err(|e| format!("{file}: {e}"))?;
+                exploratory_rust += 1;
+            } else {
+                return Err(format!("new Rust implementation outside native crate: {file}"));
             }
         }
     }
@@ -156,11 +237,21 @@ pub fn check_repository(root: &Path) -> Result<Audit, String> {
         pinned_workflows: workflows,
         pinned_scripts: scripts,
         accepted_native_sources: native,
+        exploratory_pending: exploratory.len(),
+        exploratory_rust_scanned: exploratory_rust,
+        exploratory_evidence_verified: exploratory
+            .values()
+            .filter(|(_, evidence)| evidence == "VERIFIED")
+            .count(),
     })
 }
 
 pub fn audit_source_text_for_tests(source: &str) -> Result<(), String> {
     forbidden_native_identifiers(source)
+}
+
+pub fn parse_exploratory_for_tests(text: &str) -> Result<usize, String> {
+    parse_exploratory(text).map(|m| m.len())
 }
 
 #[cfg(test)]
@@ -192,5 +283,60 @@ mod tests {
         assert!(inventory.contains_key("experiments/mtp_nnest/hybrid.py"));
         assert!(inventory.contains_key(".github/workflows/bitcoin-genesis-7.yml"));
         assert!(!inventory.contains_key(ACCEPTED_WORKFLOW));
+    }
+
+    #[test]
+    fn exploratory_is_pending_separate_and_unverified_by_default() {
+        let exploratory = pinned_exploratory().expect("exploratory manifest parses");
+        assert!(!exploratory.is_empty());
+        // The research machinery really is pinned here.
+        assert!(exploratory.contains_key(".github/workflows/cipc82-native.yml"));
+        assert!(exploratory.contains_key("research/collective-coin/cipc89/cutset.rs"));
+        // Three categories stay disjoint: no path is both legacy and exploratory.
+        let legacy = pinned_legacy().expect("pinned");
+        for path in exploratory.keys() {
+            assert!(!legacy.contains_key(path), "{path} is in both manifests");
+            assert_ne!(path, ACCEPTED_WORKFLOW);
+        }
+        // Pinning asserts control, never that the mathematics was verified.
+        let verified = exploratory.values().filter(|(_, e)| e == "VERIFIED").count();
+        assert_eq!(verified, 0, "no file may be auto-stamped VERIFIED");
+    }
+
+    #[test]
+    fn exploratory_rejects_promotion_tampering_and_malformed_records() {
+        // A clean pending record is accepted.
+        assert_eq!(
+            parse_exploratory_for_tests(
+                "EXPLORATORY|path=research/x.rs|blob=0123456789abcdef0123456789abcdef01234567|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0"
+            ),
+            Ok(1)
+        );
+        // Promotion attempt: any status other than ACCEPTANCE_PENDING is rejected.
+        for status in ["ACCEPTED", "NATIVE_ACCEPTED", "FAIL_NATIVE_ACCEPTANCE", "PASS"] {
+            let line = format!(
+                "EXPLORATORY|path=research/x.rs|blob=0123456789abcdef0123456789abcdef01234567|software_status={status}|evidence=UNVERIFIED|json=0"
+            );
+            assert!(parse_exploratory_for_tests(&line).is_err(),
+                    "status {status} must not be accepted into the exploratory tier");
+        }
+        // Bad evidence axis, short blob, non-hex blob, missing evidence, duplicate path.
+        for hostile in [
+            "EXPLORATORY|path=research/x.rs|blob=0123456789abcdef0123456789abcdef01234567|software_status=ACCEPTANCE_PENDING|evidence=TRUE|json=0",
+            "EXPLORATORY|path=research/x.rs|blob=0123|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0",
+            "EXPLORATORY|path=research/x.rs|blob=zzzz56789abcdef0123456789abcdef01234567|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0",
+            "EXPLORATORY|path=research/x.rs|blob=0123456789abcdef0123456789abcdef01234567|software_status=ACCEPTANCE_PENDING|json=0",
+            "EXPLORATORY|path=a.rs|blob=0123456789abcdef0123456789abcdef01234567|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0\nEXPLORATORY|path=a.rs|blob=89abcdef0123456789abcdef0123456789abcdef|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0",
+        ] {
+            assert!(parse_exploratory_for_tests(hostile).is_err(), "hostile record accepted: {hostile}");
+        }
+    }
+
+    #[test]
+    fn integer_only_scan_applies_to_exploratory_rust_too() {
+        // The same mandatory scan guards both native and exploratory Rust: no exemptions.
+        assert!(audit_source_text_for_tests("let w: f64 = 1.0;").is_err());
+        assert!(audit_source_text_for_tests("unsafe { ptr.read() }").is_err());
+        assert!(audit_source_text_for_tests("let n = 81_u64.pow(3);").is_ok());
     }
 }

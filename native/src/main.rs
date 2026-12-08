@@ -18,9 +18,11 @@ fn main() {
             let directory = arguments.next().unwrap_or_else(|| ".".to_owned());
             match policy::check_repository(Path::new(&directory)) {
                 Ok(report) => {
-                    println!("PNP_LEGACY_AUDIT|legacy_failed={}|python_scripts={}|old_workflows={}|new_rust_sources={}|source_pins=PASS|software_status=LEGACY_FAIL|json=0",
+                    println!("PNP_LEGACY_AUDIT|legacy_failed={}|python_scripts={}|old_workflows={}|new_rust_sources={}|exploratory_pending={}|exploratory_rust_scanned={}|exploratory_evidence_verified={}|source_pins=PASS|software_status=LEGACY_FAIL|json=0",
                              report.legacy_failed, report.pinned_scripts,
-                             report.pinned_workflows, report.accepted_native_sources);
+                             report.pinned_workflows, report.accepted_native_sources,
+                             report.exploratory_pending, report.exploratory_rust_scanned,
+                             report.exploratory_evidence_verified);
                     Ok(())
                 }
                 Err(error) => Err(error),
