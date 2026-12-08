@@ -24,9 +24,20 @@ The first `native/` release demonstrates the **uniform N × 3 × 3 × 3 matrix a
 
 **Next native acceptance tasks (HOLD):** migration of the complete SAT decision engine and exact proofs; trained GNN traversal-to-function production; FNN; Host-8 room machinery; OmniDispatcher, OmniSpindle, OmniRouters, OmniHotel and OmegaHotel; Omega/Omnibit tournament; full source-authenticated matrix fabric queries. These must be ported from original source and separately certified, not mocked into PASS by naming an adapter.
 
+## Exploratory research tier (software acceptance PENDING)
+
+Research machinery that is neither frozen legacy nor native-accepted — the cipc8x/cipc9x experiments, recovered historical Rust/Python, and analysis workflows — is controlled through a third manifest, [EXPLORATORY_PINNED.hbp](../policy/EXPLORATORY_PINNED.hbp). This is a strengthening of the gate, not a relaxation: every exploratory file is pinned to its exact Git blob and any edit fails the gate until the manifest is regenerated (reviewed) and re-committed.
+
+- **`software_status=ACCEPTANCE_PENDING` on every record.** Exploratory software is never promoted to native acceptance without full Rust 1.81 certification. The auditor rejects any record that tries to record a different status, a native/accepted path, or a duplicated field.
+- **`evidence` is a separate axis** (`UNVERIFIED` | `VERIFIED` | `NOT_COMPUTED`). Pinning asserts source control, never that the mathematics was independently verified. Default is `UNVERIFIED`; regeneration resets evidence to `UNVERIFIED` whenever a file's blob changes.
+- **Exploratory Rust is lexically screened** for forbidden float/unsafe identifiers, with no exemptions. This is a screen only; it is never counted as native acceptance and does not substitute for the full integer-only certification (Clippy `-F float_arithmetic` plus the compiled-IR scan) that only `native/src/` receives.
+- **Regeneration is reviewed:** `make pin-exploratory` rewrites the manifest from the tracked tree; the diff must be reviewed before commit, exactly as a legacy re-pin would be.
+
+The three categories are disjoint and none weakens another: legacy stays immutable and FAIL, exploratory stays pinned and PENDING, and `native/src/` remains the only certified tier.
+
 ## Hard enforcement
 
-Workflow [pnp-native-certification.yml](../.github/workflows/pnp-native-certification.yml) runs on every pull request to main, every main push, and merge queue. It rejects missing/mutated legacy Git blobs, new non-Rust executable files or new uncontrolled CI workflows, while accepting the one source-pinned Rust native path. The native auditor also tests altered legacy source and an introduced Python runtime as red/green negative controls. Two jobs—`native-rust181-int-only-clippy-sources-replay` and `published-evidence-independent-check`—must both pass.
+Workflow [pnp-native-certification.yml](../.github/workflows/pnp-native-certification.yml) runs on every pull request to main, every main push, and merge queue. It rejects missing/mutated legacy Git blobs, mutated exploratory blobs, new non-Rust executable files, and any workflow or shell/Rust file registered in no manifest, while accepting the one source-pinned Rust native path. The native auditor also tests altered legacy source and an introduced Python runtime as red/green negative controls, and additional hosted controls reject an unregistered workflow, an unregistered shell script, a tampered pinned exploratory source and an unregistered Rust file before confirming the tree restores green. Two jobs—`native-rust181-int-only-clippy-sources-replay` and `published-evidence-independent-check`—must both pass.
 
 **Repository branch protection/ruleset administrators should mark both native jobs as required.** A workflow alone records a failing check but cannot block an administrator or an unprotected branch from merging; no false claim of protected-branch enforcement is implied.
 
