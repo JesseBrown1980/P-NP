@@ -103,19 +103,36 @@ fn fresh(bank:&[Module])->(Vec<Flat>,Vec<u128>){
  }let f=Flat{n,c:norm(c)};truth.push(brute(&f).0);fs.push(f);}
  (fs,truth)
 }
-fn encode(fs:&[Flat])->Vec<u8>{let mut b=b"PNF84001".to_vec();b.extend((fs.len()as u16).to_le_bytes());for f in fs{b.push(f.n as u8);b.extend((f.c.len()as u16).to_le_bytes());for c in &f.c{b.extend(c.map(|x|x as u8));}}b}
-fn decode(b:&[u8])->Vec<Flat>{
- assert_eq!(&b[..8],b"PNF84001");let count=u16::from_le_bytes(b[8..10].try_into().unwrap());assert_eq!(count,112);let mut p=10;let mut out=Vec::new();
- for _ in 0..count{let n=usize::from(b[p]);let k=usize::from(u16::from_le_bytes(b[p+1..p+3].try_into().unwrap()));p+=3;assert!((1..=79).contains(&n)&&k>0);
-  let c:Cnf=b[p..p+3*k].chunks_exact(3).map(|w|[w[0]as i8,w[1]as i8,w[2]as i8]).collect();p+=3;
-  assert!(c.iter().all(|r|r.iter().all(|x|x.unsigned_abs()>0&&usize::from(x.unsigned_abs())<=n)&&mask(*r).count_ones()==3));assert_eq!(norm(c.clone()),c);out.push(Flat{n,c});
+// Explicit per-record extents and bounded fields. Shared with acquisition.
+fn encode(fs:&[Flat])->Vec<u8>{
+ let mut b=b"PNF84002".to_vec();b.extend(u16::try_from(fs.len()).unwrap().to_le_bytes());
+ for (i,f) in fs.iter().enumerate(){
+  assert!((1..=79).contains(&f.n)&&!f.c.is_empty(),"invalid generated record {i}: n={} clauses={}",f.n,f.c.len());
+  assert!(f.c.iter().all(|r|r.iter().all(|x|x.unsigned_abs()>0&&usize::from(x.unsigned_abs())<=f.n)&&mask(*r).count_ones()==3));
+  let len=u32::try_from(6+3*f.c.len()).unwrap();b.extend(len.to_le_bytes());b.extend(u16::try_from(f.n).unwrap().to_le_bytes());b.extend(u32::try_from(f.c.len()).unwrap().to_le_bytes());
+  for c in &f.c{for &l in c{b.push(l as u8);}}
+ }b
+}
+fn decode_count(b:&[u8],expected:usize)->Vec<Flat>{
+ assert_eq!(&b[..8],b"PNF84002");let count=usize::from(u16::from_le_bytes(b[8..10].try_into().unwrap()));assert_eq!(count,expected);
+ let mut p=10;let mut out=Vec::new();
+ for i in 0..count{
+  assert!(b.len()-p>=10,"truncated frame {i} offset {p}");
+  let len=u32::from_le_bytes(b[p..p+4].try_into().unwrap())as usize;p+=4;
+  assert!(len>=9&&len<=b.len()-p,"bad extent frame {i} offset {p}: {len}");
+  let n=usize::from(u16::from_le_bytes(b[p..p+2].try_into().unwrap()));
+  let k=u32::from_le_bytes(b[p+2..p+6].try_into().unwrap())as usize;
+  assert!((1..=79).contains(&n)&&k>0&&len==6+3*k,"bad frame {i} at {p}: n={n} clauses={k} extent={len}");
+  let c:Cnf=b[p+6..p+len].chunks_exact(3).map(|w|[w[0]as i8,w[1]as i8,w[2]as i8]).collect();p+=len;
+  assert!(c.iter().all(|r|r.iter().all(|x|x.unsigned_abs()>0&&usize::from(x.unsigned_abs())<=n)&&mask(*r).count_ones()==3),"invalid clause frame {i}");assert_eq!(norm(c.clone()),c);out.push(Flat{n,c});
  }assert_eq!(p,b.len());out
 }
+fn decode(b:&[u8])->Vec<Flat>{decode_count(b,112)}
 type Outcome=(Option<Global>,usize,usize);
 fn bench<F:FnMut()->Vec<Outcome>>(mut f:F)->(u128,Vec<Outcome>){let mut t=[0;5];let mut o=Vec::new();for x in &mut t{let s=Instant::now();o=std::hint::black_box(f());*x=s.elapsed().as_nanos();}t.sort_unstable();(t[2],o)}
 fn main()->io::Result<()>{
  let a:Vec<_>=std::env::args().collect();assert_eq!(a.len(),5);let raw=fs::read(&a[2])?;assert_eq!(raw.len(),399);let bank=bank(&raw);
- if a[1]=="generate"{let (fs,t)=fresh(&bank);fs::write(&a[3],encode(&fs))?;return fs::write(&a[4],t.iter().flat_map(|x|x.to_le_bytes()).collect::<Vec<_>>());}
+ if a[1]=="generate"{let (fs,t)=fresh(&bank);let wire=encode(&fs);let restored=decode(&wire);assert!(fs.iter().zip(&restored).all(|(a,b)|a.n==b.n&&a.c==b.c));println!("CIPC84_FRAME|records={}|bytes={}|roundtrip=1",fs.len(),wire.len());fs::write(&a[3],wire)?;return fs::write(&a[4],t.iter().flat_map(|x|x.to_le_bytes()).collect::<Vec<_>>());}
  assert_eq!(a[1],"play");let fs=decode(&fs::read(&a[3])?);let expected=fs::read(&a[4])?;assert_eq!(expected.len(),16*fs.len());
  let m=masks();let start=Instant::now();let index=bank.iter().enumerate().map(|(i,r)|(address(&r.cnf).unwrap().0,i)).collect::<BTreeMap<_,_>>();assert_eq!(index.len(),9);
  for r in &bank{assert_eq!(cold(&r.cnf,&m),r.answer);verify(&r.cnf,r.answer,scalar(&r.cnf));}
