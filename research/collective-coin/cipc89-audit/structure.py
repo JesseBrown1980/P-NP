@@ -131,12 +131,12 @@ def selftest():
     assert sum(q)==sum(all(any(bool(w&(1<<(abs(l)-1)))==(l>0) for l in r) for r in c) for w in range(256))
     f=[((1,2),[6,10,9,15]),((2,3),[0,1,0,1]),((3,),[3,7])]
     reduced,k,r=reduce_rank1(f);assert r==2
+    def val(fs,w):
+        return math.prod(t[sum(((w>>(v-1))&1)<<i for i,v in enumerate(s))] for s,t in fs)
     for w in range(8):
-        def val(fs):
-            return math.prod(t[sum(((w>>(v-1))&1)<<i for i,v in enumerate(s))] for s,t in fs)
-        assert val(f)==k*val(reduced)
+        assert val(f,w)==k*val(reduced,w)
     seq,_,_=order([1,2,3],reduced)
-    assert exact_small([1,2,3],reduced,k,seq)==sum(val(f) for w in range(8))
+    assert exact_small([1,2,3],reduced,k,seq)==sum(val(f,w) for w in range(8))
     print("CIPC89_STRUCTURE_SELFTEST|status=PASS")
 
 def main():
