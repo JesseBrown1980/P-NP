@@ -1,0 +1,98 @@
+name: CIPC97 wave enumeration baseline gate
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/collective-coin-8949000]
+    paths: ['research/collective-coin/cipc97/**','.github/workflows/cipc97-wave-gate.yml']
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Authenticate solver and extract frozen graphs
+        run: |
+          set -euo pipefail
+          test "$(git hash-object research/collective-coin/cipc86/player.rs)" = 33c74d6bef4bc3c0888a2373cf3b9616ff9a2b29
+          test "$(git hash-object research/collective-coin/cipc87/diagram.rs)" = 80f3a47807462452d26d78f35d2466155b1844b8
+          test "$(git hash-object research/collective-coin/cipc89/cutset.rs)" = 8bbfa25a294ae4025a6b88d2b3452d459e98db08
+          test "$(git hash-object research/collective-coin/cipc89-audit/structure.py)" = 10570f2080eaf906cd6fa24c1e3afc4f3814922f
+          test "$(git hash-object research/collective-coin/cipc87/fixtures.py)" = 92dbf7f1987cd99b6a74021db0c8df76ac53b0f5
+          test "$(git hash-object research/collective-coin/cipc94/ACCEPTED-WIDTHS.json)" = 71ed68b516038f4377b10cff7984a84dfadd9c2f
+          python3 research/collective-coin/cipc87/fixtures.py research/collective-coin/cipc82/representatives.hex inputs
+          mkdir packets receipts
+          python3 - <<'PY'
+          import hashlib,json,pathlib,sys
+          p=pathlib.Path
+          base=p("research/collective-coin")
+          sys.path.insert(0,str(base/"cipc89-audit"))
+          from structure import parse,extract
+          widths={x["id"]:x for x in json.loads((base/"cipc94/ACCEPTED-WIDTHS.json").read_text())["cases"]}
+          rows=[]
+          for r in json.loads(p("inputs/MANIFEST.json").read_text()):
+              if r["w"] not in (14,28,40):continue
+              cid=r["id"];f=p("inputs",cid+".cnf")
+              assert hashlib.sha256(f.read_bytes()).hexdigest()==r["sha256"]
+              n,clauses=parse(f);assert (n,len(clauses))==(r["n"],r["m"])
+              core,reason=extract(n,clauses);assert core is not None,reason
+              vs,fs,audit,free=core;idx={v:i for i,v in enumerate(vs)}
+              edges=sorted({tuple(sorted((idx[s[0]]+1,idx[s[1]]+1))) for s,t in fs if len(s)==2})
+              gr=f"p tw {len(vs)} {len(edges)}\n"+"".join(f"{a} {b}\n" for a,b in edges)
+              a=widths[cid];assert hashlib.sha256(gr.encode()).hexdigest()==a["graph_sha256"]
+              lines=[f"{len(vs)} {len(fs)} {free}"," ".join(str(v-1) for v in a["order"])]
+              lines+=[" ".join(map(str,[len(s),*[idx[v] for v in s],*t])) for s,t in fs]
+              p("packets",cid+".txt").write_text("\n".join(lines)+"\n")
+              rows.append(dict(id=cid,expected=r["expected"],w=r["w"],tw=a["tw"],entry_work=a["entry_work"]))
+          assert len(rows)==9
+          p("packets/MANIFEST.json").write_text(json.dumps(rows,indent=2)+"\n")
+          PY
+          (cd packets; sha256sum *.txt MANIFEST.json > SHA256SUMS)
+      - name: Native Rust 1.81 gate
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.81.0 --profile minimal --component clippy
+          sed '/^fn run()/,$d' research/collective-coin/cipc86/player.rs > gate.rs
+          sed '/^fn run87()/,$d' research/collective-coin/cipc87/diagram.rs >> gate.rs
+          sed '/^fn run89()/,$d' research/collective-coin/cipc89/cutset.rs >> gate.rs
+          cat research/collective-coin/cipc97/wave_gate.rs >> gate.rs
+          rustup run 1.81.0 rustc --edition=2021 -O --test -A dead_code gate.rs -o tests
+          ./tests
+          rustup run 1.81.0 clippy-driver --edition=2021 -O -D warnings -A dead_code -A clippy::needless_range_loop -A clippy::type_complexity -F unsafe_code -F clippy::float_arithmetic -F clippy::float_cmp -F clippy::cast_precision_loss gate.rs -o gate
+      - name: Exact bounded comparisons with total-work projection
+        run: |
+          set -euo pipefail
+          (cd packets; sha256sum -c SHA256SUMS)
+          python3 - <<'PY'
+          import json,os,pathlib,subprocess
+          p=pathlib.Path
+          rows=json.loads(p("packets/MANIFEST.json").read_text())
+          core=str(min(os.sched_getaffinity(0)))
+          out=[]
+          for r in rows:
+              cid=r["id"]
+              command=["/usr/bin/time","-v","-o",f"receipts/{cid}.resource.txt","taskset","-c",core,"prlimit","--as=6291456000","--","./gate",f"packets/{cid}.txt",r["expected"] or "-"]
+              log=subprocess.check_output(command,text=True,timeout=60)
+              p(f"receipts/{cid}.log").write_text(log)
+              print(f"CIPC97_CASE|id={cid}",flush=True);print(log,end="",flush=True)
+              def fields(line):return dict(x.split("=",1) for x in line.split("|")[1:])
+              plan=fields(next(x for x in log.splitlines() if x.startswith("CIPC97_PLAN|")))
+              assert int(plan["ve_entries"])==int(r["entry_work"])
+              cubes=[fields(x) for x in log.splitlines() if x.startswith("CIPC97_CUBE|")]
+              assert len(cubes)==(1 if r["w"]==14 else 3) and all(x["status"]=="EXACT_MATCH" for x in cubes)
+              out.append(dict(**r,plan=plan,cubes=cubes))
+          p("receipts/results.json").write_text(json.dumps(out,indent=2)+"\n")
+          print("CIPC97_ACCEPT|small_full_counts=3|frontier_cubes=18|frontier_full_counts=NOT_RUN|status=PASS",flush=True)
+          PY
+          (cd receipts; sha256sum *.json *.log *.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cipc97-wave-gate
+          path: |
+            packets/
+            receipts/
+          if-no-files-found: warn
