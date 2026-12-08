@@ -39,7 +39,7 @@ jobs:
           set -euo pipefail
           mkdir root oracle
           cp parent/bank.bin root/
-          ./player generate root/targets.cnfbin oracle/expected.bin
+          ./player generate root/bank.bin root/targets.cnfbin oracle/expected.bin
           (cd oracle; sha256sum expected.bin > EXPECTED.sha256)
           ./player play root/bank.bin root/targets.cnfbin oracle/expected.bin | tee FREEZE.hbp
           xz -6 -c player > root/player.xz
