@@ -1,0 +1,79 @@
+name: CIPC96 HEB-C HTTP0 free virtual matrix
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/collective-coin-8949000]
+    paths: ['research/collective-coin/cipc96/**','.github/workflows/cipc96-virtual-matrix.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Authenticate and regenerate frozen inputs
+        run: |
+          set -euo pipefail
+          test "$(git hash-object native/src/sha256.rs)" = 0ad5c7422d4c57a52edf099d34ee4e914cce7bf7
+          test "$(git hash-object research/collective-coin/cipc89-audit/structure.py)" = 10570f2080eaf906cd6fa24c1e3afc4f3814922f
+          test "$(git hash-object research/collective-coin/cipc87/fixtures.py)" = 92dbf7f1987cd99b6a74021db0c8df76ac53b0f5
+          test "$(git hash-object research/collective-coin/cipc90/freeze_extension.py)" = 1732323f228dd9bc14a09fe48c139be27163f7f0
+          test "$(git hash-object research/collective-coin/cipc94/ACCEPTED-WIDTHS.json)" = 71ed68b516038f4377b10cff7984a84dfadd9c2f
+          python3 research/collective-coin/cipc87/fixtures.py research/collective-coin/cipc82/representatives.hex inputs
+          python3 research/collective-coin/cipc90/freeze_extension.py
+          python3 research/collective-coin/cipc96/prepare.py
+          (cd packets; find . -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - name: Rust 1.81 native exact integer gate
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.81.0 --profile minimal --component clippy
+          rustup run 1.81.0 rustc --edition=2021 -O --test -F unsafe_code research/collective-coin/cipc96/virtual_matrix.rs -o tests
+          ./tests
+          rustup run 1.81.0 clippy-driver --edition=2021 -O -D warnings -F unsafe_code -F clippy::float_arithmetic -F clippy::float_cmp -F clippy::cast_precision_loss research/collective-coin/cipc96/virtual_matrix.rs -o virtual_matrix
+      - name: Request actual rooms over loopback, verify exact hashes and measure resources
+        run: |
+          set -euo pipefail
+          (cd packets; sha256sum -c SHA256SUMS)
+          mkdir receipts
+          core=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          for d in packets/net_dense*; do
+            id=${d##*/}
+            mkdir -p "receipts/$id"
+            echo "CIPC96_CASE|id=$id"
+            /usr/bin/time -v -o "receipts/$id/resource.txt" taskset -c "$core" prlimit --as=6291456000 -- timeout -k 5s 120s ./virtual_matrix audit "$d/matrix.hbi" "$d/queries.hbp" "receipts/$id" | tee "receipts/$id/metrics.hbp"
+          done
+          python3 - <<'PY'
+          import hashlib,pathlib
+          p=pathlib.Path
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def fields(s):return dict(x.split("=",1) for x in s.split("|")[1:])
+          dirs=sorted(p("receipts").iterdir());assert len(dirs)==21
+          for d in dirs:
+              hbp=(d/"matrix.hbp").read_bytes();hbi=(d/"matrix.hbi").read_bytes()
+              expected=dict(line.split() for line in (p("packets")/d.name/"queries.hbp").read_text().splitlines())
+              prev=sha(b"CIPC96 virtual matrix genesis");seen=set()
+              for line in hbi.decode().splitlines()[1:]:
+                  i=fields(line);offset=int(i["offset"]);n=int(i["len"]);row=hbp[offset:offset+n]
+                  assert sha(row)==i["hbp_sha"];r=fields(row.decode().strip())
+                  payload=row.decode().split("|receipt_sha=",1)[0];assert sha(payload.encode())==r["receipt_sha"]
+                  assert r["prev_hash"]==prev and r["hash"]==sha(f"{prev}|{r['receipt_sha']}".encode())
+                  assert r["body_sha"]==expected[r["room"]] and r["sh"]==r["body_sha"][:16] and i["room"]==r["room"] and i["hash"]==r["hash"]
+                  assert r["room"] not in seen;seen.add(r["room"]);prev=r["hash"]
+              assert seen==set(expected)
+              raw=(d/"matrix.anchor").read_text().strip();a=fields(raw)
+              assert a["anchor_sha"]==sha(raw.split("|anchor_sha=")[0].encode())
+              assert a["hash"]==prev and a["hbp_sha"]==sha(hbp) and a["hbi_sha"]==sha(hbi)
+          print("CIPC96_ACCEPT|matrix_cases=18|small_exact_root_counts=3|receipt_chains=21|status=PASS|json=0")
+          PY
+          (cd receipts; find . -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cipc96-virtual-matrix-receipts
+          path: |
+            receipts/
+            packets/
+          if-no-files-found: warn
