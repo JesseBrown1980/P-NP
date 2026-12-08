@@ -1,0 +1,73 @@
+name: CIPC86 independent dense40 extended exact counts
+on:
+  push:
+    branches: [research/collective-coin-8949000]
+    paths: ['.github/workflows/cipc86-long-dense.yml','research/collective-coin/cipc86/long_dense_*.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Reproduce frozen inputs byte for byte
+        run: |
+          set -euo pipefail
+          mkdir receipts
+          python3 research/collective-coin/cipc86/long_dense_inputs.py research/collective-coin/cipc82/representatives.hex inputs | tee receipts/INPUTS.hbp
+          cp inputs/MANIFEST.json receipts/
+          uname -a > receipts/HOST.txt
+          lscpu >> receipts/HOST.txt
+          free -m >> receipts/HOST.txt
+          python3 --version >> receipts/HOST.txt
+          g++ --version >> receipts/HOST.txt
+      - name: Build exact independent solvers from reviewer pinned revisions
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y libgmp-dev libmpfr-dev libboost-program-options-dev libboost-dev libflint-dev zlib1g-dev time cmake g++ git
+          mkdir solver-build
+          R="$PWD/receipts"
+          cd solver-build
+          clone() {
+            git clone -q "https://github.com/$1" "$2" &&
+            git -C "$2" checkout -q "$3" &&
+            test "$(git -C "$2" rev-parse HEAD)" = "$3"
+          }
+          if (set -e; clone crillab/d4 d4 333370cc1e843dd0749c1efe88516e72b5239174 && cd d4 && make -j2 && test -x d4) > "$R/d4-build.log" 2>&1; then
+            printf 'DENSE86_BUILD|solver=d4|status=PASS\n' | tee -a "$R/BUILD.hbp"
+            sha256sum d4/d4 >> "$R/BINARIES.sha256"
+          else
+            printf 'DENSE86_BUILD|solver=d4|status=FAIL\n' | tee -a "$R/BUILD.hbp"
+            rm -f d4/d4
+          fi
+          if (set -e; clone Laakeri/sharpsat-td sharpsat-td 0c234c11b77115bad89484e80e1d2fc95dd42317 && cd sharpsat-td && ./setupdev.sh && test -x bin/sharpSAT && test -x bin/flow_cutter_pace17) > "$R/sharpsat_td-build.log" 2>&1; then
+            printf 'DENSE86_BUILD|solver=sharpsat_td|status=PASS\n' | tee -a "$R/BUILD.hbp"
+            sha256sum sharpsat-td/bin/sharpSAT sharpsat-td/bin/flow_cutter_pace17 >> "$R/BINARIES.sha256"
+          else
+            printf 'DENSE86_BUILD|solver=sharpsat_td|status=FAIL\n' | tee -a "$R/BUILD.hbp"
+            rm -f sharpsat-td/bin/sharpSAT
+          fi
+          if (set -e; clone meelgroup/ganak ganak 52dee44282b25a52a740639cab8c0f48c8acc5ca && mkdir -p ganak/build && cd ganak/build && cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD_LIBRARIES="-lflint -lmpfr -lgmp" .. && make -j2 ganak-bin && test -x ganak && ./ganak --version > "$R/ganak-version.txt" && for dep in 'Ganak SHA1: 52dee44282b25a52a740639cab8c0f48c8acc5ca' 'Arjun SHA1: c35c25c103df2a9acf0e36f49aa99fae44116716' 'SBVA SHA1: 306d037a4f4d787312f99d2a139b66be741344d5' 'CMS SHA1: 0803333c5a9925fd28e1e7ababb3483ab81ff4bb' 'CaDiCaL SHA1: c3fa517de47e7089cd80b491397cd333b1938302' 'CadiBack SHA1: a214a0e5ef5de1274489cefae5598662160768e4' 'ApproxMC SHA1: f49ca91950128397c55104219449f6b8454b1a6e' 'TreeDecomp SHA1: 0495b40c220b0b97a0d7c8e8d86480b4060476a8'; do grep -F "$dep" "$R/ganak-version.txt" || exit 1; done) > "$R/ganak-build.log" 2>&1; then
+            printf 'DENSE86_BUILD|solver=ganak|status=PASS\n' | tee -a "$R/BUILD.hbp"
+            sha256sum ganak/build/ganak >> "$R/BINARIES.sha256"
+          else
+            printf 'DENSE86_BUILD|solver=ganak|status=FAIL\n' | tee -a "$R/BUILD.hbp"
+            rm -f ganak/build/ganak
+          fi
+          test -s "$R/BINARIES.sha256"
+      - name: Sequential extended verification separate from original scoring
+        run: |
+          set -euo pipefail
+          python3 research/collective-coin/cipc86/long_dense_run.py inputs solver-build receipts/counts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cipc86-dense40-extended-receipts
+          path: receipts/
+          retention-days: 30
+          if-no-files-found: warn
