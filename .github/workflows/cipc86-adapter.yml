@@ -1,0 +1,85 @@
+name: CIPC86 native exact counting adapter
+on:
+  push:
+    branches: [research/collective-coin-8949000]
+    paths: ['research/collective-coin/cipc86/player.rs','.github/workflows/cipc86-adapter.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Integer-only Rust 1.81 compile and independent oracle tests
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.81.0 --profile minimal --component clippy
+          src=research/collective-coin/cipc86/player.rs
+          rustup run 1.81.0 rustc --edition=2021 --test -O "$src" -o tests
+          ./tests
+          mkdir root
+          rustup run 1.81.0 clippy-driver --edition=2021 -O -D warnings -A clippy::needless_range_loop -A clippy::type_complexity -F unsafe_code -F clippy::float_arithmetic -F clippy::float_cmp -F clippy::cast_precision_loss "$src" -o root/player
+          strip root/player
+          cp "$src" root/player.rs
+          # Separate test generator and Python integer oracle; not benchmark inputs.
+          python3 - <<'PY'
+          import pathlib,subprocess,random
+          r=random.Random(8612026)
+          p=pathlib.Path('test.cnf')
+          count=0
+          def check(n,clauses,expected):
+              global count
+              p.write_text(f'p cnf {n} {len(clauses)}\n'+''.join(' '.join(map(str,c))+' 0\n' for c in clauses))
+              for mode in ('cold','count'):
+                  out=subprocess.check_output(['root/player',mode,str(p)],text=True)
+                  assert int(out.split('c s exact arb int ')[1].strip())==expected,(n,mode,out,expected)
+                  count+=1
+          for n in (7,14,20,28,40,80,160,320):
+              # Disjoint 3-variable factors, 7 choices per factor, arbitrary precision.
+              check(3*n,[[3*i+1,3*i+2,3*i+3] for i in range(n)],7**n)
+              # Path implication constraints: n+1 monotone assignments.
+              check(n,[[-i,i+1] for i in range(1,n)],n+1)
+          # Free vars, UNSAT, signed and tautological clauses.
+          check(400,[],2**400)
+          check(100,[[1],[-1]],0)
+          check(130,[[1,-1],[2,2]],2**129)
+          for _ in range(60):
+              n=r.randrange(2,13)
+              cs=[[r.choice((-1,1))*r.randrange(1,n+1) for _ in range(r.randrange(1,5))] for _ in range(r.randrange(1,22))]
+              truth=sum(all(any(bool(w>>(abs(l)-1)&1)==(l>0) for l in c) for c in cs) for w in range(1<<n))
+              check(n,cs,truth)
+          print(f'CIPC86_ADAPTER_GATE|checks={count}|integer_counts=EXACT|no_bank=1|benchmark=NOT_RUN')
+          PY
+          (cd root; sha256sum player player.rs > SHA256SUMS)
+          sha256sum root/player
+          stat -c 'CIPC86_PLAYER_BYTES=%s' root/player
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cipc86-native-adapter
+          path: root/
+          compression-level: 0
+  isolated:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: cipc86-native-adapter
+          path: root
+      - name: Independent offline playback of arbitrary-size count
+        run: |
+          set -euo pipefail
+          cd root
+          sha256sum -c SHA256SUMS
+          chmod 700 player
+          printf 'p cnf 400 1\n1 0\n' > test.cnf
+          expected=$(python3 -c 'print(2**399)')
+          for mode in cold count; do
+            sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups env -i PATH=/usr/bin:/bin HOME="$PWD" ./player "$mode" test.cnf | tee out
+            grep -Fx "c s exact arb int $expected" out
+          done
+          echo 'CIPC86_ADAPTER_ACCEPT|status=PASS|arbitrary_precision=1|isolated=1|benchmark=NOT_RUN'
