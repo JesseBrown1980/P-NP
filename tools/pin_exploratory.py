@@ -33,7 +33,10 @@ HEADER = """# P-NP exploratory research manifest — software acceptance PENDING
 # but never promoted to native acceptance without full Rust 1.81 certification.
 # evidence is a SEPARATE axis (UNVERIFIED | VERIFIED | NOT_COMPUTED): pinning a
 # file does NOT assert its mathematics was independently verified; default is
-# UNVERIFIED and must be set deliberately per file.
+# UNVERIFIED and must be set deliberately per file. Regeneration RESETS evidence to
+# UNVERIFIED whenever a file's blob changes — a new byte content is not yet verified.
+# The gate's lexical scan of exploratory Rust is a forbidden-identifier screen, not
+# the full integer-only certification (Clippy + compiled-IR) that native/src/ gets.
 #
 # Regenerate (reviewed changes only):  make pin-exploratory   then review the diff.
 """
@@ -57,24 +60,24 @@ def load_legacy():
     return legacy
 
 
-def load_prior_evidence():
-    evidence = {}
+def load_prior():
+    """Return path -> (blob, evidence) from the existing manifest, if any."""
+    prior = {}
     try:
         for line in open(OUT):
             if not line.startswith("EXPLORATORY|"):
                 continue
-            path = blob_ev = None
             fields = {k: v for k, _, v in (f.partition("=") for f in line.strip().split("|"))}
             if "path" in fields and fields.get("evidence") in VALID_EVIDENCE:
-                evidence[fields["path"]] = fields["evidence"]
+                prior[fields["path"]] = (fields.get("blob", ""), fields["evidence"])
     except FileNotFoundError:
         pass
-    return evidence
+    return prior
 
 
 def main():
     legacy = load_legacy()
-    prior = load_prior_evidence()
+    prior = load_prior()
     files = [f for f in git("ls-files").splitlines() if f]
     exploratory = sorted(
         f for f in files
@@ -82,9 +85,15 @@ def main():
         or (f.endswith(".rs") and not f.startswith("native/src/") and f not in legacy)
     )
     lines = [HEADER.rstrip() + "\n"]
+    verified = 0
     for f in exploratory:
         blob = git("hash-object", f).strip()
-        ev = prior.get(f, "UNVERIFIED")
+        prior_blob, prior_ev = prior.get(f, ("", "UNVERIFIED"))
+        # Evidence is reset to UNVERIFIED whenever the blob changes: a new byte
+        # content has not been independently verified, whatever the old status was.
+        ev = prior_ev if prior_blob == blob else "UNVERIFIED"
+        if ev == "VERIFIED":
+            verified += 1
         lines.append(f"EXPLORATORY|path={f}|blob={blob}|software_status=ACCEPTANCE_PENDING|evidence={ev}|json=0\n")
     counts = dict(
         count=len(exploratory),
@@ -92,7 +101,7 @@ def main():
         rust=sum(1 for f in exploratory if f.endswith(".rs")),
         python=sum(1 for f in exploratory if f.endswith(".py")),
         json=sum(1 for f in exploratory if f.endswith(".json")),
-        evidence_verified=sum(1 for f in exploratory if prior.get(f) == "VERIFIED"),
+        evidence_verified=verified,
     )
     lines.append("EXPLORATORY_INVENTORY|" + "|".join(f"{k}={v}" for k, v in counts.items()) + "|json=0\n")
     open(OUT, "w").write("".join(lines))

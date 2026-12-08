@@ -3,12 +3,16 @@
 //! New executable implementation is allowed only in the Rust 1.81 native tree.
 //!
 //! Three disjoint categories, none weakening another:
-//!   * legacy (`LEGACY_PINNED.hbp`): immutable historical software, FAIL_NATIVE_ACCEPTANCE.
-//!   * exploratory (`EXPLORATORY_PINNED.hbp`): research machinery, hash-pinned and
-//!     controlled but ACCEPTANCE_PENDING — never promoted without full native
-//!     certification. `evidence` is a SEPARATE axis and is not asserted by pinning.
-//!   * accepted native: Rust 1.81 sources under `native/src/`, the only promoted tier.
-//! A tracked executable file in none of these manifests is rejected.
+//!
+//! * legacy (`LEGACY_PINNED.hbp`): immutable historical software, FAIL_NATIVE_ACCEPTANCE.
+//! * exploratory (`EXPLORATORY_PINNED.hbp`): research machinery, hash-pinned but ACCEPTANCE_PENDING, never promoted without full native certification.
+//! * accepted native: Rust 1.81 sources under `native/src/`, the only certified tier.
+//!
+//! `evidence` is a separate axis from software acceptance and is not asserted by pinning.
+//! The lexical screen on exploratory Rust rejects forbidden float/unsafe identifiers; it is
+//! a screen, not the full integer-only certification (Clippy `-F float_arithmetic` plus the
+//! compiled-IR scan) that only `native/src/` receives. A tracked executable file in none of
+//! these manifests is rejected.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -85,29 +89,40 @@ fn pinned_exploratory() -> Result<BTreeMap<String, (String, String)>, String> {
 fn parse_exploratory(text: &str) -> Result<BTreeMap<String, (String, String)>, String> {
     let mut found = BTreeMap::new();
     for line in text.lines().filter(|line| line.starts_with("EXPLORATORY|")) {
-        let mut path = None;
-        let mut blob = None;
-        let mut pending = false;
-        let mut evidence = None;
+        let mut path: Option<String> = None;
+        let mut blob: Option<String> = None;
+        let mut status: Option<String> = None;
+        let mut evidence: Option<String> = None;
+        // Reject any duplicated field within a record (e.g. two conflicting
+        // software_status values) rather than silently taking the first.
         for field in line.split('|').skip(1) {
-            if let Some(value) = field.strip_prefix("path=") {
-                path = Some(value.to_owned());
+            let Some((key, value)) = field.split_once('=') else { continue };
+            let slot = match key {
+                "path" => &mut path,
+                "blob" => &mut blob,
+                "software_status" => &mut status,
+                "evidence" => &mut evidence,
+                _ => continue,
+            };
+            if slot.is_some() {
+                return Err(format!("duplicate field '{key}' in exploratory record"));
             }
-            if let Some(value) = field.strip_prefix("blob=") {
-                blob = Some(value.to_owned());
-            }
-            if field == "software_status=ACCEPTANCE_PENDING" {
-                pending = true;
-            }
-            if let Some(value) = field.strip_prefix("evidence=") {
-                evidence = Some(value.to_owned());
-            }
+            *slot = Some(value.to_owned());
         }
         let path = path.ok_or("missing exploratory path")?;
-        let blob = blob.ok_or("missing exploratory hash")?;
+        let blob = blob.ok_or_else(|| format!("missing exploratory hash: {path}"))?;
+        let status = status.ok_or_else(|| format!("missing exploratory software_status: {path}"))?;
         let evidence = evidence.ok_or_else(|| format!("missing exploratory evidence axis: {path}"))?;
-        if !pending || blob.len() != 40 || !blob.bytes().all(|b| b.is_ascii_hexdigit()) {
-            return Err(format!("malformed exploratory record (status must be ACCEPTANCE_PENDING): {path}"));
+        // Category separation: the exploratory tier may never claim a native source
+        // or the accepted certification workflow; those are the certified tier.
+        if path.starts_with("native/src/") || path == ACCEPTED_WORKFLOW {
+            return Err(format!("exploratory manifest must not claim a native/accepted path: {path}"));
+        }
+        if status != "ACCEPTANCE_PENDING" {
+            return Err(format!("exploratory software_status must be ACCEPTANCE_PENDING, never promoted: {path}"));
+        }
+        if blob.len() != 40 || !blob.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return Err(format!("malformed exploratory blob hash: {path}"));
         }
         if !matches!(evidence.as_str(), "UNVERIFIED" | "VERIFIED" | "NOT_COMPUTED") {
             return Err(format!("exploratory evidence must be UNVERIFIED, VERIFIED or NOT_COMPUTED: {path}"));
@@ -202,8 +217,10 @@ pub fn check_repository(root: &Path) -> Result<Audit, String> {
                         .map_err(|e| format!("{file}: {e}"))?;
                 }
             } else if exploratory.contains_key(file) {
-                // Exploratory Rust: hash-pinned above, integer-only scanned here
-                // (mandatory, no exemptions), and never counted as native-accepted.
+                // Exploratory Rust: hash-pinned above, lexically screened here for
+                // forbidden float/unsafe identifiers (mandatory, no exemptions). This is
+                // a screen, not full integer-only certification, and is never counted as
+                // native-accepted.
                 let body = std::fs::read_to_string(root.join(file))
                     .map_err(|e| format!("cannot inspect {file}: {e}"))?;
                 forbidden_native_identifiers(&body)
@@ -329,6 +346,29 @@ mod tests {
             "EXPLORATORY|path=a.rs|blob=0123456789abcdef0123456789abcdef01234567|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0\nEXPLORATORY|path=a.rs|blob=89abcdef0123456789abcdef0123456789abcdef|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0",
         ] {
             assert!(parse_exploratory_for_tests(hostile).is_err(), "hostile record accepted: {hostile}");
+        }
+    }
+
+    #[test]
+    fn exploratory_rejects_duplicate_fields_and_native_or_accepted_paths() {
+        let valid_blob = "0123456789abcdef0123456789abcdef01234567";
+        // A record that claims a native source or the accepted workflow is rejected:
+        // those belong to the certified tier, not the exploratory tier.
+        for bad_path in ["native/src/solver.rs", ACCEPTED_WORKFLOW] {
+            let line = format!(
+                "EXPLORATORY|path={bad_path}|blob={valid_blob}|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0"
+            );
+            assert!(parse_exploratory_for_tests(&line).is_err(),
+                    "exploratory must not claim {bad_path}");
+        }
+        // Duplicated fields, including a conflicting second software_status, are rejected
+        // rather than silently resolved to the first value.
+        for dup in [
+            format!("EXPLORATORY|path=research/x.rs|path=research/y.rs|blob={valid_blob}|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0"),
+            format!("EXPLORATORY|path=research/x.rs|blob={valid_blob}|software_status=ACCEPTANCE_PENDING|software_status=ACCEPTED|evidence=UNVERIFIED|json=0"),
+            format!("EXPLORATORY|path=research/x.rs|blob={valid_blob}|blob={valid_blob}|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0"),
+        ] {
+            assert!(parse_exploratory_for_tests(&dup).is_err(), "duplicate field accepted: {dup}");
         }
     }
 

@@ -10,7 +10,10 @@
 # but never promoted to native acceptance without full Rust 1.81 certification.
 # evidence is a SEPARATE axis (UNVERIFIED | VERIFIED | NOT_COMPUTED): pinning a
 # file does NOT assert its mathematics was independently verified; default is
-# UNVERIFIED and must be set deliberately per file.
+# UNVERIFIED and must be set deliberately per file. Regeneration RESETS evidence to
+# UNVERIFIED whenever a file's blob changes — a new byte content is not yet verified.
+# The gate's lexical scan of exploratory Rust is a forbidden-identifier screen, not
+# the full integer-only certification (Clippy + compiled-IR) that native/src/ gets.
 #
 # Regenerate (reviewed changes only):  make pin-exploratory   then review the diff.
 EXPLORATORY|path=.github/workflows/cipc82-native.yml|blob=f806e8d1753e9f7ae761f74a5db269baa8e3291d|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
@@ -81,5 +84,5 @@ EXPLORATORY|path=research/collective-coin/recovered-hotels/omega/src/asolaria_to
 EXPLORATORY|path=research/collective-coin/recovered-hotels/omni/engines/omni_hotel.py|blob=0ec3ba2d6ce0e16bef0182e5a158d19e64bc1d40|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
 EXPLORATORY|path=research/collective-coin/recovered-hotels/room81/src/lib.rs|blob=fcc50af45c2015d21ba9d159cea0a2e2b5c55fc5|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
 EXPLORATORY|path=research/collective-coin/recovered-hotels/room81/tests/contract81.rs|blob=7069eb15518aa5e29902f1eef9c5d47188a4d59a|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
-EXPLORATORY|path=tools/pin_exploratory.py|blob=274f301d5202c6450d59d5519fb248b01321fb22|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=tools/pin_exploratory.py|blob=8481ed541a67cde08461eae57704718fc1d2e9f0|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
 EXPLORATORY_INVENTORY|count=69|workflows=21|rust=20|python=17|json=11|evidence_verified=0|json=0
