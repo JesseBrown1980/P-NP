@@ -70,10 +70,12 @@ def emit(cid,source,e,s,fs,expected=None):
 
 def main():
     accepted=json.loads((base/"cipc94/ACCEPTED-WIDTHS.json").read_text())["cases"]
+    frozen={r["id"]:r["sha256"] for r in json.loads((base/"cipc90/SCALING-PRE-SOLVE.json").read_text())["cases"]}
     for dirname in ("inputs","extension"):
         root=P(dirname)
         for c in json.loads((root/"MANIFEST.json").read_text()):
             path=root/(c["id"]+".cnf");source=sha(path.read_bytes());assert source==c["sha256"]
+            if dirname=="extension":assert source==frozen[c["id"]]
             n,cls=parse(path);assert (n,len(cls))==(c["n"],c["m"])
             core,reason=extract(n,cls);assert core is not None,reason
             vs,fs,audit,free=core;assert free==0
