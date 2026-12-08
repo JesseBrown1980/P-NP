@@ -96,7 +96,7 @@ jobs:
           set -euo pipefail
           native/target/release/pnp-native audit . | tee PNP_AUDIT.hbp
           grep -Fq 'PNP_LEGACY_AUDIT|legacy_failed=54|python_scripts=44|old_workflows=10|' PNP_AUDIT.hbp
-          grep -Fq '|exploratory_pending=69|exploratory_rust_scanned=20|' PNP_AUDIT.hbp
+          grep -Fq '|exploratory_pending=71|exploratory_rust_scanned=20|' PNP_AUDIT.hbp
           # evidence_verified is a deliberate, changing count; assert it is present and
           # well-formed, not pinned to a specific value.
           grep -Eq '\|exploratory_evidence_verified=[0-9]+\|' PNP_AUDIT.hbp

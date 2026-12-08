@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""One preregistered w48 case. Bounded pilot; explicit dispatch for full run."""
+"""One preregistered w48 case. Bounded pilot; full run authorized by explicit launch receipt or dispatch."""
 import hashlib,json,os,pathlib,sys
 P=pathlib.Path
 sys.path.insert(0,str(P(__file__).resolve().parent.parent/"cipc89"))
 from run_cutset import execute
 CASE="net_dense_w48_unseen_r2"
 SHA="7c72557c114e273d9a834b53c9079751bcc786695921900773d02cc4c3fd53d9"
-SHARDS=64
+SHARDS=128
 TARGET=22
 LIMIT=1200
 PILOT_LIMIT=180
@@ -34,7 +34,7 @@ def pilot():
     probes=[first];admit=False;summary=dict(case=CASE,sha256=SHA,status="HOLD_PILOT",probes=[])
     if first["status"]=="OK" and len(first["slices"])==1:
         n=int(first["plan"]["assignments"])
-        assert 1<=n<=PROBE_SHARDS
+        assert n==8192 and int(first["plan"]["cut"])==13 and int(first["plan"]["slice_width"])==22
         for i in sorted({n//3,n-1}-{0}):
             probes.append(execute(binary,c,i,PROBE_SHARDS,TARGET,PILOT_LIMIT,P("pilot")/f"probe-{i}"))
         if all(x["status"]=="OK" and len(x["slices"])==1 and plan_key(x)==plan_key(first) for x in probes):
@@ -54,6 +54,7 @@ def shard():
     c=load();i=int(sys.argv[2]);assert 0<=i<SHARDS
     x=execute(P("root/cutset"),c,i,SHARDS,TARGET,LIMIT,P("receipt"))
     assert x["status"]=="OK",x["status"]
+    p=P("receipt/receipt.json");P("receipt/SHA256SUMS").write_text(hashlib.sha256(p.read_bytes()).hexdigest()+"  receipt.json\n")
 
 def aggregate():
     c=load();pilot=json.loads(P("pilot/admission.json").read_text());common=pilot.get("plan")
@@ -62,7 +63,8 @@ def aggregate():
     for i in range(SHARDS):
         p=P("shards")/f"frontier-{i}"/"receipt.json"
         if not p.exists():complete=False;continue
-        r=json.loads(p.read_text());rows.append(r)
+        raw=p.read_bytes();assert (p.parent/"SHA256SUMS").read_text()==hashlib.sha256(raw).hexdigest()+"  receipt.json\n"
+        r=json.loads(raw);rows.append(r)
         assert r["input_sha256"]==SHA and r["id"]==CASE and r["binary_sha256"]==binary_hash
         assert r["shard"]==i and r["shards"]==SHARDS and r["target"]==TARGET
         if r["status"]!="OK":complete=False
@@ -79,7 +81,10 @@ def aggregate():
     result=dict(case=CASE,sha256=SHA,plan=common,shards=len(rows),completed_slices=len(slices),aggregate_worker_wall_ns=str(sum(r["elapsed_ns"] for r in rows)),
                 status="PROVISIONAL_EXACT_SUM" if exact else "HOLD_INCOMPLETE",count=str(sum(slices.values())) if exact else None,
                 independent_full_integer_check="NOT_RUN")
-    if exact:assert int(result["count"])<=1<<int(c["n"])
+    if exact:
+        assert int(result["count"])<=1<<int(c["n"])
+        for probe in pilot["probes"]:
+            for d in probe["slices"]:assert slices[int(d["id"])]==int(d["count"])
     P("aggregate.json").write_text(json.dumps(result,indent=2)+"\n");print("CIPC98_TOTAL|"+json.dumps(result,separators=(",",":")),flush=True)
     assert exact
 

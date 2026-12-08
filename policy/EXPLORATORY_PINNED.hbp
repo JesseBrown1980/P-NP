@@ -36,7 +36,8 @@ EXPLORATORY|path=.github/workflows/cipc94-treewidth.yml|blob=656110e46cffb026309
 EXPLORATORY|path=.github/workflows/cipc95-rank-minors.yml|blob=e0f7447b083497e067ddc230418ea3667929fb51|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
 EXPLORATORY|path=.github/workflows/cipc96-virtual-matrix.yml|blob=c7573783779aa951d51873644017e5597914bca4|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
 EXPLORATORY|path=.github/workflows/cipc97-wave-gate.yml|blob=163196ead344930ed8ce6e8135171ba1aeff4b97|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
-EXPLORATORY|path=.github/workflows/cipc98-frontier.yml|blob=2a24eab8c5725c47ce774cf76c508f3ddc6a992f|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=.github/workflows/cipc98-frontier.yml|blob=708eccd96048954423d58278effc79057da47ece|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc100/wave_symmetry.py|blob=5d5a999ad643c20f951b8a276b306bbc66fab9f0|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
 EXPLORATORY|path=research/collective-coin/cipc63_alternating_control.rs|blob=bbd9f6670e990522ce318319f1143340cfed8303|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
 EXPLORATORY|path=research/collective-coin/cipc82/native.rs|blob=bb803aaa7f5a91ee3574c15836f17e5edcbdf240|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
 EXPLORATORY|path=research/collective-coin/cipc83/compose.rs|blob=f637c4681d09ec4a73d858e8b9ae84533a5e26a5|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
@@ -74,7 +75,8 @@ EXPLORATORY|path=research/collective-coin/cipc96/virtual_matrix.rs|blob=9f067acf
 EXPLORATORY|path=research/collective-coin/cipc97/RESULTS.json|blob=cdc9b49c8dd69d462d2da7a9fa24f5424b8d18b4|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
 EXPLORATORY|path=research/collective-coin/cipc97/wave_gate.rs|blob=666fd62f3a61f9e7dfbfc7ffa084ab5c7466aa52|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
 EXPLORATORY|path=research/collective-coin/cipc98/PILOT-AND-MINPOLY-REPLAY.json|blob=8fd1426654c2d0cc21cea537f7549b93295d7cf6|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
-EXPLORATORY|path=research/collective-coin/cipc98/frontier.py|blob=a9e670cc4489e3729701d332e62c5a369db4405a|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc98/frontier.py|blob=92eff4b5d23c8671d8428d0a42c4204eb04482de|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc99/frontier_crt.py|blob=77041ce5188ccdd19624b9cbd09459af31338056|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
 EXPLORATORY|path=research/collective-coin/recovered-hotels/omega/reference/omega-floor-codec-v0/omega_floor_codec_v0.rs|blob=3de220c4e9125400c32229f2a827b4aa096bd853|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
 EXPLORATORY|path=research/collective-coin/recovered-hotels/omega/reference/omega-hyper-codec-integration-v0/omega_hyper_codec_v0.rs|blob=de50c5c6157104c30ff06348218c912e972c4f07|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
 EXPLORATORY|path=research/collective-coin/recovered-hotels/omega/reference/omega-operator-catalog-v0/omega_operator_catalog.rs|blob=1535e158b21b1c2b9ece4dce84e0e9779498ec19|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
@@ -85,4 +87,4 @@ EXPLORATORY|path=research/collective-coin/recovered-hotels/omni/engines/omni_hot
 EXPLORATORY|path=research/collective-coin/recovered-hotels/room81/src/lib.rs|blob=fcc50af45c2015d21ba9d159cea0a2e2b5c55fc5|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
 EXPLORATORY|path=research/collective-coin/recovered-hotels/room81/tests/contract81.rs|blob=7069eb15518aa5e29902f1eef9c5d47188a4d59a|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
 EXPLORATORY|path=tools/pin_exploratory.py|blob=8481ed541a67cde08461eae57704718fc1d2e9f0|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
-EXPLORATORY_INVENTORY|count=69|workflows=21|rust=20|python=17|json=11|evidence_verified=0|json=0
+EXPLORATORY_INVENTORY|count=71|workflows=21|rust=20|python=19|json=11|evidence_verified=0|json=0
