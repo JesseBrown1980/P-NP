@@ -65,18 +65,7 @@ fn cases85(parent:&[Module],train:bool)->(Vec<Flat>,Vec<u128>){
   cases.push(Flat{n:nv,c});
  }(cases,truth)
 }
-fn decode85(b:&[u8],count:usize)->Vec<Flat>{
- assert_eq!(&b[..8],b"PNF84001");
- assert_eq!(usize::from(u16::from_le_bytes(b[8..10].try_into().unwrap())),count);
- let mut p=10;let mut out=Vec::new();
- for _ in 0..count{
-  let n=usize::from(b[p]);let k=usize::from(u16::from_le_bytes(b[p+1..p+3].try_into().unwrap()));p+=3;
-  assert!((1..=79).contains(&n)&&k>0);
-  let c:Cnf=b[p..p+3*k].chunks_exact(3).map(|w|[w[0]as i8,w[1]as i8,w[2]as i8]).collect();p+=3;
-  assert!(c.iter().all(|r|r.iter().all(|x|x.unsigned_abs()>0&&usize::from(x.unsigned_abs())<=n)&&mask(*r).count_ones()==3));
-  assert_eq!(norm(c.clone()),c);out.push(Flat{n,c});
- }assert_eq!(p,b.len());out
-}
+fn decode85(b:&[u8],count:usize)->Vec<Flat>{decode_count(b,count)}
 fn pack85(l:&Learned)->Vec<u8>{
  assert!(l.len()<=255);let mut b=b"PNL85001".to_vec();b.push(l.len()as u8);
  for(c,a)in l{
