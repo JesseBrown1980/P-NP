@@ -1,0 +1,138 @@
+{
+  "archive": "CIPC-treewidth-exact.tar.gz",
+  "archive_sha256": "3d3667bb7fb51ca878c06f805f09c213311cbb850a468738521e2dbfb4776148",
+  "archive_manifest_verified": 25,
+  "local_replay": "PASS 18/18 (independent C++ explicit fill; no original solver execution)",
+  "local_lower_failed_states": 1216355,
+  "scope": "Exact treewidth of uploaded graphs. Frozen-CNF binding pending hosted check. Widths of graph before numerical factor rank-one reduction.",
+  "minfill_optimal_reported_table": 11,
+  "minfill_nonoptimal_reported_table": 7,
+  "cases": [
+    {
+      "id": "net_dense_w14_bank_r0",
+      "w": 14,
+      "tw": 8,
+      "graph_sha256": "7de2f802026990d47398d1f2b9c38edaa181d2ae6ff2908d19720de648fbf2c4",
+      "local_explicit_fill_lower_states": 44
+    },
+    {
+      "id": "net_dense_w14_unseen_r1",
+      "w": 14,
+      "tw": 7,
+      "graph_sha256": "70f50dd7fe91c05d6cbdac9347aa720e1a65dbd9797c7de82237a2b2eec5b392",
+      "local_explicit_fill_lower_states": 8
+    },
+    {
+      "id": "net_dense_w14_unseen_r2",
+      "w": 14,
+      "tw": 8,
+      "graph_sha256": "4d6c87934ef430645091ca24aa393bff1ca7dd90e4034ad81057fff7478cb304",
+      "local_explicit_fill_lower_states": 56
+    },
+    {
+      "id": "net_dense_w20_bank_r0",
+      "w": 20,
+      "tw": 11,
+      "graph_sha256": "462b1338be7af5609923961790d24a1aa07c122907f5b8d88a4952788069f593",
+      "local_explicit_fill_lower_states": 1180
+    },
+    {
+      "id": "net_dense_w20_unseen_r1",
+      "w": 20,
+      "tw": 12,
+      "graph_sha256": "eb8ed966b86793b41c2e82d959b15c1ba2f8415579c810cf5699aab442b9b1b0",
+      "local_explicit_fill_lower_states": 164
+    },
+    {
+      "id": "net_dense_w20_unseen_r2",
+      "w": 20,
+      "tw": 14,
+      "graph_sha256": "e87ccb1ca9c01e292220cbff3613da2a8c2d4dd2288cfba57085182755b5edfb",
+      "local_explicit_fill_lower_states": 262
+    },
+    {
+      "id": "net_dense_w28_bank_r0",
+      "w": 28,
+      "tw": 19,
+      "graph_sha256": "f53166b38a57828af22eead17077fc4f94cc7b81f382601905f535684f043de8",
+      "local_explicit_fill_lower_states": 2613
+    },
+    {
+      "id": "net_dense_w28_unseen_r1",
+      "w": 28,
+      "tw": 18,
+      "graph_sha256": "368f3f9f76d8de383f9c28897efb9cdcde5ac5e96170ffa52e0ae86279f8a5ed",
+      "local_explicit_fill_lower_states": 1727
+    },
+    {
+      "id": "net_dense_w28_unseen_r2",
+      "w": 28,
+      "tw": 18,
+      "graph_sha256": "d48d833712d8ddd20ea4520c5cd4e2979efcb7a37ef3a403099ef91108aa51f0",
+      "local_explicit_fill_lower_states": 1752
+    },
+    {
+      "id": "net_dense_w40_bank_r0",
+      "w": 40,
+      "tw": 28,
+      "graph_sha256": "51e09f92af4d69c5a6c49effa75468e896901d5447a31d412b338c3e34ea111f",
+      "local_explicit_fill_lower_states": 13608
+    },
+    {
+      "id": "net_dense_w40_unseen_r1",
+      "w": 40,
+      "tw": 29,
+      "graph_sha256": "c2b2947efa6ade97155a1e8481c6d0d1de85867cd8e25d7631c56299609e9272",
+      "local_explicit_fill_lower_states": 16703
+    },
+    {
+      "id": "net_dense_w40_unseen_r2",
+      "w": 40,
+      "tw": 28,
+      "graph_sha256": "34c6c08a613624a7d9a7d777b1265ea95a8ce3be60411e018c360c44f0efeb98",
+      "local_explicit_fill_lower_states": 24617
+    },
+    {
+      "id": "net_dense_w48_bank_r0",
+      "w": 48,
+      "tw": 35,
+      "graph_sha256": "ff012fc3c27b04bc12274b608d3d7ad6ab4e95ca589e494e3a88492fb80f1375",
+      "local_explicit_fill_lower_states": 113865
+    },
+    {
+      "id": "net_dense_w48_unseen_r1",
+      "w": 48,
+      "tw": 37,
+      "graph_sha256": "319b5b7d51d910d38fad4239f7ee340c473ab76eb408e36f83c03e3c74ff2647",
+      "local_explicit_fill_lower_states": 50450
+    },
+    {
+      "id": "net_dense_w48_unseen_r2",
+      "w": 48,
+      "tw": 35,
+      "graph_sha256": "108e8325f2bd15d3fdc90b2ab82170d24af10ab71dbf80163f530a12e8b4cfa9",
+      "local_explicit_fill_lower_states": 117117
+    },
+    {
+      "id": "net_dense_w56_bank_r0",
+      "w": 56,
+      "tw": 43,
+      "graph_sha256": "976228efee486a6839f9386a973ba489a9aa11e2598e3444db255acd8b86d3df",
+      "local_explicit_fill_lower_states": 143765
+    },
+    {
+      "id": "net_dense_w56_unseen_r1",
+      "w": 56,
+      "tw": 43,
+      "graph_sha256": "a10b4b263a0c97e175b18e52ed15a1e510603b52f48738e22c1299d3fbe033c3",
+      "local_explicit_fill_lower_states": 296506
+    },
+    {
+      "id": "net_dense_w56_unseen_r2",
+      "w": 56,
+      "tw": 43,
+      "graph_sha256": "5c1b7ae37a4694acb66b8de05f45dd38bf6ae3c6a971346f8d26aa0c6782e7be",
+      "local_explicit_fill_lower_states": 431918
+    }
+  ]
+}
