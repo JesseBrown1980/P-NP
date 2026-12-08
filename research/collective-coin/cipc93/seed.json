@@ -1,0 +1,72 @@
+{
+  "schema": "CIPC93-counterexample-seed-v1",
+  "upstream": "google-deepmind/formal-papers-2026",
+  "revision": "41c3a8d0187d967746747c0cb5b239bd5424ce8d",
+  "license": "Apache-2.0 upstream formalization notes; source papers CC BY 4.0 as stated in their notes. Summaries below are adaptations, not verdicts.",
+  "records": [
+    {
+      "id": "spectrum-zero",
+      "paper": "2603.14962v1",
+      "authors": "Ferdi; Edy Tri Baskoro; Aditya Purwa Santika",
+      "readme_blob": "16c32ebb62d8c9b709fcb35870ecfca3b7a74c72",
+      "note": "Section 3, Lemma 3",
+      "witness": "counterexample_lemma_gamma2",
+      "repair": "mem_qecLagrangeSpectrum_corona_gamma2_iff_of_qec_nonpos",
+      "abstract_pattern": "Zero in a finite spectrum does not imply its maximum is zero unless positive values are excluded.",
+      "template": "max_zero",
+      "status": "UPSTREAM_REPORTED; original statement and Lean not independently replayed",
+      "adaptation": "Generic finite integer list example [0,1]; not a reproduction of the corona graph witness."
+    },
+    {
+      "id": "cdf-aggregation",
+      "paper": "2610.15006v3",
+      "authors": "Xuexing Lu",
+      "readme_blob": "ea5b227fe8cbd6ea67fbf29dd3358e5c00f95637",
+      "note": "Section 4, sub-block CDF aggregation",
+      "witness": "exists_coarse_cdf_ne_aggregated_subblock_cdf",
+      "repair": "cdfSummary_skeleton_finest_eq",
+      "abstract_pattern": "CDF compression can collapse incomparable points; the compressed threshold event can be larger than the original event.",
+      "template": "cdf",
+      "status": "UPSTREAM_REPORTED; original statement and Lean not independently replayed",
+      "adaptation": "Finite equally weighted points (0,1,0),(1,0,1), threshold (0,1,1), blocks [0,1],[2]. Counts 1 versus 2."
+    },
+    {
+      "id": "cdf-counit",
+      "paper": "2610.15006v3",
+      "authors": "Xuexing Lu",
+      "readme_blob": "ea5b227fe8cbd6ea67fbf29dd3358e5c00f95637",
+      "note": "Section 6, right counit",
+      "witness": "exists_finest_skeleton_ne_self",
+      "repair": "finest_skeleton_eq_of_cdf_ae_id",
+      "abstract_pattern": "Pushing a distribution through its CDF need not recover the original distribution; identity on the support is sufficient.",
+      "template": "counit",
+      "status": "UPSTREAM_REPORTED; original statement and Lean not independently replayed",
+      "adaptation": "Point mass at 0 maps to point mass at 1."
+    },
+    {
+      "id": "zero-evaluation",
+      "paper": "2610.34863v1",
+      "authors": "Manasa Suresh B P; Vinayak Ramkumar; Myna Vajha",
+      "readme_blob": "9eb52df0fbee58ee4cce035497e8383b30b7af9e",
+      "note": "Lemma 4",
+      "witness": "counterexample_lem_nestedpropertygrs_zero_eval",
+      "repair": "lem_nestedpropertygrs",
+      "abstract_pattern": "Positive powers at zero can destroy nonzero columns; exclude zero evaluation points.",
+      "template": "nonzero",
+      "status": "UPSTREAM_REPORTED; original statement and Lean not independently replayed",
+      "adaptation": "Over F3, [0,1,2] is not a dimension-one MDS generator of length three; nonzero column condition."
+    },
+    {
+      "id": "induction-bias",
+      "paper": "2606.03383v2",
+      "readme_blob": "be035397f96258da67884897ffe7dafe1fdfa527",
+      "note": "PRO:advancedInductionBound",
+      "witness": "counterexample_advancedInductionBound_additiveB3",
+      "repair": "advancedInductionBound",
+      "abstract_pattern": "Recurrence additive bias must be divided by the contraction rate; steady state doubles when contraction rate is lambda/2.",
+      "template": "bias",
+      "status": "UPSTREAM_REPORTED; original statement and Lean not independently replayed",
+      "adaptation": "Integer cross-multiplied invariant T <= C under T'=(1-lambda/2)T+lambda B; C=2B is sufficient."
+    }
+  ]
+}
