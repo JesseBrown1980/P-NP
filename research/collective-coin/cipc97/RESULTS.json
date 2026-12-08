@@ -1,0 +1,463 @@
+{
+  "run": 48169306017,
+  "job": 147842626151,
+  "scope": "Full projected counts for fixed permuted Gray traversal vs certified-width CIPC94 order; operand-read proxy excludes restriction and scalar products and counts VE even where it can short-circuit. Measured same-host exact integer subcubes, not full w28/w40 solves.",
+  "cases": [
+    {
+      "id": "net_dense_w14_bank_r0",
+      "cubes": [
+        {
+          "id": "0",
+          "live": "14",
+          "assignments": "16384",
+          "gray_reads": "74956",
+          "gray_mul_div_limbs": "241637",
+          "ve_entries": "839",
+          "ve_operand_reads": "11482",
+          "gray_ns": "1084156",
+          "ve_ns": "71054",
+          "ve_peak_bytes": "2048",
+          "count": "1200071917154253802810034562416640000",
+          "status": "EXACT_MATCH"
+        }
+      ],
+      "plan": {
+        "n": "14",
+        "factors": "52",
+        "full_gray_reads": "74956",
+        "ve_entries": "839",
+        "ve_operand_reads": "11482",
+        "full_assignments": "16384",
+        "plan_ns": "22338"
+      },
+      "full": {
+        "count": "1200071917154253802810034562416640000",
+        "status": "EXACT_MATCH"
+      }
+    },
+    {
+      "id": "net_dense_w14_unseen_r1",
+      "cubes": [
+        {
+          "id": "0",
+          "live": "14",
+          "assignments": "16384",
+          "gray_reads": "84173",
+          "gray_mul_div_limbs": "187177",
+          "ve_entries": "911",
+          "ve_operand_reads": "11466",
+          "gray_ns": "1061061",
+          "ve_ns": "57669",
+          "ve_peak_bytes": "2048",
+          "count": "540149594667136011229986816000",
+          "status": "EXACT_MATCH"
+        }
+      ],
+      "plan": {
+        "n": "14",
+        "factors": "53",
+        "full_gray_reads": "84173",
+        "ve_entries": "911",
+        "ve_operand_reads": "11466",
+        "full_assignments": "16384",
+        "plan_ns": "19698"
+      },
+      "full": {
+        "count": "540149594667136011229986816000",
+        "status": "EXACT_MATCH"
+      }
+    },
+    {
+      "id": "net_dense_w14_unseen_r2",
+      "cubes": [
+        {
+          "id": "0",
+          "live": "14",
+          "assignments": "16384",
+          "gray_reads": "86091",
+          "gray_mul_div_limbs": "124149",
+          "ve_entries": "1103",
+          "ve_operand_reads": "13766",
+          "gray_ns": "1030337",
+          "ve_ns": "77669",
+          "ve_peak_bytes": "2048",
+          "count": "4539890520044504066654208",
+          "status": "EXACT_MATCH"
+        }
+      ],
+      "plan": {
+        "n": "14",
+        "factors": "50",
+        "full_gray_reads": "86091",
+        "ve_entries": "1103",
+        "ve_operand_reads": "13758",
+        "full_assignments": "16384",
+        "plan_ns": "21064"
+      },
+      "full": {
+        "count": "4539890520044504066654208",
+        "status": "EXACT_MATCH"
+      }
+    },
+    {
+      "id": "net_dense_w28_bank_r0",
+      "cubes": [
+        {
+          "id": "0",
+          "live": "12",
+          "assignments": "4096",
+          "gray_reads": "39680",
+          "gray_mul_div_limbs": "324762",
+          "ve_entries": "95",
+          "ve_operand_reads": "2250",
+          "gray_ns": "1033536",
+          "ve_ns": "51499",
+          "ve_peak_bytes": "384",
+          "count": "723510710333024146250743528685298131114494693072491825033888866387361792000000000000000000000000000000000000",
+          "status": "EXACT_MATCH"
+        },
+        {
+          "id": "65535",
+          "live": "12",
+          "assignments": "4096",
+          "gray_reads": "39680",
+          "gray_mul_div_limbs": "363911",
+          "ve_entries": "95",
+          "ve_operand_reads": "2250",
+          "gray_ns": "1101480",
+          "ve_ns": "43601",
+          "ve_peak_bytes": "384",
+          "count": "13548273818707202484574038963514528334198467445089069315311972976711216052305920000000000000000000000000000000",
+          "status": "EXACT_MATCH"
+        },
+        {
+          "id": "21845",
+          "live": "12",
+          "assignments": "4096",
+          "gray_reads": "39680",
+          "gray_mul_div_limbs": "358112",
+          "ve_entries": "95",
+          "ve_operand_reads": "2250",
+          "gray_ns": "1041422",
+          "ve_ns": "46283",
+          "ve_peak_bytes": "384",
+          "count": "6905086103295121368255958011979372709400528166403578489638451828920945194884399104000000000000000000000000000000000",
+          "status": "EXACT_MATCH"
+        }
+      ],
+      "plan": {
+        "n": "28",
+        "factors": "198",
+        "full_gray_reads": "2588442892",
+        "ve_entries": "1896959",
+        "ve_operand_reads": "50986378",
+        "full_assignments": "268435456",
+        "plan_ns": "49657"
+      },
+      "full": {
+        "status": "HOLD_WORK_CAP",
+        "full_count_not_computed": "1"
+      }
+    },
+    {
+      "id": "net_dense_w28_unseen_r1",
+      "cubes": [
+        {
+          "id": "0",
+          "live": "12",
+          "assignments": "4096",
+          "gray_reads": "40430",
+          "gray_mul_div_limbs": "250046",
+          "ve_entries": "99",
+          "ve_operand_reads": "2302",
+          "gray_ns": "817460",
+          "ve_ns": "48305",
+          "ve_peak_bytes": "256",
+          "count": "31352318736567502174298635223349432662472962578804655147194561818979677398630400000000000000",
+          "status": "EXACT_MATCH"
+        },
+        {
+          "id": "65535",
+          "live": "12",
+          "assignments": "4096",
+          "gray_reads": "40430",
+          "gray_mul_div_limbs": "237581",
+          "ve_entries": "99",
+          "ve_operand_reads": "2302",
+          "gray_ns": "786828",
+          "ve_ns": "43393",
+          "ve_peak_bytes": "256",
+          "count": "1517357982829069132653424768022114614206764836832367500889457689441126835707445248000000000000",
+          "status": "EXACT_MATCH"
+        },
+        {
+          "id": "21845",
+          "live": "12",
+          "assignments": "4096",
+          "gray_reads": "40430",
+          "gray_mul_div_limbs": "249628",
+          "ve_entries": "99",
+          "ve_operand_reads": "2302",
+          "gray_ns": "838156",
+          "ve_ns": "44178",
+          "ve_peak_bytes": "256",
+          "count": "1893621058050507074776103327866577697604240725941436903012191481698665768157184000000000000",
+          "status": "EXACT_MATCH"
+        }
+      ],
+      "plan": {
+        "n": "28",
+        "factors": "204",
+        "full_gray_reads": "2637209828",
+        "ve_entries": "1269247",
+        "ve_operand_reads": "30697222",
+        "full_assignments": "268435456",
+        "plan_ns": "83559"
+      },
+      "full": {
+        "status": "HOLD_WORK_CAP",
+        "full_count_not_computed": "1"
+      }
+    },
+    {
+      "id": "net_dense_w28_unseen_r2",
+      "cubes": [
+        {
+          "id": "0",
+          "live": "12",
+          "assignments": "4096",
+          "gray_reads": "41871",
+          "gray_mul_div_limbs": "238325",
+          "ve_entries": "91",
+          "ve_operand_reads": "2204",
+          "gray_ns": "807756",
+          "ve_ns": "44506",
+          "ve_peak_bytes": "256",
+          "count": "915358368870307622857287522647573898037761239213066837100691044387111567360000000000000",
+          "status": "EXACT_MATCH"
+        },
+        {
+          "id": "65535",
+          "live": "12",
+          "assignments": "4096",
+          "gray_reads": "41871",
+          "gray_mul_div_limbs": "244341",
+          "ve_entries": "91",
+          "ve_operand_reads": "2204",
+          "gray_ns": "778496",
+          "ve_ns": "41885",
+          "ve_peak_bytes": "256",
+          "count": "115211677589535281230867028351653791998161286255703795689689267254067200000000000000000000",
+          "status": "EXACT_MATCH"
+        },
+        {
+          "id": "21845",
+          "live": "12",
+          "assignments": "4096",
+          "gray_reads": "41871",
+          "gray_mul_div_limbs": "243866",
+          "ve_entries": "91",
+          "ve_operand_reads": "2204",
+          "gray_ns": "803915",
+          "ve_ns": "42126",
+          "ve_peak_bytes": "256",
+          "count": "11292392223010120019088306966709151987721590630062675946436309794835562569400320000000000",
+          "status": "EXACT_MATCH"
+        }
+      ],
+      "plan": {
+        "n": "28",
+        "factors": "205",
+        "full_gray_reads": "2731550997",
+        "ve_entries": "877567",
+        "ve_operand_reads": "21845358",
+        "full_assignments": "268435456",
+        "plan_ns": "54792"
+      },
+      "full": {
+        "status": "HOLD_WORK_CAP",
+        "full_count_not_computed": "1"
+      }
+    },
+    {
+      "id": "net_dense_w40_bank_r0",
+      "cubes": [
+        {
+          "id": "0",
+          "live": "12",
+          "assignments": "4096",
+          "gray_reads": "63139",
+          "gray_mul_div_limbs": "1168074",
+          "ve_entries": "95",
+          "ve_operand_reads": "3064",
+          "gray_ns": "3329039",
+          "ve_ns": "91486",
+          "ve_peak_bytes": "512",
+          "count": "16537265657090642525044313981667484540407570570340562123707198057614694816163349117312960958410388066235456566478665234391829514813440000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "status": "EXACT_MATCH"
+        },
+        {
+          "id": "268435455",
+          "live": "12",
+          "assignments": "4096",
+          "gray_reads": "63139",
+          "gray_mul_div_limbs": "1080123",
+          "ve_entries": "95",
+          "ve_operand_reads": "3064",
+          "gray_ns": "3184929",
+          "ve_ns": "79807",
+          "ve_peak_bytes": "512",
+          "count": "22282749617176253714775683971778164601464046767811873573631720856265983847495445476046958038091805637436029073815949289717760000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "status": "EXACT_MATCH"
+        },
+        {
+          "id": "89478485",
+          "live": "12",
+          "assignments": "4096",
+          "gray_reads": "63139",
+          "gray_mul_div_limbs": "1132572",
+          "ve_entries": "95",
+          "ve_operand_reads": "3064",
+          "gray_ns": "3123543",
+          "ve_ns": "82747",
+          "ve_peak_bytes": "512",
+          "count": "88847815208200499264201545767248139438033479722752058054396835123537741627445463075853028977713033140883029900849130770530304000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "status": "EXACT_MATCH"
+        }
+      ],
+      "plan": {
+        "n": "40",
+        "factors": "418",
+        "full_gray_reads": "16841925858734",
+        "ve_entries": "1494679551",
+        "ve_operand_reads": "54594824670",
+        "full_assignments": "1099511627776",
+        "plan_ns": "87538"
+      },
+      "full": {
+        "status": "HOLD_WORK_CAP",
+        "full_count_not_computed": "1"
+      }
+    },
+    {
+      "id": "net_dense_w40_unseen_r1",
+      "cubes": [
+        {
+          "id": "0",
+          "live": "12",
+          "assignments": "4096",
+          "gray_reads": "66330",
+          "gray_mul_div_limbs": "781477",
+          "ve_entries": "171",
+          "ve_operand_reads": "5774",
+          "gray_ns": "2197460",
+          "ve_ns": "104616",
+          "ve_peak_bytes": "768",
+          "count": "321647116775587068340227254118889516733189631245606817854759660269103949268708685452681945990765812714414802879816483604020082302272782474923144312166003747955524989835885949809394079236096000000000000",
+          "status": "EXACT_MATCH"
+        },
+        {
+          "id": "268435455",
+          "live": "12",
+          "assignments": "4096",
+          "gray_reads": "66330",
+          "gray_mul_div_limbs": "1003406",
+          "ve_entries": "171",
+          "ve_operand_reads": "5774",
+          "gray_ns": "2851420",
+          "ve_ns": "108414",
+          "ve_peak_bytes": "768",
+          "count": "2243681492804909655683791829130177251352426736858824054676403528673098551049701402782610771162456302841455938080717226706181422638699140300834063845091123709277848973593574113280000000000000000000000000",
+          "status": "EXACT_MATCH"
+        },
+        {
+          "id": "89478485",
+          "live": "12",
+          "assignments": "4096",
+          "gray_reads": "66330",
+          "gray_mul_div_limbs": "846845",
+          "ve_entries": "171",
+          "ve_operand_reads": "5774",
+          "gray_ns": "2442451",
+          "ve_ns": "120937",
+          "ve_peak_bytes": "768",
+          "count": "621270552389006936838373612594240773667900086909064682794530094232332325120433118031996186738374770182658322355897191616092804593137029534170582564710401197547120380467356262360678400000000000000",
+          "status": "EXACT_MATCH"
+        }
+      ],
+      "plan": {
+        "n": "40",
+        "factors": "410",
+        "full_gray_reads": "17700642374091",
+        "ve_entries": "3290955775",
+        "ve_operand_reads": "117872306694",
+        "full_assignments": "1099511627776",
+        "plan_ns": "95413"
+      },
+      "full": {
+        "status": "HOLD_WORK_CAP",
+        "full_count_not_computed": "1"
+      }
+    },
+    {
+      "id": "net_dense_w40_unseen_r2",
+      "cubes": [
+        {
+          "id": "0",
+          "live": "12",
+          "assignments": "4096",
+          "gray_reads": "58922",
+          "gray_mul_div_limbs": "1150845",
+          "ve_entries": "61",
+          "ve_operand_reads": "1878",
+          "gray_ns": "3435755",
+          "ve_ns": "90577",
+          "ve_peak_bytes": "256",
+          "count": "68997071151420674252768126868515609974381105127698339394687930554497437149067002823807625522670923748671430307463296124021276804572350919104298334823327341084958456450386946886110796959658803200000000000000000000000000000000",
+          "status": "EXACT_MATCH"
+        },
+        {
+          "id": "268435455",
+          "live": "12",
+          "assignments": "4096",
+          "gray_reads": "58922",
+          "gray_mul_div_limbs": "1021840",
+          "ve_entries": "61",
+          "ve_operand_reads": "1878",
+          "gray_ns": "3242426",
+          "ve_ns": "73011",
+          "ve_peak_bytes": "256",
+          "count": "24532563227717088293310943448054165267986983387143430506661839148353560145448835351609266351946289427239840655645902886819504587873503533009794993488528245815241290741839514314836698726400000000000000000000000000000000",
+          "status": "EXACT_MATCH"
+        },
+        {
+          "id": "89478485",
+          "live": "12",
+          "assignments": "4096",
+          "gray_reads": "58922",
+          "gray_mul_div_limbs": "1000605",
+          "ve_entries": "61",
+          "ve_operand_reads": "1878",
+          "gray_ns": "3086140",
+          "ve_ns": "67571",
+          "ve_peak_bytes": "256",
+          "count": "12680386696015592790136350968050395071210242703649098534504204711866331757192833340179284656840040916706562860865007085832255980036478540125625097705154872958813405404280155975712768000000000000000000000000000000000000",
+          "status": "EXACT_MATCH"
+        }
+      ],
+      "plan": {
+        "n": "40",
+        "factors": "403",
+        "full_gray_reads": "15713708549258",
+        "ve_entries": "1186643967",
+        "ve_operand_reads": "37938965618",
+        "full_assignments": "1099511627776",
+        "plan_ns": "93588"
+      },
+      "full": {
+        "status": "HOLD_WORK_CAP",
+        "full_count_not_computed": "1"
+      }
+    }
+  ]
+}
