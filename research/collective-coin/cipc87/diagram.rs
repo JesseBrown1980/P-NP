@@ -36,8 +36,11 @@ impl Dag{
   match self.nodes[id]{Node::Branch{v:w,lo,hi} if v==w=>(lo,hi),_=>(id,id)}
  }
  fn apply(&mut self,product:bool,a:Id,b:Id)->Res<Id>{
-  if product{if a==0||b==0{return Ok(0);}if a==1{return Ok(b);}if b==1{return Ok(a);}}
-  else{if a==0{return Ok(b);}if b==0{return Ok(a);}}
+  if product{if a==0||b==0{return Ok(0);}
+   if a==1{return Ok(b);}
+   if b==1{return Ok(a);}}
+  else{if a==0{return Ok(b);}
+   if b==0{return Ok(a);}}
   let k=(product,a.min(b),a.max(b));if let Some(&i)=self.cache.get(&k){self.hits+=1;return Ok(i);}
   let v=self.var(a).min(self.var(b));
   let result=if v==usize::MAX{
