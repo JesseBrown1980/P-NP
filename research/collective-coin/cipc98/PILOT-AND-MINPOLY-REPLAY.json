@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-08",
+  "scope": "Independent replay of reviewer-supplied programs, not a separate algorithm; two prime fields, selected contiguous balanced reshapes of intermediate factors on three frozen w28 CNFs.",
+  "archive_sha256": "718e39bd50bb16fc3ee5f7d13328f9ffc19bf047b8382709d0f4457fcfa158ba",
+  "manifest": "2/2 source hashes match",
+  "controls": "PASS identity/companion/diagonal",
+  "primes": [
+    1000003,
+    999983
+  ],
+  "prime_trial_division": "PASS",
+  "cases": [
+    {
+      "id": "net_dense_w28_bank_r0",
+      "cnf_sha256": "82a0e1ae8a00ef5c4c4edeb83291fe7386d2fd9877adcc83cb8da69003527f89",
+      "rank": [
+        512,
+        512
+      ],
+      "dimension": 512,
+      "krylov_degree": [
+        512,
+        512
+      ]
+    },
+    {
+      "id": "net_dense_w28_unseen_r1",
+      "cnf_sha256": "71e9763fc234d221e771f0127e40c8f800775ef8af93416006a9d855e2e60d1e",
+      "rank": [
+        512,
+        512
+      ],
+      "dimension": 512,
+      "krylov_degree": [
+        512,
+        512
+      ]
+    },
+    {
+      "id": "net_dense_w28_unseen_r2",
+      "cnf_sha256": "0552a26b43b19577cbe1e2bdedaf66c06ef7d206199c10957770754caf67f0de",
+      "rank": [
+        256,
+        256
+      ],
+      "dimension": 256,
+      "krylov_degree": [
+        256,
+        256
+      ]
+    }
+  ],
+  "conclusion": "Full Krylov rank certifies full operator minimal-polynomial degree for each measured matrix over each field. Selection is repeated per prime. No conclusion about all vectors, alternative constructions, or nonlinear algorithms; no repeated count operator established.",
+  "pilot": {
+    "run": 48172308882,
+    "job": 147853183597,
+    "id": "net_dense_w48_unseen_r2",
+    "sha256": "7c72557c114e273d9a834b53c9079751bcc786695921900773d02cc4c3fd53d9",
+    "status": "HOLD_BUDGET",
+    "calibration_exact": 3,
+    "exact_treewidth": 35,
+    "cut": 13,
+    "cut_ids": [
+      45,
+      25,
+      41,
+      5,
+      4,
+      32,
+      47,
+      7,
+      28,
+      44,
+      2,
+      17,
+      6
+    ],
+    "slice_width": 22,
+    "assignments": 8192,
+    "work_per_slice": 17504319,
+    "probe_ids": [
+      0,
+      2730,
+      8191
+    ],
+    "probe_worker_wall_ns": [
+      "7576804688",
+      "7575653247",
+      "7530070753"
+    ],
+    "peak_rss_kib": 467592,
+    "projected_shard_ns": "1840214762084",
+    "projected_all_worker_ns": "117773744773376",
+    "limit_seconds": 1200,
+    "shards": 64,
+    "full_count": "NOT_RUN",
+    "independent_crt": "NOT_RUN"
+  },
+  "policy": {
+    "run": 48172322744,
+    "status": "FAIL",
+    "reason": "non-native executable is not accepted: .github/workflows/cipc82-native.yml",
+    "tests_passed": 116,
+    "scope": "Mandatory global acceptance failed separately from successful research pilot; no policy bypass."
+  }
+}
