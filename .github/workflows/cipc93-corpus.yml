@@ -1,0 +1,104 @@
+name: CIPC93 full mathematical corpus paired-edge intake
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/collective-coin-8949000]
+    paths: ['.github/workflows/cipc93-corpus.yml','research/collective-coin/cipc93/corpus.py']
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.pin.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Freeze every upstream period and PaperLib revision
+        id: pin
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,os,re,subprocess
+          from pathlib import Path
+          from concurrent.futures import ThreadPoolExecutor
+          repos=['formal-papers']+[f'formal-papers-{y}' for y in range(2000,2027)]+[f'formal-papers-{y}s' for y in range(1900,2000,10)]+[f'formal-papers-{y}s' for y in (1500,1600,1700,1800)]+['formal-papers-pre1500']
+          assert len(repos)==43 and len(set(repos))==43
+          fixed={'formal-papers':'658b2fbcb57f796710fef90180ea45e5f169d282','formal-papers-2026':'41c3a8d0187d967746747c0cb5b239bd5424ce8d'}
+          def pin(repo):
+              rev=fixed.get(repo)
+              if rev is None:
+                  rev=subprocess.check_output(['git','ls-remote','https://github.com/google-deepmind/'+repo+'.git','refs/heads/main'],text=True,timeout=40).split()[0]
+              assert re.fullmatch('[0-9a-f]{40}',rev)
+              return dict(repo=repo,rev=rev)
+          with ThreadPoolExecutor(max_workers=6) as pool:pins=list(pool.map(pin,repos))
+          Path('pins.json').write_text(json.dumps(pins,indent=2)+'\n')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('matrix='+json.dumps({'include':pins},separators=(',',':'))+'\n')
+          print('CIPC93_PINS|repositories='+str(len(pins)))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: corpus-pins
+          path: pins.json
+  intake:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Download immutable public snapshot and index all regular files
+        env:
+          REPO: ${{ matrix.repo }}
+          REV: ${{ matrix.rev }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --max-time 900 "https://codeload.github.com/google-deepmind/$REPO/tar.gz/$REV" -o upstream.tar.gz
+          mkdir shard
+          sha256sum upstream.tar.gz > shard/ARCHIVE.sha256
+          python3 research/collective-coin/cipc93/corpus.py scan "$REPO" "$REV" upstream.tar.gz shard
+          (cd shard; sha256sum files.jsonl papers.jsonl summary.json ARCHIVE.sha256 > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: intake-${{ matrix.repo }}
+          path: shard/
+          retention-days: 30
+  freeze:
+    needs: [plan,intake]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: corpus-pins
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: intake-formal-papers*
+          path: shards
+      - name: Verify all shards and freeze a source-linked integer retrieval bank
+        run: |
+          set -euo pipefail
+          for d in shards/intake-*; do
+            (cd "$d"; sha256sum -c SHA256SUMS)
+            mv "$d" "shards/${d##*/intake-}"
+          done
+          mkdir collective
+          python3 research/collective-coin/cipc93/corpus.py merge pins.json shards collective
+          cp pins.json collective/
+          (cd collective; sha256sum *.json *.jsonl > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cipc93-collective-corpus-bank
+          path: collective/
+          retention-days: 30
