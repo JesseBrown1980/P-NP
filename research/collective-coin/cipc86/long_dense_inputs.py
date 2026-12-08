@@ -6,7 +6,7 @@ Adapted from user-supplied gen/generate.py, no change to dense RNG sequence.
 import hashlib, json, pathlib, random, sys
 
 CASES = [
- ("net_dense_w40_bank_r0", "bank", 128313567392663, 2548, 9196, "340837cf9f49e408b39893ad3186981d14811779711450189b60610d0d6d8"),
+ ("net_dense_w40_bank_r0", "bank", 128313567392663, 2548, 9196, "340837cf9f49e408b39893ad3186981d14811779711450189b19b60610d0d6d8"),
  ("net_dense_w40_unseen_r1", "unseen", 99375952260539, 2500, 9420, "99ad6132a91277515fb9cbb47fd968f22c07063f5c852adac18c16fab93dd841"),
  ("net_dense_w40_unseen_r2", "unseen", 50394673618193, 2458, 9508, "42cf83bf0246c7b095bbc9bad3e58e6a9c849a4376d15f0af454c8f9fceeddd0"),
 ]
