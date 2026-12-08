@@ -1,0 +1,100 @@
+name: CIPC84 automatic flat CNF discovery
+on:
+  push:
+    branches: [research/collective-coin-8949000]
+    paths: ['.github/workflows/cipc84-discover.yml','research/collective-coin/cipc84/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  freeze:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Authenticate native parent and build flat discovery player
+        run: |
+          set -euo pipefail
+          gh run download 48065759860 -n cipc83-paid-root -D parent
+          gh run download 48065759860 -n cipc83-acceptance -D accepted
+          grep -F 'CIPC83_ACCEPT|status=PASS|networks=96|modules=576|clauses=13200|max_vars=79|sat=78|unsat=18|' accepted/ACCEPT.hbp
+          (cd parent; sha256sum -c SHA256SUMS)
+          echo '18258fafd743da98515b3622653dba752d93b3e47a70d4fba6b16495396f5531  parent/bank.bin' | sha256sum -c -
+          test "$(git hash-object research/collective-coin/cipc82/native.rs)" = bb803aaa7f5a91ee3574c15836f17e5edcbdf240
+          test "$(git hash-object research/collective-coin/cipc83/compose.rs)" = f637c4681d09ec4a73d858e8b9ae84533a5e26a5
+          rustup toolchain install 1.81.0 --profile minimal --component clippy
+          sed '/^fn main()/,$d' research/collective-coin/cipc82/native.rs > discover.rs
+          sed '/^fn main()/,$d' research/collective-coin/cipc83/compose.rs >> discover.rs
+          cat research/collective-coin/cipc84/discover.rs >> discover.rs
+          rustup run 1.81.0 clippy-driver --edition=2021 -O -D warnings -A dead_code -A unused_imports -A clippy::needless_range_loop -A clippy::type_complexity -F unsafe_code -F clippy::float_arithmetic -F clippy::float_cmp -F clippy::cast_precision_loss discover.rs -o player
+          strip player
+      - name: Freeze fresh globally relabeled flat CNF and separate oracle
+        run: |
+          set -euo pipefail
+          mkdir root oracle
+          cp parent/bank.bin root/
+          ./player generate root/targets.cnfbin oracle/expected.bin
+          (cd oracle; sha256sum expected.bin > EXPECTED.sha256)
+          ./player play root/bank.bin root/targets.cnfbin oracle/expected.bin | tee FREEZE.hbp
+          xz -6 -c player > root/player.xz
+          cat > root/play.sh <<'SH'
+          #!/bin/bash
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          xz -dc player.xz > "$work/player"
+          chmod 700 "$work/player"
+          "$work/player" play bank.bin targets.cnfbin "$1"
+          SH
+          (cd root; sha256sum bank.bin targets.cnfbin player.xz play.sh > SHA256SUMS)
+          printf 'CIPC84_PAID|bank_bytes=399|flat_input_bytes=%s|paid_root=%s|oracle_separate=1\n' "$(stat -c%s root/targets.cnfbin)" "$(find root -type f -printf '%s\n' | awk '{s+=$1}END{print s}')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cipc84-paid-root
+          path: root/
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cipc84-oracle
+          path: oracle/
+  play:
+    needs: freeze
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: cipc84-paid-root
+          path: root
+      - uses: actions/download-artifact@v4
+        with:
+          name: cipc84-oracle
+          path: oracle
+      - name: Independent offline flat recognition and verification
+        run: |
+          set -euo pipefail
+          (cd oracle; sha256sum -c EXPECTED.sha256)
+          cd root
+          mkdir ../result
+          sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups env -i PATH=/usr/bin:/bin HOME="$PWD" bash play.sh ../oracle/expected.bin | tee ../result/ACCEPT.hbp
+          grep -F 'CIPC84_ACCEPT|status=PASS|inputs=112|' ../result/ACCEPT.hbp
+          mv targets.cnfbin ../saved
+          if bash play.sh ../oracle/expected.bin; then exit 1; fi
+          mv ../saved targets.cnfbin
+          cp targets.cnfbin ../saved
+          printf '\377' | dd of=targets.cnfbin bs=1 seek=10 conv=notrunc status=none
+          if bash play.sh ../oracle/expected.bin; then exit 1; fi
+          mv ../saved targets.cnfbin
+          sha256sum -c SHA256SUMS
+          printf 'CIPC84_PAID|bank_bytes=399|flat_input_bytes=%s|paid_root=%s|isolated=1|negative_controls=2\n' "$(stat -c%s targets.cnfbin)" "$(find . -type f -printf '%s\n' | awk '{s+=$1}END{print s}')" | tee -a ../result/ACCEPT.hbp
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cipc84-acceptance
+          path: result/
