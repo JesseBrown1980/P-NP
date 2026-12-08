@@ -25,7 +25,7 @@ jobs:
           python3 research/collective-coin/cipc87/fixtures.py research/collective-coin/cipc82/representatives.hex inputs
           python3 research/collective-coin/cipc90/freeze_extension.py
           python3 research/collective-coin/cipc96/prepare.py
-          (cd packets; find . -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          (cd packets; find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - name: Rust 1.81 native exact integer gate
         run: |
           set -euo pipefail
@@ -68,7 +68,7 @@ jobs:
               assert a["hash"]==prev and a["hbp_sha"]==sha(hbp) and a["hbi_sha"]==sha(hbi)
           print("CIPC96_ACCEPT|matrix_cases=18|small_exact_root_counts=3|receipt_chains=21|status=PASS|json=0")
           PY
-          (cd receipts; find . -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          (cd receipts; find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         if: always()
         with:
