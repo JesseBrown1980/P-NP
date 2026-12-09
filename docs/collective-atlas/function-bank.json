@@ -84,7 +84,7 @@
       "domain": "Original factor topology; plan independent of values",
       "inverse": "Not a reversible contraction; exact execution plus independently checked count",
       "negative_controls": "Reject changed scopes, missing factors, invalid elimination, stale plan; include discovery/IO/replay/check costs",
-      "status": "FREEZE_PLAY_PENDING",
+      "status": "EXPLORATORY_REPLAY_PASS",
       "dependencies": [
         "FN-004"
       ],
@@ -95,7 +95,16 @@
         "url": "https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC131-TRIPLED-GROUPING-AND-CHORD-BOUNDS.md"
       },
       "independent_receipt": null,
-      "native_acceptance": "NOT_VERIFIED"
+      "native_acceptance": "NOT_VERIFIED",
+      "latest_evidence": {
+        "commit": "63449ec369c0cf9364844df1d5551fe874a4b4d5",
+        "path": "docs/collective-atlas/CIPC132-FREEZE-PLAY-RESULTS.md",
+        "original_comparisons": 36,
+        "heldout_comparisons": 6,
+        "negative_controls": 18,
+        "plan_bytes": 38563,
+        "robust_speedup": false
+      }
     },
     {
       "id": "FN-006",
@@ -164,7 +173,7 @@
         "COL-NATIVE"
       ],
       "acceptance": "Serialize factor identities, scopes, group tree, axis mappings, elimination order and topology digest. Reject changed or missing scope. Compare direct, cold planned, frozen PLAY and independent replay on original w28 and held-out inputs with compatible topology. Charge planning, serialization, loading and verification separately. Report break-even only if measured replay is cheaper.",
-      "status": "PLANNED",
+      "status": "EXPLORATORY_REPLAY_PASS",
       "assigned_seat": null,
       "receipt": null
     },
@@ -176,7 +185,7 @@
         "COL-W48"
       ],
       "acceptance": "Start next uncovered base 2816 only after manifest check; partition remaining 8165 bases into disjoint assignments. Require 16 verified sub-slices per base, exact bounds/divisor, fresh residue and final fan-in completeness. No full-sum promotion until all 8192 bases pass.",
-      "status": "PLANNED",
+      "status": "PARTIAL_28_OF_8192",
       "assigned_seat": null,
       "receipt": null
     },
@@ -229,5 +238,15 @@
       "assigned_seat": null,
       "receipt": null
     }
-  ]
+  ],
+  "latest_checkpoint": {
+    "source": "63449ec369c0cf9364844df1d5551fe874a4b4d5",
+    "independent_bases": 28,
+    "total_bases": 8192,
+    "independent_subslices": 448,
+    "total_subslices": 131072,
+    "primary": "PROVISIONAL_EXACT_SUM",
+    "native_acceptance": "NOT_VERIFIED",
+    "independent_signed_seats": 0
+  }
 }
