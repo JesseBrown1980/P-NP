@@ -1,0 +1,233 @@
+{
+  "version": "2026-12-09",
+  "atlas_commit": "db14c5c15d85de422d586fe30fe17890a7f3f88a",
+  "scope": "Formula and function-specification seed bank; no executable implementations added, no new mathematical or native acceptance",
+  "entries": [
+    {
+      "id": "FN-001",
+      "title": "Order-three projective inverse registration",
+      "formula": "Q = [[0,-1],[1,-1]], Q^3=I; z -> 1/(1-z)",
+      "domain": "Nonzero homogeneous pairs, projective normalization; infinity included",
+      "inverse": "Q^2",
+      "negative_controls": "Reject zero pair, incorrect orientation, and missing information from bare projections",
+      "status": "EXPLORATORY_REPORTED",
+      "dependencies": [],
+      "source": {
+        "commit": "ecb9131f6fb6629c200320dc7929e3bf72585bb7",
+        "path": "research/collective-coin/CIPC126-PROJECTIVE-NINE-SHADOW-RECONSTRUCTION.md",
+        "git_blob": "f88c1e27b83e2625b51fc22b672f62fd9a966e98",
+        "url": "https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC126-PROJECTIVE-NINE-SHADOW-RECONSTRUCTION.md"
+      },
+      "independent_receipt": null,
+      "native_acceptance": "NOT_VERIFIED"
+    },
+    {
+      "id": "FN-002",
+      "title": "Normal-coordinate chart",
+      "formula": "(a,b,c)=(X,Y-X,S-Y); inverse (X,Y,S)=(a,a+b,a+b+c)",
+      "domain": "Integer polynomial coefficients; retain every S coefficient",
+      "inverse": "Inverse chart",
+      "negative_controls": "Reject dropped normal coefficients; compare exact coefficient arrays",
+      "status": "EXPLORATORY_REPORTED",
+      "dependencies": [],
+      "source": {
+        "commit": "ecb9131f6fb6629c200320dc7929e3bf72585bb7",
+        "path": "research/collective-coin/CIPC126-PROJECTIVE-NINE-SHADOW-RECONSTRUCTION.md",
+        "git_blob": "f88c1e27b83e2625b51fc22b672f62fd9a966e98",
+        "url": "https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC126-PROJECTIVE-NINE-SHADOW-RECONSTRUCTION.md"
+      },
+      "independent_receipt": null,
+      "native_acceptance": "NOT_VERIFIED"
+    },
+    {
+      "id": "FN-003",
+      "title": "Tripled shadow reconstruction rank",
+      "formula": "m distinct lines, order r=3^k; kernel K^r times degree n-mr forms; nullity C(n-mr+2,2) for n>=mr, else 0",
+      "domain": "Homogeneous polynomial of degree n; full Hasse jets; m=9 in odd characteristic or Q, m=6 in characteristic 2",
+      "inverse": "Sequential exact normal-factor peeling when rank is full",
+      "negative_controls": "Reject insufficient rank, coincident lines, corrupt packets; check K^r invisible controls",
+      "status": "EXPLORATORY_REPORTED",
+      "dependencies": [
+        "FN-002"
+      ],
+      "source": {
+        "commit": "ecb9131f6fb6629c200320dc7929e3bf72585bb7",
+        "path": "research/collective-coin/CIPC127-TRIPLED-SHADOW-FLOORS.md",
+        "git_blob": "2f55fb8edae8917d460206f9ca03f011847d177f",
+        "url": "https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC127-TRIPLED-SHADOW-FLOORS.md"
+      },
+      "independent_receipt": null,
+      "native_acceptance": "NOT_VERIFIED"
+    },
+    {
+      "id": "FN-004",
+      "title": "Canonical Boolean factor orbit",
+      "formula": "Canonical minimum under row/column flips and transpose; store orientation",
+      "domain": "2x2 ordered factor tables, D4 action; not historical Pi",
+      "inverse": "Apply inverse orientation",
+      "negative_controls": "Compare original tables, determinant magnitude, and all metadata; mutate orientation",
+      "status": "EXPLORATORY_REPORTED",
+      "dependencies": [],
+      "source": {
+        "commit": "ecb9131f6fb6629c200320dc7929e3bf72585bb7",
+        "path": "research/collective-coin/CIPC128-SOURCE-MATRIX-SHADOW-AND-ORBIT-REUSE.md",
+        "git_blob": "6f3b34624b56d4301f2cdd772883f0e3dc0b4af5",
+        "url": "https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC128-SOURCE-MATRIX-SHADOW-AND-ORBIT-REUSE.md"
+      },
+      "independent_receipt": null,
+      "native_acceptance": "NOT_VERIFIED"
+    },
+    {
+      "id": "FN-005",
+      "title": "Scope-only contraction plan",
+      "formula": "Group source factors with caps 2,3,9,27; greedy scope-minimal binary merges; fixed elimination order",
+      "domain": "Original factor topology; plan independent of values",
+      "inverse": "Not a reversible contraction; exact execution plus independently checked count",
+      "negative_controls": "Reject changed scopes, missing factors, invalid elimination, stale plan; include discovery/IO/replay/check costs",
+      "status": "FREEZE_PLAY_PENDING",
+      "dependencies": [
+        "FN-004"
+      ],
+      "source": {
+        "commit": "ecb9131f6fb6629c200320dc7929e3bf72585bb7",
+        "path": "research/collective-coin/CIPC131-TRIPLED-GROUPING-AND-CHORD-BOUNDS.md",
+        "git_blob": "bf565b6d53de4e9cfd539e9dafb765c13b4281e2",
+        "url": "https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC131-TRIPLED-GROUPING-AND-CHORD-BOUNDS.md"
+      },
+      "independent_receipt": null,
+      "native_acceptance": "NOT_VERIFIED"
+    },
+    {
+      "id": "FN-006",
+      "title": "Gram-relative certificate transport",
+      "formula": "H <= mG implies Q^T H Q <= m Q^T G Q",
+      "domain": "Real symmetric matrices and exact congruence; metric transported consistently",
+      "inverse": "Inverse congruence if Q invertible",
+      "negative_controls": "Reject fixed metric substitution and altered entries; no full Hessian promotion",
+      "status": "EXPLORATORY_REPORTED",
+      "dependencies": [
+        "FN-001"
+      ],
+      "source": {
+        "commit": "ecb9131f6fb6629c200320dc7929e3bf72585bb7",
+        "path": "research/collective-coin/CIPC126-PROJECTIVE-NINE-SHADOW-RECONSTRUCTION.md",
+        "git_blob": "f88c1e27b83e2625b51fc22b672f62fd9a966e98",
+        "url": "https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC126-PROJECTIVE-NINE-SHADOW-RECONSTRUCTION.md"
+      },
+      "independent_receipt": null,
+      "native_acceptance": "NOT_VERIFIED"
+    },
+    {
+      "id": "FN-007",
+      "title": "Normalized chord bound",
+      "formula": "||u/||u||-v/||v||||^2=(||u-v||^2-(||u||-||v||)^2)/(||u||||v||)",
+      "domain": "Nonzero vectors with certified lower radii; exact rational bounds where applicable",
+      "inverse": "Not an injective transformation",
+      "negative_controls": "Reject zero radius; antipodal equality and rational chord checks; independently audit inherited derivatives",
+      "status": "CONDITIONAL_APPLICATION",
+      "dependencies": [],
+      "source": {
+        "commit": "ecb9131f6fb6629c200320dc7929e3bf72585bb7",
+        "path": "research/collective-coin/CIPC131-TRIPLED-GROUPING-AND-CHORD-BOUNDS.md",
+        "git_blob": "bf565b6d53de4e9cfd539e9dafb765c13b4281e2",
+        "url": "https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC131-TRIPLED-GROUPING-AND-CHORD-BOUNDS.md"
+      },
+      "independent_receipt": null,
+      "native_acceptance": "NOT_VERIFIED"
+    },
+    {
+      "id": "FN-008",
+      "title": "Prime-local quadratic Frobenius family",
+      "formula": "R=Z[1/2,alpha]/(alpha^2-2); sigma_p(alpha)=(2/p)alpha; A_p=G diag(f_p,1) sigma_p(G)^-1",
+      "domain": "Odd primes; f_p=d inert, N split; curve variable fixed; p=2 lift obstruction in original ring",
+      "inverse": "sigma_p inverse=sigma_p; invert A_p only where defined",
+      "negative_controls": "Wrong family cocycle, split/inert controls, p=2 obstruction; not absolute shtuki",
+      "status": "EXPLORATORY_REPORTED",
+      "dependencies": [],
+      "source": {
+        "commit": "ecb9131f6fb6629c200320dc7929e3bf72585bb7",
+        "path": "research/collective-coin/CIPC124-PRIME-LOCAL-FROBENIUS-AND-TREE-BOUNDS.md",
+        "git_blob": "2e463d995481b968b14949a4f246e5b4e26a86be",
+        "url": "https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC124-PRIME-LOCAL-FROBENIUS-AND-TREE-BOUNDS.md"
+      },
+      "independent_receipt": null,
+      "native_acceptance": "NOT_VERIFIED"
+    }
+  ],
+  "work_packages": [
+    {
+      "id": "132-A",
+      "title": "Freeze scope-only execution plans",
+      "primary_function": "FN-005",
+      "atlas_tasks": [
+        "COL-W48",
+        "COL-NATIVE"
+      ],
+      "acceptance": "Serialize factor identities, scopes, group tree, axis mappings, elimination order and topology digest. Reject changed or missing scope. Compare direct, cold planned, frozen PLAY and independent replay on original w28 and held-out inputs with compatible topology. Charge planning, serialization, loading and verification separately. Report break-even only if measured replay is cheaper.",
+      "status": "PLANNED",
+      "assigned_seat": null,
+      "receipt": null
+    },
+    {
+      "id": "132-B",
+      "title": "Independent w48 coverage",
+      "primary_function": "FN-005",
+      "atlas_tasks": [
+        "COL-W48"
+      ],
+      "acceptance": "Start next uncovered base 2816 only after manifest check; partition remaining 8165 bases into disjoint assignments. Require 16 verified sub-slices per base, exact bounds/divisor, fresh residue and final fan-in completeness. No full-sum promotion until all 8192 bases pass.",
+      "status": "PLANNED",
+      "assigned_seat": null,
+      "receipt": null
+    },
+    {
+      "id": "132-C",
+      "title": "Recover original Pi functions and historical evidence",
+      "primary_function": "FN-001",
+      "atlas_tasks": [
+        "COL-PI"
+      ],
+      "acceptance": "Recover 37 stage gaps and original Pi/Anti-Pi/Anti-Anti-Pi definitions from source. Pin bytes, cite provenance, compare to candidate projective transformations. Do not substitute new formulas for historical definitions.",
+      "status": "PLANNED",
+      "assigned_seat": null,
+      "receipt": null
+    },
+    {
+      "id": "132-D",
+      "title": "Actual Yang–Mills derivative and D3P audit",
+      "primary_function": "FN-006",
+      "atlas_tasks": [
+        "COL-D3P",
+        "YM4-27S"
+      ],
+      "acceptance": "Reconstruct actual projected reference derivatives and all 480 fixture pieces, check share cancellation and fixed Gram metric. Audit CIPC131 conditional bound 227305 and radius 1/136383000; distinguish fixture from background-uniform one-step obligation.",
+      "status": "PLANNED",
+      "assigned_seat": null,
+      "receipt": null
+    },
+    {
+      "id": "132-E",
+      "title": "Arithmetic and Brown information recovery",
+      "primary_function": "FN-008",
+      "atlas_tasks": [
+        "COL-SHTUKA"
+      ],
+      "acceptance": "Test exact normal-coordinate reconstruction at adaptive rank stopping; recover original arithmetic sources and investigate ramified-prime-compatible structures without calling ordinary Frobenius an absolute shtuka.",
+      "status": "PLANNED",
+      "assigned_seat": null,
+      "receipt": null
+    },
+    {
+      "id": "132-F",
+      "title": "Native acceptance and independent collective review",
+      "primary_function": "FN-003",
+      "atlas_tasks": [
+        "COL-NATIVE"
+      ],
+      "acceptance": "Rust 1.81 integer-only, no unsafe, locked offline build, Clippy -D warnings; HBI/HBP/SHA receipts, independent checker and tamper controls. No new native pass until executed and verified.",
+      "status": "PLANNED",
+      "assigned_seat": null,
+      "receipt": null
+    }
+  ]
+}
