@@ -38,6 +38,8 @@ EXPLORATORY|path=.github/workflows/cipc96-virtual-matrix.yml|blob=c7573783779aa9
 EXPLORATORY|path=.github/workflows/cipc97-wave-gate.yml|blob=163196ead344930ed8ce6e8135171ba1aeff4b97|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
 EXPLORATORY|path=.github/workflows/cipc98-frontier.yml|blob=708eccd96048954423d58278effc79057da47ece|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
 EXPLORATORY|path=research/collective-coin/cipc100/wave_symmetry.py|blob=5d5a999ad643c20f951b8a276b306bbc66fab9f0|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc103/ORDERS.json|blob=3cf355a733d7241175b39b78b0fffd8736e8fa4f|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
+EXPLORATORY|path=research/collective-coin/cipc103/source_content.py|blob=740d8a1605f508adf1491a5936c6de979b7af055|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
 EXPLORATORY|path=research/collective-coin/cipc63_alternating_control.rs|blob=bbd9f6670e990522ce318319f1143340cfed8303|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
 EXPLORATORY|path=research/collective-coin/cipc82/native.rs|blob=bb803aaa7f5a91ee3574c15836f17e5edcbdf240|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
 EXPLORATORY|path=research/collective-coin/cipc83/compose.rs|blob=f637c4681d09ec4a73d858e8b9ae84533a5e26a5|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
@@ -87,4 +89,4 @@ EXPLORATORY|path=research/collective-coin/recovered-hotels/omni/engines/omni_hot
 EXPLORATORY|path=research/collective-coin/recovered-hotels/room81/src/lib.rs|blob=fcc50af45c2015d21ba9d159cea0a2e2b5c55fc5|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
 EXPLORATORY|path=research/collective-coin/recovered-hotels/room81/tests/contract81.rs|blob=7069eb15518aa5e29902f1eef9c5d47188a4d59a|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
 EXPLORATORY|path=tools/pin_exploratory.py|blob=8481ed541a67cde08461eae57704718fc1d2e9f0|software_status=ACCEPTANCE_PENDING|evidence=UNVERIFIED|json=0
-EXPLORATORY_INVENTORY|count=71|workflows=21|rust=20|python=19|json=11|evidence_verified=0|json=0
+EXPLORATORY_INVENTORY|count=73|workflows=21|rust=20|python=20|json=12|evidence_verified=0|json=0
