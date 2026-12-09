@@ -1,0 +1,502 @@
+{
+  "version": "2026-12-09",
+  "atlas_commit": "de4b60b04d717b1202b7e0fc26cab02f8c186c88",
+  "atlas_manifest_git_blob": "98aa0e5c325e6f436d85f4d00c5b16bae6c3e319",
+  "scope": "Proposed review queue for all explicit OPEN graph nodes and separate historical source gaps; priorities are navigation, not original proof status.",
+  "tasks": [
+    {
+      "id": "COL-D3P",
+      "title": "Full D3P independent replay and actual projected derivative",
+      "source_status": "OPEN",
+      "priority": "P0",
+      "proposed_role": "calculation + watcher",
+      "criteria": "Rebuild all 480 fixture certificate pieces from the pinned field and checker, independently verify the assembled fixed-Gram operator and share cancellation; reconstruct the projected reference derivatives and report discrepancy controls.",
+      "source": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/486298d689548a8fb36b5719a00854d0cfff89a7/research/CIPC131-NORMALIZED-CHORD-BOUNDS.md",
+      "scope": "Collective review target; explicit scope",
+      "source_dependencies": [],
+      "review_status": "UNASSIGNED",
+      "receipt": null
+    },
+    {
+      "id": "COL-NATIVE",
+      "title": "Native Rust acceptance",
+      "source_status": "OPEN",
+      "priority": "P0",
+      "proposed_role": "calculation + watcher",
+      "criteria": "Port selected CIPC checkers to Rust 1.81, integer-only, locked offline build, Clippy -D warnings; reproduce pinned fixtures and altered-input controls with independent receipt validation.",
+      "source": "https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/policy/NATIVE_ACCEPTANCE.md",
+      "scope": "Collective review target; explicit scope",
+      "source_dependencies": [],
+      "review_status": "UNASSIGNED",
+      "receipt": null
+    },
+    {
+      "id": "COL-PI",
+      "title": "Historical Pi / Anti-Pi / Anti-Anti-Pi",
+      "source_status": "OPEN",
+      "priority": "P0",
+      "proposed_role": "source",
+      "criteria": "Recover the original Pi, Anti-Pi, Anti-Anti-Pi definitions and shadow geometry with immutable source provenance and reproducible inputs; distinguish recovered functions from candidate constructions.",
+      "source": "https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC126-PROJECTIVE-NINE-SHADOW-RECONSTRUCTION.md",
+      "scope": "Collective review target; explicit scope",
+      "source_dependencies": [],
+      "review_status": "UNASSIGNED",
+      "receipt": null
+    },
+    {
+      "id": "COL-W48",
+      "title": "w48 primary sum; independent coverage incomplete",
+      "source_status": "OPEN",
+      "priority": "P0",
+      "proposed_role": "calculation + watcher",
+      "criteria": "Independently reconstruct all 8,165 remaining original slices from the manifest-bound source; reject duplicate/missing slices, verify all sub-slices and fresh moduli, then compare exact independent fan-in to the provisional primary count.",
+      "source": "https://github.com/JesseBrown1980/P-NP/actions/runs/48185277801",
+      "scope": "Collective review target; explicit scope",
+      "source_dependencies": [],
+      "review_status": "UNASSIGNED",
+      "receipt": null
+    },
+    {
+      "id": "YM4-27S",
+      "title": "Single-step background-uniform RG contraction",
+      "source_status": "OPEN",
+      "priority": "P0",
+      "proposed_role": "calculation + watcher",
+      "criteria": "Establish a background-uniform one-step RG bound on the stated admissible domain; fixture-only bounds cannot close this gate.",
+      "source": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/75d83edf275de52b64a1a6b39d9370b58df4c1f8/docs/PROOF_OBLIGATIONS.md",
+      "scope": "One b = 3 blocking step at weak coupling; every admissible background (fine plaquette angle <= 1/30); split from YM4-27 on 2026-12-05",
+      "source_dependencies": [
+        "YM4-14",
+        "YM4-22"
+      ],
+      "review_status": "UNASSIGNED",
+      "receipt": null
+    },
+    {
+      "id": "YM4-Q07",
+      "title": "Weak-coupling volume-uniform mixing",
+      "source_status": "OPEN",
+      "priority": "P0",
+      "proposed_role": "calculation",
+      "criteria": "Prove the required weak-coupling volume-uniform mixing estimate with explicit domain, constants and dependence on coupling.",
+      "source": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/PROOF_OBLIGATIONS.md",
+      "scope": "Critical continuum gate for the MG target; original continuous SU(2) Wilson scaling limit at weak coupling",
+      "source_dependencies": [
+        "YM4-28"
+      ],
+      "review_status": "UNASSIGNED",
+      "receipt": null
+    },
+    {
+      "id": "YM4-Q08",
+      "title": "Physical-cube RG contraction along tuning",
+      "source_status": "OPEN",
+      "priority": "P0",
+      "proposed_role": "calculation",
+      "criteria": "Prove physical-scale RG contraction along the prescribed tuning, including the scale iteration hypotheses.",
+      "source": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/PROOF_OBLIGATIONS.md",
+      "scope": "Critical continuum gate for the MG target; original continuous SU(2) Wilson scaling limit at weak coupling",
+      "source_dependencies": [
+        "YM4-27"
+      ],
+      "review_status": "UNASSIGNED",
+      "receipt": null
+    },
+    {
+      "id": "YM4-Q10",
+      "title": "Mass gap (MG): uniform exponential clustering",
+      "source_status": "OPEN",
+      "priority": "P0",
+      "proposed_role": "integration + watcher",
+      "criteria": "Close only after the required uniform exponential clustering and relevant scaling-limit hypotheses have independent mathematical support; no finite-lattice certificate alone suffices.",
+      "source": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/75d83edf275de52b64a1a6b39d9370b58df4c1f8/PROBLEM.md",
+      "scope": "Critical continuum gate for the MG target; original continuous SU(2) Wilson scaling limit at weak coupling; the open half of the problem after the existence import",
+      "source_dependencies": [
+        "YM4-29",
+        "YM4-28",
+        "YM4-Q07"
+      ],
+      "review_status": "UNASSIGNED",
+      "receipt": null
+    },
+    {
+      "id": "COL-PNP",
+      "title": "General P versus NP",
+      "source_status": "OPEN",
+      "priority": "P1",
+      "proposed_role": "integration + watcher",
+      "criteria": "Require an algorithm and correctness plus uniform polynomial resource bound over the specified unbounded family; finite instance counts alone do not qualify.",
+      "source": "https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md",
+      "scope": "Collective review target; explicit scope",
+      "source_dependencies": [],
+      "review_status": "UNASSIGNED",
+      "receipt": null
+    },
+    {
+      "id": "COL-SHTUKA",
+      "title": "Absolute shtuka construction",
+      "source_status": "OPEN",
+      "priority": "P1",
+      "proposed_role": "source + calculation",
+      "criteria": "Recover an authoritative candidate absolute shtuka definition and explicitly construct or disprove the required descent/compatibility; ordinary finite-field examples are not acceptance.",
+      "source": "https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC124-PRIME-LOCAL-FROBENIUS-AND-TREE-BOUNDS.md",
+      "scope": "Collective review target; explicit scope",
+      "source_dependencies": [],
+      "review_status": "UNASSIGNED",
+      "receipt": null
+    },
+    {
+      "id": "YM4-27",
+      "title": "Weak-coupling all-scale RG: multiscale iteration",
+      "source_status": "OPEN",
+      "priority": "P1",
+      "proposed_role": "calculation",
+      "criteria": "Prove multiscale iteration with controlled constants and domain preservation; one-step fixture results are not enough.",
+      "source": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/PROOF_OBLIGATIONS.md",
+      "scope": "a->0, beta(a)->infinity",
+      "source_dependencies": [
+        "YM4-27S"
+      ],
+      "review_status": "UNASSIGNED",
+      "receipt": null
+    },
+    {
+      "id": "YM4-28",
+      "title": "Uniform infinite-volume physical gap",
+      "source_status": "OPEN",
+      "priority": "P1",
+      "proposed_role": "calculation",
+      "criteria": "Establish physical-scale gap uniform in volume with the original model and limiting hypotheses.",
+      "source": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/PROOF_OBLIGATIONS.md",
+      "scope": "L->infinity at physical scale",
+      "source_dependencies": [
+        "YM4-23",
+        "YM4-27"
+      ],
+      "review_status": "UNASSIGNED",
+      "receipt": null
+    },
+    {
+      "id": "YM4-25",
+      "title": "Sparse gauge-invariant transfer evaluator",
+      "source_status": "OPEN",
+      "priority": "P2",
+      "proposed_role": "calculation",
+      "criteria": "Produce the original sparse physical-sector transfer evaluator and an independent exact comparison.",
+      "source": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/PROOF_OBLIGATIONS.md",
+      "scope": "4D physical continuous SU(2), future production",
+      "source_dependencies": [
+        "YM4-22",
+        "YM4-24"
+      ],
+      "review_status": "UNASSIGNED",
+      "receipt": null
+    },
+    {
+      "id": "YM4-26",
+      "title": "First excited Wilson spectral weight",
+      "source_status": "OPEN",
+      "priority": "P2",
+      "proposed_role": "calculation",
+      "criteria": "Certify first-excitation Wilson spectral support for original continuous SU(2) in the specified physical sector.",
+      "source": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/PROOF_OBLIGATIONS.md",
+      "scope": "Original 4D SU(2) physical spectrum",
+      "source_dependencies": [
+        "YM4-24",
+        "YM4-25"
+      ],
+      "review_status": "UNASSIGNED",
+      "receipt": null
+    },
+    {
+      "id": "YM4-Q01",
+      "title": "Sparse gauge-invariant character evaluator",
+      "source_status": "OPEN",
+      "priority": "P2",
+      "proposed_role": "calculation",
+      "criteria": "Independent gauge-invariant character evaluator replay.",
+      "source": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/PROOF_OBLIGATIONS.md",
+      "scope": "Optional finite-volume transfer/spectral route; not required by the MG target (YM4-Q10); downgraded 2026-12-05",
+      "source_dependencies": [
+        "YM4-25"
+      ],
+      "review_status": "UNASSIGNED",
+      "receipt": null
+    },
+    {
+      "id": "YM4-Q02",
+      "title": "Exact SU(2) recoupling and Haar coefficients",
+      "source_status": "OPEN",
+      "priority": "P2",
+      "proposed_role": "calculation",
+      "criteria": "Exact recoupling and Haar coefficient reconstruction with convention checks.",
+      "source": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/PROOF_OBLIGATIONS.md",
+      "scope": "Optional finite-volume transfer/spectral route; not required by the MG target (YM4-Q10); downgraded 2026-12-05",
+      "source_dependencies": [
+        "YM4-Q01"
+      ],
+      "review_status": "UNASSIGNED",
+      "receipt": null
+    },
+    {
+      "id": "YM4-Q03",
+      "title": "Forest-gauge to physical-sector equivalence",
+      "source_status": "OPEN",
+      "priority": "P2",
+      "proposed_role": "calculation",
+      "criteria": "Prove the forest-gauge map is equivalent to the original physical sector.",
+      "source": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/PROOF_OBLIGATIONS.md",
+      "scope": "Optional finite-volume transfer/spectral route; not required by the MG target (YM4-Q10); downgraded 2026-12-05",
+      "source_dependencies": [
+        "YM4-01"
+      ],
+      "review_status": "UNASSIGNED",
+      "receipt": null
+    },
+    {
+      "id": "YM4-Q04",
+      "title": "Computed original 4D Wilson transfer moments",
+      "source_status": "OPEN",
+      "priority": "P2",
+      "proposed_role": "calculation",
+      "criteria": "Recompute original Wilson transfer moments with certified tails and scope.",
+      "source": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/PROOF_OBLIGATIONS.md",
+      "scope": "Optional finite-volume transfer/spectral route; not required by the MG target (YM4-Q10); downgraded 2026-12-05",
+      "source_dependencies": [
+        "YM4-24"
+      ],
+      "review_status": "UNASSIGNED",
+      "receipt": null
+    },
+    {
+      "id": "YM4-Q05",
+      "title": "Original first excited SU(2) Wilson weight",
+      "source_status": "OPEN",
+      "priority": "P2",
+      "proposed_role": "calculation",
+      "criteria": "Reconstruct a valid physical Wilson spectral-weight bound.",
+      "source": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/PROOF_OBLIGATIONS.md",
+      "scope": "Optional finite-volume transfer/spectral route; not required by the MG target (YM4-Q10); downgraded 2026-12-05",
+      "source_dependencies": [
+        "YM4-26"
+      ],
+      "review_status": "UNASSIGNED",
+      "receipt": null
+    },
+    {
+      "id": "YM4-Q06",
+      "title": "Efficient relative Fourier-tail certificate",
+      "source_status": "OPEN",
+      "priority": "P2",
+      "proposed_role": "calculation",
+      "criteria": "Certify the required relative Fourier tail using original operator norms and exact inequalities.",
+      "source": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/PROOF_OBLIGATIONS.md",
+      "scope": "Optional finite-volume transfer/spectral route; not required by the MG target (YM4-Q10); downgraded 2026-12-05",
+      "source_dependencies": [
+        "YM4-22"
+      ],
+      "review_status": "UNASSIGNED",
+      "receipt": null
+    }
+  ],
+  "historical_gaps": [
+    {
+      "stage": 1,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 2,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 3,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 4,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 5,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 6,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 7,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 8,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 9,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 10,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 11,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 12,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 13,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 14,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 15,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 16,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 17,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 18,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 19,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 20,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 21,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 65,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 67,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 68,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 69,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 70,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 71,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 72,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 73,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 74,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 75,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 76,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 77,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 78,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 79,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 80,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    },
+    {
+      "stage": 81,
+      "status": "SOURCE_NOT_RECOVERED",
+      "receipt": null
+    }
+  ],
+  "review_gate": {
+    "assigned_seats": 0,
+    "signed_receipts": 0,
+    "mathematical_promotions": 0,
+    "source_status_immutable": true
+  },
+  "viewer_validation": {
+    "graph_nodes": 531,
+    "register_article_ids": 531,
+    "three_projection_targets": 1593,
+    "missing_targets": 0,
+    "browser_rendering": "NOT_VERIFIED"
+  }
+}
