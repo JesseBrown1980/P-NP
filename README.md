@@ -1,5 +1,9 @@
 # P-NP — exact complexity research laboratory
 
+## December 9, 2026 — CIPC-117 checkpoint (supersedes CIPC-116 coverage below)
+
+[Certified divisibility and boundary transfer](https://github.com/JesseBrown1980/P-NP/blob/b9d88fe1b93c6fed2129749532c94db9414f13e0/research/collective-coin/CIPC117-CERTIFIED-DIVISIBILITY-AND-BOUNDARIES.md): frozen mini-bucket valuation lower bounds certify a whole-count divisor before CRT reconstruction. Original w48 slices 128, 256 and 384 (48 width-18 sub-slices) independently replayed and exactly match authenticated hosted shard 0. Across those contexts, 685 instead of 841 prime evaluations (18.55% fewer); preliminary two-trial-per-policy base128 producer mean 2.437 vs 2.965 s. All three separate fan-in replays passed; combined replay hit the execution limit. **Current independent coverage: 9/8,192 original slices (144/131,072 sub-slices); full independent sum remains open.** Hosted primary sum remains provisional. Rust 1.81 acceptance, hosted independent shard execution and external review remain outstanding. The record also proposes a scoped transfer to Yang–Mills VOL14-D3P boundary assembly and certified perturbation bounds; no new Yang–Mills certificate is claimed. Earlier dated summaries remain historical.
+
 ## December 9, 2026 — finite-universe P=NP research checkpoint (CIPC-116)
 
 **Research status:** exact finite computation, representation discovery and cost-aware reuse; general asymptotic P versus NP remains OPEN. A fixed, bounded universe admits exhaustive search or a finite lookup construction; for Boolean assignments of length at most n, a full binary search tree has at most 2^(n+1)-1 nodes. Finiteness alone does not supply a uniform polynomial-time algorithm as n grows. Precomputation, storage, recognition, proof and replay costs must all be charged. SAT decision and exact #SAT counting are separate tasks.
