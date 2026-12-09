@@ -1,5 +1,9 @@
 # P-NP — exact complexity research laboratory
 
+## December 9, 2026 — CIPC-132 checkpoint
+
+[Exact topology-only frozen plan replay](https://github.com/JesseBrown1980/P-NP/blob/04adb6bdbd46daf19885ae6adcfe00684ccf53dc/docs/collective-atlas/CIPC132-FREEZE-PLAY-RESULTS.md): 36 original full-count comparisons, 6 compatible value-variant comparisons and 18 altered-plan controls pass. Three frozen plans total 38,563 bytes; no reliable execution-speed improvement or new native acceptance. w48 base 2816 independently verified, 16/16 sub-slices and hosted shard0 match; 224 vs271 selected upper-bound-only primes. **Independent coverage 28/8192 bases (448/131072 sub-slices); full fan-in not rerun, primary provisional.** [Updated collective function bank](https://raw.githack.com/JesseBrown1980/P-NP/04adb6bdbd46daf19885ae6adcfe00684ccf53dc/docs/collective-atlas/function-bank.html). Original atlas and review-queue inventories are historical snapshots. No new D3P replay, continuum result or P=NP proof.
+
 ## Collective Certificate Atlas — public 3D research graph
 
 **[OPEN THE COLLECTIVE 3D ATLAS](https://raw.githack.com/JesseBrown1980/P-NP/0bc8d5a379850a1e659becd1e55b9ff8de689d46/docs/collective-atlas/atlas-3d.html)** · [Filterable evidence register](https://raw.githack.com/JesseBrown1980/P-NP/0bc8d5a379850a1e659becd1e55b9ff8de689d46/docs/collective-atlas/index.html) · [Machine-readable manifest](https://github.com/JesseBrown1980/P-NP/blob/0bc8d5a379850a1e659becd1e55b9ff8de689d46/docs/collective-atlas/manifest.json) · [Collective verification charter](https://github.com/JesseBrown1980/P-NP/blob/0bc8d5a379850a1e659becd1e55b9ff8de689d46/docs/collective-atlas/COLLECTIVE.md) · [Pinned source files](https://github.com/JesseBrown1980/P-NP/tree/0bc8d5a379850a1e659becd1e55b9ff8de689d46/docs/collective-atlas).
