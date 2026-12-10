@@ -36,9 +36,17 @@
       "name": "Ordered plaquette derivative and sparse bilinear contraction",
       "input": "four oriented gauge links and registered transported columns",
       "algorithm": "insert signed quaternion generators in ordered products; independently contract W^T H_p W by sparse column support",
-      "evidence": "candidate committed; hosted numerical verification pending",
+      "evidence": "Original hosted Wilson job PASS: 11664 plaquette entries, 4148640 projected Wilson entries, 9720 nonzero sign controls",
       "source": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/d653053eb6b4002b6935de6c65174b2f1144dc7b/tests/cipc143_ordered_wilson.py",
-      "scope_limit": "shared source interval primitives, geometry and transported basis; face correction open"
+      "scope_limit": "shared source interval primitives, geometry and transported basis; face correction open",
+      "receipt": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/actions/runs/48647273064"
+    },
+    {
+      "id": "FN-025",
+      "name": "Signed Pascal directional view registration",
+      "evidence": "3,6,12,24,48 exact coordinate and multinomial weight diagnostics; 24 subset not composition closed",
+      "source": "docs/collective-atlas/CIPC145-PASCAL-SIGNED-VIEWS.md",
+      "scope_limit": "candidate coordinate views only; historical Pi unresolved; native and physical gauge-field tests pending"
     }
   ],
   "status": {
