@@ -1,0 +1,52 @@
+{
+  "version": "CIPC142-143-addendum",
+  "base_bank": "https://github.com/JesseBrown1980/P-NP/blob/0a4acc22a3cf75d2e17a9b0f94d9414db7df0849/docs/collective-atlas/function-bank.json",
+  "scope": "additive candidate registry; no change to prior 20 IDs or acceptance statuses",
+  "entries": [
+    {
+      "id": "FN-021",
+      "name": "Row-oriented fixed-point Cholesky",
+      "input": "symmetric integer AQ, row radii, positive scale and shift",
+      "algorithm": "row-major triangular factor recurrence, floor quotient, binary-search integer square root",
+      "evidence": "5/5 original D3P CHQ1 pieces; Rust 1.81 compiled with overflow checks",
+      "source": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/988811682899953041653b568ea4b1b0e37e2356/tests/cipc141_chq_independent.rs",
+      "receipt": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/actions/runs/48611202346",
+      "scope_limit": "shared matrix assembly; original one-square verifier only; Clippy warning at original run"
+    },
+    {
+      "id": "FN-022",
+      "name": "Exact row residual positivity",
+      "input": "AQ, integer triangular L, row radii rr, tau, scale S",
+      "identity": "slack_i = S*AQ_ii - (LL^T)_ii - sum_{j!=i}|S*AQ_ij-(LL^T)_ij| - S*(rr_i+tau)",
+      "evidence": "five original 62-bit least slack values verified, minimum 4609735151533046376",
+      "receipt": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/actions/runs/48611202346",
+      "scope_limit": "no independent validation of all radii or all correction assembly"
+    },
+    {
+      "id": "FN-023",
+      "name": "Reverse-Horner residue checksum",
+      "input": "ordered signed integer words w_0,...,w_(N-1)",
+      "identity": "Horner from last to first: h=3*h+w mod (2^61-1); equals sum w_i*3^i mod (2^61-1)",
+      "evidence": "243 synthetic exact BigInt comparisons and five native source-bound CHQ1 comparisons",
+      "receipt": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/actions/runs/48611202346",
+      "scope_limit": "checksum not cryptographic; separate SHA-256 required"
+    },
+    {
+      "id": "FN-024",
+      "name": "Ordered plaquette derivative and sparse bilinear contraction",
+      "input": "four oriented gauge links and registered transported columns",
+      "algorithm": "insert signed quaternion generators in ordered products; independently contract W^T H_p W by sparse column support",
+      "evidence": "candidate committed; hosted numerical verification pending",
+      "source": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/d653053eb6b4002b6935de6c65174b2f1144dc7b/tests/cipc143_ordered_wilson.py",
+      "scope_limit": "shared source interval primitives, geometry and transported basis; face correction open"
+    }
+  ],
+  "status": {
+    "original_square_residuals": "5/480 verified",
+    "full_residual_replay": "pending",
+    "independent_augmented_assembly": "open",
+    "w48": "35/8192 unchanged",
+    "continuum": "open",
+    "unrestricted_p_np": "open"
+  }
+}
