@@ -29,6 +29,8 @@ pub mod ternary;
 mod ternary_energy;
 #[cfg(test)]
 mod list_distinctness;
+#[cfg(test)]
+mod cipc147_pascal;
 pub mod tls_memory;
 pub mod tls_stochastic;
 pub mod tls_omnibit_gc;
