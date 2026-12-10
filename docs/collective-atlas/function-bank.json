@@ -434,6 +434,60 @@
         "inherited_floor": "1/600",
         "uniform_background": false
       }
+    },
+    {
+      "id": "FN-019",
+      "title": "Original transported tree-zero basis",
+      "formula": "Source D2S basis; crossing conjugation rotations; P=I-C(FC)^-1 F",
+      "domain": "One original square at pinned rational D3P fixture modulo65521; exact source ordering",
+      "inverse": "Subtract crossing means to recover preprojection columns; undo orthogonal colour transport",
+      "negative_controls": "Unprojected constraint violations and incorrect nonzero face correction signs",
+      "status": "EXPLORATORY_FIXTURE_REPLAY_PASS",
+      "dependencies": [
+        "FN-012",
+        "FN-016",
+        "FN-017"
+      ],
+      "source": {
+        "commit": "baf980117ec724a213d1bc7a7b758875daff5cd0",
+        "path": "research/CIPC139-TRANSPORTED-BASIS-AND-METRIC.md",
+        "url": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/baf980117ec724a213d1bc7a7b758875daff5cd0/research/CIPC139-TRANSPORTED-BASIS-AND-METRIC.md"
+      },
+      "native_acceptance": "NOT_VERIFIED",
+      "independent_receipt": null,
+      "latest_evidence": {
+        "columns": 2880,
+        "tangency_entries": 34560,
+        "left_inverse_checks": 2880,
+        "selected_augmented_entries": 12,
+        "full_square": false
+      }
+    },
+    {
+      "id": "FN-020",
+      "title": "Exact fixed coordinate Gram and inverse",
+      "formula": "G0=I136 direct sum four(I26+J26); inverse crossing sector I26-J26/27",
+      "domain": "Original D2S integer basis, per colour; 12 copies per square; fixed reference-coordinate metric",
+      "inverse": "Explicit rational inverse; eigenvalues1 and27",
+      "negative_controls": "Identity metric substitution, wrong inverse sign, lost crossing anchor",
+      "status": "EXPLORATORY_REPLAY_PASS",
+      "dependencies": [
+        "FN-006",
+        "FN-019"
+      ],
+      "source": {
+        "commit": "92ed9022d53a9e058a4444e0d779683c1a3ffb6b",
+        "path": "docs/collective-atlas/CIPC139-TRANSPORTED-BASIS-RESULTS.md",
+        "url": "https://github.com/JesseBrown1980/P-NP/blob/92ed9022d53a9e058a4444e0d779683c1a3ffb6b/docs/collective-atlas/CIPC139-TRANSPORTED-BASIS-RESULTS.md"
+      },
+      "native_acceptance": "NOT_VERIFIED",
+      "independent_receipt": null,
+      "latest_evidence": {
+        "gram_entries": 57600,
+        "two_sided_inverse_entries": 115200,
+        "eigenvector_entries": 24960,
+        "metric_only": true
+      }
     }
   ],
   "work_packages": [
@@ -458,7 +512,7 @@
         "COL-W48"
       ],
       "acceptance": "Start next uncovered base 2816 only after manifest check; partition remaining 8165 bases into disjoint assignments. Require 16 verified sub-slices per base, exact bounds/divisor, fresh residue and final fan-in completeness. No full-sum promotion until all 8192 bases pass.",
-      "status": "PARTIAL_34_OF_8192",
+      "status": "PARTIAL_35_OF_8192",
       "assigned_seat": null,
       "receipt": null
     },
@@ -483,7 +537,7 @@
         "YM4-27S"
       ],
       "acceptance": "Reconstruct actual projected reference derivatives and all 480 fixture pieces, check share cancellation and fixed Gram metric. Audit CIPC131 conditional bound 227305 and radius 1/136383000; distinguish fixture from background-uniform one-step obligation.",
-      "status": "ALL_SHARES_MODULAR_PASS_AMBIENT_AUGMENTED_DIRECTIONS_FULL_D3P_OPEN",
+      "status": "ONE_SQUARE_2880_TRANSPORTED_COLUMNS_SELECTED_AUGMENTED_ENTRIES_FULL_D3P_OPEN",
       "assigned_seat": null,
       "receipt": null
     },
@@ -513,10 +567,10 @@
     }
   ],
   "latest_checkpoint": {
-    "source": "7affb3944f045d662a0a11243e742da426126f82",
-    "independent_bases": 34,
+    "source": "92ed9022d53a9e058a4444e0d779683c1a3ffb6b",
+    "independent_bases": 35,
     "total_bases": 8192,
-    "independent_subslices": 544,
+    "independent_subslices": 560,
     "total_subslices": 131072,
     "primary": "PROVISIONAL_EXACT_SUM",
     "native_acceptance": "NOT_VERIFIED",
