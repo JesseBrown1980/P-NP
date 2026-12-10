@@ -216,6 +216,60 @@
         "original_count_checks": 105,
         "robust_speedup": false
       }
+    },
+    {
+      "id": "FN-011",
+      "title": "Dependency-connected relative-axis interface",
+      "formula": "Connected producer-consumer groups with local IDs, arities, shared/unshared axis counts; restore and verify actual target layouts",
+      "domain": "Validated single-consumer exact binary factor plans; schema recognition only",
+      "inverse": "Explicit target metadata; no blind application of source layout",
+      "negative_controls": "Reject changed layouts, missing or duplicate operations, wrong roots",
+      "status": "EXPLORATORY_REPLAY_PASS",
+      "dependencies": [
+        "FN-009",
+        "FN-010"
+      ],
+      "source": {
+        "commit": "ed0d0fae878c643b43a5e502a2db145c295fa155",
+        "path": "docs/collective-atlas/CIPC135-DEPENDENCY-INTERFACE-RESULTS.md",
+        "url": "https://github.com/JesseBrown1980/P-NP/blob/ed0d0fae878c643b43a5e502a2db145c295fa155/docs/collective-atlas/CIPC135-DEPENDENCY-INTERFACE-RESULTS.md"
+      },
+      "native_acceptance": "NOT_VERIFIED",
+      "independent_receipt": null,
+      "latest_evidence": {
+        "heldout_total": 463,
+        "coarse_recognized": 403,
+        "arity_checked_recognized": 399,
+        "nine_groups": 19,
+        "strict_recognized": 305,
+        "robust_speedup": false
+      }
+    },
+    {
+      "id": "FN-012",
+      "title": "Face constraint projector and low-rank Hessian update",
+      "formula": "A=(FC)^-1 F, P=I-CA; P^T H P-H=-HC A-A^T C^T H+A^T C^T H C A, rank<=2r",
+      "domain": "Symmetric H, invertible FC; original D3P path geometry but synthetic numerical controls only",
+      "inverse": "Oblique projector is noninvertible on removed crossing modes; range ker F",
+      "negative_controls": "Wrong sign fails tangency; source support and crossing pairs checked",
+      "status": "CONDITIONAL_APPLICATION",
+      "dependencies": [
+        "FN-006",
+        "FN-007"
+      ],
+      "source": {
+        "commit": "5000b6e11df8ddff0d803f13f01d143884a6b9de",
+        "path": "research/CIPC135-FACE-PROJECTION-AND-RANK-UPDATE.md",
+        "url": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/5000b6e11df8ddff0d803f13f01d143884a6b9de/research/CIPC135-FACE-PROJECTION-AND-RANK-UPDATE.md"
+      },
+      "native_acceptance": "NOT_VERIFIED",
+      "independent_receipt": null,
+      "latest_evidence": {
+        "faces": 64,
+        "ordered_support_checks": 4096,
+        "synthetic_rational_controls": 9,
+        "full_numeric_face_projection": false
+      }
     }
   ],
   "work_packages": [
@@ -240,7 +294,7 @@
         "COL-W48"
       ],
       "acceptance": "Start next uncovered base 2816 only after manifest check; partition remaining 8165 bases into disjoint assignments. Require 16 verified sub-slices per base, exact bounds/divisor, fresh residue and final fan-in completeness. No full-sum promotion until all 8192 bases pass.",
-      "status": "PARTIAL_30_OF_8192",
+      "status": "PARTIAL_31_OF_8192",
       "assigned_seat": null,
       "receipt": null
     },
@@ -265,7 +319,7 @@
         "YM4-27S"
       ],
       "acceptance": "Reconstruct actual projected reference derivatives and all 480 fixture pieces, check share cancellation and fixed Gram metric. Audit CIPC131 conditional bound 227305 and radius 1/136383000; distinguish fixture from background-uniform one-step obligation.",
-      "status": "CROSSING_ROTATION_DIAGNOSTIC_PASS_FACE_PROJECTION_OPEN",
+      "status": "FACE_SUPPORT_AND_CONDITIONAL_PROJECTOR_PASS_NUMERIC_OPEN",
       "assigned_seat": null,
       "receipt": null
     },
@@ -295,10 +349,10 @@
     }
   ],
   "latest_checkpoint": {
-    "source": "290f110ee050f4ad456437cebffc7d7c64b36ab6",
-    "independent_bases": 30,
+    "source": "ed0d0fae878c643b43a5e502a2db145c295fa155",
+    "independent_bases": 31,
     "total_bases": 8192,
-    "independent_subslices": 480,
+    "independent_subslices": 496,
     "total_subslices": 131072,
     "primary": "PROVISIONAL_EXACT_SUM",
     "native_acceptance": "NOT_VERIFIED",
