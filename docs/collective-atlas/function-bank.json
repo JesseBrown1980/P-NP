@@ -270,6 +270,61 @@
         "synthetic_rational_controls": 9,
         "full_numeric_face_projection": false
       }
+    },
+    {
+      "id": "FN-013",
+      "title": "Executable relative-axis group kernels",
+      "formula": "Canonical left-only/common/right-only axis order; execute shared callable group; inverse-register target output",
+      "domain": "Exact binary factor networks and validated frozen plans; trusted Python closures",
+      "inverse": "Checked input and output permutations, target-specific metadata",
+      "negative_controls": "Reject changed registration, omitted or duplicated group; callable code integrity separate",
+      "status": "EXPLORATORY_REPLAY_PASS",
+      "dependencies": [
+        "FN-009",
+        "FN-011"
+      ],
+      "source": {
+        "commit": "f5cda5ff9c48ae513bf59213879251fa17041c65",
+        "path": "docs/collective-atlas/CIPC136-EXECUTABLE-KERNELS-RESULTS.md",
+        "url": "https://github.com/JesseBrown1980/P-NP/blob/f5cda5ff9c48ae513bf59213879251fa17041c65/docs/collective-atlas/CIPC136-EXECUTABLE-KERNELS-RESULTS.md"
+      },
+      "native_acceptance": "NOT_VERIFIED",
+      "independent_receipt": null,
+      "latest_evidence": {
+        "heldout_recognized": 417,
+        "heldout_total": 463,
+        "nine_groups": 20,
+        "full_count_checks": 30,
+        "robust_speedup": false
+      }
+    },
+    {
+      "id": "FN-014",
+      "title": "Normalized numerical face Jacobian",
+      "formula": "F=imag(conj(V)dV)/|V|^2; L=FC, A=L^-1 F",
+      "domain": "One original rational D3P face reduced modulo 1009; nonzero denominators and det L; no real norm bound",
+      "inverse": "L inverse in finite field; conditional rational nonsingularity",
+      "negative_controls": "Wrong-sign projection; independent expanded-path dual propagation",
+      "status": "EXPLORATORY_MODULAR_REPLAY_PASS",
+      "dependencies": [
+        "FN-007",
+        "FN-012"
+      ],
+      "source": {
+        "commit": "a40334dad8711d44674564c4b83e7b5c7377f04b",
+        "path": "research/CIPC136-NUMERICAL-FACE-JACOBIAN.md",
+        "url": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/a40334dad8711d44674564c4b83e7b5c7377f04b/research/CIPC136-NUMERICAL-FACE-JACOBIAN.md"
+      },
+      "native_acceptance": "NOT_VERIFIED",
+      "independent_receipt": null,
+      "latest_evidence": {
+        "faces": 1,
+        "total_faces": 64,
+        "jacobian_entries": 4131,
+        "det_mod1009": 896,
+        "projected_unit_columns": 1377,
+        "independent_directions": 5
+      }
     }
   ],
   "work_packages": [
@@ -294,7 +349,7 @@
         "COL-W48"
       ],
       "acceptance": "Start next uncovered base 2816 only after manifest check; partition remaining 8165 bases into disjoint assignments. Require 16 verified sub-slices per base, exact bounds/divisor, fresh residue and final fan-in completeness. No full-sum promotion until all 8192 bases pass.",
-      "status": "PARTIAL_31_OF_8192",
+      "status": "PARTIAL_32_OF_8192",
       "assigned_seat": null,
       "receipt": null
     },
@@ -319,7 +374,7 @@
         "YM4-27S"
       ],
       "acceptance": "Reconstruct actual projected reference derivatives and all 480 fixture pieces, check share cancellation and fixed Gram metric. Audit CIPC131 conditional bound 227305 and radius 1/136383000; distinguish fixture from background-uniform one-step obligation.",
-      "status": "FACE_SUPPORT_AND_CONDITIONAL_PROJECTOR_PASS_NUMERIC_OPEN",
+      "status": "ONE_FACE_MODULAR_JACOBIAN_PASS_FULL_D3P_OPEN",
       "assigned_seat": null,
       "receipt": null
     },
@@ -349,10 +404,10 @@
     }
   ],
   "latest_checkpoint": {
-    "source": "ed0d0fae878c643b43a5e502a2db145c295fa155",
-    "independent_bases": 31,
+    "source": "f5cda5ff9c48ae513bf59213879251fa17041c65",
+    "independent_bases": 32,
     "total_bases": 8192,
-    "independent_subslices": 496,
+    "independent_subslices": 512,
     "total_subslices": 131072,
     "primary": "PROVISIONAL_EXACT_SUM",
     "native_acceptance": "NOT_VERIFIED",
