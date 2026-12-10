@@ -378,6 +378,62 @@
         "raw_square_coordinates": 2916,
         "full_D3P": false
       }
+    },
+    {
+      "id": "FN-017",
+      "title": "Gradient-attributed shares and ordered second-jet face corrections",
+      "formula": "lambda=(FC)^-T C^T grad(W); subtract lambda^T Im(conj(V)D²V)/|V|² on tangent directions",
+      "domain": "One pinned rational D3P fixture; 96 squares and 384 shares modulo65521, three projected ambient directions on one square",
+      "inverse": "Linear solve of transpose crossing Jacobian; no inverse of Hessian implied",
+      "negative_controls": "Duplicate or changed shares; incorrect correction sign",
+      "status": "EXPLORATORY_FIXTURE_REPLAY_PASS",
+      "dependencies": [
+        "FN-014",
+        "FN-016"
+      ],
+      "source": {
+        "commit": "447f640bf19757f5519b387cda38bb028ab4cafc",
+        "path": "research/CIPC138-AUGMENTED-SHARES-AND-LOCAL-RADIUS.md",
+        "url": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/447f640bf19757f5519b387cda38bb028ab4cafc/research/CIPC138-AUGMENTED-SHARES-AND-LOCAL-RADIUS.md"
+      },
+      "native_acceptance": "NOT_VERIFIED",
+      "independent_receipt": null,
+      "latest_evidence": {
+        "squares": 96,
+        "shares": 384,
+        "independent_gradient_components": 1152,
+        "independent_residual_components": 1152,
+        "mutations_rejected": 384,
+        "ambient_directions": 3,
+        "full_D3P": false
+      }
+    },
+    {
+      "id": "FN-018",
+      "title": "Reference-local resolvent perturbation bound",
+      "formula": "inv=inv0/(1-inv0*dL*e), dinv=inv*inv0*dL; inherit per-plane bounds",
+      "domain": "Pinned D3P reference interval and inherited CIPC131 perturbation inequalities; e<=1/100000000",
+      "inverse": "Neumann-series resolvent bound, not global inverse certificate",
+      "negative_controls": "Outward rounding and positivity denominator checks",
+      "status": "CONDITIONAL_APPLICATION",
+      "dependencies": [
+        "FN-007",
+        "FN-016"
+      ],
+      "source": {
+        "commit": "447f640bf19757f5519b387cda38bb028ab4cafc",
+        "path": "research/CIPC138-AUGMENTED-SHARES-AND-LOCAL-RADIUS.md",
+        "url": "https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/447f640bf19757f5519b387cda38bb028ab4cafc/research/CIPC138-AUGMENTED-SHARES-AND-LOCAL-RADIUS.md"
+      },
+      "native_acceptance": "NOT_VERIFIED",
+      "independent_receipt": null,
+      "latest_evidence": {
+        "perturbation_constant": 206739,
+        "chord_radius": "1/124043400",
+        "stereographic_radius": 2215,
+        "inherited_floor": "1/600",
+        "uniform_background": false
+      }
     }
   ],
   "work_packages": [
@@ -402,7 +458,7 @@
         "COL-W48"
       ],
       "acceptance": "Start next uncovered base 2816 only after manifest check; partition remaining 8165 bases into disjoint assignments. Require 16 verified sub-slices per base, exact bounds/divisor, fresh residue and final fan-in completeness. No full-sum promotion until all 8192 bases pass.",
-      "status": "PARTIAL_33_OF_8192",
+      "status": "PARTIAL_34_OF_8192",
       "assigned_seat": null,
       "receipt": null
     },
@@ -427,7 +483,7 @@
         "YM4-27S"
       ],
       "acceptance": "Reconstruct actual projected reference derivatives and all 480 fixture pieces, check share cancellation and fixed Gram metric. Audit CIPC131 conditional bound 227305 and radius 1/136383000; distinguish fixture from background-uniform one-step obligation.",
-      "status": "ALL_64_FACE_FIXTURE_BOUNDS_RAW_SQUARE_RANK24_FULL_D3P_OPEN",
+      "status": "ALL_SHARES_MODULAR_PASS_AMBIENT_AUGMENTED_DIRECTIONS_FULL_D3P_OPEN",
       "assigned_seat": null,
       "receipt": null
     },
@@ -457,10 +513,10 @@
     }
   ],
   "latest_checkpoint": {
-    "source": "83a52e784878b4e3f08a43489b84ab0cb8a6eca6",
-    "independent_bases": 33,
+    "source": "7affb3944f045d662a0a11243e742da426126f82",
+    "independent_bases": 34,
     "total_bases": 8192,
-    "independent_subslices": 528,
+    "independent_subslices": 544,
     "total_subslices": 131072,
     "primary": "PROVISIONAL_EXACT_SUM",
     "native_acceptance": "NOT_VERIFIED",
