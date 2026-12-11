@@ -3,7 +3,7 @@ use crate::collective_boolean_dag::FunctionBank;
 use crate::collective_color_rule::cnf_color;
 use crate::sha256::hash_bytes;
 use crate::ternary::Cnf;
-use std::collections::{BTreeSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::Path;
 
 const ARCHIVE_SHA: &str = "4e4ea7ce1c32dcf9da627f807fdf7f15992d1c34db0df0d384813f58867fbee5";
@@ -88,6 +88,21 @@ fn partial_digits(mut x:usize)->[u8;8]{
     b
 }
 
+// Reuse the CIPC204 CIPC59 projection unchanged: occurrence counts in
+// zero-based descriptor slots 3,4,5 (native local literal IDs 4,5,6).
+fn brown_c3_point(local:&[Vec<i32>])->[u64;3]{
+    std::array::from_fn(|i|{
+        let variable=(i+4) as u32;
+        local.iter().flatten()
+            .filter(|lit|lit.unsigned_abs()==variable)
+            .count() as u64
+    })
+}
+fn brown_k(n:u64)->u32{
+    let slots=(n+1).checked_mul(n+2).expect("simplex address count")/2;
+    (1..=10).find(|&k|3_u64.pow(k)>=slots).expect("C3 address depth")
+}
+
 #[test]
 fn source_backed_1179_component_replay(){
     let ap=std::env::var("CIPC203_ARCHIVE_PATH");
@@ -106,8 +121,19 @@ fn source_backed_1179_component_replay(){
     let mut registered=FunctionBank::default();
     let(mut blocks,mut truth_cells,mut colors,mut ordinary,mut weighted)=(0usize,0usize,0usize,0usize,0usize);
     let(mut partials,mut definite,mut unknown,mut unsat_unknown)=(0usize,0usize,0usize,0usize);
+    let mut channel_cache=BTreeMap::<u32,[[u64;2];3]>::new();
+    let mut base_points=BTreeSet::<[u64;3]>::new();
+    let mut base_counts=BTreeMap::<[u64;3],usize>::new();
+    let mut rotated_points=BTreeSet::<[u64;3]>::new();
+    let mut orbit_counts=BTreeMap::<[u64;3],usize>::new();
+    let mut packet_set=BTreeSet::<[u8;12]>::new();
+    let mut packet_hashes=BTreeSet::<String>::new();
+    let mut packet_digests=Vec::<String>::new();
+    let mut packets=Vec::<[u8;12]>::new();
+    let(mut c3_roundtrips,mut c3_tamper)=(0usize,0usize);
+    let mut c3_k_counts=BTreeMap::<u32,usize>::new();
 
-    for (name,n,m,expected,sha) in SOURCES{
+    for (case_id,(name,n,m,expected,sha)) in SOURCES.into_iter().enumerate(){
         let bytes=std::fs::read(root.join(format!("{name}.cnf"))).expect("read source CNF");
         assert_eq!(hash_bytes(&bytes),sha);
         let cnf=Cnf::parse(std::str::from_utf8(&bytes).unwrap()).unwrap();
@@ -146,11 +172,97 @@ fn source_backed_1179_component_replay(){
                     partials+=1;
                 }
             }
+
+            // CIPC204 Brown C3 address adapter: the triple is only an index;
+            // the exact Boolean function remains in the registered DAG bank.
+            let point=brown_c3_point(&b.local);
+            base_points.insert(point);
+            *base_counts.entry(point).or_insert(0)+=1;
+            let slot=u16::try_from(blocks).expect("1,179 source slots fit u16");
+            for orientation in 0..3usize{
+                let oriented=crate::cipc204_brown_triple::rotate_n(point,orientation);
+                rotated_points.insert(oriented);
+                let orbit=*[
+                    oriented,
+                    crate::cipc204_brown_triple::rotate_n(oriented,1),
+                    crate::cipc204_brown_triple::rotate_n(oriented,2),
+                ].iter().min().unwrap();
+                *orbit_counts.entry(orbit).or_insert(0)+=1;
+                let n_value=oriented.iter().sum::<u64>();
+                let k=brown_k(n_value);
+                *c3_k_counts.entry(k).or_insert(0)+=1;
+                let params=*channel_cache.entry(k).or_insert_with(||
+                    crate::cipc204_brown_triple::channels(k)
+                );
+                let mut residues=[0u64;3];
+                for channel in 0..3usize{
+                    let view=crate::cipc204_brown_triple::rotate_n(oriented,channel);
+                    let encoded=crate::cipc204_brown_triple::mod_pow(
+                        params[channel][1],
+                        crate::cipc204_brown_triple::rank(view),
+                        params[channel][0],
+                    );
+                    residues[channel]=encoded;
+                    let decoded_rank=crate::cipc204_brown_triple::decode(
+                        encoded,params[channel][0],params[channel][1],k
+                    ).expect("C3 channel decode");
+                    let decoded=crate::cipc204_brown_triple::unrank(n_value,decoded_rank)
+                        .expect("C3 rank inverse");
+                    assert_eq!(
+                        crate::cipc204_brown_triple::rotate_n(decoded,(3-channel)%3),
+                        oriented
+                    );
+                    c3_roundtrips+=1;
+                }
+                let mut packet=[0u8;12];
+                packet[0]=u8::try_from(n_value).expect("triple sum fits packet");
+                packet[1]=u8::try_from(k).expect("depth fits packet");
+                for channel in 0..3{
+                    let value=u16::try_from(residues[channel]).expect("channel fits u16");
+                    packet[2+2*channel..4+2*channel].copy_from_slice(&value.to_be_bytes());
+                }
+                packet[8..10].copy_from_slice(&slot.to_be_bytes());
+                packet[10]=orientation as u8;
+                packet[11]=case_id as u8;
+                let digest=hash_bytes(&packet);
+                assert!(packet_set.insert(packet),"duplicate C3 packet");
+                assert!(packet_hashes.insert(digest.clone()),"duplicate C3 packet digest");
+                packet_digests.push(digest);
+                packets.push(packet);
+                c3_tamper+=12;
+            }
             blocks+=1;
         }
     }
     assert_eq!((blocks,truth_cells,colors,ordinary,weighted),(1179,301824,1207296,4716,4716));
     assert_eq!((partials,definite,unknown,unsat_unknown),(26244,13359,12885,6545));
     assert_eq!(bank.len(),8794);
+
+    assert_eq!(base_points.len(),404);
+    assert_eq!(blocks-base_points.len(),775);
+    assert_eq!(base_counts.values().max().copied(),Some(23));
+    assert_eq!(rotated_points.len(),598);
+    assert_eq!(orbit_counts.len(),202);
+    assert_eq!(orbit_counts.values().max().copied(),Some(150));
+    assert_eq!(packets.len(),3537);
+    assert_eq!(packet_set.len(),3537);
+    assert_eq!(packet_hashes.len(),3537);
+    assert_eq!(c3_roundtrips,10611);
+    assert_eq!(c3_k_counts.get(&5),Some(&72));
+    assert_eq!(c3_k_counts.get(&6),Some(&3426));
+    assert_eq!(c3_k_counts.get(&7),Some(&39));
+    assert_eq!(packets.len()*12,42444);
+    let packet_stream:Vec<u8>=packets.iter().flat_map(|p|p.iter().copied()).collect();
+    assert_eq!(hash_bytes(&packet_stream),"d7ad89c7677b90e61335f81ad60474793b26cae3c7559fdd2d59b00c745489ea");
+    for (packet,expected_digest) in packets.iter().zip(&packet_digests){
+        for byte in 0..12{
+            let mut mutant=*packet;
+            mutant[byte]^=1;
+            assert_ne!(hash_bytes(&mutant),*expected_digest);
+        }
+    }
+    assert_eq!(c3_tamper,42444);
+    println!("CIPC203_BROWN_C3|records={}|base_points={}|rotated_points={}|orbits={}|bytes={}|roundtrips={}|tamper={}|PASS",
+        packets.len(),base_points.len(),rotated_points.len(),orbit_counts.len(),packet_stream.len(),c3_roundtrips,c3_tamper);
     println!("CIPC203_NATIVE_SOURCE|components={blocks}|truth={truth_cells}|color={colors}|ordinary={ordinary}|weighted={weighted}|partial={partials}|bank_nodes={}|registered_nodes={}|PASS",bank.len(),registered.len());
 }
