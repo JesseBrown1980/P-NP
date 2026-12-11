@@ -6,6 +6,10 @@ This index joins the original December 9 atlas (531 historical nodes,243 typed e
 
 [Master Collective Book (Dec 7)](https://docs.google.com/document/d/1iTcicFra1foq2KZNT82obLmZzSdNHZ1itPaT4WOPbLk/edit); [source capture](https://drive.google.com/drive/folders/1a4otHkE4lBifsigU5rHSpTPRUYl6-rC8); [source concordance](https://drive.google.com/file/d/1DDfGmTatBUoBIOSzqNVTheelt8EIDBpx/view); [canonical intake v2](https://drive.google.com/file/d/1YxVXpoqkAEBQezuKfEn7sDIfzQukBWji/view). Access permissions unchanged; the private master is not copied into GitHub. Source intake is not a semantic identity proof. The document was reopened in this audit; archive bytes not newly verified. Preserve source hashes, original domains, receipts and negative controls. 
 
+## Follow-up historical source review
+
+[Pass 3: operator pullback, canonical registry discovery, Trime shell identities and cost controls](CUMULATIVE-INHERITANCE-PASS3-20261211.md). Eight additional original PR78 records reviewed; preserve exact historical scope and negative results. This is a documentary supplement, not a change to the graph counts or native acceptance.
+
 ## Cumulative identity crosswalk — reviewed priorities
 
 | Identity family | Evidence to compare | Required next verification |
