@@ -207,10 +207,22 @@ mod tests {
             assert_eq!(registered.play_registered(selected,&[[1,1];6]),Some(expected));
             assert_eq!(bank.play(root,&[[1,1];6]),Some(expected));
             assert_eq!(brute(&cnf,&[[1,1];6]),expected);
+            use crate::collective_color_rule::{cnf_color,color_boundary};
+            for reference in 0..3 {
+                assert_eq!(color_boundary(&cnf.clauses,&[[1,1];6],reference),Some(expected));
+                for assignment in 0..256usize {
+                    let bits=std::array::from_fn(|i|((assignment>>(7-i))&1) as u8);
+                    let valid=cnf.clauses.iter().all(|c|c.iter().any(|&v|{
+                        (bits[v.unsigned_abs() as usize-1]==1)==(v>0)
+                    }));
+                    assert_eq!(cnf_color(&cnf.clauses,bits,reference),Some(u8::from(valid)));
+                }
+            }
             let old=bank.len();
             for seed in 0..27u128 {
                 let weights=std::array::from_fn(|i|[1+(seed+i as u128)%3,2+(seed+2*i as u128)%5]);
                 assert_eq!(bank.play(root,&weights),Some(brute(&cnf,&weights)));
+                assert_eq!(color_boundary(&cnf.clauses,&weights,(seed%3) as u8),Some(brute(&cnf,&weights)));
                 assert_eq!(registered.play_registered(selected,&weights),Some(brute(&cnf,&weights)));
                 checks+=4;
             }
