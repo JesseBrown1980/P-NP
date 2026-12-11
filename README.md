@@ -1,5 +1,9 @@
 # P-NP — exact complexity research laboratory
 
+## December 11, 2026 — CIPC194 primitive messages and prime registration
+
+[FN055–056](docs/collective-atlas/CIPC192-194-PRIMITIVE-MESSAGES-AND-PRIMES.md): 56 specifications; 240 modular comparisons, 304 planned normalized message hits per sweep and 1.30% fewer output cells. Checkpoint36 remains HOLD under cell cap. Exact elementary gap/radical registration recovered 9,999 adjacent small prime pairs and 35 actual CRT-prime pairs; the radical carries additional information. Native registration candidate pending; FN053 native gate passed. No proof of abc, identification of absolute shtuki or full w48 count.
+
 ## December 11, 2026 — CIPC191 tighter CRT bounds and lane batching
 
 [FN053–054](docs/collective-atlas/CIPC190-191-TIGHT-BOUNDS-AND-LANES.md): 54 registered specifications (new native bound candidate and separate Python lane diagnostic). Three original selected w48 conditional integers recovered again with 78 rather than 103 reconstruction lanes, three separate witnesses and 84 rejected controls. Eight-lane matched exploratory batching gave 1.18x–1.56x median gains; batch2 slower. Source-derived mini-bucket bounds, explicit resource limits and all planning costs recorded. Full independent w48 fan-in and general P=NP remain open. Native batched lane kernel not yet implemented.
