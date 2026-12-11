@@ -2,6 +2,7 @@ REGISTRY|name=TUPLE_ROOM_SOURCE_REGISTRY|date=2026-12-11|version=1|status=SOURCE
 # Fields: ENTRY|id|kind|unit_or_schema|status|source_url|boundary
 ENTRY|RIME-3200-ENGINES|historical_engine_population|count=3200;unit=engine-tuples|SOURCE_CANON_UNROSTERED|https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/laws/RIME-27-LAWS-operator-original-2026-07-23/0UnM.md|Original source says engines-not-glyphs; no complete roster or wire grammar recovered; not a maximum
 ENTRY|Q4-3200-BYTES|quant_packet|bytes=3200;Turbo=1024;sign_bits=128;Zeta=1024;histogram=1024|SOURCE_ATLAS_HISTORICAL|https://github.com/JesseBrown1980/Algorithms-of-Asolaria/blob/main/ASOLARIA-COMBINED-QUANT-ATLAS-2026-07-13.md|Four-channel historical tupleBuffer; Triple Quadruple prime-power and scale omitted; not a 3200-engine roster
+ENTRY|Q-CUBE3200-ABSORB|quant_cube_absorb_operator|input=raw_or_derived_feature_window;output=Q4-3200_then_cube_selector|SOURCE_ATLAS_OPERATOR_SPEC|https://github.com/JesseBrown1980/Algorithms-of-Asolaria/blob/main/ASOLARIA-COMBINED-QUANT-ATLAS-2026-07-13.md|Canonical operator ID Q-CUBE3200-ABSORB-v1; 3,200-byte Q4 tuple feeds cube/selector envelope; benchmark computes eight channels but historical tupleBuffer stores four
 ENTRY|CIPC40-3200-PILOT|function_registry_pilot|cap=3200;generators=6;active_qutrits=3;candidate_transitions=4822;partial_layer=6|ARCHIVED_PILOT|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC40-FUNCTION-DISCOVERY-RESULTS.md|New bounded pilot; not original historical roster
 ENTRY|CIPC41-3200-PILOT|overlapping_tuple_registry|cap=3200;four_coordinate_entries=2455;macro_edges=322|ARCHIVED_PILOT|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC41-OVERLAPPING-TUPLES-RESULTS.md|New bounded overlapping-tuple pilot; not original historical roster or global maximum
 ENTRY|CIPC36-ORIGINAL-RECOVERY|source_recovery_audit|roster=missing;serialization=missing|ARCHIVED_AUDIT|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC36-ORIGINAL-TUPLE-RECOVERY.md|Explicitly records missing historical roster and wire grammar
@@ -21,6 +22,7 @@ ENTRY|ONE-ROOM-MAXIMUM|capacity_claim|value=unassigned|OPEN|https://github.com/J
 # Relationship rows are typed navigation edges, not proof implications.
 EDGE|RIME-3200-ENGINES|CIPC36-ORIGINAL-RECOVERY|inventory_gap
 EDGE|RIME-3200-ENGINES|Q4-3200-BYTES|same_number_different_unit
+EDGE|Q-CUBE3200-ABSORB|Q4-3200-BYTES|uses_canonical_packet
 EDGE|RIME-3200-ENGINES|CIPC40-3200-PILOT|historical_roster_not_reproduced_by_pilot
 EDGE|RIME-3200-ENGINES|CIPC41-3200-PILOT|historical_roster_not_reproduced_by_pilot
 EDGE|HOST8-HANDLE|HOST8-POSITIONAL-ROOM|same_label_different_object
