@@ -1,6 +1,11 @@
 # P-NP — exact complexity research laboratory
 
 
+## December 11, 2026 — CIPC184 scheduled collective message inheritance
+
+The [function register](docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md) now includes FN-048 and FN-049 (49 specifications; new native candidates pending). [CIPC183–184 original w48 tests](docs/collective-atlas/CIPC183-184-SCHEDULED-MESSAGE-BANK.md): 3,324 exact forward/reverse comparisons on identical query sets, 15 independent probes, 13.19% fewer computed output cells than FN-047 Gray incremental PLAY, 3,360 planned intermediate message hits. No final answers cached. Timing improvement is workload dependent; planning cost and width18 negative timing result retained. FN-047 full native acceptance [passed](https://github.com/JesseBrown1980/P-NP/actions/runs/48782654678) and CIPC182 merged to main. No new full w48 count, independent slice coverage or general complexity theorem.
+
+
 ## December 11, 2026 — CIPC182 collective function inheritance checkpoint
 
 The collective now registers **47 mathematical function specifications** in the [additive function bank](docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md). FN-046 conditional boundary generation has passed the complete [Rust 1.81 / strict Clippy and independent archive gate](https://github.com/JesseBrown1980/P-NP/actions/runs/48781743503); FN-047 incremental PLAY is a candidate awaiting native acceptance.
