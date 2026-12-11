@@ -72,10 +72,72 @@ pub fn recover_group(gaps:&[u32],r:u128)->Option<Vec<u32>> {
     }
     (*ps.last()?==q).then_some(ps)
 }
+/// CIPC198: cubic multiplicative character on the units modulo 27.
+/// Phase exponent 0 means the root of unity 1, NOT the nonunit/zero state.
+/// The order-three character factors through reduction modulo 9.
+/// Candidate bridge to Trime Law 10, not a historical Anti-Prime formula.
+pub fn cubic_phase(n:u32)->Option<u8> {
+    match n%9 {
+        1|8=>Some(0),
+        2|7=>Some(1),
+        4|5=>Some(2),
+        _=>None,
+    }
+}
+/// Recover a constant phase registration only when both vectors have
+/// identical nonunit support and at least one jointly defined phase.
+pub fn phase_offset(a:&[u32],b:&[u32])->Option<u8> {
+    if a.len()!=b.len() || a.is_empty() || a.len()>8192 {return None;}
+    let mut offset=None;
+    for (&x,&y) in a.iter().zip(b) {
+        match (cubic_phase(x),cubic_phase(y)) {
+            (None,None)=>{},
+            (Some(p),Some(q))=>{
+                let d=(q+3-p)%3;
+                if offset.is_some_and(|o|o!=d) {return None;}
+                offset=Some(d);
+            }
+            _=>return None,
+        }
+    }
+    offset
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use std::collections::BTreeSet;
+    #[test]
+    fn cubic_unit_character_and_gap_collision() {
+        let units:Vec<_>=(0..27).filter(|n|n%3!=0).collect();
+        let mut classes=[0;3];
+        for &a in &units {
+            let p=cubic_phase(a).unwrap();
+            classes[usize::from(p)]+=1;
+            for &b in &units {
+                assert_eq!(cubic_phase(a*b),Some((p+cubic_phase(b).unwrap())%3));
+            }
+        }
+        assert_eq!(classes,[6,6,6]);
+        for a in (0..27).step_by(3) {assert_eq!(cubic_phase(a),None);}
+        let a=[12323,12329,12343,12347,12373,12377,12379,12391,12401,12409,12413,12421,12433,12437];
+        let b=a.map(|n|n+24150);
+        let mut differences=[0;3];
+        for (&x,&y) in a.iter().zip(&b) {
+            assert_eq!(x%3,y%3);
+            assert_eq!((x+2)%4,y%4);
+            let d=(cubic_phase(y).unwrap()+3-cubic_phase(x).unwrap())%3;
+            differences[usize::from(d)]+=1;
+        }
+        assert_eq!(differences,[0,7,7]);
+        assert_eq!(phase_offset(&a,&b),None);
+        assert_eq!(phase_offset(&a,&a.map(|v|2*v)),Some(1));
+        assert_eq!(phase_offset(&[3,1],&[6,2]),Some(1));
+        assert_eq!(phase_offset(&[3,1],&[1,2]),None);
+        assert_eq!(phase_offset(&[3,6],&[6,9]),None);
+        assert_eq!(phase_offset(&[1],&[]),None);
+    }
+
     #[test]
     fn first_ten_thousand_prime_pairs() {
         let ps:Vec<_>=(2..104730).filter(|&n|prime(n)).take(10_000).collect();
