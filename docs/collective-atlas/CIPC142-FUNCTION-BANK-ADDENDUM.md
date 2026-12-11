@@ -177,3 +177,11 @@ ConditionalPlan::schedule retains the exact observation set and first address; n
 ## FN-049 — Planned projected intermediate message bank (CIPC184)
 
 ConditionalPlan::message_bank uses immutable plan-step ID and masked boundary assignment as exact key, frequency-based admission with 262144 retained scalar slot cap, excludes final scalar answers. Four arms x three repetitions x277 queries =3324 exact comparisons, 15 independently ordered source checks. Planned bank 4932099 computed cells (13.19% fewer than Gray incremental), 3360 hits, zero evictions. Width18 gains work reduction but not robust elapsed speedup. Native bounded u128 candidate pending; Python diagnostic separate. [Evidence and limits](CIPC183-184-SCHEDULED-MESSAGE-BANK.md). FN047 complete native gate PASS run48782654678, merged main fcdf763. Full independent w48 count and general complexity proof remain open; historical atlas not regenerated.
+
+## FN-050 — Exact cutset boundary contraction (CIPC185)
+
+CutsetPlan partitions interior assignments without omission; fixed factors become scalar weights, remaining factors enter reusable conditional contraction. Original w48 checkpoints30,32,34 independently verified one exact query each. Width18/20/22 reduced to16, with4/16/64 branches; total output-cell work slightly increases. Maximum table at checkpoint34 is64x smaller, not a measured RSS or speedup claim. Native checked-u128 candidate pending.
+
+## FN-051 — Bounded modular conditional and cutset PLAY (CIPC185)
+
+Exact residue evaluation modulo a validated ring size2..=u32::MAX. Nine source-diagnostic residue comparisons pass on three original conditional queries. Not full CRT reconstruction; no independent full w48 coverage. Native candidate pending. [Evidence and scope](CIPC185-CUTSET-RESIDUE-PLAY.md).
