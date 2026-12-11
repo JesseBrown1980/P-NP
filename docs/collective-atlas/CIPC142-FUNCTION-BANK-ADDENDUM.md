@@ -233,3 +233,7 @@ Full grid is the representation; implicit geometry instead of separate cell IDs.
 ## FN-063 — Executable nine-cell color-rule identity (CIPC202)
 
 Total ternary rules equivariant under uniform phase shift are exactly F(a,b,c)=a+H(b-a,c-a). All19683 nine-cell rules,1594323 identity checks,9801 composed-rule comparisons and18 tamper refusals passed in independent exact diagnostic. Composition inherits equivariance and needs nine rather than27 output cells. Native candidate pending; prior FN060–062 full native gate PASS run48796350697. [Evidence, original Identity Kernel Registry connection and limits](CIPC202-COLOR-RULE-IDENTITIES.md). No arbitrary amplitude recovery, w48 count or general complexity claim.
+
+## FN-064 — Registered relative-color CNF evaluation (CIPC203)
+
+Exact ternary Kleene gates with shared reference; complete Boolean assignments retain separate checked integer weights. Original1179 components,301824 truth cells,1207296 reference comparisons,9432 ordinary/weighted counts all pass. Four original fixtures exhaust26244 partial states;6545 unknown states have no satisfying completion. Direct palette-table diagnostic53.70x slower than packed bitmask baseline, not a SAT speedup. Native candidate pending; FN063 native gate PASS run48804634428. [Evidence and limits](CIPC203-ORIGINAL-COLOR-NETWORK.md). No new full w48 count.
