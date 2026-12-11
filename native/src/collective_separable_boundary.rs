@@ -178,6 +178,9 @@ mod tests {
         let expected=[265,293,298,338,348,502,929,1083,1142,1186,1511,1520,1552,1573,1591,1708,1816,1842,2061,2121,2400,2863,2868,3325,3359,3443];
         assert_eq!(b.scope(),&expected);
         assert_eq!(b.terms(),4);
+        let generator=crate::collective_conditional_boundary::ConditionalPlan::compile(&rows,&[375,31]).unwrap();
+        assert_eq!(generator.boundary(),&expected);
+        assert_eq!((generator.width(),generator.output_cells()),(1,3));
         for i in 0..729u64 {
             let x=(i.wrapping_mul(0x9e37_79b9))&((1<<26)-1);
             let mut sum=0u128;
@@ -190,6 +193,7 @@ mod tests {
                 }
             }
             assert_eq!(b.play(x),Some(sum));
+            assert_eq!(generator.play(x),Some(sum));
         }
         assert!(b.play(1<<26).is_none());
         assert!(BoundarySum::eliminate(&rest,0).is_none());
