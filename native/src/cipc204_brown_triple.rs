@@ -1,0 +1,283 @@
+//! CIPC204: native Rust replay of the CIPC59 -> CIPC125 Brown C3 address adapter.
+//! Index-only diagnostic. The authenticated SAT bank remains the payload store.
+use crate::sha256::hash_bytes;
+use std::collections::{BTreeMap, BTreeSet};
+
+const FIXTURE: &str = include_str!("../fixtures/cipc204_cipc59_brown_triple.hbp");
+const FIXTURE_SHA256: &str =
+    "7abcc2e86c493d3f15cd8e389c0b01a39550067d6ab69a74f3120654d85b0ace";
+const SOURCE_ARCHIVE_SHA256: &str =
+    "3fce58ac77ce019f764d11a435b6e345fa272ebb8bdb8b7eff27cefd95bd7ff6";
+const BANK_SHA256: &str =
+    "53696c2f357df9e6a24c72b6a0ce01ed60e5ac7ce412bc03ee146953bd7c2e87";
+
+#[derive(Clone, Debug)]
+struct Row {
+    slot: u8,
+    orientation: u8,
+    point: [u64; 3],
+    n: u64,
+    k: u32,
+    channels: [[u64; 3]; 3],
+    descriptor_sha256: String,
+    packet_sha256: String,
+}
+
+fn parse_u64(s: &str) -> u64 {
+    s.parse().expect("fixture integer")
+}
+
+fn parse_row(line: &str) -> Row {
+    let f: Vec<&str> = line.split('|').collect();
+    assert_eq!(f.len(), 19);
+    assert_eq!(f[0], "R");
+    let mut channels = [[0_u64; 3]; 3];
+    for (i, channel) in channels.iter_mut().enumerate() {
+        for (j, value) in channel.iter_mut().enumerate() {
+            *value = parse_u64(f[8 + i * 3 + j]);
+        }
+    }
+    Row {
+        slot: parse_u64(f[1]) as u8,
+        orientation: parse_u64(f[2]) as u8,
+        point: [
+            parse_u64(f[3]),
+            parse_u64(f[4]),
+            parse_u64(f[5]),
+        ],
+        n: parse_u64(f[6]),
+        k: parse_u64(f[7]) as u32,
+        channels,
+        descriptor_sha256: f[17].to_owned(),
+        packet_sha256: f[18].to_owned(),
+    }
+}
+
+fn mod_pow(mut base: u64, mut exponent: u64, modulus: u64) -> u64 {
+    let mut result = 1_u64;
+    base %= modulus;
+    while exponent != 0 {
+        if exponent & 1 == 1 {
+            result = ((u128::from(result) * u128::from(base)) % u128::from(modulus)) as u64;
+        }
+        base = ((u128::from(base) * u128::from(base)) % u128::from(modulus)) as u64;
+        exponent >>= 1;
+    }
+    result
+}
+
+fn is_prime(n: u64) -> bool {
+    if n < 2 {
+        return false;
+    }
+    let mut d = 2_u64;
+    while d <= n / d {
+        if n % d == 0 {
+            return false;
+        }
+        d += 1;
+    }
+    true
+}
+
+fn channels(k: u32) -> [[u64; 2]; 3] {
+    let period = 3_u64.checked_pow(k).expect("period overflow");
+    let mut output = [[0_u64; 2]; 3];
+    let mut found = 0_usize;
+    let mut m = 1_u64;
+    while found < 3 {
+        let p = m.checked_mul(period).and_then(|v| v.checked_add(1))
+            .expect("prime candidate overflow");
+        if is_prime(p) {
+            let mut h = 2_u64;
+            while mod_pow(mod_pow(h, m, p), period / 3, p) == 1 {
+                h += 1;
+            }
+            let g = mod_pow(h, m, p);
+            assert_eq!(mod_pow(g, period, p), 1);
+            assert_ne!(mod_pow(g, period / 3, p), 1);
+            output[found] = [p, g];
+            found += 1;
+        }
+        m += 1;
+    }
+    output
+}
+
+fn decode(y: u64, p: u64, g: u64, k: u32) -> Option<u64> {
+    let period = 3_u64.checked_pow(k)?;
+    if p < 3 || y == 0 || y >= p || !is_prime(p) || mod_pow(y, period, p) != 1 {
+        return None;
+    }
+    let root = mod_pow(g, period / 3, p);
+    let mut x = 0_u64;
+    let mut step = 1_u64;
+    for _ in 0..k {
+        let exponent = (p - 1 - (x % (p - 1))) % (p - 1);
+        let inverse = mod_pow(g, exponent, p);
+        let u = mod_pow(
+            ((u128::from(y) * u128::from(inverse)) % u128::from(p)) as u64,
+            period / (3 * step),
+            p,
+        );
+        let digit = (0..3_u64).find(|&d| mod_pow(root, d, p) == u)?;
+        x = x.checked_add(digit.checked_mul(step)?)?;
+        step = step.checked_mul(3)?;
+    }
+    (mod_pow(g, x, p) == y).then_some(x)
+}
+
+fn rank(point: [u64; 3]) -> u64 {
+    let [a, b, _] = point;
+    let n = point.iter().sum::<u64>();
+    a * (n + 1) - a * a.saturating_sub(1) / 2 + b
+}
+
+fn unrank(n: u64, index: u64) -> Option<[u64; 3]> {
+    if index >= (n + 1).checked_mul(n + 2)? / 2 {
+        return None;
+    }
+    let (mut lo, mut hi) = (0_u64, n + 1);
+    while lo + 1 < hi {
+        let a = (lo + hi) / 2;
+        let start = a * (n + 1) - a * a.saturating_sub(1) / 2;
+        if start <= index {
+            lo = a;
+        } else {
+            hi = a;
+        }
+    }
+    let a = lo;
+    let b = index - (a * (n + 1) - a * a.saturating_sub(1) / 2);
+    Some([a, b, n - a - b])
+}
+
+fn rotate(p: [u64; 3]) -> [u64; 3] {
+    [p[2], p[0], p[1]]
+}
+
+fn rotate_n(mut p: [u64; 3], count: usize) -> [u64; 3] {
+    for _ in 0..count {
+        p = rotate(p);
+    }
+    p
+}
+
+fn packet(row: &Row) -> [u8; 10] {
+    let mut out = [0_u8; 10];
+    out[0] = row.n as u8;
+    out[1] = row.k as u8;
+    for i in 0..3 {
+        let value = row.channels[i][2] as u16;
+        out[2 + 2 * i..4 + 2 * i].copy_from_slice(&value.to_be_bytes());
+    }
+    out[8] = row.slot;
+    out[9] = row.orientation;
+    out
+}
+
+fn valid_hex_digest(s: &str) -> bool {
+    s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+#[test]
+fn authenticated_cipc59_bank_uses_brown_triple_addresses() {
+    assert_eq!(hash_bytes(FIXTURE.as_bytes()), FIXTURE_SHA256);
+    let lines: Vec<&str> = FIXTURE.lines().collect();
+    assert_eq!(lines[0], "CIPC204-BROWN-TRIPLE-ADDRESS-FIXTURE-V1");
+    assert_eq!(lines[1], format!("SOURCE_ARCHIVE_SHA256|{SOURCE_ARCHIVE_SHA256}"));
+    assert_eq!(lines[2], format!("BANK_SHA256|{BANK_SHA256}"));
+
+    let rows: Vec<Row> = lines[3..].iter().map(|line| parse_row(line)).collect();
+    assert_eq!(rows.len(), 27);
+
+    let mut descriptor_hashes = BTreeSet::new();
+    let mut packet_hashes = BTreeSet::new();
+    let mut points = BTreeSet::new();
+    let mut orbits = BTreeSet::new();
+    let mut orbit_counts = BTreeMap::<[u64; 3], usize>::new();
+    let mut base_points = BTreeMap::<u8, [u64; 3]>::new();
+    let mut packet_bytes = Vec::new();
+    let mut channel_roundtrips = 0_usize;
+
+    for row in &rows {
+        assert!(row.slot < 9);
+        assert!(row.orientation < 3);
+        assert_eq!(row.n, row.point.iter().sum::<u64>());
+        assert!(valid_hex_digest(&row.descriptor_sha256));
+        assert!(valid_hex_digest(&row.packet_sha256));
+
+        let minimum_k = (1..=10)
+            .find(|&k| 3_u64.pow(k) >= (row.n + 1) * (row.n + 2) / 2)
+            .expect("address depth");
+        assert_eq!(row.k, minimum_k);
+
+        let generated = channels(row.k);
+        for i in 0..3 {
+            assert_eq!(row.channels[i][0], generated[i][0]);
+            assert_eq!(row.channels[i][1], generated[i][1]);
+            let views = [
+                row.point,
+                rotate(row.point),
+                rotate(rotate(row.point)),
+            ];
+            let expected = mod_pow(
+                generated[i][1],
+                rank(views[i]),
+                generated[i][0],
+            );
+            assert_eq!(row.channels[i][2], expected);
+
+            let decoded_rank = decode(
+                row.channels[i][2],
+                generated[i][0],
+                generated[i][1],
+                row.k,
+            ).expect("channel decode");
+            let decoded_view = unrank(row.n, decoded_rank).expect("unrank");
+            assert_eq!(rotate_n(decoded_view, (3 - i) % 3), row.point);
+            channel_roundtrips += 1;
+        }
+
+        if row.orientation == 0 {
+            base_points.insert(row.slot, row.point);
+        }
+        let base = *base_points.get(&row.slot).unwrap_or(&row.point);
+        assert_eq!(row.point, rotate_n(base, usize::from(row.orientation)));
+
+        let packet = packet(row);
+        assert_eq!(hash_bytes(&packet), row.packet_sha256);
+        packet_hashes.insert(row.packet_sha256.clone());
+        packet_bytes.push(packet.to_vec());
+        descriptor_hashes.insert(row.descriptor_sha256.clone());
+        points.insert(row.point);
+        let orbit = *[row.point, rotate(row.point), rotate(rotate(row.point))]
+            .iter().min().unwrap();
+        orbits.insert(orbit);
+        *orbit_counts.entry(orbit).or_insert(0) += 1;
+    }
+
+    assert_eq!(descriptor_hashes.len(), 27);
+    assert_eq!(packet_hashes.len(), 27);
+    assert_eq!(points.len(), 24);
+    assert_eq!(orbits.len(), 8);
+    assert_eq!(orbit_counts.get(&[7, 8, 11]), Some(&6));
+    assert_eq!(channel_roundtrips, 81);
+    assert_eq!(packet_bytes.iter().map(Vec::len).sum::<usize>(), 270);
+
+    let mut tamper_rejections = 0_usize;
+    for (packet, row) in packet_bytes.iter().zip(&rows) {
+        for byte_index in 0..packet.len() {
+            let mut mutant = packet.clone();
+            mutant[byte_index] ^= 1;
+            assert_ne!(hash_bytes(&mutant), row.packet_sha256);
+            tamper_rejections += 1;
+        }
+    }
+    assert_eq!(tamper_rejections, 270);
+    assert_eq!(decode(0, 1459, 9, 6), None);
+    assert_eq!(decode(1459, 1459, 9, 6), None);
+    println!(
+        "CIPC204_BROWN_TRIPLE|records=27|points=24|orbits=8|roundtrips={channel_roundtrips}|tamper={tamper_rejections}|PASS"
+    );
+}
