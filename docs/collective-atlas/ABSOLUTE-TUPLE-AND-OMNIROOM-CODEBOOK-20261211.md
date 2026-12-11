@@ -71,13 +71,19 @@ The HBP registry now declares the following record schemas. Every new tuple expe
 ```text
 STIMULUS|id|source_sha256|domain|ordered_coordinates|weights|phase_ref|process_id|process_step|slice_id|room_id|decoder_id|status
 FUNCTION|id|source_sha256|domain|ordered_support|variable_registration|phase_ref|weights|operation|transport_id|decoder_id|status
+TUPLE_SET|id|stimulus_id|tuple_count|count_unit|member_tuple_schema|ordering|engine_relation|source_sha256|decoder_id|status
 TUPLE|id|stimulus_id|ordered_function_ids|length_value|length_unit|domain|registration|encoding_id|decoder_id|room_id|status
+PACKET|id|byte_length|channel_ids|channel_layout|retained_body_ref|losslessness|decoder_id|status
+CUBE|id|source_sha256|byte_length|encoding_id|symbol_count|symbol_width_bits|decoder_id|roundtrip_sha256|status
 OMNIROOM|id|room_kind|address_scheme|process_id|slice_id|capacity_value|capacity_unit|occupancy|overflow_rule|storage_ref|status
 EVIDENCE|id|claim_id|source_sha256|verifier|toolchain|positive_controls|negative_controls|status
 ```
 
 Rules:
-- `length_unit` is mandatory and must say functions, symbols, glyphs, bytes, bits, fields, or addresses. A bare number such as 3,200 is invalid.
+- `tuple_count` is the number of tuple records in a set; `length_value` is the size of one tuple; `byte_length` is a serialized packet/cube size. Never substitute one for another.
+- `count_unit` must say `tuple_instances_as_stated`, `function_ids`, or another explicit population unit. Use `source_phrase_only` if the source wording does not establish a countable roster.
+- `length_unit` is mandatory and must say axes, functions, symbols, glyphs, bytes, bits, fields, or addresses. A bare number such as 3,200 is invalid.
+- A `PACKET` must state whether it is lossless, lossy, or referential and identify any retained body needed for lookup. A `CUBE` must identify its exact source digest, encoded symbol count/width, decoder, and round-trip digest.
 - `room_kind` must name the actual substrate (Omega, OmniHotel, Brown-Hilbert, Host8 positional, Host8 PID-folder, tuple-range, or another source-backed type). Do not enter `OMNIROOM` as a synonym until its owner-defined mapping is supplied.
 - `process_id` and `slice_id` are both required for the proposed one-room/one-slice/one-process maximum.
 - The original RIME 3,200-tuple statement still has no source-identified stimulus binding. The CIPC203 SAT archive, Q4 Quant8 packet, and Q-PRISM 3,200-byte cube are separate concrete objects; none may be substituted without an explicit source mapping.
