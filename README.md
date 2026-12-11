@@ -11,6 +11,8 @@ The cumulative atlas preserves the 531 historical nodes and243 typed links, adds
 
 ### Brown sphere finite-matrix capacity — CIPC-204
 
+The Brown sphere, 27-coordinate Pascal fold, 48-chamber construction and signed-view/address machinery already exist in the Asolaria / Matrix Law implementation. CIPC204 reuses that machinery and integrates the existing SAT tuple banks into it; it does not redesign the sphere. The remaining work is end-to-end capacity, collision, overflow and witness-retrieval measurement.
+
 CIPC56–59 already supply finite SAT relation inheritance, exact separators, automatic discovery and stateful address-stream tests. CIPC204 reuses these results and adds the missing Brown sphere state/capacity/decoder/retrieval contract; CIPC203 is the later larger weighted-network scale-up. CIPC96's matrix-free service is a separate stencil kernel, not a SAT witness store.
 
 
