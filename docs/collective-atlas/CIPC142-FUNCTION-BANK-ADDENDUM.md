@@ -85,3 +85,31 @@ Native source: native/src/collective_composed.rs. Use a two-by-two matrix over t
 Given known input shadows and output shadows, exhaust the 48 registered RF1 candidate rules and return every consistent label. Independent diagnostic on a non-affine paired probe: one selected shadow distinguishes 12 classes of four labels each; two selected shadows distinguish 24 classes of two labels each; the entire cube still distinguishes only 24 classes. The symmetric A translation sum and distinguished B direction explain why exchanging the other two original axes changes the geometric label without changing the generating map. Native test checks exact equality of two impulse kernels in each candidate pair, 7776 held-out coordinates, and rejection of a planted inconsistent observation. It is identification within a fixed finite candidate family, not discovery of arbitrary unknown functions. Do not infer a unique registration or hidden source from the observations alone.
 
 CIPC157 complete native acceptance confirmed: both jobs PASS, 125/125 native tests, zero-warning Clippy, reproducible archive; run 48767844235. New CIPC158-159 tests are submitted separately. Historical Pi definitions and full independent augmented Yang–Mills interval reconstruction remain open.
+
+## FN-034 — Bounded signed CRT inheritance (CIPC162)
+
+Native source: native/src/collective_crt.rs. Generalize the composed cube kernel to bounded moduli. Five independently prime lanes 65521,65519,65497,65479,65449 give product 1204964463846332731259513. A sixth prime 65447 checks the reconstructed output. The forward lifting rule obeys ||u'||inf<=4B, ||v'||inf<=5B whenever both input fields are bounded by B, hence after n steps the output is bounded by B*5^n. Require twice that bound strictly below the CRT product and refuse invalid or overflowing inputs. For n=27 and B=498 the bound is 3710389137268066406250. Recover the unique signed representative, verify the extra residue and reject values outside the bound. This is a bounded forward exact integer reconstruction, not a compression of arbitrary integers. The extra lane is a residue witness, not an independently authenticated source or a guarantee against all coordinated corruptions. The native inverse tests replay the original exact lifting shears; the compiled inverse at the larger floors remains modular.
+
+Independent local Python exact-integer diagnostic: three signed direction registrations, lengths 9 and 27, 324 reconstructed signed values matching direct gather evolution and 324 recovered initial coordinates via direct inverse (648 comparisons). Native held-out tests use three registrations and three patterns per floor, target 1944 coordinate checks; verify prime lanes and reject invalid ranges. Local diagnostic did not execute the sixth lane; that check is implemented in the new native kernel and awaits native verification.
+
+## FN-035 — Extended modular ternary jump (CIPC164)
+
+CIPC158 composition generalized to level 8 (6561 steps). Separate literal-coordinate convolution and sequential gather tests on one registration, seven floors 9 through 6561, passed 756 forward/inverse coordinate comparisons modulo 65521. Native extended test targets 972 comparisons over three registrations and the three new floors 729/2187/6561. The exact-integer CRT envelope is restricted to level 3 or below; it is NOT extended to 6561.
+
+## FN-036 — Cost-aware cold/warm compiled PLAY (CIPC163)
+
+Local independent Python diagnostic (not native timing, no timing claim for Rust). Both routes use precomputed tuple-coordinate routing and equivalent residue arithmetic; sequential gather versus convolution with nonzero kernel coefficients. Seven repetitions per floor, median integer nanoseconds, one fixed signed registration and one deterministic held-out pair. Compilation includes impulse construction and repeated cubing, excludes common geometry table preparation. Warm PLAY does not include compilation. All outputs compared exactly. Operations count sequential additions vs compiled coefficient multiply-accumulates; not equal-cost operations.
+
+| steps | compile products | PLAY products | sequential adds | compile ns | warm PLAY ns | sequential ns |
+|---:|---:|---:|---:|---:|---:|---:|
+|9|1000|972|972|401488|106121|43836|
+|27|2296|972|2916|662642|103357|126512|
+|81|3592|972|8748|901453|104939|342458|
+|243|4888|972|26244|1189960|105469|1068026|
+|729|6184|972|78732|1427709|104108|3305621|
+|2187|7480|972|236196|1637587|105840|9541415|
+|6561|8776|972|708588|1974377|108544|28650283|
+
+At 6561 steps the measured cold route is about 13.75 times faster and warm route about 264 times faster in this specific Python comparison. No universal speedup or native runtime claim. At 9 steps direct is faster even than warm PLAY. Native timing and repeated reuse on original held-out networks remain to be measured.
+
+CIPC158–159: complete native and published archive jobs PASS, 127/127 Rust tests, strict Clippy, run 48769879208. New source head 6bba666ecfe98cb59bd5362fd359de6528cd9720, new run 48770577684. The existing atlas graph is preserved as a historical snapshot; this additive register is not yet a regenerated 3D graph. Pi/Anti-Pi/Anti-Anti-Pi historical formulas, original-network inheritance, and general P=NP remain open.
