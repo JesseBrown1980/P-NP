@@ -1,0 +1,112 @@
+# CIPC-ABC-01 — Prime-Power Surplus Representation
+
+**Status:** exact identity established; ABC uniform bound OPEN.  
+**Date:** 2026-12-11  
+**Purpose:** define an integer-only, certificate-checkable representation of the classical (a+b=c) ABC inequality.
+
+## 1. Domain and notation
+
+Let (a,b,c\in\mathbb Z_{>0}) satisfy
+\[
+a+b=c,\qquad \gcd(a,b)=1.
+\]
+Then (a,b,c) are pairwise coprime. For a positive integer (n), define
+\[
+\operatorname{rad}(n)=\prod_{p\mid n}p,
+\]
+with the product over distinct prime divisors. Let (v_p(n)) be the exponent of prime (p) in (n).
+
+Define the prime-power surplus of the sum:
+\[
+S_c(a,b)=\prod_{p\mid c}p^{v_p(c)-1}.
+\]
+Equivalently, (S_c=c/\operatorname{rad}(c)). This is an integer.
+
+For a local addition/cancellation record, define
+\[
+\kappa_p(a,b)=v_p(a+b)-\min\{v_p(a),v_p(b)\}.
+\]
+Because \(\gcd(a,b)=1\), at most one of (v_p(a),v_p(b)) is positive, so their minimum is zero. Thus \(\kappa_p(a,b)=v_p(c)\). A verifier may establish this exponent by checking
+\[
+c\equiv0\pmod{p^{e_p}},\qquad c\not\equiv0\pmod{p^{e_p+1}},
+\]
+where (e_p=\kappa_p(a,b)\).
+
+## 2. Exact identity
+
+Pairwise coprimality gives
+\[
+\operatorname{rad}(abc)=\operatorname{rad}(ab)\operatorname{rad}(c).
+\]
+Also (c=S_c(a,b)\operatorname{rad}(c)). Therefore
+\[
+\boxed{
+\frac{c}{\operatorname{rad}(abc)}
+=
+\frac{S_c(a,b)}{\operatorname{rad}(ab)}
+}
+\]
+This is an elementary identity, not a new conjecture and not an ABC proof.
+
+## 3. ABC in surplus form
+
+The classical ABC conjecture says that for every real \(\epsilon>0\), there is a constant \(K_\epsilon>0\), independent of the coprime triple, such that
+\[
+c<K_\epsilon\operatorname{rad}(abc)^{1+\epsilon}.
+\]
+Using the exact identity, this is equivalently expressed as
+\[
+\boxed{
+S_c(a,b)
+<
+K_\epsilon\operatorname{rad}(ab)\operatorname{rad}(abc)^\epsilon.
+}
+\]
+The strict/non-strict choice can be absorbed into the constant; the conjectural content is the existence of one uniform constant for all primitive triples.
+
+For a rational exponent \(\epsilon=r/s\), with positive integers (r,s), an integer-only equivalent target is
+\[
+\boxed{
+S_c(a,b)^s
+<
+M_{r,s}\operatorname{rad}(ab)^s\operatorname{rad}(abc)^r,
+}
+\]
+for a suitable positive constant (M_{r,s}) independent of (a,b,c). If a weak inequality is preferred, enlarge the constant. No logarithms or floating-point operations are needed to check an individual instance.
+
+## 4. Certificate schema
+
+A proposed exact certificate for one triple should contain:
+
+1. (a,b,c), with checks (a+b=c) and \(\gcd(a,b)=1\).
+2. The distinct prime support of (ab) and (c), with independently checkable primality/factorization evidence.
+3. For every (p\mid c), an exponent (e_p\ge1) and the two modular checks proving (v_p(c)=e_p).
+4. Exact products for \(\operatorname{rad}(ab)\), \(\operatorname{rad}(c)\), \(\operatorname{rad}(abc)\), and (S_c\).
+5. An exact integer comparison for any selected rational exponent (r/s).
+
+A finite set of such certificates verifies only those triples. It does not establish a uniform (M_{r,s}).
+
+## 5. Connection to the existing CIPC work — scope discipline
+
+The repository README records CIPC103–105 as older source-derived identities involving prime valuations, common-divisor certification, retained pointwise divisors, and fraction-free pivot residuals. Those are candidate reusable mechanisms for certificate construction and exact normalization. They do not, by themselves, prove a bound on (S_c).
+
+CIPC104's branch/cancellation perspective motivates recording the extra divisibility of (a+b) prime by prime. The general-prime modular checks above are the required arithmetic interface; no claim is made here that the older binary/branch certificates already implement or prove all such checks.
+
+CIPC195–197's prime-group, endpoint-radical and CRT work may be useful for exact support reconstruction and bounded modular verification. Their existing finite-source results must not be promoted into an infinite uniform ABC bound.
+
+## 6. Research obligations (OPEN)
+
+- Reopen and audit the exact CIPC103–105 source artifacts and identify which lemmas transfer without changing their hypotheses.
+- Build a small independent integer-only verifier for the certificate schema above.
+- Test primitive triples, including high-quality examples and adversarial factorization/cancellation cases; publish counterexamples to any proposed intermediate bound.
+- Derive a genuinely uniform estimate for (S_c(a,b)), or identify a precise obstruction. This is the central unresolved obligation.
+- Keep all finite replay results, heuristic patterns and computational bounds explicitly separate from a proof for all coprime positive integers.
+
+## 7. Acceptance labels
+
+- **IDENTITY:** the surplus identity in §2 is proved.
+- **INSTANCE-CERTIFIED:** one finite triple's support and valuations are independently verified.
+- **UNIFORM-BOUND:** not achieved; requires a proof valid for every primitive triple.
+- **ABC:** remains OPEN.
+
+The central research question is whether the additional prime-power content generated by addition can be uniformly controlled by the distinct prime support of the inputs, with the permitted \(\operatorname{rad}(abc)^\epsilon\) tolerance.
