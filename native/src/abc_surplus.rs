@@ -328,6 +328,10 @@ mod tests {
     #[test]
     fn deterministic_u64_primality_rejects_pseudoprimes() {
         assert!(is_prime(18_446_744_073_709_551_557));
+        assert!(verify_factorization(
+            18_446_743_979_220_271_189,
+            &[(4_294_967_279, 1), (4_294_967_291, 1)]
+        ));
         assert!(!is_prime(341_550_071_728_321));
         assert!(!is_prime(3_825_123_056_546_413_051));
     }
