@@ -11,6 +11,9 @@ The cumulative atlas preserves the 531 historical nodes and243 typed links, adds
 
 ### Brown sphere finite-matrix capacity — CIPC-204
 
+CIPC56–59 already supply finite SAT relation inheritance, exact separators, automatic discovery and stateful address-stream tests. CIPC204 reuses these results and adds the missing Brown sphere state/capacity/decoder/retrieval contract; CIPC203 is the later larger weighted-network scale-up. CIPC96's matrix-free service is a separate stencil kernel, not a SAT witness store.
+
+
 [CIPC-204 specification](docs/collective-atlas/CIPC-204-BROWN-SPHERE-FINITE-MATRIX-CAPACITY.md) separates representational capacity (T_N <= M_N for one-state-per-record storage) from efficient witness retrieval. The first proposed SAT stimulus is the source-pinned CIPC203 network. The existing 3,200-tuple historical statement is not a proven maximum; 3,200-byte packets and 2^60 address prefixes are different units and do not establish usable witness capacity. C204 is a specification only: no capacity theorem, new SAT experiment, finite-domain acceptance, or standard P=NP proof is claimed.
 
 ### ABC prime-power surplus verifier
