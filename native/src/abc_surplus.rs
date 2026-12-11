@@ -33,6 +33,87 @@ impl U192 {
     }
 }
 
+/// Minimal unsigned arbitrary-precision integer for exact exponent comparisons.
+/// Limbs are little-endian base 2^64. A fixed resource ceiling makes hostile
+/// exponents fail closed instead of requesting unbounded memory.
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct BigNat {
+    limbs: Vec<u64>,
+}
+
+impl BigNat {
+    const MAX_LIMBS: usize = 1024;
+
+    fn from_u128(value: u128) -> Self {
+        let mut limbs = vec![value as u64, (value >> 64) as u64];
+        while limbs.len() > 1 && limbs.last() == Some(&0) { limbs.pop(); }
+        Self { limbs }
+    }
+
+    fn from_u192(value: U192) -> Self {
+        let mut limbs = value.limbs.to_vec();
+        while limbs.len() > 1 && limbs.last() == Some(&0) { limbs.pop(); }
+        Self { limbs }
+    }
+
+    fn one() -> Self { Self { limbs: vec![1] } }
+
+    fn checked_mul(&self, rhs: &Self) -> Option<Self> {
+        if self.limbs == [0] || rhs.limbs == [0] {
+            return Some(Self { limbs: vec![0] });
+        }
+        let length = self.limbs.len().checked_add(rhs.limbs.len())?;
+        if length > Self::MAX_LIMBS { return None; }
+        let mut out = vec![0_u64; length];
+        for (i, &left) in self.limbs.iter().enumerate() {
+            let mut carry = 0_u128;
+            for (j, &right) in rhs.limbs.iter().enumerate() {
+                let index = i + j;
+                let product = u128::from(left) * u128::from(right)
+                    + u128::from(out[index]) + carry;
+                out[index] = product as u64;
+                carry = product >> 64;
+            }
+            let mut index = i + rhs.limbs.len();
+            while carry != 0 {
+                if index >= out.len() { return None; }
+                let sum = u128::from(out[index]) + carry;
+                out[index] = sum as u64;
+                carry = sum >> 64;
+                index += 1;
+            }
+        }
+        while out.len() > 1 && out.last() == Some(&0) { out.pop(); }
+        Some(Self { limbs: out })
+    }
+
+    fn checked_pow(&self, mut exponent: u32) -> Option<Self> {
+        let mut base = self.clone();
+        let mut result = Self::one();
+        while exponent != 0 {
+            if exponent & 1 == 1 { result = result.checked_mul(&base)?; }
+            exponent >>= 1;
+            if exponent != 0 { base = base.checked_mul(&base)?; }
+        }
+        Some(result)
+    }
+
+    fn cmp_value(&self, rhs: &Self) -> core::cmp::Ordering {
+        match self.limbs.len().cmp(&rhs.limbs.len()) {
+            core::cmp::Ordering::Equal => {
+                for (left, right) in self.limbs.iter().rev().zip(rhs.limbs.iter().rev()) {
+                    match left.cmp(right) {
+                        core::cmp::Ordering::Equal => {}
+                        order => return order,
+                    }
+                }
+                core::cmp::Ordering::Equal
+            }
+            order => order,
+        }
+    }
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct SurplusCertificate {
     pub a: u64,
@@ -271,12 +352,11 @@ pub fn check_rational_bound(
         &cert.a_valuations, &cert.b_valuations, &cert.c_valuations,
     ).ok()?;
     if replay != *cert { return None; }
-    let left = cert.surplus_c.checked_pow(s)?;
-    let radical_abc = cert.radical_abc.to_u128()?;
-    let right = multiplier
-        .checked_mul(cert.radical_ab.checked_pow(s)?)?
-        .checked_mul(radical_abc.checked_pow(r)?)?;
-    Some(left < right)
+    let left = BigNat::from_u128(cert.surplus_c).checked_pow(s)?;
+    let right = BigNat::from_u128(multiplier)
+        .checked_mul(&BigNat::from_u128(cert.radical_ab).checked_pow(s)?)?
+        .checked_mul(&BigNat::from_u192(cert.radical_abc).checked_pow(r)?)?;
+    Some(left.cmp_value(&right) == core::cmp::Ordering::Less)
 }
 
 /// Exact integer-only test for quality q=log(c)/log(rad(abc)) > 1+r/s.
@@ -293,10 +373,9 @@ pub fn check_quality_exceeds(
     ).ok()?;
     if replay != *cert { return None; }
     let exponent = s.checked_add(r)?;
-    let radical_abc = cert.radical_abc.to_u128()?;
-    let left = u128::from(cert.c).checked_pow(s)?;
-    let right = radical_abc.checked_pow(exponent)?;
-    Some(left > right)
+    let left = BigNat::from_u128(u128::from(cert.c)).checked_pow(s)?;
+    let right = BigNat::from_u192(cert.radical_abc).checked_pow(exponent)?;
+    Some(left.cmp_value(&right) == core::cmp::Ordering::Greater)
 }
 
 #[cfg(test)]
@@ -467,6 +546,16 @@ mod tests {
                 assert!(verify_p_adic_witness(a, b, p, exponent));
             }
         }
+    }
+
+    #[test]
+    fn arbitrary_precision_exponent_checks_exceed_u128_exactly() {
+        let cert = certify(3, 125, 128).unwrap();
+        assert_eq!(check_rational_bound(&cert, 100, 100, 1), Some(true));
+        assert_eq!(check_quality_exceeds(&cert, 100, 100), Some(false));
+
+        // A resource cap must fail closed, never return a guessed comparison.
+        assert_eq!(check_quality_exceeds(&cert, u32::MAX, u32::MAX), None);
     }
 
     #[test]
