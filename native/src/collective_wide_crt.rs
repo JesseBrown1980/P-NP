@@ -83,6 +83,63 @@ pub fn reconstruct(lanes:&[(u32,u32)],bound:&[u32],witness:(u32,u32))->Option<Ve
     Some(x.0)
 }
 
+/// Remainder for a bundle of at most three u32 lanes; p < 2^96.
+/// The shifted remainder and next word fit in u128.
+fn bundle_rem(x:&Nat,p:u128)->u128 {
+    x.0.iter().rev().fold(0u128,|a,&b|((a<<32)|u128::from(b))%p)
+}
+fn bundle_inverse(a:u128,p:u128)->Option<u128> {
+    if p<2 || p>=1u128<<96 || a>=p {return None;}
+    let (mut r,mut s)=(p as i128,a as i128);
+    let (mut x,mut y)=(0i128,1i128);
+    while s!=0 {
+        let q=r/s;
+        (r,s)=(s,r-q*s);
+        (x,y)=(y,x.checked_sub(q.checked_mul(y)?)?);
+    }
+    (r==1).then(||x.rem_euclid(p as i128) as u128)
+}
+fn bundle_mul(mut a:u128,mut b:u128,p:u128)->u128 {
+    let mut x=0;
+    while b!=0 {
+        if b&1!=0 {x=(x+a)%p;}
+        a=(a+a)%p;b>>=1;
+    }
+    x
+}
+/// Compose one-, two-, or three-prime bundles before wide reconstruction.
+/// All lane/modulus associations are preserved. This groups the reconstruction
+/// arithmetic only; it does not replace or reduce source contraction lanes.
+pub fn reconstruct_grouped(lanes:&[(u32,u32)],bound:&[u32],witness:(u32,u32),size:usize)->Option<Vec<u32>> {
+    if lanes.is_empty() || lanes.len()>MAX_WORDS || !(1..=3).contains(&size) {return None;}
+    let b=Nat::words(bound)?;
+    let (wp,wr)=witness;
+    if wp<2 || wr>=wp {return None;}
+    let mut x=Nat(Vec::new());
+    let mut product=Nat(vec![1]);
+    for block in lanes.chunks(size) {
+        let (mut n,mut y)=(1u128,0u128);
+        for &(p,r) in block {
+            if p<2 || r>=p {return None;}
+            let p=u128::from(p);
+            let inv=bundle_inverse(n%p,p)?;
+            let delta=(u128::from(r)+p-y%p)%p;
+            let d=bundle_mul(delta,inv,p);
+            y=y.checked_add(n.checked_mul(d)?)?;
+            n=n.checked_mul(p)?;
+        }
+        let inv=bundle_inverse(bundle_rem(&product,n),n)?;
+        let delta=(y+n-bundle_rem(&x,n))%n;
+        let d=bundle_mul(delta,inv,n);
+        let term=product.product(&Nat::small(d))?;
+        x.add_product(&term,1)?;
+        product=product.product(&Nat::small(n))?;
+    }
+    inverse(product.rem(wp),wp)?;
+    if product.cmp(&b)!=Ordering::Greater || x.cmp(&b)==Ordering::Greater || x.rem(wp)!=wr {return None;}
+    Some(x.0)
+}
+
 use crate::collective_separable_boundary::Pair;
 use std::collections::BTreeSet;
 
@@ -220,9 +277,17 @@ mod tests {
             let mut lanes:Vec<_>=P.iter().copied().zip(rs.iter().copied()).collect();
             let bound=hex(b);
             assert_eq!(reconstruct(&lanes,&bound,w),Some(hex(x)));
+            for size in [1,2,3] {
+                assert_eq!(reconstruct_grouped(&lanes,&bound,w,size),Some(hex(x)));
+                let mut reverse=lanes.clone();reverse.reverse();
+                assert_eq!(reconstruct_grouped(&reverse,&bound,w,size),Some(hex(x)));
+                assert!(reconstruct_grouped(&lanes[..lanes.len()-1],&bound,w,size).is_none());
+            }
             for i in 0..lanes.len() {
                 let old=lanes[i].1;lanes[i].1=(old+1)%lanes[i].0;
-                assert!(reconstruct(&lanes,&bound,w).is_none());rejected+=1;lanes[i].1=old;
+                assert!(reconstruct(&lanes,&bound,w).is_none());
+                assert!(reconstruct_grouped(&lanes,&bound,w,3).is_none());
+                rejected+=1;lanes[i].1=old;
             }
             assert!(reconstruct(&lanes,&bound,(w.0,(w.1+1)%w.0)).is_none());
             assert!(reconstruct(&lanes[..lanes.len()-1],&bound,w).is_none());rejected+=2;
@@ -260,6 +325,11 @@ mod tests {
     #[test]
     fn malformed_and_bound_controls() {
         assert_eq!(reconstruct(&[(5,3),(7,3)],&[34],(11,3)),Some(vec![3]));
+        assert_eq!(reconstruct_grouped(&[(5,3),(7,3)],&[34],(11,3),2),Some(vec![3]));
+        assert!(reconstruct_grouped(&[(5,3),(7,3),(5,3)],&[34],(11,3),2).is_none());
+        assert!(reconstruct_grouped(&[(5,3),(7,3)],&[34],(11,3),4).is_none());
+        assert!(reconstruct_grouped(&[(5,3),(7,7)],&[34],(11,3),2).is_none());
+        assert!(reconstruct_grouped(&[(5,3),(7,3)],&[34],(7,3),2).is_none());
         assert!(reconstruct(&[(5,3),(7,3)],&[35],(11,3)).is_none());
         assert!(reconstruct(&[(5,3),(5,3)],&[20],(11,3)).is_none());
         assert!(reconstruct(&[(5,5)],&[4],(11,3)).is_none());
