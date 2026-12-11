@@ -181,15 +181,17 @@ The Host8 positional room is not a payload container for arbitrary tuples: its e
 
 ### 4.3 What the 3,200 number means now
 
-There are at least five distinct 3,200-related records:
+There are at least seven distinct 3,200-related records:
 
-1. **3,200 historical engines/tuples** in the July RIME source: inventory and serialization still missing.
-2. **3,200 bytes** in the Q4 four-channel packet: exact channel arithmetic is documented.
-3. **3,200-entry cap** in the CIPC40 bounded function-discovery pilot: partial generated registry, not original roster.
-4. **3,200-entry cap** in CIPC41 overlapping-tuple discovery: partial four-coordinate registry, not original roster.
-5. **A 3,200 catalog hint** in Acer Glyph Codec v1: the contract explicitly leaves its unit unresolved and states it is not equal to the 3,200-byte packet.
+1. **3,200 historical tuples operating engines** in the July RIME source: inventory and serialization still missing.
+2. **3,200 bytes** in the Q4 four-channel packet / Q-CUBE3200-ABSORB-v1: a lossy sketch plus referential lookup, not a lossless archive.
+3. **Q8-PACKET-3200**: the same four serialized channels total 3,200 bytes while eight channels are computed; the Q8v2 measured variant is 3,260 bytes and reports `restore_capable=0`.
+4. **3,200-entry cap** in the CIPC40 bounded function-discovery pilot: partial generated registry, not original roster.
+5. **3,200-entry cap** in CIPC41 overlapping-tuple discovery: partial four-coordinate registry, not original roster.
+6. **A 3,200 catalog hint** in Acer Glyph Codec v1: the contract explicitly leaves its unit unresolved and states it is not equal to packet bytes.
+7. **A separate 3,200-byte count-sketch address** referenced by CIPC36 from LightDOOR: explicitly not a lossless archive or proof of 3,200 executable functions.
 
-No source supports treating any of these as a universal maximum number of functions in one tuple, or a maximum payload in one Omniroom.
+The equal numerals do not establish a common object. No source supports treating any of these as a universal maximum number of functions in one tuple, or a maximum payload in one Omniroom.
 
 ### 4.4 The implemented 60-axis type and the 40-operator catalog
 
