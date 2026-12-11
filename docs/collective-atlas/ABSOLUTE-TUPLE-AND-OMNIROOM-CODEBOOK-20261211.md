@@ -86,7 +86,7 @@ Rules:
 - A `PACKET` must state whether it is lossless, lossy, or referential and identify any retained body needed for lookup. A `CUBE` must identify its exact source digest, encoded symbol count/width, decoder, and round-trip digest.
 - `room_kind` must name the actual substrate (Omega, OmniHotel, Brown-Hilbert, Host8 positional, Host8 PID-folder, tuple-range, or another source-backed type). Do not enter `OMNIROOM` as a synonym until its owner-defined mapping is supplied.
 - `process_id` and `slice_id` are both required for the proposed one-room/one-slice/one-process maximum.
-- The original RIME 3,200-tuple statement still has no source-identified stimulus binding. The CIPC203 SAT archive, Q4 Quant8 packet, and Q-PRISM 3,200-byte cube are separate concrete objects; none may be substituted without an explicit source mapping.
+- The original RIME 3,200-tuple statement still has no source-identified stimulus binding. The CIPC203 SAT archive, Q-PRISM metadata-prior tuple, Q-PRISM Stage 2 feature-window tuple, Q4 benchmark tupleBuffer, Aether `quants/head8` port, and P-NP transcode fixture are distinct objects or implementations; none may be substituted without an explicit source mapping.
 - `NULLSPACE_ZERO`, `NUMERIC_ZERO`, `ABSENT`, and `OPAQUE_SELECTOR_UNBOUND` are distinct values. Translucent trime/residual is a separate channel.
 ## 3. Established reconstruction mechanisms and their boundaries
 
@@ -216,16 +216,18 @@ The Host8 positional room is not a payload container for arbitrary tuples: its e
 
 ### 4.3 What the 3,200 number means now
 
-There are at least eight distinct 3,200-related records:
+There are at least ten distinct 3,200-related records or implementations:
 
-1. **RIME Law 2: “3200 tuples.”** This is a source statement about tuples played with engines, distinct from glyphs; the tuple roster and schema are still missing.
-2. **Q4 Quant8 tupleBuffer: 3,200 bytes.** Four serialized channels form a lossy/referential head; the benchmark source and unit test exist, but fidelity to live fabric engines is explicitly unswept.
-3. **Q-PRISM Host-8 source cube: 3,200 bytes.** A deterministic test payload round-trips exactly through 2,560 10-bit symbols; this is byte-representation equivalence, not 3,200 functions.
-4. **Q8 route-tail packet: 3,200 bytes.** The contract calls it a fixed route packet with `complete_reconstruction_payload=0`; Q8v2 is 3,260 bytes and also reports `restore_capable=0`.
-5. **CIPC40 pilot cap: 3,200 entries.** A partial generated function-discovery registry, not the original RIME roster.
-6. **CIPC41 pilot cap: 3,200 entries.** A bounded four-coordinate overlapping-tuple search, not the original roster or a maximum.
-7. **Acer Glyph Codec catalog hint: 3,200.** Its unit is explicitly unresolved and it is not equal to packet bytes.
-8. **LightDOOR play-address: 3,200 bytes.** A 1,024-bucket count-sketch plus fixed tail; its README reports 40/40 engine comparisons, but it is an address/sketch rather than a lossless archive.
+1. **RIME Law 2: “3200 tuples.”** A tuple-population statement, distinct from glyphs; member schema and ordered roster are still missing.
+2. **Q-PRISM metadata-prior tuple: 3,200 bytes.** `qprism-quant-chunk.mjs` quantizes dataset-card metadata, not raw M/EEG; its boundary explicitly says metadata prior, not neural decode or reconstruction.
+3. **Q-PRISM Stage 2 feature-window tuple: 3,200 bytes.** `quant_tuple(win)` serializes a synthetic/derived 1,024-lane feature window and carries a separate 60D selector; Zeta parity and real-data/Host8 execution remain open.
+4. **Q4 Quant8 benchmark tupleBuffer: 3,200 bytes.** Four serialized channels from an eight-channel benchmark; the Aether `quants/head8` crate is a Rust 1.81 integer-only bit-exact port of that benchmark, not of the live fabric engines.
+5. **P-NP / Q-PRISM Host-8 transcode fixture: 3,200 bytes.** A deterministic byte payload round-trips through 2,560 10-bit symbols; it tests representation, not tuple semantics.
+6. **Q8 route-tail packet: 3,200 bytes.** The contract calls it a fixed route packet with `complete_reconstruction_payload=0`; Q8v2 is a 3,260-byte neighboring variant and also reports `restore_capable=0`.
+7. **CIPC40 pilot cap: 3,200 entries.** A partial generated function-discovery registry, not the original RIME roster.
+8. **CIPC41 pilot cap: 3,200 entries.** A bounded four-coordinate overlapping-tuple search, not the original roster or a maximum.
+9. **Acer Glyph Codec catalog hint: 3,200.** Its unit is explicitly unresolved and it is not equal to packet bytes.
+10. **LightDOOR play-address: 3,200 bytes.** A 1,024-bucket count-sketch plus fixed tail; its README reports 40/40 engine comparisons, but it is an address/sketch rather than a lossless archive.
 
 The equal numerals do not establish a common object. No source supports treating any of these as a universal maximum number of functions in one tuple, or a maximum payload in one Omniroom.
 
@@ -273,6 +275,8 @@ Important boundaries from the Stage 2 specification:
 - The 3,200-byte tuple round-trips to 2,560 10-bit symbols and back byte-identically. That proves a bijection between representation levels for the tuple bytes; it does not reconstruct the original raw M/EEG.
 
 This path is distinct from the metadata-prior `qprism-quant-chunk.mjs` probe and from the old Quant8 benchmark. They share the 3,200-byte four-channel layout, but no byte-parity proof joins their computed tuple contents.
+
+The QPRISM 60D selector envelope is not interchangeable with the HyperBEHCS 60-coordinate glyph address, Acer's type-only `Tuple60`, or the Universe Simulator's 60D+ declarative command tuple. These share a dimension label, not a proven schema or Omniroom binding.
 
 ### 4.4.4 Aether's integer-only Rust `quants/head8` port
 
@@ -371,6 +375,9 @@ A measured capacity of a particular Rust struct, buffer, file format, or test fi
 | Boolean subfunction sharing | `native/src/collective_boolean_dag.rs` | Retain bank, ordered support and registration |
 | RIME 3,200-tuple statement | RIME Law 2; CIPC36 | Source wording recovered; tuple roster/schema and wire grammar OPEN |
 | Q4 Quant8 implementation | ASOLARIA-AS-NEURAL-NETWORK benchmark + unit test; Algorithms-of-Asolaria atlas | Exact 3,200-byte four-channel tupleBuffer; lossy/referential, Node/float, live-engine fidelity unswept |
+| Q-PRISM metadata-prior tuple | Vendored `qprism-quant-chunk.mjs` and test | 3,200-byte metadata prior; not raw neural data or neural decode |
+| Q-PRISM Stage 2 feature tuple | `cube_absorb.py` and Stage 2 spec | 3,200-byte derived feature tuple plus separate 60D selector; Zeta stand-in, E=0 |
+| Aether `quants/head8` | Rust 1.81 crate and provenance record | Integer-only bit-exact benchmark port; 3,200-byte four-channel buffer; live-engine fidelity unswept |
 | Q-PRISM 3,200-byte cube | Q-PRISM Host-8 source; P-NP native PRISM protocol and Rust source | Exact 3,200-byte payload ↔ 2,560 symbols; byte-exact representation, not 3,200 functions |
 | Universe Simulator command tuple | Law 38; `glyph_tuple_language.py` | Reference grammar for 60D+ command tuple; E=0, no live speaker/executor |
 | Acer catalog hint 3200 | Acer Glyph Codec v1 contract | Unit explicitly unresolved; separate from packet bytes |
@@ -390,7 +397,7 @@ A measured capacity of a particular Rust struct, buffer, file format, or test fi
 
 - Complete the formal typed transition for the source model's null-space seed becoming a new 1; retain the source wording but do not infer an implementation from it.
 - Recover the canonical definition of “omniroom” and “absolute tuple string”, plus the complete original RIME 3,200-tuple roster, tuple field schema and wire grammar. Law 2 supplies the 3,200-tuple wording and distinguishes tuples from glyphs, but does not define their contents or engine mapping. The Q4/Quant8 and Q-PRISM 3,200-byte tuples are concrete byte-format candidates, not proof of the RIME population. CIPC36 records the roster/serialization gap.
-- Run a bilateral byte-parity test between Q-PRISM `qprism-quant-chunk.mjs` and Aether `quants/head8` on the exact same metadata bytes; compare all eight channels, `scale`, the four-channel tuple bytes and SHA-256. The current head8 fixtures do not include the Q-PRISM metadata probe input.
+- Run a bilateral byte-parity test between Q-PRISM `qprism-quant-chunk.mjs` and Aether `quants/head8` on the exact same metadata bytes; compare all eight channels, `scale`, the four-channel tuple bytes and SHA-256. The current head8 fixtures do not include the Q-PRISM metadata probe input. Confirm whether QPRISM's copied `quant8Bytes` and the upstream benchmark differ in any channel or metadata framing.
 - Keep Q-PRISM Stage 2 `cube_absorb.py` separate: its Zeta stand-in must be checked against canonical `zetaClassify`, and its synthetic fixture must not be presented as real-data or Host8 execution evidence.
 - Audit the entire function registry and source archive for duplicate identities, inverse pairs, compatible projections, and common generators before claiming a complete codebook.
 - Add machine-readable codebook entries and graph nodes only after source IDs and schema are stable.
