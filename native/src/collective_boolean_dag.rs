@@ -7,6 +7,19 @@ const CAP:usize=100_000;
 type Weights=[[u128;2];6];
 #[derive(Clone,Copy,Debug,Eq,Ord,PartialEq,PartialOrd)]
 struct Node { level:usize, lo:usize, hi:usize }
+/// A selected local coordinate registration. Boundary coordinates are unchanged.
+#[derive(Clone,Copy,Debug,Eq,PartialEq)]
+pub struct Registered { root:usize, view:u8 }
+impl Registered {
+    pub fn view(self)->u8 {self.view}
+}
+fn local_view(view:u8)->Option<([usize;6],u8)> {
+    if view>=48 {return None;}
+    let shift=usize::from(view)/8;
+    let reversed=(view/4)%2!=0;
+    let p=std::array::from_fn(|j|(shift+if reversed {5-j} else {j})%6);
+    Some((p,[0,21,42,63][usize::from(view)%4]))
+}
 /// Bank-local function handles. The registration and bank must be retained.
 #[derive(Default)]
 pub struct FunctionBank {
@@ -33,9 +46,7 @@ impl FunctionBank {
         let hi=self.build(h,level+1)?;
         self.make(Node {level,lo,hi})
     }
-    /// Registration lists two boundary variables, then six local variables.
-    /// No clause may refer outside these eight explicitly registered addresses.
-    pub fn compile(&mut self,clauses:&[Vec<i32>],registration:[usize;8])->Option<usize> {
+    fn truth(clauses:&[Vec<i32>],registration:[usize;8])->Option<[bool;256]> {
         if clauses.len()>8192 || registration.contains(&0) {return None;}
         for (i,&v) in registration.iter().enumerate() {
             if registration[..i].contains(&v) || v>i32::MAX as usize {return None;}
@@ -54,7 +65,59 @@ impl FunctionBank {
         for (a,v) in truth.iter_mut().enumerate() {
             *v=local.iter().all(|c|c.iter().any(|&(k,positive)|((a>>(7-k))&1!=0)==positive));
         }
-        self.build(&truth,0)
+        Some(truth)
+    }
+    /// Registration lists two boundary variables, then six local variables.
+    /// No clause may refer outside these eight explicitly registered addresses.
+    pub fn compile(&mut self,clauses:&[Vec<i32>],registration:[usize;8])->Option<usize> {
+        self.build(&Self::truth(clauses,registration)?,0)
+    }
+    /// Score scratch nodes bottom-up against existing interned nodes. A scratch
+    /// child not present in the bank cannot have an existing parent.
+    fn fresh_nodes(&self,scratch:&Self)->usize {
+        let mut ids=vec![Some(0),Some(1)];
+        let mut fresh=0;
+        for node in &scratch.nodes {
+            let found=ids[node.lo].zip(ids[node.hi]).and_then(|(lo,hi)|
+                self.index.get(&Node{level:node.level,lo,hi}).copied());
+            if found.is_none() {fresh+=1;}
+            ids.push(found);
+        }
+        fresh
+    }
+    /// Minimize new nodes, then total local nodes, then view index.
+    /// Scratch candidates never mutate the shared bank.
+    pub fn compile_registered(&mut self,clauses:&[Vec<i32>],registration:[usize;8])->Option<Registered> {
+        let original=Self::truth(clauses,registration)?;
+        let mut best=None;
+        for view in 0..48 {
+            let (p,mask)=local_view(view)?;
+            let truth=std::array::from_fn::<_,256,_>(|a|{
+                let mut old=a&192;
+                for (j,&k) in p.iter().enumerate() {
+                    old|=(((a>>(5-j))&1)^usize::from((mask>>j)&1))<<(5-k);
+                }
+                original[old]
+            });
+            let mut scratch=Self::default();
+            scratch.build(&truth,0)?;
+            let score=(self.fresh_nodes(&scratch),scratch.len(),view);
+            if best.as_ref().map_or(true,|(prev,_)|score<*prev) {
+                best=Some((score,truth));
+            }
+        }
+        let ((fresh,_,view),truth)=best?;
+        if self.len().checked_add(fresh)?>CAP {return None;}
+        Some(Registered{root:self.build(&truth,0)?,view})
+    }
+    /// Weights are always supplied in the original registration order.
+    pub fn play_registered(&self,r:Registered,weights:&Weights)->Option<[u128;4]> {
+        let (p,mask)=local_view(r.view)?;
+        let moved=std::array::from_fn(|j|{
+            let w=weights[p[j]];
+            if (mask>>j)&1==0 {w} else {[w[1],w[0]]}
+        });
+        self.play(r.root,&moved)
     }
     fn skipped(weights:&Weights,start:usize,end:usize)->Option<u128> {
         let mut value=1u128;
@@ -131,6 +194,7 @@ mod tests {
              [293,1083,1,9,415,1661,2427,2545],[1,5,2,2]),
         ];
         let mut bank=FunctionBank::default();
+        let mut registered=FunctionBank::default();
         let mut checks=0;
         for &(clauses,registration,expected) in fixtures {
             let cnf=Cnf {variables:8,clauses:clauses.iter().map(|c|c.to_vec()).collect()};
@@ -139,12 +203,15 @@ mod tests {
                 if v<0 {-x} else {x}
             }).collect()).collect();
             let root=bank.compile(&raw,registration).unwrap();
+            let selected=registered.compile_registered(&raw,registration).unwrap();
+            assert_eq!(registered.play_registered(selected,&[[1,1];6]),Some(expected));
             assert_eq!(bank.play(root,&[[1,1];6]),Some(expected));
             assert_eq!(brute(&cnf,&[[1,1];6]),expected);
             let old=bank.len();
             for seed in 0..27u128 {
                 let weights=std::array::from_fn(|i|[1+(seed+i as u128)%3,2+(seed+2*i as u128)%5]);
                 assert_eq!(bank.play(root,&weights),Some(brute(&cnf,&weights)));
+                assert_eq!(registered.play_registered(selected,&weights),Some(brute(&cnf,&weights)));
                 checks+=4;
             }
             assert_eq!(bank.len(),old);
@@ -153,6 +220,8 @@ mod tests {
             assert_eq!(bank.len(),old);
         }
         assert_eq!(checks,432);
+        assert!(registered.len()<=bank.len());
+        assert!(local_view(48).is_none());
         println!("CIPC169_NATIVE_SAMPLES|components=4|weighted_entries={checks}|PASS");
     }
 
