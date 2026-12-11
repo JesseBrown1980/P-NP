@@ -550,6 +550,22 @@ mod tests {
     }
 
     #[test]
+    fn bignat_cross_limb_multiplication_and_order_are_exact() {
+        let maximum = BigNat::from_u128(u128::MAX);
+        let square = maximum.checked_mul(&maximum).unwrap();
+        assert_eq!(
+            square.limbs,
+            vec![1, 0, u64::MAX - 1, u64::MAX]
+        );
+        assert_eq!(square.cmp_value(&maximum), core::cmp::Ordering::Greater);
+        assert_eq!(maximum.cmp_value(&maximum), core::cmp::Ordering::Equal);
+        assert_eq!(
+            BigNat::from_u128(0).checked_mul(&square),
+            Some(BigNat::from_u128(0))
+        );
+    }
+
+    #[test]
     fn arbitrary_precision_exponent_checks_exceed_u128_exactly() {
         let cert = certify(3, 125, 128).unwrap();
         assert_eq!(check_rational_bound(&cert, 100, 100, 1), Some(true));
