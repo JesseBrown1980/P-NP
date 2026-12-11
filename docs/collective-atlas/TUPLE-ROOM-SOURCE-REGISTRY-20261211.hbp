@@ -3,6 +3,12 @@ REGISTRY|name=TUPLE_ROOM_SOURCE_REGISTRY|date=2026-12-11|version=1|status=SOURCE
 ENTRY|RIME-3200-ENGINES|historical_engine_population|count=3200;unit=engine-tuples|SOURCE_CANON_UNROSTERED|https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/laws/RIME-27-LAWS-operator-original-2026-07-23/0UnM.md|Original source says engines-not-glyphs; no complete roster or wire grammar recovered; not a maximum
 ENTRY|Q4-3200-BYTES|quant_packet|bytes=3200;Turbo=1024;sign_bits=128;Zeta=1024;histogram=1024|SOURCE_ATLAS_HISTORICAL|https://github.com/JesseBrown1980/Algorithms-of-Asolaria/blob/main/ASOLARIA-COMBINED-QUANT-ATLAS-2026-07-13.md|Four-channel historical tupleBuffer; Triple Quadruple prime-power and scale omitted; not a 3200-engine roster
 ENTRY|Q-CUBE3200-ABSORB|quant_cube_absorb_operator|input=raw_or_derived_feature_window;output=Q4-3200_then_cube_selector|SOURCE_ATLAS_OPERATOR_SPEC|https://github.com/JesseBrown1980/Algorithms-of-Asolaria/blob/main/ASOLARIA-COMBINED-QUANT-ATLAS-2026-07-13.md|Canonical operator ID Q-CUBE3200-ABSORB-v1; 3,200-byte Q4 tuple feeds cube/selector envelope; benchmark computes eight channels but historical tupleBuffer stores four
+ENTRY|ACER-CODEC-TUPLE60|tuple_type|axes=60;signed_integer_width=64;semantic_binding=HELD|DESIGN_TYPE_ONLY|https://github.com/JesseBrown1980/asolaria-omega-omnibit-tournament/blob/main/contracts/ACER-GLYPH-CODEC-V1.hbp|Tuple60 type shape only; semantic glyph opcode and tuple-command binding held; not the 3200 catalog hint
+ENTRY|ACER-CATALOGHINT-3200|catalog_hint|value=3200;unit=UNRESOLVED;equal_to_packet_bytes=0|OPERATOR_SPECIFIED_UNRESOLVED|https://github.com/JesseBrown1980/asolaria-omega-omnibit-tournament/blob/main/contracts/ACER-GLYPH-CODEC-V1.hbp|Contract explicitly says catalog hint unit unresolved and not equal to 3200-byte packet
+ENTRY|ACER-QUANT8-ROUTE-TAIL|fixed_packet|bytes=3200;complete_reconstruction_payload=0|SOURCE_CONTRACT|https://github.com/JesseBrown1980/asolaria-omega-omnibit-tournament/blob/main/contracts/ACER-GLYPH-CODEC-V1.hbp|Original fixed Quant8 route-tail packet; not a complete reconstruction payload
+ENTRY|OMEGA-40-OPERATOR-CATALOG|operator_registry|ids=0..39;RNQ=8;TRI12=12;PI20=20|MEASURED_PASS_RECEIPT|https://github.com/JesseBrown1980/asolaria-omega-omnibit-tournament/blob/main/provenance/receipts/operator-catalog/OPERATOR-CATALOG.hbp|40 stable computational operator IDs; receipt reports 18 tests passed; not the 3200-engine roster
+ENTRY|OMEGA-168-DIRECTION-CELLS|direction_design|selectors=42;projections=2;traversals=2;cells=168|DESIGN|https://github.com/JesseBrown1980/asolaria-omega-omnibit-tournament/blob/main/contracts/ACER-GLYPH-CODEC-V1.hbp|Typed union cells; not the 6912 nested Cartesian proposal or 3200 engine roster
+ENTRY|OMEGA-6912-NESTED-CELLS|nested_cartesian_proposal|cells=6912|HELD_NOT_MATERIALIZED|https://github.com/JesseBrown1980/asolaria-omega-omnibit-tournament/blob/main/contracts/ACER-GLYPH-CODEC-V1.hbp|Separate held proposal; not implemented by codec v1
 ENTRY|CIPC40-3200-PILOT|function_registry_pilot|cap=3200;generators=6;active_qutrits=3;candidate_transitions=4822;partial_layer=6|ARCHIVED_PILOT|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC40-FUNCTION-DISCOVERY-RESULTS.md|New bounded pilot; not original historical roster
 ENTRY|CIPC41-3200-PILOT|overlapping_tuple_registry|cap=3200;four_coordinate_entries=2455;macro_edges=322|ARCHIVED_PILOT|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC41-OVERLAPPING-TUPLES-RESULTS.md|New bounded overlapping-tuple pilot; not original historical roster or global maximum
 ENTRY|CIPC36-ORIGINAL-RECOVERY|source_recovery_audit|roster=missing;serialization=missing|ARCHIVED_AUDIT|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC36-ORIGINAL-TUPLE-RECOVERY.md|Explicitly records missing historical roster and wire grammar
@@ -21,6 +27,13 @@ ENTRY|ABSOLUTE-TUPLE-STRING|tuple_serialization|schema=unresolved|OPEN|https://g
 ENTRY|ONE-ROOM-MAXIMUM|capacity_claim|value=unassigned|OPEN|https://github.com/JesseBrown1980/P-NP/blob/main/docs/collective-atlas/ABSOLUTE-TUPLE-AND-OMNIROOM-CODEBOOK-20261211.md|Requires canonical room type process slice admissible function set and proof no larger tuple exists
 # Relationship rows are typed navigation edges, not proof implications.
 EDGE|RIME-3200-ENGINES|CIPC36-ORIGINAL-RECOVERY|inventory_gap
+EDGE|ACER-CATALOGHINT-3200|RIME-3200-ENGINES|same_count_hint_unit_unresolved
+EDGE|ACER-CATALOGHINT-3200|Q4-3200-BYTES|explicitly_not_equal_to_packet_bytes
+EDGE|ACER-QUANT8-ROUTE-TAIL|Q4-3200-BYTES|same_byte_size_distinct_contract
+EDGE|ACER-CODEC-TUPLE60|BEHCS-60D-TUPLE|same_axis_count_semantics_not_identified
+EDGE|OMEGA-40-OPERATOR-CATALOG|RIME-3200-ENGINES|distinct_registry_count
+EDGE|OMEGA-168-DIRECTION-CELLS|OMEGA-6912-NESTED-CELLS|union_vs_nested_cartesian
+
 EDGE|RIME-3200-ENGINES|Q4-3200-BYTES|same_number_different_unit
 EDGE|Q-CUBE3200-ABSORB|Q4-3200-BYTES|uses_canonical_packet
 EDGE|RIME-3200-ENGINES|CIPC40-3200-PILOT|historical_roster_not_reproduced_by_pilot
