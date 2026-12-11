@@ -2,7 +2,7 @@
 
 ## Start here — cumulative collective research
 
-**[CURRENT CERTIFICATE ATLAS — projected 3D graph](https://raw.githack.com/JesseBrown1980/P-NP/main/docs/collective-atlas/atlas-current-20261211.html)** · [Atlas HTML source](docs/collective-atlas/atlas-current-20261211.html) · [Cumulative certificate index and identity crosswalk](docs/collective-atlas/CUMULATIVE-INDEX-20261211.md) · [Graph registry (text)](docs/collective-atlas/atlas-current-20261211.hbp) · [Repository consolidation ledger](docs/REPOSITORY_CONSOLIDATION_20261211.md).
+**[CURRENT CERTIFICATE ATLAS — projected 3D graph](https://raw.githack.com/JesseBrown1980/P-NP/main/docs/collective-atlas/atlas-current-20261211.html)** · [Atlas HTML source](docs/collective-atlas/atlas-current-20261211.html) · [Cumulative certificate index and identity crosswalk](docs/collective-atlas/CUMULATIVE-INDEX-20261211.md) · [Graph registry (text)](docs/collective-atlas/atlas-current-20261211.hbp) · [Repository consolidation ledger](docs/REPOSITORY_CONSOLIDATION_20261211.md). [Absolute tuple and omniroom codebook — working specification](docs/collective-atlas/ABSOLUTE-TUPLE-AND-OMNIROOM-CODEBOOK-20261211.md).
 
 **[Master Collective Book of Algorithms, Functions and Laws (Google Drive)](https://docs.google.com/document/d/1iTcicFra1foq2KZNT82obLmZzSdNHZ1itPaT4WOPbLk/edit)** · [Source capture folder](https://drive.google.com/drive/folders/1a4otHkE4lBifsigU5rHSpTPRUYl6-rC8) · [Source concordance](https://drive.google.com/file/d/1DDfGmTatBUoBIOSzqNVTheelt8EIDBpx/view) · [Canonical intake v2](https://drive.google.com/file/d/1YxVXpoqkAEBQezuKfEn7sDIfzQukBWji/view). Existing access permissions apply; no private source material copied into this public repository.
 
