@@ -2,6 +2,37 @@
 //! This module certifies finite u64 instances only; it does not prove a
 //! uniform ABC bound. Integer-only, dependency-free, and unsafe-free.
 
+/// Exact unsigned 192-bit integer stored as three little-endian u64 limbs.
+/// This is sufficient for rad(abc) and both sides of the identity when
+/// a,b,c are u64 and a+b=c.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct U192 {
+    pub limbs: [u64; 3],
+}
+
+impl U192 {
+    pub const fn from_u128(value: u128) -> Self {
+        Self { limbs: [value as u64, (value >> 64) as u64, 0] }
+    }
+
+    pub fn checked_mul_u64(self, rhs: u64) -> Option<Self> {
+        let mut out = [0_u64; 3];
+        let mut carry = 0_u128;
+        for (i, limb) in self.limbs.iter().enumerate() {
+            let product = u128::from(*limb) * u128::from(rhs) + carry;
+            out[i] = product as u64;
+            carry = product >> 64;
+        }
+        if carry != 0 { return None; }
+        Some(Self { limbs: out })
+    }
+
+    pub const fn to_u128(self) -> Option<u128> {
+        if self.limbs[2] != 0 { return None; }
+        Some((self.limbs[1] as u128) << 64 | self.limbs[0] as u128)
+    }
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct SurplusCertificate {
     pub a: u64,
@@ -10,7 +41,7 @@ pub struct SurplusCertificate {
     /// Distinct prime factors of c paired with their exact valuations.
     pub c_valuations: Vec<(u64, u32)>,
     pub radical_ab: u128,
-    pub radical_abc: u128,
+    pub radical_abc: U192,
     pub surplus_c: u128,
 }
 
@@ -103,13 +134,18 @@ pub fn certify(a: u64, b: u64, c: u64) -> Result<SurplusCertificate, VerifyError
     let rb = radical_from_factors(&fb).ok_or(VerifyError::InvalidPrimeSupport)?;
     let rc = radical_from_factors(&fc).ok_or(VerifyError::InvalidPrimeSupport)?;
     let radical_ab = ra.checked_mul(rb).ok_or(VerifyError::ArithmeticOverflow)?;
-    let radical_abc = radical_ab.checked_mul(rc).ok_or(VerifyError::ArithmeticOverflow)?;
+    let radical_abc = U192::from_u128(radical_ab)
+        .checked_mul_u64(u64::try_from(rc).map_err(|_| VerifyError::ArithmeticOverflow)?)
+        .ok_or(VerifyError::ArithmeticOverflow)?;
     let surplus_c = surplus_from_factors(&fc).ok_or(VerifyError::ArithmeticOverflow)?;
 
-    let lhs = u128::from(c).checked_mul(radical_ab)
+    // Compare both sides in 192 bits: rad(abc) can exceed u128 even when
+    // each of a, b and c is a valid u64 and their sum is exact.
+    let lhs = U192::from_u128(radical_ab).checked_mul_u64(c)
         .ok_or(VerifyError::ArithmeticOverflow)?;
-    let rhs = surplus_c.checked_mul(radical_abc)
-        .ok_or(VerifyError::ArithmeticOverflow)?;
+    let rhs = radical_abc.checked_mul_u64(
+        u64::try_from(surplus_c).map_err(|_| VerifyError::ArithmeticOverflow)?
+    ).ok_or(VerifyError::ArithmeticOverflow)?;
     if lhs != rhs { return Err(VerifyError::InvalidPrimeSupport); }
 
     Ok(SurplusCertificate {
@@ -131,9 +167,10 @@ pub fn check_rational_bound(
     // and compare every derived field before using the claimed products.
     if certify(cert.a, cert.b, cert.c).ok().as_ref() != Some(cert) { return None; }
     let left = cert.surplus_c.checked_pow(s)?;
+    let radical_abc = cert.radical_abc.to_u128()?;
     let right = multiplier
         .checked_mul(cert.radical_ab.checked_pow(s)?)?
-        .checked_mul(cert.radical_abc.checked_pow(r)?)?;
+        .checked_mul(radical_abc.checked_pow(r)?)?;
     Some(left < right)
 }
 
@@ -147,7 +184,7 @@ mod tests {
         let cert = certify(3, 125, 128).unwrap();
         assert_eq!(cert.c_valuations, vec![(2, 7)]);
         assert_eq!(cert.radical_ab, 15);
-        assert_eq!(cert.radical_abc, 30);
+        assert_eq!(cert.radical_abc.to_u128(), Some(30));
         assert_eq!(cert.surplus_c, 64);
         assert_eq!(128_u128 * cert.radical_ab, cert.surplus_c * cert.radical_abc);
         assert_eq!(check_rational_bound(&cert, 1, 1, 100), Some(true));
@@ -167,12 +204,22 @@ mod tests {
                 assert_eq!(cert.c_valuations, factor_u64(c).unwrap());
                 assert_eq!(
                     u128::from(c) * cert.radical_ab,
-                    cert.surplus_c * cert.radical_abc
+                    cert.radical_abc.to_u128().unwrap() * cert.surplus_c
                 );
                 accepted += 1;
             }
         }
         assert_eq!(accepted, 3931);
+    }
+
+    #[test]
+    fn u192_products_preserve_full_u64_identity_width() {
+        // (2^126) * (2^64-1) is 190 bits and cannot fit in u128.
+        let value = U192::from_u128(1_u128 << 126)
+            .checked_mul_u64(u64::MAX).unwrap();
+        assert_eq!(value.limbs, [0, 13_835_058_055_282_163_712, 4_611_686_018_427_387_903]);
+        assert_eq!(value.to_u128(), None);
+        assert_eq!(U192::from_u128(30).to_u128(), Some(30));
     }
 
     #[test]
