@@ -19,7 +19,7 @@ The cumulative atlas preserves the 531 historical nodes and243 typed links, adds
 
 ## December 11, 2026 — CIPC-ABC-01 prime-power surplus representation
 
-[**CIPC-ABC-01 — exact identity and certificate schema**](docs/collective-atlas/CIPC-ABC-01-PRIME-POWER-SURPLUS.md): for primitive triples $a+b=c$, define $S_c=c/\operatorname{rad}(c)=\prod_{p\mid c}p^{v_p(c)-1}$. Pairwise coprimality gives the exact identity $c/\operatorname{rad}(abc)=S_c/\operatorname{rad}(ab)$, so the classical ABC inequality is equivalently a uniform bound on $S_c$. The rational-exponent form is expressible using integer powers only. CIPC103–105 valuations/residuals and CIPC195–197 prime-support/CRT records are candidate certificate mechanisms, not a proof of the required uniform bound. **Identity established; CIPC103–105 transfer audit completed; independent instance verifier pending; uniform ABC bound OPEN.**
+[**CIPC-ABC-01 — exact identity and certificate schema**](docs/collective-atlas/CIPC-ABC-01-PRIME-POWER-SURPLUS.md): for primitive triples $a+b=c$, define $S_c=c/\operatorname{rad}(c)=\prod_{p\mid c}p^{v_p(c)-1}$. Pairwise coprimality gives the exact identity $c/\operatorname{rad}(abc)=S_c/\operatorname{rad}(ab)$, so the classical ABC inequality is equivalently a uniform bound on $S_c$. The rational-exponent form is expressible using integer powers only. CIPC103–105 valuations/residuals and CIPC195–197 prime-support/CRT records are candidate certificate mechanisms, not a proof of the required uniform bound. **Exact identity and local p-adic cancellation lemma proved; CIPC103–105 transfer audit completed; independent instance verifier pending; uniform ABC bound OPEN.**
 
 ## Current acceptance and research scope — December 11, 2026
 
