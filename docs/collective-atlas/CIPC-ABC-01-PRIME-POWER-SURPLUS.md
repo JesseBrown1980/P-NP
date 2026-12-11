@@ -134,7 +134,26 @@ The source audit supports a disciplined split:
 
 For (p\mid c=a+b), coprimality implies (p\nmid a b), and the local certificate says (a\equiv-b\pmod{p^{e_p}}) but (a\not\equiv-b\pmod{p^{e_p+1}}). This is a useful exact witness; by itself it is just a restatement of the valuation and has no global force.
 
-## 6. Research obligations (OPEN)
+## 7. Local p-adic cancellation lemma — proved
+
+**Lemma.** Let (a,b,c\in\mathbb Z_{>0}), (a+b=c), and (gcd(a,b)=1). For every prime (p):
+
+1. (\min(v_p(a),v_p(b))=0).
+2. If (p\mid c), then (p\nmid ab).
+3. For every integer (e\geq1),
+   [
+   v_p(c)=e
+   \quad\Longleftrightarrow\quad
+   a\equiv-b\pmod{p^e}
+   \quad\text{and}\quad
+   a\not\equiv-b\pmod{p^{e+1}}.
+   ]
+
+**Proof.** If (p) divided both (a) and (b), it would divide their gcd, contradicting primitivity. Thus at least one of (a,b) is a (p)-adic unit, proving item 1. If (p\mid c=a+b) and (p\mid a), then (p\mid b=c-a), again a contradiction; the symmetric case is identical, proving item 2. The equivalence in item 3 is the definition of the exact exponent of (p) dividing (a+b), expressed as two modular tests. For (p=2), item 2 implies that any even (c) is the sum of two odd inputs, so (v_2(c)\geq1). No stronger lower bound follows from coprimality alone. \(\square\)
+
+**Interpretation.** The lemma supplies an exact local witness for every prime-power contribution to (S_c). It does not constrain how large (e) can be across different triples, nor how the contributions from different primes combine. It is therefore a local certificate theorem, not the missing global ABC estimate.
+
+## 8. Research obligations (OPEN)
 
 - Reopen and audit the exact CIPC103–105 source artifacts and identify which lemmas transfer without changing their hypotheses.
 - Build a small independent integer-only verifier for the certificate schema above.
@@ -142,7 +161,7 @@ For (p\mid c=a+b), coprimality implies (p\nmid a b), and the local certificate s
 - Derive a genuinely uniform estimate for (S_c(a,b)), or identify a precise obstruction. This is the central unresolved obligation.
 - Keep all finite replay results, heuristic patterns and computational bounds explicitly separate from a proof for all coprime positive integers.
 
-## 7. Acceptance labels
+## 9. Acceptance labels
 
 - **IDENTITY:** the surplus identity in §2 is proved.
 - **INSTANCE-CERTIFIED:** one finite triple's support and valuations are independently verified.
