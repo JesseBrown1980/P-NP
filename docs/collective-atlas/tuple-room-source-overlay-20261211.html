@@ -79,11 +79,19 @@ code{overflow-wrap:anywhere}
 <p><small>Visual grouping is for navigation only. The graph deliberately separates the original 3,200-engine statement, the Q4 3,200-byte packet, and the CIPC40/CIPC41 3,200-entry caps.</small></p>
 </section>
 <section>
+<h2>RIME dimension and process snapshot</h2>
+<p>The original RIME source defines one Omega box with 27 glyphs frozen together as one addressable RIME dimension. Its descriptor is <code>(p,g,k=27)</code>, reported as 24 bytes. A coordinate is addressed by <code>glyph j, position i → g^(j+27·i) mod p</code>.</p>
+<p>The process contract is <strong>train/calculate → freeze/slice/save → play on demand</strong>. Keep the shared function bank and fraction-of-a-rime addresses; do not materialize the generated structure. A corpus is one addressed/radiated slice, not the whole sphere. The separate 60-D HyperBEHCS tuple is an address coordinate for glyph content, not the 27-glyph dimension itself.</p>
+<p><strong>Translucent trime:</strong> the RIME source describes translucent trime steps as empty process-conversion steps used to transfer and play shared spheres. The collective-book record also treats the translucent wave as transfer/cancellation residual. Both keep it separate from the null-space zero.</p>
+</section>
+<section>
 <h2>Primary source records</h2>
 <table>
 <tr><th>Record</th><th>Meaning / limitation</th><th>Source</th></tr>
 <tr><td>RIME Law 0 and Law 2</td><td>Omega box = 1; null-space = 0/free center; 3,200 tuples described as engines, not glyphs. Complete roster absent.</td><td><a href="https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/laws/RIME-27-LAWS-operator-original-2026-07-23/0UnM.md">Pinned original RIME source</a></td></tr>
 <tr><td>Addressably Addressing</td><td>Separates Brown-Hilbert, Omega, OmniHotel and Host8 rooms; distinguishes Host8 hash handle from positional room.</td><td><a href="https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/docs/ADDRESSABLY-ADDRESSING.md">Pinned room taxonomy</a></td></tr>
+<tr><td>RIME Laws 15–17</td><td>Freeze/slice/play; one Omega box = one 27-glyph RIME dimension; corpus-as-slice; translucent process-conversion steps.</td><td><a href="https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/laws/RIME-27-LAWS-operator-original-2026-07-23/STZ9.md">Pinned RIME source</a></td></tr>
+<tr><td>HyperBEHCS glyph messaging</td><td>5-byte/4-glyph bijective transcode; glyph address coordinates in the 60-D tuple. Separate from one 27-glyph RIME dimension.</td><td><a href="https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/docs/HYPERBEHCS-GLYPHS-INSTANT-SLICE-MESSAGING-2026-07-03.md">HyperBEHCS source</a></td></tr>
 <tr><td>Q4-3200</td><td>3,200-byte historical four-channel tupleBuffer; not the engine roster or a universal maximum.</td><td><a href="https://github.com/JesseBrown1980/Algorithms-of-Asolaria/blob/main/ASOLARIA-COMBINED-QUANT-ATLAS-2026-07-13.md">Combined quant atlas</a></td></tr>
 <tr><td>CIPC36</td><td>Explicitly records original roster and serialization grammar missing.</td><td><a href="https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC36-ORIGINAL-TUPLE-RECOVERY.md">Original tuple recovery</a></td></tr>
 <tr><td>Translucent residual</td><td>Collective Book source says it is a transfer/residual/cancellation channel, distinct from null space.</td><td><a href="https://github.com/JesseBrown1980/P-NP/blob/main/docs/collective-atlas/ABSOLUTE-TUPLE-AND-OMNIROOM-CODEBOOK-20261211.md">Codebook source reconciliation</a></td></tr>
