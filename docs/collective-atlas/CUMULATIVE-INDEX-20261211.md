@@ -857,3 +857,8 @@ Read the actual source-pinned research records on PR #78, not only the titles:
 - BOOK-FOLDER — [Source capture folder](https://drive.google.com/drive/folders/1a4otHkE4lBifsigU5rHSpTPRUYl6-rC8) — ACCESS_CONTROLLED_SOURCE
 - BOOK-CONCORD — [Source concordance](https://drive.google.com/file/d/1DDfGmTatBUoBIOSzqNVTheelt8EIDBpx/view) — ACCESS_CONTROLLED_SOURCE
 - BOOK-INTAKE — [Canonical intake v2](https://drive.google.com/file/d/1YxVXpoqkAEBQezuKfEn7sDIfzQukBWji/view) — ACCESS_CONTROLLED_SOURCE
+
+
+## December 11, 2026 — CIPC-204 Brown sphere finite-matrix capacity criterion
+
+[CIPC-204 specification](CIPC-204-BROWN-SPHERE-FINITE-MATRIX-CAPACITY.md) turns the finite-universe proposal into separate capacity and retrieval obligations. If every required input/witness record occupies a unique state, the necessary count is T_N <= M_N; compression requires a proved task-sound decoder or witness extraction rule. SAT's 2^n assignment universe is not itself a solver: efficient retrieval of a satisfying assignment or a checkable UNSAT proof is the decisive computational obligation. CIPC203's authenticated four-CNF, 1,179-component stimulus is the first proposed test source, but its existing NumPy replay and four-fixture native gate are only baselines. The historical 3,200-tuple statement is not a proven maximum, and the 2^60 Brown-Hilbert prefix count is not demonstrated resident witness capacity. **C204 status: specification only; experiment and all acceptance gates OPEN. Standard asymptotic P=NP remains OPEN.**
