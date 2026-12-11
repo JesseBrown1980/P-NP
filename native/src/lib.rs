@@ -37,6 +37,8 @@ mod cipc147_pascal;
 #[cfg(test)]
 mod cipc204_brown_triple;
 #[cfg(test)]
+mod cipc203_full_source;
+#[cfg(test)]
 mod cipc150_rime;
 pub mod collective_shadow;
 pub mod collective_reversible;
