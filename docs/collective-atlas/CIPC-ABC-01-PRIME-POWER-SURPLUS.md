@@ -173,15 +173,15 @@ The native verifier accepts `u64` inputs and uses trial division; this is exact 
 
 ## 10. External regression-data provenance
 
-The two published high-quality regression cases used in the native tests are sourced from established ABC-triple records:
+The six published high-quality regression cases used in the native tests are sourced from established ABC-triple records:
 
 - Bart de Smit's Leiden University ABC-triples page: https://pub.math.leidenuniv.nl/~smitbde/abc/ . It defines the radical and quality and maintains the curated high-quality and unbeaten lists.
-- MathAtlas, “Quality and Hits”: https://mathatlas.app/abc-conjecture/quality-and-hits . It reports the Reyssat record as \(2+3^{10}\cdot109=23^5\), with \(\operatorname{rad}(abc)=15042\), and the Benne de Weger case \(1+2\cdot3^7=5^4\cdot7\). It describes multiplying out the rows and independently checking the sum, coprimality, radical and quality.
+- MathAtlas, “Quality and Hits”: https://mathatlas.app/abc-conjecture/quality-and-hits . It reports the 241-record table and reports the Reyssat record as \(2+3^{10}\cdot109=23^5\), with \(\operatorname{rad}(abc)=15042\), and the Benne de Weger case \(1+2\cdot3^7=5^4\cdot7\). It describes multiplying out the rows and independently checking the sum, coprimality, radical and quality.
 
 These are regression inputs, not proof evidence for the uniform conjecture. The native verifier independently checks the supplied prime-power products, exact sums, coprimality, radical identity, selected finite rational-bound comparisons and rational quality thresholds.
 
 
-## 8. Published regression batch — 6 independently replayed records
+## 11. Published regression batch — 6 independently replayed records
 
 The native test suite now includes six published high-quality triples: the two previously recorded examples (Reyssat and de Weger 1988), plus four additional rows from Bart de Smit's list of 241 known triples with quality above 1.4. The added rows are the 1985 de Weger record, Browkin–Brzeziński (1994), Browkin–Brzeziński–Nitaj (1993), and a second de Weger (1988) record. Their published prime-power forms are supplied as factorization witnesses to `certify_from_factorizations`; the verifier independently checks primality, exponents, exact products, the sum, coprimality, radical identity, and surplus.
 
