@@ -16,6 +16,11 @@ This index joins the original December 9 atlas (531 historical nodes,243 typed e
 
 ## ABC, Brown and color-rule consolidation
 
+## Absolute tuple and omniroom codebook
+
+[Working specification](ABSOLUTE-TUPLE-AND-OMNIROOM-CODEBOOK-20261211.md): defines the provisional vocabulary, exact Brown/shadow/color/DAG boundaries, tuple identity fields, null-versus-zero handling, information lower bound, agent reuse protocol, and open proof obligations. The 3,200 quantity and a universal omniroom ceiling remain hypotheses pending original source recovery.
+
+
 [ABC / Brown readout / shadow / color-rule review](ABC-SHADOW-COLOR-REVIEW-20261211.md). This consolidates the already completed zero-sum Brown reconstruction, CIPC155–156 registered shadows, PR67/69 historical controls, CIPC202 diagonal color equivariance and CIPC203 original-network execution. CIPC202 native gate #48804472213 (run 697) and CIPC203 native gate #48806934299 (run 699) both passed; the CIPC203 source snapshot's earlier pending wording is superseded. The color-table implementation remains slower than the bitmask baseline, and the full w48 contraction remains open.
 
 ## Cumulative identity crosswalk — reviewed priorities
