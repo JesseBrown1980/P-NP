@@ -1,5 +1,14 @@
 # P-NP — exact complexity research laboratory
 
+## Current acceptance and research scope — December 11, 2026
+
+**General asymptotic P vs NP: OPEN.** The primary project target is exact decision and witness discovery within a declared finite domain and predeclared resource budget. See the [external complexity source ledger and EXT01–07 gates](docs/EXTERNAL_COMPLEXITY_20261130.md); external claims retain their reported status, with independent replay pending.
+
+**Current integrated collective: 64 specifications.** PR #81 merged after [exact-head native Rust 1.81 acceptance and independent evidence run 48807073923](https://github.com/JesseBrown1980/P-NP/actions/runs/48807073923): 155 unit tests, zero failures, strict Clippy and source/tamper/independent archive checks PASS. FN054 and FN055 remain diagnostic-only; native tests do not certify all large exploratory source contractions. Dated entries below preserve historical status and are not the current pending register.
+
+**Computational direction:** continue exact Boolean/DAG, conditional cutset and bounded CRT work; color-field identities are optional registration tools, not a required solver layer. The CIPC203 direct palette lookup was 53.70x slower than packed bitmask truth-table generation. Checkpoint34 has selected exact conditional values; checkpoint36 remains HOLD at the prior work cap. Full w48 fan-in still requires independent coverage beyond 35/8192 bases, and the hosted primary remains provisional. No general P=NP or absolute shtuka proof.
+
+
 ## December 11, 2026 — CIPC203 original P-NP color-network replay
 
 [FN064](docs/collective-atlas/CIPC203-ORIGINAL-COLOR-NETWORK.md): 64 registered specifications. All1,179 original components evaluated through relative color rules;301,824 truth comparisons,1,207,296 color-reference comparisons,9,432 ordinary/weighted boundary values pass. Partial unknown is not a SAT witness; explicit palette truth evaluation was53.70x slower than packed bitmask in the exploratory Python test. Preserve fast Boolean machinery. FN063 native gate passed, FN064 candidate pending. Full independent w48 fan-in and general P=NP remain open.
