@@ -11,7 +11,7 @@ The cumulative atlas preserves the 531 historical nodes and243 typed links, adds
 
 ### ABC prime-power surplus verifier
 
-[CIPC-ABC-01 specification and six published regression triples](docs/collective-atlas/CIPC-ABC-01-PRIME-POWER-SURPLUS.md) · [Native integer-only verifier](native/src/abc_surplus.rs). Exact surplus identity and six published high-quality instances are checked with supplied prime-power witnesses; the uniform ABC bound remains OPEN. The 241-row Leiden list contains entries outside the current `u64`/`u128` verifier range, and those are explicitly not counted as tested.
+[CIPC-ABC-01 specification and ten published regression triples](docs/collective-atlas/CIPC-ABC-01-PRIME-POWER-SURPLUS.md) · [Native integer-only verifier](native/src/abc_surplus.rs). Exact surplus identity and ten published high-quality instances are checked with supplied prime-power witnesses; the uniform ABC bound remains OPEN. The ten tested records are the top six by quality plus records #8, #9, #10 and #12; records #7 and #11 exceed the current `u64` input range. The remaining Leiden records are not counted as tested. Exhaustive small-pair tests now also replay every exact p-adic cancellation valuation and adversarial false factorization/valuation witnesses.
 
 ### Recovered cumulative research — source content, CRT and residual functions
 
