@@ -394,7 +394,7 @@ mod tests {
 
     #[test]
     fn leiden_published_high_quality_regression_batch_exactly_replays() {
-        // Four additional rows from Bart de Smit's published q>1.4 list.
+        // Eight additional rows from Bart de Smit's published q>1.4 list.
         // All inputs fit the verifier's u64 domain; factorization witnesses
         // are copied from the published prime-power forms, not rediscovered.
         let cases = [
