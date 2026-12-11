@@ -6,7 +6,7 @@
 
 ## 1. Domain and notation
 
-Let (a,b,c\in\mathbb Z_{>0}) satisfy
+Let $a,b,c\in\mathbb{Z}_{>0}$ satisfy
 \[
 a+b=c,\qquad \gcd(a,b)=1.
 \]
@@ -26,11 +26,11 @@ For a local addition/cancellation record, define
 \[
 \kappa_p(a,b)=v_p(a+b)-\min\{v_p(a),v_p(b)\}.
 \]
-Because \(\gcd(a,b)=1\), at most one of (v_p(a),v_p(b)) is positive, so their minimum is zero. Thus \(\kappa_p(a,b)=v_p(c)\). A verifier may establish this exponent by checking
+Because \(\gcd(a,b)=1\), at most one of $v_p(a),v_p(b)$ is positive, so their minimum is zero. Thus \(\kappa_p(a,b)=v_p(c)\). A verifier may establish this exponent by checking
 \[
 c\equiv0\pmod{p^{e_p}},\qquad c\not\equiv0\pmod{p^{e_p+1}},
 \]
-where (e_p=\kappa_p(a,b)\).
+where $e_p=\kappa_p(a,b)$.
 
 ## 2. Exact identity
 
@@ -64,7 +64,7 @@ K_\epsilon\operatorname{rad}(ab)\operatorname{rad}(abc)^\epsilon.
 \]
 The strict/non-strict choice can be absorbed into the constant; the conjectural content is the existence of one uniform constant for all primitive triples.
 
-For a rational exponent \(\epsilon=r/s\), with positive integers (r,s), an integer-only equivalent target is
+For a rational exponent \(\epsilon=r/s\), with positive integers $r,s$, an integer-only equivalent target is
 \[
 \boxed{
 S_c(a,b)^s
@@ -78,10 +78,10 @@ for a suitable positive constant (M_{r,s}) independent of (a,b,c). If a weak ine
 
 A proposed exact certificate for one triple should contain:
 
-1. (a,b,c), with checks (a+b=c) and \(\gcd(a,b)=1\).
+1. $a,b,c$, with checks $a+b=c$ and $\gcd(a,b)=1$.
 2. The distinct prime support of (ab) and (c), with independently checkable primality/factorization evidence.
-3. For every (p\mid c), an exponent (e_p\ge1) and the two modular checks proving (v_p(c)=e_p).
-4. Exact products for \(\operatorname{rad}(ab)\), \(\operatorname{rad}(c)\), \(\operatorname{rad}(abc)\), and (S_c\).
+3. For every $p\mid c$, an exponent $e_p\ge1$ and the two modular checks proving $v_p(c)=e_p$.
+4. Exact products for $\operatorname{rad}(ab)$, $\operatorname{rad}(c)$, $\operatorname{rad}(abc)$, and $S_c$.
 5. An exact integer comparison for any selected rational exponent (r/s).
 
 A finite set of such certificates verifies only those triples. It does not establish a uniform (M_{r,s}).
