@@ -1,6 +1,11 @@
 # P-NP — exact complexity research laboratory
 
 
+## December 11, 2026 — CIPC185 exact cutset and residue checkpoint
+
+[FN-050–051](docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md) add exact cutset and bounded residue evaluation, expanding the register to51 specifications. [Original w48 diagnostic](docs/collective-atlas/CIPC185-CUTSET-RESIDUE-PLAY.md): three selected conditional queries independently match through checkpoint34; checkpoint34 width22 becomes16 across64 exhaustive cut branches (64x smaller maximum output table,1.25% greater total output-cell work). Nine residue comparisons match exact arbitrary-precision values. New native candidates pending; no full CRT reconstruction, full w48 count, or universal speedup claim.
+
+
 ## December 11, 2026 — CIPC184 scheduled collective message inheritance
 
 The [function register](docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md) now includes FN-048 and FN-049 (49 specifications; new native candidates pending). [CIPC183–184 original w48 tests](docs/collective-atlas/CIPC183-184-SCHEDULED-MESSAGE-BANK.md): 3,324 exact forward/reverse comparisons on identical query sets, 15 independent probes, 13.19% fewer computed output cells than FN-047 Gray incremental PLAY, 3,360 planned intermediate message hits. No final answers cached. Timing improvement is workload dependent; planning cost and width18 negative timing result retained. FN-047 full native acceptance [passed](https://github.com/JesseBrown1980/P-NP/actions/runs/48782654678) and CIPC182 merged to main. No new full w48 count, independent slice coverage or general complexity theorem.
