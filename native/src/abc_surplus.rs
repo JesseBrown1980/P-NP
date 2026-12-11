@@ -279,6 +279,26 @@ pub fn check_rational_bound(
     Some(left < right)
 }
 
+/// Exact integer-only test for quality q=log(c)/log(rad(abc)) > 1+r/s.
+/// This is a finite-instance diagnostic, not a statement about infinitely many triples.
+pub fn check_quality_exceeds(
+    cert: &SurplusCertificate,
+    r: u32,
+    s: u32,
+) -> Option<bool> {
+    if r == 0 || s == 0 { return None; }
+    let replay = certify_from_factorizations(
+        cert.a, cert.b, cert.c,
+        &cert.a_valuations, &cert.b_valuations, &cert.c_valuations,
+    ).ok()?;
+    if replay != *cert { return None; }
+    let exponent = s.checked_add(r)?;
+    let radical_abc = cert.radical_abc.to_u128()?;
+    let left = u128::from(cert.c).checked_pow(s)?;
+    let right = radical_abc.checked_pow(exponent)?;
+    Some(left > right)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -347,6 +367,7 @@ mod tests {
         assert_eq!(record.radical_abc.to_u128(), Some(15_042));
         assert_eq!(record.surplus_c, 23_u128.pow(4));
         assert_eq!(check_rational_bound(&record, 1, 1, 1), Some(true));
+        assert_eq!(check_quality_exceeds(&record, 1, 2), Some(true));
 
         // Another established high-quality example: 1 + 2*3^7 = 5^4*7.
         let second = certify_from_factorizations(
@@ -357,6 +378,7 @@ mod tests {
         assert_eq!(second.radical_abc.to_u128(), Some(210));
         assert_eq!(second.surplus_c, 125);
         assert_eq!(check_rational_bound(&second, 1, 1, 1), Some(true));
+        assert_eq!(check_quality_exceeds(&second, 1, 2), Some(true));
     }
 
     #[test]
