@@ -14,6 +14,10 @@ This index joins the original December 9 atlas (531 historical nodes,243 typed e
 
 [Pass 3: operator pullback, canonical registry discovery, Trime shell identities and cost controls](CUMULATIVE-INHERITANCE-PASS3-20261211.md). Eight additional original PR78 records reviewed; preserve exact historical scope and negative results. This is a documentary supplement, not a change to graph counts or native acceptance.
 
+## ABC, Brown and color-rule consolidation
+
+[ABC / Brown readout / shadow / color-rule review](ABC-SHADOW-COLOR-REVIEW-20261211.md). This consolidates the already completed zero-sum Brown reconstruction, CIPC155–156 registered shadows, PR67/69 historical controls, CIPC202 diagonal color equivariance and CIPC203 original-network execution. CIPC202 native gate #48804472213 (run 697) and CIPC203 native gate #48806934299 (run 699) both passed; the CIPC203 source snapshot's earlier pending wording is superseded. The color-table implementation remains slower than the bitmask baseline, and the full w48 contraction remains open.
+
 ## Cumulative identity crosswalk — reviewed priorities
 
 | Identity family | Evidence to compare | Required next verification |
