@@ -66,7 +66,7 @@ fn local_six_variable_views_are_not_the_geometric_b3_action() {
     for &g in &local {h6[order6(g)]+=1;}
     let mut h3=[0usize;13];
     for &g in &b3 {h3[order3(g)]+=1;}
-    assert_eq!(h6,[0,1,23,2,8,0,10,0,4,0,0,0,4]);
+    assert_eq!(h6,[0,1,23,2,8,0,10,0,0,0,0,0,4]);
     assert_eq!(h3,[0,1,19,8,12,0,8,0,0,0,0,0,0]);
     assert_ne!(h6,h3);
     println!("CIPC204_VIEW_GROUP|local=48|B3=48|local_order12=4|B3_order12=0|NONISOMORPHIC");
