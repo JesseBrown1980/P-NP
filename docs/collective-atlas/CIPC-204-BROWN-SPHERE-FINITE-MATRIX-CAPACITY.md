@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-11  
 **Status:** FORMAL SPECIFICATION / EXPERIMENT PROTOCOL — theorem not yet proved; SAT experiment not yet run  
-**Purpose:** turn the Brown sphere finite-universe proposal into a falsifiable capacity-and-retrieval claim, using the authenticated CIPC203 SAT network as the first stimulus.
+**Purpose:** turn the Brown sphere finite-universe proposal into a falsifiable capacity-and-retrieval claim, using the existing CIPC56–59 finite-SAT evidence as the baseline and CIPC203 as the next larger weighted-network stimulus.
 
 ## 1. Claim under examination
 
@@ -69,9 +69,61 @@ Therefore, the relevant P-versus-NP test is not just whether the matrix can hold
 
 For an NP verifier with certificates of at most p(n) bits, the raw certificate universe can contain up to `2^{p(n)}` strings. A finite matrix can hold this for a fixed n if sufficiently large, but that count alone supplies no efficient selector.
 
-## 6. First exact stimulus: CIPC203 original weighted SAT network
+## 6. Existing finite-SAT results to reuse before any new run
 
-Use the already source-identified CIPC203 stimulus; do not substitute a different 3,200-byte tuple or an unrelated pilot.
+CIPC204 must not repeat the earlier finite SAT experiments. The following historical records were reopened at the pinned source commit `ca56e94f413321e9115cf6c33650b60c37492455` and are the starting evidence:
+
+### CIPC56 — finite SAT relation inheritance
+
+- 144 synthetic CNFs at 8, 12 and 16 Boolean variables: 82 SAT and 62 UNSAT.
+- Exact min-fill variable-elimination counts and reverse witnesses agreed with independent whole-space bitset enumeration and the installed Z3 decision procedure on all 144.
+- A separate C audit checked 3,354,624 assignments; all counts and witnesses agreed.
+- The frozen bank and completion tables were independently audited. No DRAT/UNSAT proof or arbitrary-size theorem was produced.
+- The experiment was a fixed finite synthetic distribution; no conventional asymptotic P=NP claim.
+
+Source records: [CIPC56 protocol](https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC56-FINITE-SAT-PROTOCOL.md) · [CIPC56 results](https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC56-FINITE-SAT-RESULTS.md).
+
+### CIPC57 — exact hereditary SAT separators
+
+- 64 chain assemblies from 2, 3, 6 and 8 local modules, up to 57 variables; 51 SAT and 13 UNSAT.
+- All exact counts agreed across direct variable elimination, cold separator compilation and adaptive inheritance; all positive witnesses were checked.
+- Z3 agreed on all 64 decisions; full-space bitset counts agreed on all 32 instances within 22 variables.
+- 24 additional unstructured 16-variable controls agreed across direct elimination, bitsets and Z3.
+- The decomposition and signed embeddings were supplied to the experiment; this was not an automatic arbitrary-CNF discovery theorem.
+
+Source records: [CIPC57 protocol](https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC57-SAT-SEPARATOR-PROTOCOL.md) · [CIPC57 results](https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC57-SAT-SEPARATOR-RESULTS.md).
+
+### CIPC58 — automatic SAT separators
+
+- 32 chain, star, ring and random cases; 20 SAT and 12 UNSAT.
+- Exact counts agreed across the three routes; Z3 agreed 32/32 and bitset counts agreed on all 20 small cases.
+- Automatic primal biconnected decomposition and signed-isomorphism checking discovered 114 blocks: 113 hits and one miss/acquisition. Ring and random controls fell back.
+- Matching/recognition overhead exceeded rebuilding on the small workload; cold compilation was preferable there.
+
+Source records: [CIPC58 protocol](https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC58-AUTOMATIC-SEPARATOR-PROTOCOL.md) · [CIPC58 results](https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC58-AUTOMATIC-SEPARATOR-RESULTS.md).
+
+### CIPC59 — stateful triadic SAT addressing
+
+- Four deterministic 4,096-record streams; 27 known canonical descriptors and nine unknown signed variants.
+- Independent checks covered 9,216 local assignments, 131,072 separator-count comparisons and 95,608 witness checks; nine malformed controls were rejected.
+- Adaptive packet selection saved 12.62% aggregate paid bytes versus the fixed mode, excluding the shared bank/interpreter. Random streams rejected the stateful mode.
+- This is address-stream compression over known descriptors, not a general CNF solver speedup or a proof of universal recognition.
+
+Source records: [CIPC59 loop pilot](https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC59-L-TRIADIC-LOOP-PILOT.md) · [CIPC59 address protocol](https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC59-STATEFUL-ADDRESS-PROTOCOL.md) · [CIPC59 results](https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC59-STATEFUL-ADDRESS-RESULTS.md).
+
+### CIPC96 — virtual matrix boundary
+
+The CIPC96 protocol defines a matrix-free addressed computation service for a separate 27-cell integer stencil kernel. It stores source factors/descriptors rather than allocating a dense output matrix, and generates requested room entries on demand. Its own protocol explicitly charges latent arithmetic for each requested cell and says that a full contraction needs a separate efficient algorithm. It is useful as an architectural precedent for address/room receipts, but it is **not** a SAT witness matrix and supplies no SAT retrieval evidence.
+
+The native transport is [`native/src/http0_compute.rs`](../../native/src/http0_compute.rs). CIPC96's exact source and limits are recorded in the [historical virtual-matrix protocol](https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC96-HEBC-VIRTUAL-MATRIX-PROTOCOL.md).
+
+### CIPC204 reuse rule
+
+Treat CIPC56–59 as the finite-SAT baseline and reuse their authenticated banks, exact verifiers, counts, witness checks and address-stream artifacts. The new CIPC204 contribution must be the missing Brown sphere mapping: define the actual state space, address function, usable capacity, decoder, overflow rule and retrieval costs for those already-tested SAT records. Do not rerun the same synthetic distributions unless a changed hypothesis requires a new control. Only after the mapping passes should CIPC203's larger original weighted network be used as the next independent scale-up stimulus.
+
+## 7. Next exact stimulus: CIPC203 original weighted SAT network
+
+After reproducing the CIPC56–59 Brown sphere mapping, use the already source-identified CIPC203 stimulus as the next larger weighted-network scale-up; do not substitute a different 3,200-byte tuple or an unrelated pilot.
 
 - Original network archive SHA-256: `4e4ea7ce1c32dcf9da627f807fdf7f15992d1c34db0df0d384813f58867fbee5`.
 - Four embedded CNF members; each member's hash is listed in the absolute tuple codebook.
