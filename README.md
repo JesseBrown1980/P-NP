@@ -1,5 +1,9 @@
 # P-NP — exact complexity research laboratory
 
+## December 11, 2026 — CIPC202 executable color-rule identity
+
+[FN063](docs/collective-atlas/CIPC202-COLOR-RULE-IDENTITIES.md) connects the original [Identity Kernel Registry](https://jessebrown1980.github.io/identity-kernel-registry/) to exact ternary color-rule composition. All19,683 equivariant rules,1,594,323 identity comparisons and9,801 compact compositions passed independent integer replay. Nine-cell normalized rule instead of27-cell expansion for this family; no universal speedup. 63 registered specifications, FN060–062 native acceptance PASS, FN063 native candidate pending. No new w48 count, general P=NP proof or absolute shtuka identification.
+
 ## December 11, 2026 — CIPC201 direct color-field representation
 
 [FN060–062 and generator taxonomy](docs/collective-atlas/CIPC199-201-COLOR-FIELD-GENERATORS.md): 62 specifications classified by six primary purposes, not a minimal generator proof. Exact Trime unit coordinates extend to every residue; direct 27-cell color-field experiment uses implicit positions, canonical spatial/phase registration and retained restore transform. 162 synthetic field restores and 6,561 action compositions pass; native candidates pending. FN059 native gate passed. No original w48 speedup, complete count, abc proof or absolute shtuka identification.
