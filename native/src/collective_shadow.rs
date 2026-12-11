@@ -44,6 +44,22 @@ pub fn reconstruct(s: &Shadows, axis: usize) -> Option<[i64; CELLS]> {
     if observe(&out, axis).as_ref() == Some(s) { Some(out) } else { None }
 }
 
+/// One registered line-sum channel can evolve the original three positive
+/// coordinate increments without reconstructing any of the 27 source cells.
+pub fn play_channel(input: &[i128; 9], axis: usize, channel: usize) -> Option<[i128; 9]> {
+    if axis >= 3 || channel >= 4 { return None; }
+    let mut out = [0i128; 9];
+    let steps = [1, 3, 9];
+    for (i, &v) in input.iter().enumerate() {
+        for step in steps {
+            let delta = bins(step, axis)[channel];
+            let j = 3 * ((i / 3 + delta / 3) % 3) + (i % 3 + delta % 3) % 3;
+            out[j] = out[j].checked_add(v)?;
+        }
+    }
+    Some(out)
+}
+
 /// Third-seat witness: two independent plane registrations must agree cellwise.
 pub fn reconcile(a: &Shadows, axis_a: usize, b: &Shadows, axis_b: usize)
     -> Option<[i64; CELLS]> {
@@ -78,6 +94,47 @@ mod tests {
         assert_eq!(axis_sums(&zero), axis_sums(&ghost));
         assert_ne!(observe(&zero, 0), observe(&ghost, 0));
         assert_eq!(reconstruct(&observe(&ghost, 0).unwrap(), 0), Some(ghost));
+    }
+
+    #[test]
+    fn generating_rule_transfers_to_shadow() {
+        let mut comparisons = 0;
+        for seed in 0..27i64 {
+            let mut cube = std::array::from_fn(|i| {
+                let k = i as i64 + 1;
+                (seed * k * k + 17 * k * k * k) % 997 - 498
+            });
+            let mut shadows = std::array::from_fn::<_, 3, _>(|axis| observe(&cube, axis).unwrap());
+            for t in 1..=20 {
+                let mut next = [0i64; CELLS];
+                for (i, &v) in cube.iter().enumerate() {
+                    let x = [i % 3, i / 3 % 3, i / 9];
+                    for (axis, step) in [1, 3, 9].iter().enumerate() {
+                        let j = if x[axis] == 2 { i - 2 * step } else { i + step };
+                        next[j] += v;
+                    }
+                }
+                cube = next;
+                for (axis, channels) in shadows.iter_mut().enumerate() {
+                    for (channel, v) in channels.iter_mut().enumerate() {
+                        *v = play_channel(v, axis, channel).unwrap();
+                    }
+                    if t == 9 || t == 20 {
+                        assert_eq!(Some(*channels), observe(&cube, axis));
+                        comparisons += 36;
+                    }
+                }
+            }
+        }
+        assert_eq!(comparisons, 5_832);
+        // A nonlinear rule need not descend to a shadow: the ghost and zero
+        // have the same axial line sums, but squaring distinguishes them.
+        let h = [1, -1, 0];
+        let ghost = std::array::from_fn(|i| h[i % 3] * h[i / 3 % 3] * h[i / 9]);
+        assert_eq!(axis_sums(&ghost), axis_sums(&[0; CELLS]));
+        assert_ne!(axis_sums(&ghost.map(|v| v * v)), axis_sums(&[0; CELLS]));
+        assert_eq!(play_channel(&[i128::MAX; 9], 0, 0), None);
+        println!("CIPC156|steps=9_20|shadow_values={comparisons}|nonlinear_fiber_control=REJECTED|PASS");
     }
 
     #[test]
