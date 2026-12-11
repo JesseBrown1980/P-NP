@@ -119,11 +119,11 @@ The native transport is [`native/src/http0_compute.rs`](../../native/src/http0_c
 
 ### CIPC204 reuse rule
 
-Treat CIPC56–59 as the finite-SAT baseline and reuse their authenticated banks, exact verifiers, counts, witness checks and address-stream artifacts. The new CIPC204 contribution must be the missing Brown sphere mapping: define the actual state space, address function, usable capacity, decoder, overflow rule and retrieval costs for those already-tested SAT records. Do not rerun the same synthetic distributions unless a changed hypothesis requires a new control. Only after the mapping passes should CIPC203's larger original weighted network be used as the next independent scale-up stimulus.
+Treat CIPC56–59 as the finite-SAT baseline and reuse their authenticated banks, exact verifiers, counts, witness checks and address-stream artifacts. The new CIPC204 contribution is to pin and reuse the already-built Brown sphere mapping, integrate the existing SAT records, and measure usable capacity, decoder/retrieval behavior, collision/overflow handling and all end-to-end costs. Do not rerun the same synthetic distributions unless a changed hypothesis requires a new control. Only after the mapping passes should CIPC203's larger original weighted network be used as the next independent scale-up stimulus.
 
 ## 7. Next exact stimulus: CIPC203 original weighted SAT network
 
-After reproducing the CIPC56–59 Brown sphere mapping, use the already source-identified CIPC203 stimulus as the next larger weighted-network scale-up; do not substitute a different 3,200-byte tuple or an unrelated pilot.
+After mapping the CIPC56–59 SAT records through the already-built Brown sphere pipeline, use the already source-identified CIPC203 stimulus as the next larger weighted-network scale-up; do not substitute a different 3,200-byte tuple or an unrelated pilot.
 
 - Original network archive SHA-256: `4e4ea7ce1c32dcf9da627f807fdf7f15992d1c34db0df0d384813f58867fbee5`.
 - Four embedded CNF members; each member's hash is listed in the absolute tuple codebook.
@@ -222,7 +222,7 @@ The ABC surplus identity and its local p-adic certificates are exact arithmetic 
 ## 9. Acceptance gates
 
 - **C204-SOURCE:** exact stimulus and all source hashes pinned.
-- **C204-SCHEMA:** tuple, matrix, address, decoder and overflow schemas complete.
+- **C204-SCHEMA:** canonical existing tuple, matrix, address, decoder and overflow implementations pinned and their source/receipt identity verified; no replacement schema is designed.
 - **C204-CAPACITY:** exact usable M_N and a checked capacity/overflow boundary.
 - **C204-ENCODING:** injective or proved task-sound encoding; independent round-trip and collision controls pass.
 - **C204-RETRIEVAL:** SAT witness retrieval and UNSAT decision are independently checked; all costs charged.
