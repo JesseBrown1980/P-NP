@@ -133,6 +133,7 @@ Use distinct provisional tags until the owning implementation supplies a canonic
 | `NULLSPACE_ZERO` | The free center/space within the Omega box | Missing field or ordinary numeric zero |
 | `NUMERIC_ZERO` | The integer value zero in a payload | The geometric null-space role |
 | `ABSENT` | No value/field is present | A meaningful zero or free center |
+| `OPAQUE_SELECTOR_UNBOUND` | A selector's semantic registry has not been supplied (OMNIEVENT47 D48–D60) | The RIME null-space zero or an intentional free center |
 | `SEED_ACTIVATION` | A declared transition from a null-space seed into a new level/box | A free compression or zero-cost recovery claim |
 | `TRANSLUCENT_RESIDUAL` | A separate transfer/cancellation residual channel | Null space |
 
@@ -149,6 +150,8 @@ The RIME source also gives a more precise **freeze / slice / play** contract:
 - **A corpus is a slice:** Law 17 describes a corpus as one addressed/radiated slice of the larger sphere. The slice is not the whole sphere.
 
 This 27-glyph RIME dimension is not the same object as the separate 60-D HyperBEHCS address tuple. The 60-D tuple gives an address coordinate for glyph content; the 27 glyphs form one RIME dimension. Neither fact identifies an Omniroom with a Host8 room or proves a 3,200-function maximum.
+
+The OMNIEVENT47 bridge record further narrows the 60-D status: D1–D47 coordinates are catalog-grounded; D48–D60 semantics are unresolved; the 60D selector is explicitly opaque/null until its owning registry is supplied. That word “null” is a status marker for an unbound selector, not the RIME `NULLSPACE_ZERO`. The Acer `Tuple60` signed-integer type is a third object: it has 60 axes but semantic binding is held. Equal dimension counts do not prove identity.
 
 The source also describes **translucent trimes** as empty process-conversion steps used when shared spheres are transferred and played. The later collective-book record describes the translucent wave as transfer/cancellation residual. Together these records support a separate typed transfer/residual channel, not an alias for the null-space zero.
 
