@@ -339,13 +339,13 @@ mod tests {
     #[test]
     fn rational_bound_replays_supplied_large_factorizations() {
         let a = 4_294_967_279_u64;
-        let b = 4_294_967_291_u64;
+        let b = 125_u64;
         let c = a + b;
         let fa = [(a, 1)];
-        let fb = [(b, 1)];
+        let fb = [(5, 3)];
         let fc = factor_u64(c).unwrap();
         let cert = certify_from_factorizations(a, b, c, &fa, &fb, &fc).unwrap();
-        assert_eq!(check_rational_bound(&cert, 1, 1, u128::MAX), Some(true));
+        assert_eq!(check_rational_bound(&cert, 1, 1, 1), Some(true));
         let mut altered = cert.clone();
         altered.a_valuations[0].1 += 1;
         assert_eq!(check_rational_bound(&altered, 1, 1, u128::MAX), None);
