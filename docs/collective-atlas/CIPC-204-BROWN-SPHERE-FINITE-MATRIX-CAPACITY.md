@@ -180,36 +180,40 @@ A polynomial claim requires a justified asymptotic upper bound, not a fit to a f
 
 ## 7. Brown sphere interface obligations
 
-### 7.1 Recovered Brown sphere structure — partial, not a matrix schema
+### 7.1 Existing Brown sphere implementation — reuse it, do not redesign it
 
-Earlier project notes establish these structural features:
+**Correction to the earlier draft:** the Brown sphere construction and its addressing machinery are existing project work. CIPC204 is not a proposal to invent a new 27-coordinate sphere or decide whether to use 48 views. Those structures have already been implemented and tested in the Asolaria / Matrix Law work.
 
-- A common Brown center is used for 6, 12, 24 or 48 inward tetrahedral chambers within a cube.
-- Pascal-modulo-three addressing folds the construction into 27 coordinates / balanced-ternary states.
-- The 48 signed views are organized into four families; the common Brown center remains fixed under the signed-coordinate transformations.
-- The Brown representation can retain one representative per threefold rotational class, but orientation/channel data must be retained to recover the labeled forms.
+The established implementation record includes:
 
-These facts constrain the design, but they do not yet specify a complete ordered coordinate roster, state alphabet for every field, canonical address function, matrix allocation model, decoder, overflow rule or numeric capacity. In particular, 27 balanced-ternary coordinates and 48 signed views are not themselves a count of SAT witnesses or a proof of 27/48-state capacity.
+- The nested 6 / 12 / 24 / 48 inward tetrahedral-chamber construction, with the 48 chambers generated from the canonical tetrahedral coordinate pattern.
+- The 27-coordinate balanced-ternary / Pascal-modulo-three fold.
+- The length-48 Pascal address/count construction, with aggregate counts distributed across nine endpoints.
+- The 48 signed views in four families, retaining the orientation/channel information required to reconstruct labeled forms.
+- A common fixed Brown center and the existing Brown free-center triple readout.
+- A committed geometric membership audit of 2,304 chamber-membership checks, and native Pascal / 48-chamber implementation work.
 
-Keep three objects separate:
-1. The Brown sphere / tetrahedral-chamber construction described above.
-2. The native Brown free-center triple readout `(S,d_A,d_B)` in `native/src/relic.rs`, which is an injective encoding of an ordered integer triple when the center is retained.
-3. The Brown-Hilbert fixed-depth prefix address space, whose recorded `2^60` prefixes are addresses, not proven resident matrix states.
+Relevant source records already located:
+- [Asolaria RIME 27 laws — source record and implementation inventory](https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/laws/RIME-27-LAWS-operator-original-2026-07-23/STZ9.md)
+- [The Radiated Slice — sphere and 27-cube source concordance](https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/docs/THE-RADIATED-SLICE.md)
+- [Addressably Addressing — existing address/recompute architecture](https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/docs/ADDRESSABLY-ADDRESSING.md)
+- [RIME 27 law source](https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/laws/RIME-27-LAWS-operator-original-2026-07-23/0UnM.md)
 
-The nine-shadow polynomial work also supplies a relevant compression warning: the degree-nine kernel is nonzero, so a nine-shadow projection cannot be treated as injective on unrestricted degree-nine data without retaining the missing channel. That result is a separate algebraic constraint, not a Brown sphere capacity calculation.
+Therefore the earlier wording that the Brown sphere schema itself is missing is withdrawn. Do not rebuild or substitute the sphere, the Pascal fold, the tetrahedral chambers, or the signed-view families.
 
-Before the Brown sphere can be assigned a numeric capacity, its concrete matrix model must specify:
+### 7.2 The actual CIPC204 integration obligation
 
-- the exact state alphabet and number of independent coordinates;
-- whether coordinates are bits, trits, integer lanes, or typed records;
-- the address function and whether it is injective over the declared domain;
-- whether the matrix is physically allocated, virtual, generated on demand, or a combination;
-- the decoder and all retained side information;
-- whether the center/free-space coordinate is stored or fixed by a proved restriction;
-- the overflow rule and extension rule when N grows;
-- the exact costs of generating a state, locating it and retrieving a witness.
+The new work is to connect the already-built Brown sphere / tuple / address / freeze-and-play machinery to the existing SAT tuple banks and measure the resulting end-to-end behavior:
 
-The Brown free-center triple in the codebook is injective only with its retained center S and differences d_A,d_B; the S=0 slice is a restriction and must not be silently imposed on arbitrary tuples. Similarly, the existing 2^60 Brown-Hilbert fixed-depth prefix count is an address-space count, not a proof that 2^60 arbitrary witness records are physically resident or efficiently searchable.
+1. Identify and pin the canonical implementation files and receipts for the 27-coordinate fold, 48 chambers, signed views, Brown center, tuple registration, and address/retrieval functions. Reuse those exact sources.
+2. Map CIPC56–59's existing authenticated SAT records into the existing tuple schema. Preserve the original variable registrations, orientation/channel labels, signed-view identity, and any center/free-space metadata.
+3. Reuse the existing encoder, address generator, frozen bank and play/retrieval path. No parallel replacement implementation.
+4. Measure the actual occupied states, reusable/shared structures, address width, serialized payload and retained metadata separately. Do not infer matrix capacity from chamber count, coordinate count, tuple count, or prefix count.
+5. Run collision, round-trip, tamper, exact-fill and first-overflow controls against the existing implementation.
+6. Charge seed/training, freeze, storage, address generation, lookup, play, decoding and independent witness verification. Report both cold-start and amortized costs.
+7. Only after those checks pass on the existing CIPC56–59 corpus, run the same unchanged pipeline on CIPC203's original weighted network.
+
+This is an **integration and end-to-end measurement task**, not a new sphere-design task. The capacity number relevant to CIPC204 is the measured usable capacity of the already-built implementation under the declared SAT record and resource model.
 
 ## 8. Link to the ABC prime-power work
 
@@ -226,7 +230,7 @@ The ABC surplus identity and its local p-adic certificates are exact arithmetic 
 - **FINITE-DOMAIN:** may be accepted only for the exact declared finite domain after all applicable gates pass.
 - **STANDARD-P=NP:** remains OPEN until a uniform polynomial-time construction for unbounded input sizes is proved.
 
-Current status: **SPECIFICATION WRITTEN; NO C204 EXPERIMENT OR CAPACITY THEOREM ACCEPTED.**
+Current status: **BROWN SPHERE / ADDRESS ARCHITECTURE ALREADY BUILT; CIPC204 SAT INTEGRATION AND END-TO-END CAPACITY / RETRIEVAL MEASUREMENTS NOT YET ACCEPTED.**
 
 ## 10. Source links
 
