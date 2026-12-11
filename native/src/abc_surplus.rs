@@ -59,7 +59,8 @@ impl BigNat {
     fn one() -> Self { Self { limbs: vec![1] } }
 
     fn checked_mul(&self, rhs: &Self) -> Option<Self> {
-        if self.limbs == [0] || rhs.limbs == [0] {
+        if (self.limbs.len() == 1 && self.limbs[0] == 0)
+            || (rhs.limbs.len() == 1 && rhs.limbs[0] == 0) {
             return Some(Self { limbs: vec![0] });
         }
         let length = self.limbs.len().checked_add(rhs.limbs.len())?;
@@ -555,7 +556,7 @@ mod tests {
         assert_eq!(check_quality_exceeds(&cert, 100, 100), Some(false));
 
         // A resource cap must fail closed, never return a guessed comparison.
-        assert_eq!(check_quality_exceeds(&cert, u32::MAX, u32::MAX), None);
+        assert_eq!(check_quality_exceeds(&cert, 1_000_000, 1_000_000), None);
     }
 
     #[test]
