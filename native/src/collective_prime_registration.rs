@@ -51,6 +51,27 @@ pub fn recover(gap:u32,r:u128)->Option<(u32,u32)> {
     let q=p.checked_add(gap)?;
     (register(p,q)==Some((gap,r))).then_some((p,q))
 }
+/// Ordered group registration: all positive adjacent gaps plus the endpoint
+/// abc radical. The gaps alone or endpoint radical alone are insufficient.
+pub fn register_group(ps:&[u32])->Option<(Vec<u32>,u128)> {
+    if !(2..=48).contains(&ps.len()) || !ps.iter().all(|&p|prime(p)) {return None;}
+    let gaps=ps.windows(2).map(|w|w[1].checked_sub(w[0]).filter(|&d|d!=0))
+        .collect::<Option<Vec<_>>>()?;
+    let (_,r)=register(ps[0],*ps.last()?)?;
+    Some((gaps,r))
+}
+pub fn recover_group(gaps:&[u32],r:u128)->Option<Vec<u32>> {
+    if !(1..=47).contains(&gaps.len()) || gaps.contains(&0) {return None;}
+    let span=gaps.iter().try_fold(0u32,|a,&d|a.checked_add(d))?;
+    let (p,q)=recover(span,r)?;
+    let mut ps=vec![p];
+    for &d in gaps {
+        let v=ps.last()?.checked_add(d)?;
+        if !prime(v) {return None;}
+        ps.push(v);
+    }
+    (*ps.last()?==q).then_some(ps)
+}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -73,6 +94,21 @@ mod tests {
     fn original_crt_prime_registrations_and_refusals() {
         let mut ps=[4294967291,4294967279,4294967231,4294967197,4294967189,4294967161,4294967143,4294967111,4294967087,4294967029,4294966997,4294966981,4294966943,4294966927,4294966909,4294966877,4294966829,4294966813,4294966769,4294966667,4294966661,4294966657,4294966651,4294966639,4294966619,4294966591,4294966583,4294966553,4294966477,4294966447,4294966441,4294966427,4294966373,4294966367,4294966337,4294966297];
         ps.sort_unstable();
+        for n in [3,6,9,12,24,36] {
+            for w in ps.windows(n) {
+                let (g,r)=register_group(w).unwrap();
+                assert_eq!(recover_group(&g,r).as_deref(),Some(w));
+            }
+        }
+        let (g,r)=register_group(&[11,13,19]).unwrap();
+        let (h,t)=register_group(&[11,17,19]).unwrap();
+        assert_eq!(r,t);
+        assert_ne!(g,h);
+        assert_eq!(recover_group(&g,r),Some(vec![11,13,19]));
+        assert_eq!(recover_group(&h,t),Some(vec![11,17,19]));
+        assert!(recover_group(&[4,4],r).is_none());
+        assert!(recover_group(&[u32::MAX,1],r).is_none());
+        assert!(recover_group(&[0,8],r).is_none());
         let mut gaps=BTreeSet::new();
         let mut keys=BTreeSet::new();
         for w in ps.windows(2) {
