@@ -33,6 +33,20 @@ impl Nat {
         }
         self.trim();Some(())
     }
+    fn small(x:u128)->Self {
+        let mut n=Self((0..4).map(|j|(x>>(32*j)) as u32).collect());n.trim();n
+    }
+    fn product(&self,b:&Self)->Option<Self> {
+        let mut out=Self(Vec::new());
+        for (j,&d) in b.0.iter().enumerate() {
+            if d==0 || self.0.is_empty() {continue;}
+            if j+self.0.len()>MAX_WORDS {return None;}
+            let mut row=vec![0;j];
+            row.extend_from_slice(&self.0);
+            out.add_product(&Self(row),d)?;
+        }
+        Some(out)
+    }
     fn times(&self,d:u32)->Option<Self> {
         let mut n=Self(Vec::new());n.add_product(self,d)?;Some(n)
     }
@@ -67,6 +81,115 @@ pub fn reconstruct(lanes:&[(u32,u32)],bound:&[u32],witness:(u32,u32))->Option<Ve
         return None;
     }
     Some(x.0)
+}
+
+use crate::collective_separable_boundary::Pair;
+use std::collections::BTreeSet;
+
+#[derive(Debug)]
+struct Factor {
+    scope:Vec<usize>,
+    values:Vec<Nat>,
+}
+fn gcd(mut a:u128,mut b:u128)->u128 {
+    while b!=0 {(a,b)=(b,a%b);}a
+}
+#[derive(Debug,Eq,PartialEq)]
+pub struct SourceBound {
+    /// External common content. Both zero fields indicate an identically zero factor.
+    pub scale:Vec<u32>,
+    /// Certified inclusive bound on the normalized nonnegative sum.
+    pub bound:Vec<u32>,
+    pub output_cells:usize,
+}
+/// Restrict original nonnegative pair factors at a selected boundary assignment,
+/// extract gcd content, and upper-bound the remaining exact sum by mini-buckets.
+/// One bucket group is summed; all other groups are maximized. Checked 2048-bit
+/// arithmetic and explicit width/read caps; the caller supplies an interior order.
+/// The sorted exterior addresses define the assignment's most-significant-bit order.
+pub fn source_bound(pairs:&[Pair],order:&[usize],assignment:u64,cap:usize)->Option<SourceBound> {
+    if pairs.is_empty() || pairs.len()>8192 || order.is_empty() || order.len()>48 ||
+        !(1..=12).contains(&cap) {return None;}
+    let interior:BTreeSet<_>=order.iter().copied().collect();
+    if interior.len()!=order.len() || interior.contains(&0) {return None;}
+    let mut exterior=BTreeSet::new();
+    for p in pairs {
+        let [a,b]=p.scope;
+        if a==0 || a>=b || (!interior.contains(&a)&&!interior.contains(&b)) {return None;}
+        exterior.extend(p.scope.into_iter().filter(|v|!interior.contains(v)));
+    }
+    let ext:Vec<_>=exterior.into_iter().collect();
+    if ext.len()>48 || assignment>=1u64<<ext.len() {return None;}
+    let mut scale=Nat::small(1);
+    let mut factors=Vec::new();
+    for p in pairs {
+        let scope:Vec<_>=p.scope.into_iter().filter(|v|interior.contains(v)).collect();
+        let mut values=Vec::new();
+        for x in 0..1usize<<scope.len() {
+            let bit=|v:usize|->Option<usize>{
+                if let Ok(j)=scope.binary_search(&v) {Some((x>>(scope.len()-1-j))&1)}
+                else {let j=ext.binary_search(&v).ok()?;Some(((assignment>>(ext.len()-1-j))&1) as usize)}
+            };
+            values.push(p.values[2*bit(p.scope[0])?+bit(p.scope[1])?]);
+        }
+        let g=values.iter().copied().fold(0,gcd);
+        if g==0 {return Some(SourceBound{scale:vec![],bound:vec![],output_cells:0});}
+        scale=scale.product(&Nat::small(g))?;
+        factors.push(Factor{scope,values:values.into_iter().map(|v|Nat::small(v/g)).collect()});
+    }
+    let mut cells=0usize;
+    let mut reads=0usize;
+    for &v in order {
+        let (mut bucket,remaining):(Vec<_>,Vec<_>)=factors.into_iter().partition(|f|f.scope.contains(&v));
+        factors=remaining;
+        if bucket.is_empty() {
+            factors.push(Factor{scope:vec![],values:vec![Nat::small(2)]});continue;
+        }
+        bucket.sort_by(|a,b|b.scope.len().cmp(&a.scope.len()).then_with(||a.scope.cmp(&b.scope)));
+        let mut groups:Vec<(BTreeSet<usize>,Vec<Factor>)>=Vec::new();
+        for f in bucket {
+            let set:BTreeSet<_>=f.scope.iter().copied().collect();
+            if set.len()>cap+1 {return None;}
+            let best=groups.iter().enumerate().filter_map(|(i,(s,_))|{
+                let n=s.union(&set).count();(n<=cap+1).then_some((n,i))
+            }).min();
+            if let Some((_,i))=best {groups[i].0.extend(set);groups[i].1.push(f);}
+            else {groups.push((set,vec![f]));}
+        }
+        groups.sort_by_key(|(s,_)|std::cmp::Reverse(s.len()));
+        for (j,(s,fs)) in groups.into_iter().enumerate() {
+            let scope:Vec<_>=s.into_iter().filter(|&q|q!=v).collect();
+            let n=1usize<<scope.len();
+            cells=cells.checked_add(n)?;
+            reads=reads.checked_add(n.checked_mul(2)?.checked_mul(fs.len())?)?;
+            if cells>1_000_000 || reads>16_000_000 {return None;}
+            let maps:Vec<Vec<_>>=fs.iter().map(|f|f.scope.iter().map(|q|
+                scope.binary_search(q).ok().map(|i|scope.len()-1-i)).collect()).collect();
+            let mut values=Vec::with_capacity(n);
+            for x in 0..n {
+                let branch=|bit:usize|->Option<Nat>{
+                    let mut p=Nat::small(1);
+                    for (f,map) in fs.iter().zip(&maps) {
+                        let i=map.iter().fold(0,|a,q|2*a+q.map_or(bit,|k|(x>>k)&1));
+                        p=p.product(&f.values[i])?;
+                    }
+                    Some(p)
+                };
+                let mut a=branch(0)?;
+                let b=branch(1)?;
+                if j==0 {a.add_product(&b,1)?;}
+                else if a.cmp(&b)==Ordering::Less {a=b;}
+                values.push(a);
+            }
+            factors.push(Factor{scope,values});
+        }
+    }
+    let mut bound=Nat::small(1);
+    for f in factors {
+        if !f.scope.is_empty() || f.values.len()!=1 {return None;}
+        bound=bound.product(&f.values[0])?;
+    }
+    Some(SourceBound{scale:scale.0,bound:bound.0,output_cells:cells})
 }
 
 #[cfg(test)]
@@ -106,6 +229,34 @@ mod tests {
         }
         assert_eq!(rejected,109);
     }
+    #[test]
+    fn bounded_minibucket_source_bound() {
+        let pairs=[
+            Pair{scope:[1,2],values:[2,4,6,8]},
+            Pair{scope:[1,3],values:[1,9,3,2]},
+            Pair{scope:[2,3],values:[2,1,5,4]},
+            Pair{scope:[3,4],values:[2,3,4,5]},
+        ];
+        let order=[1,2,3];
+        let g=crate::collective_conditional_boundary::ConditionalPlan::compile(&pairs,&order).unwrap();
+        let small=|x:&[u32]| x.iter().rev().fold(0u128,|a,&v|(a<<32)+u128::from(v));
+        for a in 0..2 {
+            let exact=g.play(a).unwrap();
+            let b=source_bound(&pairs,&order,a,1).unwrap();
+            let c=source_bound(&pairs,&order,a,2).unwrap();
+            assert!(small(&b.scale)*small(&b.bound)>=exact);
+            assert_eq!(small(&c.scale)*small(&c.bound),exact);
+        }
+        let wide=vec![Pair{scope:[1,2],values:[u128::MAX;4]};12];
+        let b=source_bound(&wide,&[1],0,1).unwrap();
+        assert!(b.scale.len()>40);
+        assert_eq!(b.bound,vec![2]);
+        assert!(source_bound(&wide,&[1],2,1).is_none());
+        assert!(source_bound(&wide,&[1,1],0,1).is_none());
+        assert!(source_bound(&wide,&[1],0,13).is_none());
+        assert!(source_bound(&vec![wide[0];17],&[1],0,1).is_none());
+    }
+
     #[test]
     fn malformed_and_bound_controls() {
         assert_eq!(reconstruct(&[(5,3),(7,3)],&[34],(11,3)),Some(vec![3]));
