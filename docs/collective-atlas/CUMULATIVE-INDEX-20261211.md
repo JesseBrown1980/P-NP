@@ -6,6 +6,10 @@ This index joins the original December 9 atlas (531 historical nodes,243 typed e
 
 [Master Collective Book (Dec 7)](https://docs.google.com/document/d/1iTcicFra1foq2KZNT82obLmZzSdNHZ1itPaT4WOPbLk/edit); [source capture](https://drive.google.com/drive/folders/1a4otHkE4lBifsigU5rHSpTPRUYl6-rC8); [source concordance](https://drive.google.com/file/d/1DDfGmTatBUoBIOSzqNVTheelt8EIDBpx/view); [canonical intake v2](https://drive.google.com/file/d/1YxVXpoqkAEBQezuKfEn7sDIfzQukBWji/view). Access permissions unchanged; the private master is not copied into GitHub. Source intake is not a semantic identity proof. The document was reopened in this audit; archive bytes not newly verified. Preserve source hashes, original domains, receipts and negative controls. 
 
+## Further source inheritance review
+
+[Pass 4: coupled Trime interfaces, Fourier/temporal boundary closure, sparse family promises, finite SAT and stateful addressing](CUMULATIVE-INHERITANCE-PASS4-20261211.md). Nine more original PR78 result records reviewed. Important counterexamples and costs are retained; graph node/edge counts are unchanged.
+
 ## Cumulative identity crosswalk — reviewed priorities
 
 | Identity family | Evidence to compare | Required next verification |
