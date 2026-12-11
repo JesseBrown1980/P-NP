@@ -30,7 +30,7 @@ pub fn reconstruct(s: &Shadows, axis: usize) -> Option<[i64; CELLS]> {
     if axis >= 3 { return None; }
     let lo = 3 * i128::from(i64::MIN);
     let hi = 3 * i128::from(i64::MAX);
-    if s.iter().flatten().any(|&v| v < lo || v > hi) { return None; }
+    if s.iter().flatten().any(|v| !(lo..=hi).contains(v)) { return None; }
     let mut out = [0i64; CELLS];
     for (i, v) in out.iter_mut().enumerate() {
         let b = bins(i, axis);
@@ -99,8 +99,8 @@ mod tests {
             for (axis, v) in s.iter().enumerate() {
                 assert_eq!(reconstruct(v, axis), Some(*a));
                 cells += CELLS;
-                for d in 0..4 {
-                    for i in 0..9 {
+                for (d, row) in v.iter().enumerate() {
+                    for (i, _) in row.iter().enumerate() {
                         let mut corrupt = *v;
                         corrupt[d][i] += 1;
                         assert_eq!(reconstruct(&corrupt, axis), None);
