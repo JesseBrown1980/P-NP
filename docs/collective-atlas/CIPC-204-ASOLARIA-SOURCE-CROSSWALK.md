@@ -57,3 +57,33 @@ Those structures may exist in other Asolaria working files or repositories. They
 ## Verdict
 
 SOURCE CROSSWALK PARTIAL. Existing Brown-Hilbert address-extension laws and P-NP SAT function-bank components are source-backed. The exact geometric Brown-sphere-to-SAT bijection, resident capacity, and efficient witness retrieval have not yet been established by the source files inspected here. No new CIPC-204 experiment or P=NP conclusion is claimed.
+
+
+## 2026-12-11 correction — existing Brown sphere sources located
+
+The earlier “What is not yet source-pinned” section is superseded for the geometric/Pascal components below. A recursive source-tree audit located the relevant records already in P-NP and Asolaria. The project has these components; CIPC-204 is an integration and acceptance task, not a sphere redesign.
+
+Pinned identities:
+- P-NP tree: `df8c8040d0fb9bd3ddfc5bd629861c371fad8622`
+- Asolaria tree: `1c03dca255cd374ff7e6db19790c2317c1eb2c85`
+- [Absolute tuple and Omniroom codebook](https://github.com/JesseBrown1980/P-NP/blob/main/docs/collective-atlas/ABSOLUTE-TUPLE-AND-OMNIROOM-CODEBOOK-20261211.md), blob `47e1a194ac1b4e69d271de755d59443212f1eb72`
+- [Tuple-room source registry](https://github.com/JesseBrown1980/P-NP/blob/main/docs/collective-atlas/TUPLE-ROOM-SOURCE-REGISTRY-20261211.hbp), blob `731225a56224c5c789119de0593cf5612d258b39`
+- [CIPC145 Pascal signed views](https://github.com/JesseBrown1980/P-NP/blob/main/docs/collective-atlas/CIPC145-PASCAL-SIGNED-VIEWS.md), blob `f321f231dc022c36f2c8d80b5eca83b67e007628`
+- [CIPC146 historical Pascal chambers](https://github.com/JesseBrown1980/P-NP/blob/main/docs/collective-atlas/CIPC146-HISTORICAL-PASCAL-CHAMBERS.md), blob `07d0a59c048d4ebc24a8858081333e8df4e317b1`
+- [Native CIPC147 Pascal/chamber diagnostic](https://github.com/JesseBrown1980/P-NP/blob/main/native/src/cipc147_pascal.rs), blob `b0a7b038e9960fa1167e98f435b42b5b431f9c6f`
+- Asolaria source records: [RIME law 0UnM](https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/laws/RIME-27-LAWS-operator-original-2026-07-23/0UnM.md), [STZ9](https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/laws/RIME-27-LAWS-operator-original-2026-07-23/STZ9.md), [The Radiated Slice](https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/docs/THE-RADIATED-SLICE.md), and [Addressably Addressing](https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/docs/ADDRESSABLY-ADDRESSING.md).
+
+### What those files establish
+
+- CIPC145 specifies the 48 signed coordinate views as six permutations × eight sign masks (B3 action), with explicit view registration. Its own record warns that the 24-view subset is not a subgroup.
+- CIPC146 records the 6/12/24/48 inward tetrahedral chamber construction and a canonical representative.
+- CIPC147 is committed Rust test source. It folds trinomial/multinomial exponent counts into 27 modulo-three coordinates, compares the closed formula with a 27-state integer recurrence for lengths 3, 6, 9, 12, 24, 48 and three weight choices across 48 views, and asserts 23,328 registered comparisons. It also constructs the 48 chamber orbit and asserts 2,304 action/membership checks and the determinant-volume sum. **This audit inspected the Rust source but did not execute its tests; source assertions are not a fresh runtime PASS.**
+- Asolaria's RIME source records the shared/free center and 27-jection; Addressably Addressing records Brown-Hilbert address extension and inject-between. Address capacity remains distinct from materialized SAT witness storage.
+- The absolute-tuple codebook distinguishes the historical “3,200 tuples” phrase from 3,200-byte Quant8/Q-PRISM/transcode artifacts. The original RIME tuple roster, serialization grammar, exact stimulus binding, and one-room maximum remain unresolved. Do not infer them from byte counts.
+- P-NP's 48 local Boolean-DAG views are not automatically the same as the 48 geometric views. The adapter must explicitly preserve and map view ID, orientation/sign, channel, registration, center metadata, and decoder semantics.
+
+### Corrected next step
+
+Pin these existing source hashes in the CIPC-204 run manifest, then connect CIPC56–59's existing authenticated SAT records to the existing tuple/address/freeze-and-play path. Test encode/decode identity, duplicate and collision behavior, exact fill and first overflow, tamper rejection, positive witness retrieval, independently checkable UNSAT evidence, and all cold/amortized costs. Only after that baseline passes should the unchanged adapter be applied to CIPC203. Do not rebuild the sphere or substitute a new coordinate scheme.
+
+**Corrected verdict:** Brown sphere/Pascal/chamber/address structures are source-identified and already implemented in the project. CIPC-204 SAT integration, usable resident capacity, collision/overflow acceptance, and end-to-end witness retrieval remain unverified. This correction claims no new Rust test run, SAT integration run, finite-domain acceptance, or standard P=NP result.
