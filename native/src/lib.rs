@@ -46,6 +46,7 @@ pub mod collective_conditional_boundary;
 pub mod collective_wide_crt;
 pub mod collective_prime_registration;
 pub mod collective_color_field;
+pub mod collective_color_rule;
 pub mod tls_memory;
 pub mod tls_stochastic;
 pub mod tls_omnibit_gc;
