@@ -229,3 +229,7 @@ Extend with valuation and canonical zero, 9840 roundtrips,180153 multiplication 
 ## FN-062 — Direct color-field orbit registration (CIPC201)
 
 Full grid is the representation; implicit geometry instead of separate cell IDs. 81 affine fields yield27 canonical classes,81 irregular views yield one canonical class, all162 restores and6561 action composition checks passed in synthetic integer diagnostic. Keep restoring action and ambiguity count. Native candidate pending. [Evidence and complete generator taxonomy](CIPC199-201-COLOR-FIELD-GENERATORS.md). FN059 full native acceptance PASS run48794806692. No full w48 count or absolute shtuka identification.
+
+## FN-063 — Executable nine-cell color-rule identity (CIPC202)
+
+Total ternary rules equivariant under uniform phase shift are exactly F(a,b,c)=a+H(b-a,c-a). All19683 nine-cell rules,1594323 identity checks,9801 composed-rule comparisons and18 tamper refusals passed in independent exact diagnostic. Composition inherits equivariance and needs nine rather than27 output cells. Native candidate pending; prior FN060–062 full native gate PASS run48796350697. [Evidence, original Identity Kernel Registry connection and limits](CIPC202-COLOR-RULE-IDENTITIES.md). No arbitrary amplitude recovery, w48 count or general complexity claim.
