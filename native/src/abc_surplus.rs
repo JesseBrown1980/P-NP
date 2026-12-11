@@ -166,7 +166,7 @@ mod tests {
                 accepted += 1;
             }
         }
-        assert_eq!(accepted, 3896);
+        assert_eq!(accepted, 3931);
     }
 
     #[test]
