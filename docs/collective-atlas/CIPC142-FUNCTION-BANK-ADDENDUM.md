@@ -213,3 +213,7 @@ Retain adjacent gap vector and endpoint abc radical; reconstruct endpoints then 
 ## FN-058 — Hierarchical CRT composition (CIPC196)
 
 Associative exact coprime congruence composition; 84 replays of six previously verified w48 receipts under seven tree arities and reversed lane order,181 single-residue controls rejected. No new contractions or measured speedup. Native bundles of1..3 lanes pending acceptance. [Evidence and limits](CIPC195-196-PRIME-GROUP-CRT.md). No proof of abc, absolute shtuka identity or full w48 count.
+
+## FN-059 — Cubic phase registration of Trime unit cells (CIPC198)
+
+Candidate mathematical bridge, not recovered historical formula. The 18 units modulo27 split into three classes of six via e(2^j)=j mod3; 324 unit-pair checks passed in independent integer diagnostic. Actual repeated14-prime gap pattern has identical mod3 signs, opposite mod4 signs, and cubic phase offsets [0,7,7], rejecting uniform rotation. Native candidate pending. [Evidence and scope](CIPC198-TRIME-CUBIC-PHASE.md). No new w48 contraction or absolute shtuka claim.
