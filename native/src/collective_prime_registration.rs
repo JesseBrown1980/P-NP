@@ -143,6 +143,43 @@ pub fn compose_units(a:(u8,u64),b:(u8,u64),k:u32)->Option<(u8,u64)> {
     Some((a.0^b.0,(a.1+b.1)%m))
 }
 
+/// Exact logical color coordinate, not a physical RGB/wavelength calculation.
+/// Valuation is the radial level; sign is complementary color; exponent
+/// supplies ternary color digits. Zero has the sole canonical code (k,0,0).
+#[derive(Clone,Copy,Debug,Eq,PartialEq)]
+pub struct ColorCoordinate {
+    pub valuation:u32,
+    pub sign:u8,
+    pub exponent:u64,
+}
+pub fn freeze_color(mut n:u64,k:u32)->Option<ColorCoordinate> {
+    let m=ternary_modulus(k)?;
+    if n>=m {return None;}
+    if n==0 {return Some(ColorCoordinate{valuation:k,sign:0,exponent:0});}
+    let mut valuation=0;
+    while n%3==0 {n/=3;valuation+=1;}
+    let (sign,exponent)=freeze_unit(n,k-valuation)?;
+    Some(ColorCoordinate{valuation,sign,exponent})
+}
+pub fn play_color(c:ColorCoordinate,k:u32)->Option<u64> {
+    ternary_modulus(k)?;
+    if c.valuation==k && c.sign==0 && c.exponent==0 {return Some(0);}
+    if c.valuation>=k {return None;}
+    Some(3u64.pow(c.valuation)*play_unit(c.sign,c.exponent,k-c.valuation)?)
+}
+pub fn multiply_colors(a:ColorCoordinate,b:ColorCoordinate,k:u32)->Option<ColorCoordinate> {
+    play_color(a,k)?;play_color(b,k)?;
+    let valuation=a.valuation+b.valuation;
+    if valuation>=k {return Some(ColorCoordinate{valuation:k,sign:0,exponent:0});}
+    Some(ColorCoordinate{valuation,sign:a.sign^b.sign,
+        exponent:(a.exponent+b.exponent)%3u64.pow(k-valuation-1)})
+}
+pub fn opposite_color(mut c:ColorCoordinate,k:u32)->Option<ColorCoordinate> {
+    play_color(c,k)?;
+    if c.valuation<k {c.sign^=1;}
+    Some(c)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -219,6 +256,32 @@ mod tests {
         assert!(freeze_unit(1,21).is_none());
         assert!(play_unit(2,0,3).is_none());
         assert!(play_unit(0,9,3).is_none());
+    }
+
+    #[test]
+    fn color_coordinates_all_radial_levels() {
+        let (mut round,mut products,mut opposites)=(0,0,0);
+        for k in 1..=8 {
+            let m=3u64.pow(k);
+            let mut levels=vec![0;k as usize+1];
+            let all:Vec<_>=(0..m).map(|n|freeze_color(n,k).unwrap()).collect();
+            for (n,&a) in (0..m).zip(&all) {
+                assert_eq!(play_color(a,k),Some(n));round+=1;
+                levels[a.valuation as usize]+=1;
+                assert_eq!(play_color(opposite_color(a,k).unwrap(),k),Some((m-n)%m));
+                if n!=0 {opposites+=1;}
+                let bs:Vec<_>=if k<=5 {(0..m).collect()} else {vec![0,1,2,3,4,5,7,8,9,27,m-1,m/2]};
+                for b in bs {
+                    assert_eq!(play_color(multiply_colors(a,all[b as usize],k).unwrap(),k),Some(n*b%m));
+                    products+=1;
+                }
+            }
+            if k==3 {assert_eq!(levels,[18,6,2,1]);}
+        }
+        assert_eq!((round,products,opposites),(9840,180153,9832));
+        assert!(play_color(ColorCoordinate{valuation:3,sign:1,exponent:0},3).is_none());
+        assert!(play_color(ColorCoordinate{valuation:1,sign:0,exponent:3},3).is_none());
+        assert!(freeze_color(27,3).is_none());
     }
 
     #[test]
