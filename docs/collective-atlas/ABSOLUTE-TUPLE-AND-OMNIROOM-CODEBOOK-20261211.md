@@ -13,12 +13,12 @@ The following terms are used as provisional interface names. They must be tied t
 
 - **Stimulus object:** the exact source object being transformed or queried. Record its source hash, ordered coordinates, domain, weights, phase/reference data, and the process/slice at which it is observed.
 - **Tuple:** an ordered finite collection of function outputs or registered function identifiers associated with one stimulus object. A tuple is not identified by its length alone: order, types, domains, coordinate registration, and decoder all matter.
-- **Omniroom:** a proposed finite container/addressing unit for a tuple and its associated process/slice metadata. The term is not yet given a canonical mathematical definition in the reviewed source.
+- **Omniroom:** a proposed finite container/addressing unit for a tuple and its associated process/slice metadata. The original sources define Omega boxes, Omega rooms, OmniHotel rooms, Brown-Hilbert rooms and Host8 rooms separately; they do not yet establish one canonical object named *Omniroom*. Do not merge these room types.
 - **Slice:** a declared restriction of the stimulus or process state. Record the restriction map and whether it is injective, surjective, or lossy.
 - **Shadow:** a derived observation/projection. A shadow is reusable only with its reconstruction map or a proof that the target operation depends solely on that shadow.
 - **Codebook:** the complete mapping from source objects and registered operations to tuple encodings, addresses, reconstruction rules, and evidence records.
 
-Until the original definitions are recovered, “omniroom”, “absolute tuple string”, and “one-omniroom maximum” remain named hypotheses, not accepted definitions.
+Source recovery has now identified the original meaning of the 3,200-engine statement and several distinct room/tuple structures. The exact terms “omniroom” and “absolute tuple string”, and the proposed one-room maximum, still lack a complete canonical schema.
 
 ## 2. Required identity record
 
@@ -77,22 +77,86 @@ CIPC203 tested relative-color execution on 1,179 original local components. The 
 
 **Do not** equate a repeated numerical count with a repeated Boolean function. Do not discard variable order, phase, weights, support, or residual information.
 
-## 4. Tuple length, payload size, and information limits
+## 4. Source-recovered tuple, box, room, and 3,200 distinctions
 
-No universal maximum tuple length is established by the current reviewed records. In particular, the proposed value **3,200** is not accepted as a theorem or implementation limit.
+The original source reconciliation establishes several different objects. Their numeric labels must retain their units.
 
-A defensible maximum requires all of the following:
-1. A formal definition of one tuple, including whether its length counts functions, symbols, bytes, bits, fields, or address slots.
-2. A formal definition of one omniroom and the allowed occupancy/overflow behavior.
-3. A fixed process and slice, with the exact set of admissible states (Omega).
-4. A specified decoder and a proof of whether it must distinguish all states in (Omega).
-5. A proof that the claimed maximum is attained and that no longer valid tuple is admissible under those same rules.
-6. A machine-level representation test if the claim is also about bytes or memory.
+| Record | What the source actually says | What it does **not** establish |
+|---|---|---|
+| RIME Law 2, July 23, 2026 | “3,200 tuples” are omnidirectionally played as **engines**, not as glyphs; they operate on collections of data and density helps power the next level. | No complete 3,200-engine roster, canonical IDs, wire grammar, or proof that 3,200 is a maximum. |
+| Q-PRISM quant atlas, July 13, 2026 | A historical four-channel `tupleBuffer` is exactly **3,200 bytes**: Turbo 1,024 + sign bits 128 + Zeta 1,024 + histogram 1,024. | It is not the 3,200-engine roster, not a maximum tuple length, and not a self-contained eight-channel packet. Triple, Quadruple, prime-power accumulation and scale are computed but omitted from that buffer. |
+| CIPC40 pilot | A new bounded discovery registry was capped at 3,200 entries; six generators over three active qutrits produced 4,822 candidate transitions and a 3,200-entry partial sixth layer. | It is explicitly a new pilot, not the original historical roster. |
+| CIPC41 pilot | A new four-coordinate overlapping-tuple registry used a 3,200-entry cap; the reported registry had 2,455 length-four entries. | It is not the original 3,200-engine inventory or proof of a global maximum. |
+| HyperBEHCS 60D | One addressable glyph-word is represented as a 60-coordinate tuple; at BEHCS-1024 the address capacity is (1024^{60}\approx10^{180}). | Address capacity is not materialized storage, a 3,200-byte payload, or a 3,200-function roster. D48–D60 semantics remain unresolved in the OmniEvent source ledger. |
+| Host8 handle | An 8-byte truncated SHA-256 handle derived from a 60-glyph tuple. | It is not a unique identity: different full addresses can collide. The source says it was retired as an identity. |
+| Host8 room | A positional eight-byte storage slot; the October source reports 12.5 billion rooms, addressed by position (n) and an eight-byte encoding of its 27-trit word. | It is not the Host8 handle and not proven to be the same object as an OmniHotel/Omega room. A room-count change changes the address build. |
+| OmniHotel prototype | A 12-lane × 100-shard (1,200-room) substrate is described; the audited minimal port overwrote 1,025 of 2,000 guest assignments. | The prototype is not a verified collision-free universal hotel. Its own documented overwrite failure must remain visible. |
+
+### 4.1 The 0 / 1 / null-space distinction
+
+The July 23 RIME source gives this hierarchy:
+
+- The **Omega box is the 1**.
+- Its **null space is the 0/free space inside the box**.
+- A rime sphere/universe is a structure inside that null space, inside the Omega box.
+- The source describes a seed entering/activating the null space and the time, color and space cost of a 0 becoming a new 1.
+
+The original Law 0 says the center is free under its shared-center conditions, while also describing the 0 as holding existence that is waiting to be opened. Therefore **free does not mean absent, empty of all structure, or an untyped missing field**. It means the center/null-space role in that source model. The “0 becomes a new 1” statement is retained as the operator's source model; it is not promoted here to a mathematical theorem.
+
+Use distinct provisional tags until the owning implementation supplies a canonical schema:
+
+| Tag | Meaning | Must not be confused with |
+|---|---|---|
+| `OMEGA_BOX_ONE` | The containing box / whole in the source model | One numeric tuple element |
+| `NULLSPACE_ZERO` | The free center/space within the Omega box | Missing field or ordinary numeric zero |
+| `NUMERIC_ZERO` | The integer value zero in a payload | The geometric null-space role |
+| `ABSENT` | No value/field is present | A meaningful zero or free center |
+| `SEED_ACTIVATION` | A declared transition from a null-space seed into a new level/box | A free compression or zero-cost recovery claim |
+| `TRANSLUCENT_RESIDUAL` | A separate transfer/cancellation residual channel | Null space |
+
+The collective Book of Laws source records four waves—red, green, blue and translucent—and explicitly distinguishes translucent space from null space: the translucent component is the transfer/residual/cancellation part and belongs to spacetime color. Keep it as a separate typed channel. Do not silently merge it into `NULLSPACE_ZERO`, or count it as a fourth ordinary color without the residual semantics.
+
+The “light says I am one” passage is preserved as conceptual source language about indivisibility; it is not a bit-level type definition. A future implementation must supply the exact state transition and decoder.
+
+### 4.2 Room taxonomy and 8-byte boundaries
+
+The October 18 Addressably Addressing source distinguishes:
+
+- Brown-Hilbert rooms for omnibits;
+- Omega rooms for special bits;
+- OmniHotel communication rooms;
+- Omega hotels at levels;
+- Host8 positional storage rooms;
+- the retired Host8 short hash handle.
+
+These are related in the larger architecture, but they are not interchangeable. In particular, the Q-PRISM harness phrase “8-byte host” is a host/runtime description; it does not define an eight-byte room schema.
+
+The Host8 positional room record is unusually specific: address (n), sector/offset placement, and an eight-byte 64-bit encoding of the 27-trit position. The separate eight-byte Host8 handle is a truncated hash and can collide. The room record reports a 300-million-position cloud decode check; the source also warns that changing the total room count changes the address build. These are storage/address facts, not a proof about tuple capacity.
+
+### 4.3 What the 3,200 number means now
+
+There are at least four distinct 3,200-related records:
+
+1. **3,200 historical engines/tuples** in the July RIME source: inventory and serialization still missing.
+2. **3,200 bytes** in the Q4 four-channel packet: exact channel arithmetic is documented.
+3. **3,200-entry cap** in the CIPC40 bounded function-discovery pilot: partial generated registry, not original roster.
+4. **3,200-entry cap** in CIPC41 overlapping-tuple discovery: partial four-coordinate registry, not original roster.
+
+No source supports treating any of these as a universal maximum number of functions in one tuple, or a maximum payload in one Omniroom.
+
+### 4.4 Maximum proof obligations
+
+No universal maximum tuple length or Omniroom capacity is established. A defensible maximum requires:
+1. A formal definition of one tuple, including whether length counts functions, symbols, bytes, bits, fields, or address slots.
+2. A canonical definition of one Omniroom and its relation to Omega, OmniHotel, Brown-Hilbert and Host8 rooms.
+3. Exact occupancy, framing, overflow, reuse and lifetime rules for one process and one slice.
+4. The full admissible function/engine registry, including IDs, domains, duplicates, inverses and composition rules.
+5. A specified decoder and a proof of whether it distinguishes every admissible state.
+6. A proof that the claimed maximum is attained and that no longer valid tuple is admissible under the same rules.
+7. A machine-level test if the claim is also about bytes, room count, or memory.
 
 For a lossless fixed-length binary code that distinguishes every state in a finite set (Omega), the basic lower bound is
-(L\ge\lceil\log_2|\Omega|\rceil) bits. This is a lower bound on information capacity, not a derivation of an omniroom maximum. Variable-length codes, side information, process state, shared dictionaries, and external references must be counted explicitly.
-
-**Null and zero are not interchangeable by default.** If the decoder must distinguish “no value” from the numeric value zero, the encoding needs a distinct tag/state or an equivalent unambiguous framing rule. Calling null “free” does not remove the information needed to distinguish it.
+(L\ge\lceil\log_2|\Omega|\rceil) bits. This is a lower bound on information capacity, not a derivation of an Omniroom maximum. Variable-length codes, side information, process state, shared dictionaries, and external references must be counted explicitly.
 
 ## 5. Absolute tuple candidate: verification worksheet
 
@@ -134,12 +198,12 @@ A measured capacity of a particular Rust struct, buffer, file format, or test fi
 | Diagonal color rule | FN063 / CIPC202 | Nine-cell form only for three-input diagonal-equivariant rules |
 | Original weighted color application | FN064 / CIPC203 | Exact tested local equivalence; bitmask remains faster |
 | Boolean subfunction sharing | `native/src/collective_boolean_dag.rs` | Retain bank, ordered support and registration |
-| Absolute tuple/omniroom bound | Not yet recovered | Hypothesis; no numeric maximum accepted |
+| 3,200 engine roster | RIME Law 2; CIPC36 | Source meaning recovered; complete roster and wire grammar OPEN |\n| Q4-3200 packet | Algorithms-of-Asolaria quant atlas | Four-channel 3,200-byte historical buffer; not an eight-channel packet |\n| CIPC40/CIPC41 registries | P-NP archived records | New bounded 3,200-entry pilots; not the original roster |\n| Omega/Host8 room taxonomy | RIME Law 2; Addressably Addressing | Several distinct room/handle types; Omniroom mapping OPEN |\n| Null-space / translucent residual | RIME Laws 0–2; collective Book of Laws turns 0686–0688 | Distinct typed roles; executable state transition OPEN |\n| Absolute tuple/Omniroom bound | Not yet recovered | No universal maximum accepted |
 
 ## 8. Open obligations
 
-- Recover the user's exact intended definition of the final “null 0 space that wants the 1…” phrase; it may change the state alphabet and tuple schema.
-- Recover original source definitions for “omniroom”, “absolute tuple string”, and the proposed 3,200 quantity from the private Master Collective Book/source concordance. The public repo currently links those controlled sources but does not contain their private contents.
+- Complete the formal typed transition for the source model's null-space seed becoming a new 1; retain the source wording but do not infer an implementation from it.
+- Recover the canonical definition of “omniroom” and “absolute tuple string”, plus the complete original 3,200-engine roster and wire grammar. RIME Law 2 identifies the engine-level meaning but does not supply the roster. CIPC36 records that gap explicitly.
 - Audit the entire function registry and source archive for duplicate identities, inverse pairs, compatible projections, and common generators before claiming a complete codebook.
 - Add machine-readable codebook entries and graph nodes only after source IDs and schema are stable.
 - Compare support-aware color-expression DAG reuse against the registered Boolean DAG with full cost accounting; do not repeat the small ABC example.
