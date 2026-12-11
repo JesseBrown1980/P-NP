@@ -10,6 +10,10 @@ This index joins the original December 9 atlas (531 historical nodes,243 typed e
 
 [Pass 4: coupled Trime interfaces, Fourier/temporal boundary closure, sparse family promises, finite SAT and stateful addressing](CUMULATIVE-INHERITANCE-PASS4-20261211.md). Nine more original PR78 result records reviewed. Important counterexamples and costs are retained; graph node/edge counts are unchanged.
 
+## Follow-up historical source review
+
+[Pass 3: operator pullback, canonical registry discovery, Trime shell identities and cost controls](CUMULATIVE-INHERITANCE-PASS3-20261211.md). Eight additional original PR78 records reviewed; preserve exact historical scope and negative results. This is a documentary supplement, not a change to graph counts or native acceptance.
+
 ## Cumulative identity crosswalk — reviewed priorities
 
 | Identity family | Evidence to compare | Required next verification |
