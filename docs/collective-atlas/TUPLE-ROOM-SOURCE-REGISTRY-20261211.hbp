@@ -17,6 +17,7 @@ ENTRY|CIPC40-3200-PILOT|function_registry_pilot|cap=3200;generators=6;active_qut
 ENTRY|CIPC41-3200-PILOT|overlapping_tuple_registry|cap=3200;four_coordinate_entries=2455;macro_edges=322|ARCHIVED_PILOT|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC41-OVERLAPPING-TUPLES-RESULTS.md|New bounded overlapping-tuple pilot; not original historical roster or global maximum
 ENTRY|CIPC36-ORIGINAL-RECOVERY|source_recovery_audit|roster=missing;serialization=missing|ARCHIVED_AUDIT|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC36-ORIGINAL-TUPLE-RECOVERY.md|Explicitly records missing historical roster and wire grammar
 ENTRY|BEHCS-60D-TUPLE|address_tuple|coordinates=60;alphabet=BEHCS-1024|SOURCE_ATLAS|https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/docs/HYPERBEHCS-GLYPHS-INSTANT-SLICE-MESSAGING-2026-07-03.md|60-D address coordinate for glyph content; 5-byte to 4-glyph bijection; not the 27-glyph RIME dimension; D48-D60 semantics unresolved in OmniEvent ledger
+ENTRY|OMNIEVENT47-60D-BRIDGE|60d_semantic_bridge|D1_D47=CATALOG_GROUNDED;D48_D60=UNRESOLVED;selector=OPAQUE_NULL|SOURCE_AUDIT_BOUNDARY|https://github.com/JesseBrown1980/Algorithms-of-Asolaria/blob/main/OMNIEVENT47-CATALOG-STAMPING-AND-FABRIC-LEDGER-2026-07-13.md|Opaque/null is an unbound selector status, not the RIME NULLSPACE_ZERO semantic tag
 ENTRY|HOST8-HANDLE|short_hash_handle|bytes=8;derivation=sha256_prefix|RETIRED_AS_IDENTITY|https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/docs/ADDRESSABLY-ADDRESSING.md|Different full addresses may collide; handle is not a unique identity
 ENTRY|HOST8-POSITIONAL-ROOM|storage_room|bytes=8;reported_rooms=12500000000;address=position_n|SOURCE_REPORTED_PARTIAL_DECODE|https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/docs/ADDRESSABLY-ADDRESSING.md|Positional 64-bit encoding of 27-trit position; cloud decoded 300M positions; room-count change changes address build; distinct from Host8 hash handle
 ENTRY|OMNIHOTEL-PROTOTYPE|communication_room_substrate|lanes=12;shards_per_lane=100;rooms=1200|AUDITED_PROTOTYPE_DEFECT|https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/docs/ADDRESSABLY-ADDRESSING.md|Minimal port overwrote 1025 of 2000 guest assignments; do not treat as verified universal hotel
@@ -47,6 +48,9 @@ EDGE|Q-CUBE3200-ABSORB|Q4-3200-BYTES|uses_canonical_packet
 EDGE|RIME-3200-ENGINES|CIPC40-3200-PILOT|historical_roster_not_reproduced_by_pilot
 EDGE|RIME-3200-ENGINES|CIPC41-3200-PILOT|historical_roster_not_reproduced_by_pilot
 EDGE|HOST8-HANDLE|HOST8-POSITIONAL-ROOM|same_label_different_object
+EDGE|OMNIEVENT47-60D-BRIDGE|NULLSPACE-ZERO|same_word_null_different_semantics
+EDGE|OMNIEVENT47-60D-BRIDGE|ACER-CODEC-TUPLE60|different_60_axis_objects
+
 EDGE|OMEGA-BOX-ONE|NULLSPACE-ZERO|contains
 EDGE|OMEGA-BOX-ONE|RIME-DIMENSION-27GLYPHS|one_omega_box_per_rime_dimension
 EDGE|RIME-DIMENSION-27GLYPHS|RIME-FREEZE-SLICE-PLAY|freeze_then_address
