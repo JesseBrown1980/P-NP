@@ -33,6 +33,7 @@ mod list_distinctness;
 mod cipc147_pascal;
 #[cfg(test)]
 mod cipc150_rime;
+pub mod collective_shadow;
 pub mod tls_memory;
 pub mod tls_stochastic;
 pub mod tls_omnibit_gc;
