@@ -64,13 +64,41 @@ fn gcd(mut a: u64, mut b: u64) -> u64 {
     a
 }
 
+fn mul_mod(a: u64, b: u64, modulus: u64) -> u64 {
+    ((u128::from(a) * u128::from(b)) % u128::from(modulus)) as u64
+}
+
+fn pow_mod(mut base: u64, mut exponent: u64, modulus: u64) -> u64 {
+    let mut result = 1_u64;
+    while exponent != 0 {
+        if exponent & 1 == 1 { result = mul_mod(result, base, modulus); }
+        exponent >>= 1;
+        if exponent != 0 { base = mul_mod(base, base, modulus); }
+    }
+    result
+}
+
+/// Deterministic Miller-Rabin for the complete u64 range, using the proven
+/// seven-base set {2,325,9375,28178,450775,9780504,1795265022}.
 fn is_prime(n: u64) -> bool {
     if n < 2 { return false; }
-    if n % 2 == 0 { return n == 2; }
-    let mut d = 3_u64;
-    while d <= n / d {
-        if n % d == 0 { return false; }
-        d += 2;
+    for p in [2_u64, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37] {
+        if n % p == 0 { return n == p; }
+    }
+    let mut d = n - 1;
+    let shifts = d.trailing_zeros();
+    d >>= shifts;
+    for base in [2_u64, 325, 9_375, 28_178, 450_775, 9_780_504, 1_795_265_022] {
+        let a = base % n;
+        if a == 0 { continue; }
+        let mut x = pow_mod(a, d, n);
+        if x == 1 || x == n - 1 { continue; }
+        let mut passed = false;
+        for _ in 1..shifts {
+            x = mul_mod(x, x, n);
+            if x == n - 1 { passed = true; break; }
+        }
+        if !passed { return false; }
     }
     true
 }
@@ -94,6 +122,30 @@ pub fn factor_u64(mut n: u64) -> Option<Vec<(u64, u32)>> {
     }
     if n > 1 { out.push((n, 1)); }
     Some(out)
+}
+
+/// Check a supplied prime-power factorization certificate for a u64 value.
+/// Factors must be strictly increasing primes with positive exponents, and
+/// their exact product must equal n. This avoids trial-factorizing n when a
+/// producer can supply a factorization witness.
+pub fn verify_factorization(n: u64, factors: &[(u64, u32)]) -> bool {
+    if n == 0 { return false; }
+    let mut product = 1_u128;
+    let mut previous = 0_u64;
+    for &(p, exponent) in factors {
+        if exponent == 0 || p <= previous || !is_prime(p) { return false; }
+        let mut power = 1_u128;
+        for _ in 0..exponent {
+            let Some(next) = power.checked_mul(u128::from(p)) else { return false; };
+            power = next;
+            if power > u128::from(n) { return false; }
+        }
+        let Some(next) = product.checked_mul(power) else { return false; };
+        product = next;
+        if product > u128::from(n) { return false; }
+        previous = p;
+    }
+    product == u128::from(n)
 }
 
 fn radical_from_factors(factors: &[(u64, u32)]) -> Option<u128> {
@@ -140,24 +192,33 @@ pub fn verify_p_adic_witness(a: u64, b: u64, p: u64, e: u32) -> bool {
     }
 }
 
-/// Verify a primitive positive triple and construct its exact surplus record.
-pub fn certify(a: u64, b: u64, c: u64) -> Result<SurplusCertificate, VerifyError> {
+/// Verify a primitive positive triple from independently supplied
+/// factorization witnesses for a, b and c.
+pub fn certify_from_factorizations(
+    a: u64,
+    b: u64,
+    c: u64,
+    fa: &[(u64, u32)],
+    fb: &[(u64, u32)],
+    fc: &[(u64, u32)],
+) -> Result<SurplusCertificate, VerifyError> {
     if a == 0 || b == 0 || c == 0 { return Err(VerifyError::ZeroInput); }
     let sum = a.checked_add(b).ok_or(VerifyError::SumOverflow)?;
     if sum != c { return Err(VerifyError::SumMismatch); }
     if gcd(a, b) != 1 { return Err(VerifyError::NotCoprime); }
-
-    let fa = factor_u64(a).ok_or(VerifyError::InvalidPrimeSupport)?;
-    let fb = factor_u64(b).ok_or(VerifyError::InvalidPrimeSupport)?;
-    let fc = factor_u64(c).ok_or(VerifyError::InvalidPrimeSupport)?;
-    let ra = radical_from_factors(&fa).ok_or(VerifyError::InvalidPrimeSupport)?;
-    let rb = radical_from_factors(&fb).ok_or(VerifyError::InvalidPrimeSupport)?;
-    let rc = radical_from_factors(&fc).ok_or(VerifyError::InvalidPrimeSupport)?;
+    if !verify_factorization(a, fa) || !verify_factorization(b, fb)
+        || !verify_factorization(c, fc)
+    {
+        return Err(VerifyError::InvalidPrimeSupport);
+    }
+    let ra = radical_from_factors(fa).ok_or(VerifyError::InvalidPrimeSupport)?;
+    let rb = radical_from_factors(fb).ok_or(VerifyError::InvalidPrimeSupport)?;
+    let rc = radical_from_factors(fc).ok_or(VerifyError::InvalidPrimeSupport)?;
     let radical_ab = ra.checked_mul(rb).ok_or(VerifyError::ArithmeticOverflow)?;
     let radical_abc = U192::from_u128(radical_ab)
         .checked_mul_u64(u64::try_from(rc).map_err(|_| VerifyError::ArithmeticOverflow)?)
         .ok_or(VerifyError::ArithmeticOverflow)?;
-    let surplus_c = surplus_from_factors(&fc).ok_or(VerifyError::ArithmeticOverflow)?;
+    let surplus_c = surplus_from_factors(fc).ok_or(VerifyError::ArithmeticOverflow)?;
 
     // Compare both sides in 192 bits: rad(abc) can exceed u128 even when
     // each of a, b and c is a valid u64 and their sum is exact.
@@ -169,8 +230,21 @@ pub fn certify(a: u64, b: u64, c: u64) -> Result<SurplusCertificate, VerifyError
     if lhs != rhs { return Err(VerifyError::InvalidPrimeSupport); }
 
     Ok(SurplusCertificate {
-        a, b, c, c_valuations: fc, radical_ab, radical_abc, surplus_c,
+        a, b, c, c_valuations: fc.to_vec(), radical_ab, radical_abc, surplus_c,
     })
+}
+
+/// Reference path: trial-factor each input, then replay the same independent
+/// factorization-certificate verifier used by external witness producers.
+pub fn certify(a: u64, b: u64, c: u64) -> Result<SurplusCertificate, VerifyError> {
+    if a == 0 || b == 0 || c == 0 { return Err(VerifyError::ZeroInput); }
+    let sum = a.checked_add(b).ok_or(VerifyError::SumOverflow)?;
+    if sum != c { return Err(VerifyError::SumMismatch); }
+    if gcd(a, b) != 1 { return Err(VerifyError::NotCoprime); }
+    let fa = factor_u64(a).ok_or(VerifyError::InvalidPrimeSupport)?;
+    let fb = factor_u64(b).ok_or(VerifyError::InvalidPrimeSupport)?;
+    let fc = factor_u64(c).ok_or(VerifyError::InvalidPrimeSupport)?;
+    certify_from_factorizations(a, b, c, &fa, &fb, &fc)
 }
 
 /// Verify the rational-epsilon instance inequality using integer arithmetic:
