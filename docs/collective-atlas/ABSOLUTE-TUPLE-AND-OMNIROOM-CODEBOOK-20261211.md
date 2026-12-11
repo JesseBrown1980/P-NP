@@ -106,13 +106,16 @@ The original source reconciliation establishes several different objects. Their 
 |---|---|---|
 | RIME Law 2 / CIPC36, July 23–December 2026 | CIPC36 reads the source as **3,200 tuples operating engines rather than glyphs**, with density powering the next level. | CIPC36 confirms no complete 3,200-entry roster or serialization grammar, and no 3,200 native transport, original Shadow Play or Rust execution. It is not a proven maximum. |
 | Q-PRISM Q4 / Q-CUBE3200, July 13, 2026 | The historical four-channel `tupleBuffer` is exactly **3,200 bytes**: Turbo 1,024 + sign bits 128 + Zeta 1,024 + histogram 1,024. `Q-CUBE3200-ABSORB-v1` is explicitly a lossy numeric sketch plus referential lookup. | It is not the 3,200-engine roster or a lossless archive. Triple, Quadruple, prime-power accumulation and scale are computed but omitted from the buffer; the Zeta lane was a layout-compatible stand-in pending bilateral byte-parity verification. Exact identity still needs retained content/raw SHA. |
+| Q8-PACKET-3200 / Q8v2 | The lattice registry names a 3,200-byte Q8 route packet: eight channels are computed, four are serialized, dot metadata is not self-contained, and authority is routing-hint-not-gating. A separate measured addendum reports Q8v2 at 3,260 bytes. | Q8v2 reports `restore_capable=0`; neither record is a complete reconstruction payload or a proof of 3,200 executable functions. |
 | Acer Glyph Codec v1 contract | `tuple_dim=60` is a 60-axis type whose semantic binding is explicitly held; `CATALOGHINT value=3200` has **unit unresolved** and is explicitly not equal to packet bytes; `quant8_route_tail_bytes=3200` is a separate original fixed packet with `complete_reconstruction_payload=0`. | It does not identify 3,200 as functions, bytes, glyphs or a maximum; it does not define the absolute tuple string or provide a complete reconstruction payload. |
 | CIPC40 pilot | A new bounded discovery registry was capped at 3,200 entries; six generators over three active qutrits produced 4,822 candidate transitions and a 3,200-entry partial sixth layer. | It is explicitly a new pilot, not the original historical roster. |
 | CIPC41 pilot | A new four-coordinate overlapping-tuple registry used a 3,200-entry cap; the reported registry had 2,455 length-four entries. | It is not the original 3,200-engine inventory or proof of a global maximum. |
+| Quant operator catalogs | The combined quant registry has 28 normalized public slots (exact local manifest still open); the expanded lattice contains 62 QREG entries. Its own QCOUNT says engine census 8, estate report approximately 28, expanded graph 40+, and explicitly says these counts use different units. | These counts cannot be added, equated or substituted for the RIME 3,200 tuple statement. The 62-entry lattice is append-only and heterogeneous, not a 3,200-function roster. |
 | HyperBEHCS 60D | One addressable glyph-word is represented as a 60-coordinate tuple; at BEHCS-1024 the address capacity is `1024^60 ≈ 10^180`. | Address capacity is not materialized storage, a 3,200-byte payload, or a 3,200-function roster. OMNIEVENT47 says D1–D47 are catalog-grounded, D48–D60 unresolved, and the 60D selector opaque/null pending its owner registry. |
 | Host8 hash handles | Two 8-byte short-handle families appear: a SHA-256 prefix of the 60-glyph tuple (retired as identity) and an FNV-1a64 runtime handle. | Both are hash handles, not positional room stubs; short hashes can collide and must not be treated as full identity without an authoritative full digest. |
 | Host8 positional room | A drive slot at sector `n/R`, byte offset `(n mod R)×8`, storing an 8-byte **stub** `mix(word XOR seed)`. `word` packs the room's centered 27-trit address; `unmix(stub) XOR seed` recovers it. ACER reports 12.5B rooms / 100GB / 125 sectors and 0 bad on full readback; an independent cloud check decoded 300M rooms across three sectors and rejected wrong-seed/sector controls. | The 8 bytes are a self-checking address stub, not arbitrary tuple payload. The full 12.5B readback is operator-reported; independent cloud replay covered 300M. Changing room count changes the seed and all addresses, requiring a full rewrite; the tool does not refuse counts beyond the 3^27 address domain. |
 | 10k PID-folder rooms | A separate `omni-room-behcs-256-NNNN` folder scheme maps PIDs by a rolling hash modulo 10,000; two documented PIDs collide at folder 3176. | This is not the 12.5B direct-address positional room system and is not collision-free. |
+| Tuple-range room substrate | `C-TUPLE-RANGE-v1` describes logical rooms as BEHCS tuple ranges served by bounded chambers rather than one resident process or folder per logical room. | This is a candidate addressing substrate, not an owner-defined Omniroom schema. |
 | OmniHotel prototype | A 12-lane × 100-shard (1,200-room) substrate is described; the audited minimal port overwrote 1,025 of 2,000 guest assignments. | The prototype is not a verified collision-free universal hotel. Its own documented overwrite failure must remain visible. |
 | Host8 function room / kernel | The guide names function rooms served by one backend Rust process, but the delivered room tool implements only make, verify, probe and seal. The 8-byte Host kernel is a separate runtime concept. | Function dispatch in each room is named, not implemented by the room-maker source; a room stub is not an executable function body. |
 
@@ -172,6 +175,8 @@ These are related in the larger architecture, but they are not interchangeable. 
 
 A simple byte-count comparison is still useful: **3,200 bytes / 8 bytes per room = 400 room-sized fields**. But this is only arithmetic. It does **not** mean one Q4-3200 packet can be stored in 400 Host8 positional rooms, because those rooms' 8-byte values are reserved for reversible address stubs. A separate payload store or a different room format would be required.
 
+The Host8 room's 27 balanced **trits** are not the RIME dimension's 27 **glyphs**: one encodes a centered room index; the other is a frozen Omega-box function/glyph dimension. Same count, different alphabet and semantics.
+
 The Host8 positional room is not a payload container for arbitrary tuples: its eight-byte value is generated from its own room address by an invertible SplitMix64 finalizer and decodes back to that address. The 12.5B-room receipt records 125 sectors × 100M rooms/sector, 8 bytes/room, 100GB total, 27 balanced trits, and a centered ground room. ACER's receipt reports all 12.5B read back with zero errors; the independent cloud audit rebuilt the tool and decoded 300M rooms from three complete sectors, with wrong-seed and wrong-sector controls failing. The room count and seed are coupled, so increasing the count requires rewriting the address build. These are storage/address facts, not a proof about tuple capacity.
 
 ### 4.3 What the 3,200 number means now
@@ -198,6 +203,20 @@ The separate Omega operator catalog contains **40 stable operator IDs, 0–39**:
 The operator receipt records 18 tests passing, including inverse checks, floor-symbol round trips at 6/8/10/12 bits, and boundary lengths through 16,381. This is a verified 40-operator computational catalog, not a recovered 3,200-engine roster. Its newer transforms are software coordinate permutations, not physical sectors or lenses.
 
 The Acer codec contract also records 168 typed direction cells from 42 prime-lag selectors × two projections × two traversals, and a separate 6,912-cell nested Cartesian proposal that is **held and not materialized**. Neither count supplies the missing unit for the 3,200 catalog hint.
+### 4.4.1 Count and room cross-checks
+
+The source registries deliberately preserve heterogeneous counts:
+
+- The combined quant registry: 28 normalized public slots; exact local manifest open.
+- The expanded quant lattice: 62 QREG entries, including quant operators, representations, watchers, composites and language/address records.
+- The lattice's own count row: engine census 8, estate report approximately 28, expanded graph 40+, with the explicit rule that these counts use different units and must not be forced into equivalence.
+- The separate Omega computational operator catalog: 40 stable IDs (8 RNQ, 12 TRI12, 20 PI20).
+- The RIME Law 2 / CIPC36 historical statement: 3,200 tuples operating engines; original roster and serialization still missing.
+
+These are not contradictory once their units are preserved. They do not yet define a single canonical function set from which a one-Omniroom maximum can be computed.
+
+The Host8 positional-room build has 12.5 billion rooms, each with an eight-byte reversible address stub. A 3,200-byte quant packet is numerically equal to 400 eight-byte fields, but those Host8 fields hold generated address stubs, not arbitrary payload bytes. To place a Q4-3200 packet there, the architecture would need a distinct payload room type, a retained-body store, or an explicit reference scheme. None is implied by the current Host8 room-maker.
+
 ### 4.5 Maximum proof obligations
 
 No universal maximum tuple length or Omniroom capacity is established. A defensible maximum requires:
