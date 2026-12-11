@@ -217,3 +217,15 @@ Associative exact coprime congruence composition; 84 replays of six previously v
 ## FN-059 — Cubic phase registration of Trime unit cells (CIPC198)
 
 Candidate mathematical bridge, not recovered historical formula. The 18 units modulo27 split into three classes of six via e(2^j)=j mod3; 324 unit-pair checks passed in independent integer diagnostic. Actual repeated14-prime gap pattern has identical mod3 signs, opposite mod4 signs, and cubic phase offsets [0,7,7], rejecting uniform rotation. Native candidate pending. [Evidence and scope](CIPC198-TRIME-CUBIC-PHASE.md). No new w48 contraction or absolute shtuka claim.
+
+## FN-060 — Recursive Trime unit coordinates (CIPC199)
+
+Unique sign and ternary exponent on units modulo3^k, exact recursive digit lift and multiplicative composition. 59048 unit reconstructions in earlier diagnostic; native candidate pending.
+
+## FN-061 — Exact color coordinates for all radial levels (CIPC200)
+
+Extend with valuation and canonical zero, 9840 roundtrips,180153 multiplication comparisons,9832 opposite checks. Native candidate pending.
+
+## FN-062 — Direct color-field orbit registration (CIPC201)
+
+Full grid is the representation; implicit geometry instead of separate cell IDs. 81 affine fields yield27 canonical classes,81 irregular views yield one canonical class, all162 restores and6561 action composition checks passed in synthetic integer diagnostic. Keep restoring action and ambiguity count. Native candidate pending. [Evidence and complete generator taxonomy](CIPC199-201-COLOR-FIELD-GENERATORS.md). FN059 full native acceptance PASS run48794806692. No full w48 count or absolute shtuka identification.
