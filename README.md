@@ -1,5 +1,21 @@
 # P-NP — exact complexity research laboratory
 
+
+## December 11, 2026 — CIPC182 collective function inheritance checkpoint
+
+The collective now registers **47 mathematical function specifications** in the [additive function bank](docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md). FN-046 conditional boundary generation has passed the complete [Rust 1.81 / strict Clippy and independent archive gate](https://github.com/JesseBrown1980/P-NP/actions/runs/48781743503); FN-047 incremental PLAY is a candidate awaiting native acceptance.
+
+| Original-source research milestone | Verified result and scope |
+|---|---|
+| [Registered local functions](docs/collective-atlas/CIPC170-171-REGISTERED-DAG-AND-BOUNDARY-PLANS.md) | 1,179 original components; 5,577 shared nodes vs 30,704 separate records (81.84% fewer); 9,432 exact weighted/unweighted comparisons; no global width reduction. |
+| [Direct boundary contraction](docs/collective-atlas/CIPC175-DIRECT-BOUNDARY-CONTRACTION.md) | Three complete w28 counts reproduced; w48 five steps through width22, median 2.62x faster and 89.11% lower peak process RSS against the matched exploratory dense baseline; w28 slower. |
+| [Separable generators](docs/collective-atlas/CIPC177-178-SEPARABLE-BOUNDARIES.md) | Sixteen w48 elimination functions independently reconstructed; width26 four terms, width36 4,096 terms; no dense enumeration or full count. |
+| [Conditional generators](docs/collective-atlas/CIPC179-CONDITIONAL-BOUNDARY-GENERATORS.md) | 60 exact selected queries through step30. Step16: 1,252 original coefficient slots plus reusable plan, 211 output cells per query instead of 65,536 expanded terms; 861.6x median against explicit term evaluation only. |
+| [Incremental PLAY](docs/collective-atlas/CIPC182-INCREMENTAL-BOUNDARY-PLAY.md) | 277 forward/reverse values per repetition, 15 independent probes, 1.70x median step16 vs fresh conditional PLAY; step30 slower. |
+| [Separate public Bitcoin diagnostic](docs/collective-atlas/CIPC172-173-BITCOIN-BOUNDED.md) | Full 8/16-bit restricted domains recovered; 32/64-bit bounded searches HOLD, no cryptographic break. |
+
+**Scope:** the larger experiments are exact source-bound Python integer diagnostics; native tests cover bounded checked-u128 kernels and specific source fixtures, not the complete production networks. General P=NP remains OPEN; complete independent w48 fan-in remains outstanding at prior coverage 35/8192 bases (560/131072 sub-slices), hosted primary provisional. Full augmented D3P and continuum Yang–Mills remain open. The historical graph atlas has not yet been regenerated to incorporate the additive register. No claim of a universal complexity improvement or mathematical novelty for standard conditioning, separability and variable elimination.
+
 ## December 10, 2026 — CIPC-139 checkpoint
 
 [Original transported basis and metric](https://github.com/JesseBrown1980/P-NP/blob/0a4acc22a3cf75d2e17a9b0f94d9414db7df0849/docs/collective-atlas/CIPC139-TRANSPORTED-BASIS-RESULTS.md): [Yang–Mills companion](https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/baf980117ec724a213d1bc7a7b758875daff5cd0/research/CIPC139-TRANSPORTED-BASIS-AND-METRIC.md). All2880 original basis columns on one square mod65521,34560 tangencies,2880 left-inverse checks,12 selected augmented entries. Fixed D2S Gram inverse exact; no weighted certificate or positivity replay, prior conditional radius unchanged. w48 base3712 all16 independently verified,229 vs280 residues, hosted match. **Independent coverage35/8192 bases (560/131072 sub-slices); full fan-in open, primary provisional.** [Collective function bank](https://raw.githack.com/JesseBrown1980/P-NP/0a4acc22a3cf75d2e17a9b0f94d9414db7df0849/docs/collective-atlas/function-bank.html). Native acceptance, full D3P independent replay and background-uniform floor remain open; atlas and queue historical snapshots.
