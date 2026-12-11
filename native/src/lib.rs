@@ -42,6 +42,7 @@ pub mod collective_clause_chain;
 pub mod collective_boolean_dag;
 pub mod collective_boundary_functions;
 pub mod collective_separable_boundary;
+pub mod collective_conditional_boundary;
 pub mod tls_memory;
 pub mod tls_stochastic;
 pub mod tls_omnibit_gc;
