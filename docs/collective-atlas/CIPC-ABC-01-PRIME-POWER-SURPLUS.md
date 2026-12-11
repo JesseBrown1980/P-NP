@@ -14,7 +14,7 @@ Then (a,b,c) are pairwise coprime. For a positive integer (n), define
 \[
 \operatorname{rad}(n)=\prod_{p\mid n}p,
 \]
-with the product over distinct prime divisors. Let (v_p(n)) be the exponent of prime (p) in (n).
+with the product over distinct prime divisors. Let $v_p(n)$ be the exponent of prime $p$ in $n$.
 
 Define the prime-power surplus of the sum:
 \[
