@@ -136,3 +136,15 @@ The missing source archive has now been recovered from the original GitHub Actio
 Full details: [CIPC203 source-backed replay report](CIPC203-SOURCE-BACKED-REPLAY-20261211.md).
 
 This is a fresh source-backed Python/NumPy reference replay and independent source-to-view audit, not yet the native Rust 1,179-component acceptance gate. The next step is to port the decomposition, local-function replay, 48 six-variable views, color checks, and partial controls to the existing Rust 1.81 crate. Keep those 48 local six-variable transforms distinct from CIPC145's B3 signed permutations on three geometric coordinates and from CIPC204's C3 index adapter.
+
+
+### Native CIPC203 acceptance completed
+
+The full 1,179-component source-backed native Rust 1.81 gate is now PASS. The exact archive and four CNF pins are checked by the test; source decomposition, original and registered DAG PLAY, four color references, and partial controls are independently replayed in Rust.
+
+- Native source module: `native/src/cipc203_full_source.rs`
+- Dedicated workflow: [run #48862818396](https://github.com/JesseBrown1980/P-NP/actions/runs/48862818396)
+- Receipt: `components=1179, truth=301824, color=1207296, ordinary=4716, weighted=4716, partial=26244, bank_nodes=8794, registered_nodes=5577`
+- Rust 1.81 full-corpus test PASS; strict Clippy zero-warning PASS; locked release build PASS.
+
+This closes the full native local-component gate. The global w48 contraction and the separate mapping from six-variable local views to the three-coordinate B3 Brown geometry remain open.
