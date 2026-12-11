@@ -24,22 +24,22 @@ jobs:
           components: clippy
       - name: Download exact historical source artifact
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           curl --fail --silent --show-error --location \
-            -H "Authorization: Bearer \${GH_TOKEN}" \
+            -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
             -H "X-GitHub-Api-Version: 2022-11-28" \
-            "https://api.github.com/repos/\${GITHUB_REPOSITORY}/actions/artifacts/16228962279/zip" \
-            --output "\${RUNNER_TEMP}/original-w28-production.zip"
-          echo "4e4ea7ce1c32dcf9da627f807fdf7f15992d1c34db0df0d384813f58867fbee5  \${RUNNER_TEMP}/original-w28-production.zip" | sha256sum --check
-          mkdir -p "\${RUNNER_TEMP}/cipc203-source"
-          unzip -q "\${RUNNER_TEMP}/original-w28-production.zip" -d "\${RUNNER_TEMP}/cipc203-source"
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/16228962279/zip" \
+            --output "$RUNNER_TEMP/original-w28-production.zip"
+          echo "4e4ea7ce1c32dcf9da627f807fdf7f15992d1c34db0df0d384813f58867fbee5  $RUNNER_TEMP/original-w28-production.zip" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/cipc203-source"
+          unzip -q "$RUNNER_TEMP/original-w28-production.zip" -d "$RUNNER_TEMP/cipc203-source"
       - name: Run full source-backed CIPC203 native replay
         env:
           CIPC203_REQUIRED: "1"
-          CIPC203_ARCHIVE_PATH: \${{ runner.temp }}/original-w28-production.zip
-          CIPC203_SOURCE_DIR: \${{ runner.temp }}/cipc203-source/inputs
+          CIPC203_ARCHIVE_PATH: ${{ runner.temp }}/original-w28-production.zip
+          CIPC203_SOURCE_DIR: ${{ runner.temp }}/cipc203-source/inputs
         working-directory: native
         run: cargo test --locked source_backed_1179_component_replay -- --nocapture
       - name: Strict Clippy
