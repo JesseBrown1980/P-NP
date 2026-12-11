@@ -334,6 +334,17 @@ mod tests {
                     u128::from(c) * cert.radical_ab,
                     cert.radical_abc.to_u128().unwrap() * cert.surplus_c
                 );
+                // Every prime-power contribution in c is an exact
+                // cancellation witness: p divides neither input, and
+                // p^(e+1) does not divide the sum.
+                for &(p, exponent) in &cert.c_valuations {
+                    assert_ne!(a % p, 0);
+                    assert_ne!(b % p, 0);
+                    assert!(verify_p_adic_witness(a, b, p, exponent));
+                    if exponent > 1 {
+                        assert!(!verify_p_adic_witness(a, b, p, exponent - 1));
+                    }
+                }
                 accepted += 1;
             }
         }
@@ -441,6 +452,30 @@ mod tests {
         let mut altered = cert.clone();
         altered.a_valuations[0].1 += 1;
         assert_eq!(check_rational_bound(&altered, 1, 1, u128::MAX), None);
+    }
+
+    #[test]
+    fn adversarial_factorization_and_cancellation_witnesses_are_rejected() {
+        let fa = [(3, 1)];
+        let fb = [(5, 3)];
+        let fc = [(2, 7)];
+        assert_eq!(
+            certify_from_factorizations(3, 125, 128, &fa, &fb, &[(2, 6)]),
+            Err(VerifyError::InvalidPrimeSupport)
+        );
+        assert_eq!(
+            certify_from_factorizations(3, 125, 128, &fa, &[(5, 2)], &fc),
+            Err(VerifyError::InvalidPrimeSupport)
+        );
+        assert_eq!(
+            certify_from_factorizations(3, 125, 128, &fa, &fb, &[(2, 7), (3, 0)]),
+            Err(VerifyError::InvalidPrimeSupport)
+        );
+        // Exact valuation 7 is accepted; both under- and overclaims fail.
+        assert!(verify_p_adic_witness(3, 125, 2, 7));
+        assert!(!verify_p_adic_witness(3, 125, 2, 6));
+        assert!(!verify_p_adic_witness(3, 125, 2, 8));
+        assert!(!verify_p_adic_witness(3, 125, 3, 1));
     }
 
     #[test]
