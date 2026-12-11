@@ -164,7 +164,7 @@ For (p\mid c=a+b), coprimality implies (p\nmid a b), and the local certificate s
 ## 9. Acceptance labels
 
 - **IDENTITY:** the surplus identity in §2 is proved.
-- **INSTANCE-CERTIFIED:** individual finite triples in the verifier's `u64` domain are checked; tests include 3,931 primitive pairs with inputs `1..=80` and six published high-quality triples with exact supplied factorization witnesses.
+- **INSTANCE-CERTIFIED:** individual finite triples in the verifier's `u64` domain are checked; tests include 3,931 primitive pairs with inputs `1..=80` and ten published high-quality triples with exact supplied factorization witnesses.
 - **UNIFORM-BOUND:** not achieved; requires a proof valid for every primitive triple.
 - **ABC:** remains OPEN.
 
@@ -173,7 +173,7 @@ The native verifier accepts `u64` inputs and uses trial division; this is exact 
 
 ## 10. External regression-data provenance
 
-The six published high-quality regression cases used in the native tests are sourced from established ABC-triple records:
+The ten published high-quality regression cases used in the native tests are sourced from established ABC-triple records:
 
 - Bart de Smit's Leiden University ABC-triples page: https://pub.math.leidenuniv.nl/~smitbde/abc/ . It defines the radical and quality and maintains the curated high-quality and unbeaten lists.
 - MathAtlas, “Quality and Hits”: https://mathatlas.app/abc-conjecture/quality-and-hits . It reports the 241-record table and reports the Reyssat record as \(2+3^{10}\cdot109=23^5\), with \(\operatorname{rad}(abc)=15042\), and the Benne de Weger case \(1+2\cdot3^7=5^4\cdot7\). It describes multiplying out the rows and independently checking the sum, coprimality, radical and quality.
@@ -181,9 +181,9 @@ The six published high-quality regression cases used in the native tests are sou
 These are regression inputs, not proof evidence for the uniform conjecture. The native verifier independently checks the supplied prime-power products, exact sums, coprimality, radical identity, selected finite rational-bound comparisons and rational quality thresholds.
 
 
-## 11. Published regression batch — 6 independently replayed records
+## 11. Published regression batch — 10 independently replayed records
 
-The native test suite now includes six published high-quality triples: the two previously recorded examples (Reyssat and de Weger 1988), plus four additional rows from Bart de Smit's list of 241 known triples with quality above 1.4. The added rows are the 1985 de Weger record, Browkin–Brzeziński (1994), Browkin–Brzeziński–Nitaj (1993), and a second de Weger (1988) record. Their published prime-power forms are supplied as factorization witnesses to `certify_from_factorizations`; the verifier independently checks primality, exponents, exact products, the sum, coprimality, radical identity, and surplus.
+The native test suite now includes ten published high-quality triples: the two initial examples plus eight additional rows from Bart de Smit's list of 241 known triples with quality above 1.4. The selected records are the top six by quality and four more within the current `u64` input range (#8, #9, #10 and #12; #7 and #11 exceed the range). Their published prime-power forms are supplied as factorization witnesses to `certify_from_factorizations`; the verifier independently checks primality, exponents, exact products, the sum, coprimality, radical identity, and surplus.
 
 | Record | Exact prime-power equation | rad(abc) | S_c |
 |---|---|---:|---:|
@@ -193,9 +193,13 @@ The native test suite now includes six published high-quality triples: the two p
 | Browkin–Brzeziński–Nitaj (1993) | $283+5^{11}\cdot13^2=2^8\cdot3^8\cdot17^3$ | 1,876,290 | $2^7\cdot3^7\cdot17^2$ |
 | de Weger (1988) | $1+2\cdot3^7=5^4\cdot7$ | 210 | 125 |
 | de Weger (1988) | $7^3+3^{10}=2^{11}\cdot29$ | 1,218 | $2^{10}$ |
+| te Riele–Montgomery | $5^3+2^9\cdot3^{17}\cdot13^2=11^5\cdot17\cdot31^3\cdot137$ | 309,733,710 | $11^4\cdot31^2$ |
+| Nitaj (1993) | $13\cdot19^6+2^{30}\cdot5=3^{13}\cdot11^2\cdot31$ | 2,526,810 | $3^{12}\cdot11$ |
+| Nitaj (1993) | $3^{18}\cdot23\cdot2269+17^3\cdot29\cdot31^8=2^{10}\cdot5^2\cdot7^{15}$ | 167,490,523,410 | $2^9\cdot5\cdot7^{14}$ |
+| Schulmeiss–Hegner | $2^7\cdot23^8+19^9\cdot857^2=3^{22}\cdot13\cdot47^2\cdot263$ | 361,085,848,422 | $3^{21}\cdot47$ |
 
 For every row, the test checks the exact quality threshold $q>3/2$ by the integer comparison $c^2>\operatorname{rad}(abc)^3$. This is a finite regression check only. The rational ABC upper-bound checker is a different direction of inequality: these high-quality examples are expected to violate the unscaled $\epsilon=1/2$, $M=1$ instance, and do not contradict ABC because its constant is allowed to depend on $\epsilon$.
 
-**Range note:** all six selected records fit the current $u64$ input domain and their quality comparisons fit the current checked $u128$ power arithmetic. The 241-row source list includes larger entries that exceed this verifier's current $u64$ domain; they are not silently claimed as tested. Extending to those records requires a wider integer/factorization-certificate interface or a separate big-integer verifier.
+**Range note:** all ten selected records fit the current $u64$ input domain and their quality comparisons fit the current checked $u128$ power arithmetic. The 241-row source list includes larger entries that exceed this verifier's current $u64$ domain; they are not silently claimed as tested. Extending to those records requires a wider integer/factorization-certificate interface or a separate big-integer verifier.
 
 **Source:** Bart de Smit, [ABC triples — high-quality list](https://pub.math.leidenuniv.nl/~smitbde/abc/?set=2), last updated 2019-03-02; the same 241-record list and provenance are summarized by [MathAtlas, Quality and Hits](https://mathatlas.app/abc-conjecture/quality-and-hits). The repository tests use the exact prime-power forms printed in the Leiden table. No claim is made that the list is complete beyond its stated historical scope.
