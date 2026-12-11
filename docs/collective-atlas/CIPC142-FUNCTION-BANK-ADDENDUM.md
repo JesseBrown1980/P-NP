@@ -169,3 +169,11 @@ Native source collective_conditional_boundary.rs. Restrict crossing factors at s
 ## FN-047 — Dependency-scoped incremental conditional PLAY (CIPC182)
 
 Exact dependency masks, recompute changed inputs and downstream contraction messages, preserve immutable plan identity and invalidate on arithmetic failure. Original w48 277 forward/reverse comparisons per repetition across five checkpoints through step30, 15 independently ordered source probes; 5198 vs4098 contractions, 5975239 vs5681167 output cells. Step16 median 38.13 vs22.43ms; step30 993.79 vs1015.20ms (negative speed result). Native candidate pending, FN046 accepted run48781743503. [Evidence and scope](CIPC182-INCREMENTAL-BOUNDARY-PLAY.md). No new w48 full count, general complexity proof or atlas regeneration.
+
+## FN-048 — Dependency-cost observation scheduling (CIPC183)
+
+ConditionalPlan::schedule retains the exact observation set and first address; nearest-neighbor and up to nine segment reversals minimize a conservative predicted output-cell cost. Five original w48 checkpoints, 277 forward/reverse queries; scheduled cells 5659967 vs5681167 Gray incremental, exact predicted/actual counters. Planning charged separately; no global optimality claim.
+
+## FN-049 — Planned projected intermediate message bank (CIPC184)
+
+ConditionalPlan::message_bank uses immutable plan-step ID and masked boundary assignment as exact key, frequency-based admission with 262144 retained scalar slot cap, excludes final scalar answers. Four arms x three repetitions x277 queries =3324 exact comparisons, 15 independently ordered source checks. Planned bank 4932099 computed cells (13.19% fewer than Gray incremental), 3360 hits, zero evictions. Width18 gains work reduction but not robust elapsed speedup. Native bounded u128 candidate pending; Python diagnostic separate. [Evidence and limits](CIPC183-184-SCHEDULED-MESSAGE-BANK.md). FN047 complete native gate PASS run48782654678, merged main fcdf763. Full independent w48 count and general complexity proof remain open; historical atlas not regenerated.
