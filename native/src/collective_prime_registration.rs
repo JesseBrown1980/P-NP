@@ -103,6 +103,46 @@ pub fn phase_offset(a:&[u32],b:&[u32])->Option<u8> {
     offset
 }
 
+/// Coordinate tower for units modulo 3^k, k <= 20.
+/// A coordinate (s,j) represents (-1)^s * 4^j.  Nonunits are refused.
+/// The low trits of j agree under reduction to smaller ternary floors.
+fn ternary_modulus(k:u32)->Option<u64> {
+    (1..=20).contains(&k).then(||3u64.pow(k))
+}
+fn pow4(mut j:u64,m:u64)->u64 {
+    let (mut a,mut b)=(1u64,4%m);
+    while j!=0 {
+        if j&1!=0 {a=a*b%m;}
+        b=b*b%m;j>>=1;
+    }
+    a
+}
+pub fn freeze_unit(n:u64,k:u32)->Option<(u8,u64)> {
+    let m=ternary_modulus(k)?;
+    if n>=m || n%3==0 {return None;}
+    let s=u8::from(n%3==2);
+    let a=if s==0 {n} else {m-n};
+    let (mut j,mut stride,mut p)=(0,1,3);
+    for _ in 1..k {
+        p*=3;
+        let d=(a%p+p-pow4(j,p))%p;
+        if d%(p/3)!=0 {return None;}
+        j+=stride*(d/(p/3));stride*=3;
+    }
+    Some((s,j))
+}
+pub fn play_unit(s:u8,j:u64,k:u32)->Option<u64> {
+    let m=ternary_modulus(k)?;
+    if s>1 || j>=m/3 {return None;}
+    let a=pow4(j,m);
+    Some(if s==0 {a} else {m-a})
+}
+pub fn compose_units(a:(u8,u64),b:(u8,u64),k:u32)->Option<(u8,u64)> {
+    let m=ternary_modulus(k)?/3;
+    if a.0>1 || b.0>1 || a.1>=m || b.1>=m {return None;}
+    Some((a.0^b.0,(a.1+b.1)%m))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -136,6 +176,49 @@ mod tests {
         assert_eq!(phase_offset(&[3,1],&[1,2]),None);
         assert_eq!(phase_offset(&[3,6],&[6,9]),None);
         assert_eq!(phase_offset(&[1],&[]),None);
+    }
+
+    #[test]
+    fn exact_ternary_unit_tower() {
+        let (mut units,mut nonunits,mut products,mut reductions)=(0,0,0,0);
+        for k in 1..=10 {
+            let m=3u64.pow(k);
+            let mut x=1;
+            for j in 0..m/3 {
+                for (n,s) in [(x,0),(m-x,1)] {
+                    let a=(s,j);
+                    assert_eq!(freeze_unit(n,k),Some(a));
+                    assert_eq!(play_unit(s,j,k),Some(n));
+                    if k>1 {
+                        assert_eq!(freeze_unit(n%(m/3),k-1),Some((s,j%(m/9))));
+                        assert_eq!(cubic_phase(n as u32),Some(((2*j)%3) as u8));
+                        reductions+=1;
+                    }
+                    for v in [1,2,4,5,7,8,m-1] {
+                        let b=freeze_unit(v%m,k).unwrap();
+                        let c=compose_units(a,b,k).unwrap();
+                        assert_eq!(play_unit(c.0,c.1,k),Some(n*v%m));
+                        products+=1;
+                    }
+                    units+=1;
+                }
+                x=x*4%m;
+            }
+            assert_eq!(x,1);
+            for n in (0..m).step_by(3) {
+                assert!(freeze_unit(n,k).is_none());nonunits+=1;
+            }
+        }
+        assert_eq!((units,nonunits,products,reductions),(59048,29524,413336,59046));
+        let m=3u64.pow(20);
+        for n in [1,2,m-2,m-1] {
+            let (s,j)=freeze_unit(n,20).unwrap();
+            assert_eq!(play_unit(s,j,20),Some(n));
+        }
+        assert!(freeze_unit(27,3).is_none());
+        assert!(freeze_unit(1,21).is_none());
+        assert!(play_unit(2,0,3).is_none());
+        assert!(play_unit(0,9,3).is_none());
     }
 
     #[test]
