@@ -1,5 +1,9 @@
 # P-NP — exact complexity research laboratory
 
+## December 11, 2026 — CIPC191 tighter CRT bounds and lane batching
+
+[FN053–054](docs/collective-atlas/CIPC190-191-TIGHT-BOUNDS-AND-LANES.md): 54 registered specifications (new native bound candidate and separate Python lane diagnostic). Three original selected w48 conditional integers recovered again with 78 rather than 103 reconstruction lanes, three separate witnesses and 84 rejected controls. Eight-lane matched exploratory batching gave 1.18x–1.56x median gains; batch2 slower. Source-derived mini-bucket bounds, explicit resource limits and all planning costs recorded. Full independent w48 fan-in and general P=NP remain open. Native batched lane kernel not yet implemented.
+
 ## December 11, 2026 — CIPC189 source-bounded CRT recovery
 
 [FN-052 and prior-art comparison](docs/collective-atlas/CIPC188-189-CERTIFIED-CRT.md): 52 registered specifications; 103 computed prime lanes plus three independently ordered witness lanes recover three original w48 conditional values of 841,868,898 bits, with 109 reconstruction controls rejected. Source-derived magnitude bounds certify sufficient lanes. Native 2048-bit reconstruction candidate pending acceptance. This is a bounded source-specific application of established CRT and tensor contraction; no full w48 count, general P=NP proof or universal speedup. See cited 2022 Liu et al. Appendix D precedent.
