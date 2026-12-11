@@ -40,6 +40,7 @@ pub mod collective_crt;
 pub mod collective_spectral;
 pub mod collective_clause_chain;
 pub mod collective_boolean_dag;
+pub mod collective_boundary_functions;
 pub mod tls_memory;
 pub mod tls_stochastic;
 pub mod tls_omnibit_gc;
