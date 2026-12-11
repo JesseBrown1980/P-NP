@@ -1,5 +1,9 @@
 # P-NP — exact complexity research laboratory
 
+## December 11, 2026 — CIPC198 Trime cubic phase registration
+
+[FN059](docs/collective-atlas/CIPC198-TRIME-CUBIC-PHASE.md): 59 registered specifications. Candidate cubic character on 18 units modulo27 yields three classes of six; all324 independent integer multiplication checks pass. The actual repeated14-prime gap pattern fails a constant cubic phase offset, unlike its identical mod3 signs and opposite mod4 signs. Native candidate pending, historical Anti-Prime/Anti-Anti-Prime and Trime formulas not recovered by this experiment. No new w48 count or general P=NP result.
+
 ## December 11, 2026 — CIPC197 finite prime-pattern identifiability
 
 [Prime recurrence theorem and million-prime replay](docs/collective-atlas/CIPC197-PRIME-PATTERN-RECURRENCE.md): two independent sieves agree on the first million primes. Exactly one duplicate 14-prime gap pattern and zero duplicate 15-prime patterns. The 2015 Banks–Freiberg–Turnage–Butterbaugh theorem guarantees some pattern recurs infinitely often at every fixed group size, so finite uniqueness is not universal. Complementary endpoint radical resolves the exhibited 14-prime collision. No new native function slot, abc proof, absolute shtuka identification or w48 count. Previous grouped CRT strict-Clippy predicate corrected; new gate pending.
