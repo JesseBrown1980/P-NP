@@ -38,7 +38,9 @@ pub struct SurplusCertificate {
     pub a: u64,
     pub b: u64,
     pub c: u64,
-    /// Distinct prime factors of c paired with their exact valuations.
+    /// Verified prime-power factorizations of a, b and c.
+    pub a_valuations: Vec<(u64, u32)>,
+    pub b_valuations: Vec<(u64, u32)>,
     pub c_valuations: Vec<(u64, u32)>,
     pub radical_ab: u128,
     pub radical_abc: U192,
@@ -230,7 +232,11 @@ pub fn certify_from_factorizations(
     if lhs != rhs { return Err(VerifyError::InvalidPrimeSupport); }
 
     Ok(SurplusCertificate {
-        a, b, c, c_valuations: fc.to_vec(), radical_ab, radical_abc, surplus_c,
+        a, b, c,
+        a_valuations: fa.to_vec(),
+        b_valuations: fb.to_vec(),
+        c_valuations: fc.to_vec(),
+        radical_ab, radical_abc, surplus_c,
     })
 }
 
@@ -257,9 +263,14 @@ pub fn check_rational_bound(
     multiplier: u128,
 ) -> Option<bool> {
     if r == 0 || s == 0 || multiplier == 0 { return None; }
-    // Public certificate fields are untrusted input: replay the source triple
-    // and compare every derived field before using the claimed products.
-    if certify(cert.a, cert.b, cert.c).ok().as_ref() != Some(cert) { return None; }
+    // Public certificate fields are untrusted input: verify the supplied
+    // factorization witnesses and reconstruct every derived field without
+    // trial-factorizing the source integers again.
+    let replay = certify_from_factorizations(
+        cert.a, cert.b, cert.c,
+        &cert.a_valuations, &cert.b_valuations, &cert.c_valuations,
+    ).ok()?;
+    if replay != *cert { return None; }
     let left = cert.surplus_c.checked_pow(s)?;
     let radical_abc = cert.radical_abc.to_u128()?;
     let right = multiplier
@@ -323,6 +334,21 @@ mod tests {
         assert!(!verify_factorization(3, &[(4, 1)]));
         assert!(!verify_factorization(3, &[(3, 1), (2, 1)]));
         assert!(!verify_factorization(1, &[(2, 1)]));
+    }
+
+    #[test]
+    fn rational_bound_replays_supplied_large_factorizations() {
+        let a = 4_294_967_279_u64;
+        let b = 4_294_967_291_u64;
+        let c = a + b;
+        let fa = [(a, 1)];
+        let fb = [(b, 1)];
+        let fc = factor_u64(c).unwrap();
+        let cert = certify_from_factorizations(a, b, c, &fa, &fb, &fc).unwrap();
+        assert_eq!(check_rational_bound(&cert, 1, 1, u128::MAX), Some(true));
+        let mut altered = cert.clone();
+        altered.a_valuations[0].1 += 1;
+        assert_eq!(check_rational_bound(&altered, 1, 1, u128::MAX), None);
     }
 
     #[test]
