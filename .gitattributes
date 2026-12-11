@@ -1,0 +1,6 @@
+# Integrity fixtures are hashed and parsed byte-for-byte by the native tests.
+# Keep them LF on Windows checkouts so CRLF conversion cannot create false
+# source-drift failures.
+native/fixtures/*.hbi text eol=lf
+native/fixtures/*.hbp text eol=lf
+policy/*.hbi text eol=lf
