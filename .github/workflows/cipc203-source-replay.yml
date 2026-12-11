@@ -42,6 +42,9 @@ jobs:
           CIPC203_SOURCE_DIR: ${{ runner.temp }}/cipc203-source/inputs
         working-directory: native
         run: cargo test --locked source_backed_1179_component_replay -- --nocapture
+      - name: Verify six-variable local view group differs from geometric B3
+        working-directory: native
+        run: cargo test --locked local_six_variable_views_are_not_the_geometric_b3_action -- --nocapture
       - name: Strict Clippy
         working-directory: native
         run: cargo clippy --locked --all-targets -- -D warnings
