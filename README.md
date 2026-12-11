@@ -1,5 +1,9 @@
 # P-NP — exact complexity research laboratory
 
+## December 11, 2026 — CIPC201 direct color-field representation
+
+[FN060–062 and generator taxonomy](docs/collective-atlas/CIPC199-201-COLOR-FIELD-GENERATORS.md): 62 specifications classified by six primary purposes, not a minimal generator proof. Exact Trime unit coordinates extend to every residue; direct 27-cell color-field experiment uses implicit positions, canonical spatial/phase registration and retained restore transform. 162 synthetic field restores and 6,561 action compositions pass; native candidates pending. FN059 native gate passed. No original w48 speedup, complete count, abc proof or absolute shtuka identification.
+
 ## December 11, 2026 — CIPC198 Trime cubic phase registration
 
 [FN059](docs/collective-atlas/CIPC198-TRIME-CUBIC-PHASE.md): 59 registered specifications. Candidate cubic character on 18 units modulo27 yields three classes of six; all324 independent integer multiplication checks pass. The actual repeated14-prime gap pattern fails a constant cubic phase offset, unlike its identical mod3 signs and opposite mod4 signs. Native candidate pending, historical Anti-Prime/Anti-Anti-Prime and Trime formulas not recovered by this experiment. No new w48 count or general P=NP result.
