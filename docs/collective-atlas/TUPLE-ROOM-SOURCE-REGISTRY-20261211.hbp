@@ -79,6 +79,12 @@ EDGE|QPRISM-CUBE-3200-BYTES|RIME-3200-ENGINES|same_numeral_byte_payload_not_tupl
 EDGE|QPRISM-CUBE-3200-BYTES|Q4-3200-BYTES|same_byte_length_distinct_payload_and_decoder
 EDGE|ASOLARIA-UNIVERSE-SIM-60D-COMMAND-FIXTURE|BEHCS-60D-TUPLE|reference_command_grammar
 EDGE|ASOLARIA-UNIVERSE-SIM-60D-COMMAND-FIXTURE|RIME-3200-ENGINES|60d_fixture_not_3200_tuple_population
+ENTRY|CIPC56-FINITE-SAT|finite_sat_relation_inheritance|cnfs=144;sat=82;unsat=62;independent_assignment_audit=3354624|ARCHIVED_EXACT_FINITE_RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC56-FINITE-SAT-RESULTS.md|Exact VE counts and witnesses agree with bitset/Z3; finite synthetic set, no asymptotic theorem
+ENTRY|CIPC57-SAT-SEPARATORS|finite_sat_separator_composition|assemblies=64;max_variables=57;controls=24;sat=51;unsat=13|ARCHIVED_EXACT_FINITE_RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC57-SAT-SEPARATOR-RESULTS.md|Supplied modular decomposition and signed embeddings; not arbitrary-CNF discovery
+ENTRY|CIPC58-AUTOMATIC-SAT-SEPARATORS|automatic_separator_discovery|cases=32;blocks=114;hits=113;misses=1|ARCHIVED_EXACT_FINITE_RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC58-AUTOMATIC-SEPARATOR-RESULTS.md|Recognition overhead exceeded rebuilding on small workload; ring/random controls fell back
+ENTRY|CIPC59-STATEFUL-SAT-ADDRESS|known_descriptor_address_stream|streams=4;records_per_stream=4096;local_assignments=9216;separator_checks=131072;witness_checks=95608;paid_byte_savings_pct=12.62|ARCHIVED_EXACT_FINITE_RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC59-STATEFUL-ADDRESS-RESULTS.md|Compression over known descriptor bank; not general CNF recognition or solver speedup
+ENTRY|CIPC96-VIRTUAL-MATRIX|matrix_free_addressed_stencil_service|cells=27;kernel=integer_stencil;SAT_witness_store=0|ARCHIVED_PROTOCOL_BOUNDARY|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC96-HEBC-VIRTUAL-MATRIX-PROTOCOL.md|On-demand room entries still charge latent arithmetic; separate from SAT witness matrix
+
 # Relationship rows are typed navigation edges, not proof implications.
 EDGE|RIME-3200-ENGINES|CIPC36-ORIGINAL-RECOVERY|inventory_gap
 EDGE|CIPC203-SAT-STIMULUS|CIPC169-BOOLEAN-FUNCTION-IDENTITY|registered_function_identity
