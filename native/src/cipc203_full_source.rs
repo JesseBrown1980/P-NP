@@ -258,7 +258,7 @@ fn source_backed_1179_component_replay(){
         for byte in 0..12{
             let mut mutant=*packet;
             mutant[byte]^=1;
-            assert_ne!(hash_bytes(&mutant),*expected_digest);
+            assert_ne!(hash_bytes(&mutant).as_str(),expected_digest.as_str());
         }
     }
     assert_eq!(c3_tamper,42444);
