@@ -178,4 +178,4 @@ The two published high-quality regression cases used in the native tests are sou
 - Bart de Smit's Leiden University ABC-triples page: https://pub.math.leidenuniv.nl/~smitbde/abc/ . It defines the radical and quality and maintains the curated high-quality and unbeaten lists.
 - MathAtlas, “Quality and Hits”: https://mathatlas.app/abc-conjecture/quality-and-hits . It reports the Reyssat record as \(2+3^{10}\cdot109=23^5\), with \(\operatorname{rad}(abc)=15042\), and the Benne de Weger case \(1+2\cdot3^7=5^4\cdot7\). It describes multiplying out the rows and independently checking the sum, coprimality, radical and quality.
 
-These are regression inputs, not proof evidence for the uniform conjecture. The native verifier independently checks the supplied prime-power products, exact sums, coprimality, radical identity and the selected finite rational-bound comparisons.
+These are regression inputs, not proof evidence for the uniform conjecture. The native verifier independently checks the supplied prime-power products, exact sums, coprimality, radical identity, selected finite rational-bound comparisons and rational quality thresholds.
