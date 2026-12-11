@@ -44,6 +44,7 @@ pub mod collective_boundary_functions;
 pub mod collective_separable_boundary;
 pub mod collective_conditional_boundary;
 pub mod collective_wide_crt;
+pub mod collective_prime_registration;
 pub mod tls_memory;
 pub mod tls_stochastic;
 pub mod tls_omnibit_gc;
