@@ -1,0 +1,1210 @@
+ATLAS|date=2026-12-11|nodes=767|edges=442|scope=NAVIGATION_ONLY|historical_ref=0bc8d5a379850a1e659becd1e55b9ff8de689d46|current_ref=b41b0c25134056c84d223425a7074854aec9ffcb
+NODE|YM4-01|ym4|FINITE_PASS|Gauge invariance|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/LEMMA-0001-GAUGE-INVARIANCE.md
+NODE|YM4-02|ym4|FINITE_PASS|Haar moment identities|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/LEMMA-0002-HAAR-MOMENTS.md
+NODE|YM4-03|ym4|FINITE_PASS|Finite subgroup designs|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/LEMMA-0003-SUBGROUP-DESIGNS.md
+NODE|YM4-04|ym4|FINITE_PASS|Positive reflection transfer|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/LEMMA-0004-REFLECTION-TRANSFER.md
+NODE|YM4-05|ym4|FINITE_PASS|Site-sign control|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/NOTE-YM4-02c-SITE-SIGN.md
+NODE|YM4-06|ym4|FINITE_PASS|Quantitative fixed-volume gap|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/NOTE-YM4-02d-QUANTITATIVE-GAP.md
+NODE|YM4-07|ym4|FINITE_PASS|K-step locality|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/NOTE-YM4-02e-KSTEP-AND-LOCALITY.md
+NODE|YM4-08|ym4|CONDITIONAL|One-scale blocking|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/NOTE-YM4-03-ONE-SCALE-BLOCKING.md
+NODE|YM4-09|ym4|FINITE_PASS|Blocked action|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/NOTE-YM4-03C-BLOCKED-ACTION.md
+NODE|YM4-10|ym4|FINITE_PASS|Two ternary blocks|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/NOTE-YM4-04-TWO-TERNARY-BLOCKS-20261107.md
+NODE|YM4-11|ym4|FINITE_PASS|Local SU(2) cluster bound|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/NOTE-YM4-04B-LOCAL-CLUSTER-20261107.md
+NODE|YM4-12|ym4|FINITE_PASS|SU(2) character weak-coupling checks|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/NOTE-YM4-05A-CHARACTER-WEAK-COUPLING-20261107.md
+NODE|YM4-13|ym4|FINITE_PASS|Cantor27 nonlinear checks|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/NOTE-YM4-05B-CANTOR27-20261107.md
+NODE|YM4-14|ym4|CONDITIONAL|Global-lock structural probe|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/NOTE-YM4-06A-GLOBAL-LOCK-20261110.md
+NODE|YM4-15|ym4|CONDITIONAL|Quantified continuum-bridge obligations|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/NOTE-YM4-07B-QUANTIFIED-CONTINUUM-BRIDGE-20261116.md
+NODE|YM4-16|ym4|FINITE_PASS|Four-dimensional Wilson local variance|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/NOTE-YM4-07C-WILSON-SOURCE-PROJECTION-BRIDGE-20261120.md
+NODE|YM4-17|ym4|DRAFT_CHECKED|All-beta polynomial source floor|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/1816b01a594e209a2be450088af805951a17d4b4/docs/NOTE-YM4-07D-ALLBETA-SU2-POLYNOMIAL-SOURCE-20261120.md
+NODE|YM4-18|ym4|DRAFT_CHECKED|Exact factor-two Wilson block|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/ed6851e499c98e351816e9134d15d52e500f2577/docs/NOTE-YM4-07E-EXACT-BLOCK-SOURCE-PROJECTOR-20261120.md
+NODE|YM4-19|ym4|DRAFT_CHECKED|Dark-sector Gram trace budget|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/ed6851e499c98e351816e9134d15d52e500f2577/docs/NOTE-YM4-07F-DARK-TRACE-GRAM-CERTIFICATE-20261121.md
+NODE|YM4-20|ym4|DRAFT_CHECKED|Original 4D strong-coupling transfer|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/ed6851e499c98e351816e9134d15d52e500f2577/docs/NOTE-YM4-07G-ORIGINAL-4D-TRANSFER-TRACE-20261121.md
+NODE|YM4-21|ym4|DRAFT_CHECKED|Positive-beta Wilson fourth moment|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/ed6851e499c98e351816e9134d15d52e500f2577/docs/NOTE-YM4-07G2-POSITIVE-BETA-WILSON-MOMENT-20261121.md
+NODE|YM4-22|ym4|DRAFT_CHECKED|Peter-Weyl power-of-three cutoffs|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/ed6851e499c98e351816e9134d15d52e500f2577/docs/NOTE-YM4-07H-ALLBETA-SU2-PETER-WEYL-CAP-20261121.md
+NODE|YM4-23|ym4|DRAFT_CHECKED|Physical vacuum projector comparison|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/ed6851e499c98e351816e9134d15d52e500f2577/docs/NOTE-YM4-07I-FINITE-4D-SU2-PHYSICAL-VACUUM-PROJECTOR-20261121.md
+NODE|YM4-24|ym4|DRAFT_CHECKED|Connected physical Wilson correlation|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/ed6851e499c98e351816e9134d15d52e500f2577/docs/PREDICT-YM4-07I2-NORMALIZED-WILSON-CORRELATOR-20261121.hbp
+NODE|YM4-25|ym4|OPEN|Sparse gauge-invariant transfer evaluator|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/PROOF_OBLIGATIONS.md
+NODE|YM4-26|ym4|OPEN|First excited Wilson spectral weight|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/PROOF_OBLIGATIONS.md
+NODE|YM4-27|ym4|OPEN|Weak-coupling all-scale RG: multiscale iteration|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/PROOF_OBLIGATIONS.md
+NODE|YM4-28|ym4|OPEN|Uniform infinite-volume physical gap|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/PROOF_OBLIGATIONS.md
+NODE|YM4-29|ym4|EXTERNAL|Nontrivial OS continuum construction (external import)|https://github.com/yang-mills-group/YM/blob/319ecd5274241200b27bb5b143a59133fd670ea6/README.md
+NODE|FINITE-350|ym4|FINITE_S3|Original finite first Wilson weight|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/e1ed2f0f700ef7523b5c8577f9927976d14d0342/docs/certificate-atlas/WILSON-FORMAL-ACCEPTANCE-20261120.md
+NODE|FINITE-ATLAS|ym4|FINITE_S3|Finite certificate atlas master ledger|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/e1ed2f0f700ef7523b5c8577f9927976d14d0342/docs/certificate-atlas/certificates-current-20261120.json
+NODE|EXT-LEAN|ym4|EXTERNAL|Anaxia Lean proof modules|https://github.com/anaxia-research/4Y-M/blob/df315270aafd456068783359cf0d07e6f3d76de8/VERIFICATION.md
+NODE|EXT-W|ym4|EXTERNAL|Anaxia quaternion Lemma W|https://github.com/anaxia-research/4Y-M/blob/df315270aafd456068783359cf0d07e6f3d76de8/YangMills/OneCube/LemmaW.lean
+NODE|EXT-BE|ym4|EXTERNAL|Anaxia line-field rational certificates|https://github.com/anaxia-research/4Y-M/blob/df315270aafd456068783359cf0d07e6f3d76de8/julia/onecube/be_certificates.jl
+NODE|EXT-CHAR|ym4|EXTERNAL|Anaxia one-plaquette character solver|https://github.com/anaxia-research/4Y-M/blob/df315270aafd456068783359cf0d07e6f3d76de8/scripts/check_isotropic_plaquette.py
+NODE|EXT-SEAM|ym4|EXTERNAL|Anaxia seam criteria and continuum obstacle|https://github.com/anaxia-research/4Y-M/blob/df315270aafd456068783359cf0d07e6f3d76de8/Paper-2/PROGRESS.md
+NODE|S-B4N27|ym4|DRAFT_CHECKED|beta4 N27 absolute trace|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/ed6851e499c98e351816e9134d15d52e500f2577/docs/PREDICT-YM4-07H-ALLBETA-SU2-PETER-WEYL-20261121.hbp
+NODE|S-B9N81|ym4|DRAFT_CHECKED|beta9 N81 absolute trace|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/ed6851e499c98e351816e9134d15d52e500f2577/docs/PREDICT-YM4-07H-ALLBETA-SU2-PETER-WEYL-20261121.hbp
+NODE|S-B64N243|ym4|HOLD|beta64 N243 invalid cutoff|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/ed6851e499c98e351816e9134d15d52e500f2577/docs/PREDICT-YM4-07H-ALLBETA-SU2-PETER-WEYL-20261121.hbp
+NODE|S-B64N729|ym4|DRAFT_CHECKED|beta64 N729 absolute trace|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/ed6851e499c98e351816e9134d15d52e500f2577/docs/PREDICT-YM4-07H-ALLBETA-SU2-PETER-WEYL-20261121.hbp
+NODE|S-B64N59049|ym4|HOLD|beta64 N59049 projector|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/ed6851e499c98e351816e9134d15d52e500f2577/docs/PREDICT-YM4-07I-FINITE-4D-SU2-VACUUM-PROJECTOR-20261121.hbp
+NODE|S-B64N177147|ym4|DRAFT_CHECKED|beta64 N177147 projector|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/ed6851e499c98e351816e9134d15d52e500f2577/docs/PREDICT-YM4-07I-FINITE-4D-SU2-VACUUM-PROJECTOR-20261121.hbp
+NODE|YM4-Q01|ym4|OPEN|Sparse gauge-invariant character evaluator|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/PROOF_OBLIGATIONS.md
+NODE|YM4-Q02|ym4|OPEN|Exact SU(2) recoupling and Haar coefficients|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/PROOF_OBLIGATIONS.md
+NODE|YM4-Q03|ym4|OPEN|Forest-gauge to physical-sector equivalence|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/PROOF_OBLIGATIONS.md
+NODE|YM4-Q04|ym4|OPEN|Computed original 4D Wilson transfer moments|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/PROOF_OBLIGATIONS.md
+NODE|YM4-Q05|ym4|OPEN|Original first excited SU(2) Wilson weight|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/PROOF_OBLIGATIONS.md
+NODE|YM4-Q06|ym4|OPEN|Efficient relative Fourier-tail certificate|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/PROOF_OBLIGATIONS.md
+NODE|YM4-Q07|ym4|OPEN|Weak-coupling volume-uniform mixing|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/PROOF_OBLIGATIONS.md
+NODE|YM4-Q08|ym4|OPEN|Physical-cube RG contraction along tuning|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/PROOF_OBLIGATIONS.md
+NODE|YM4-Q09|ym4|EXTERNAL|Nontrivial ultraviolet OS continuum (external import)|https://github.com/yang-mills-group/YM/blob/319ecd5274241200b27bb5b143a59133fd670ea6/README.md
+NODE|YM4-Q10|ym4|OPEN|Mass gap (MG): uniform exponential clustering|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/75d83edf275de52b64a1a6b39d9370b58df4c1f8/PROBLEM.md
+NODE|YM4-Q11|ym4|RETIRED|Finite-S3 to continuous-SU2 certificate map (retired)|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/75d83edf275de52b64a1a6b39d9370b58df4c1f8/docs/NOTE-YM4-07C-WILSON-SOURCE-PROJECTION-BRIDGE-20261120.md
+NODE|EXT-ONE-CUBE|ym4|CANDIDATE|Published physical-size one-cube criterion|https://hexagonmath.org/2610.00341v4
+NODE|EXT-LEAN-OS|ym4|CANDIDATE|External Lean construction under 16 inputs|https://hexagonmath.org/2611.00492v1
+NODE|EXT-OPENAI-LEAN|ym4|EXTERNAL|October Lean Wilson-scaling construction|https://github.com/yang-mills-group/OpenAI-YM-20261028/blob/3456e5e75cf8d4cd558955a5c7638fba2d68f464/README.md
+NODE|EXT-OPENAI-VERIFY|ym4|CANDIDATE|Lean challenge/solution type and axiom replay|https://github.com/yang-mills-group/OpenAI-YM-20261028/blob/3456e5e75cf8d4cd558955a5c7638fba2d68f464/VerifyJoint.lean
+NODE|EXT-INFORMAL|ym4|CANDIDATE|32-unit formal-construction dependency map|https://github.com/scottnarmstrong/yang-mills-informalization/blob/86d5be312abafa24eef6d92c90ed0e7599a17c0c/outline/units.md
+NODE|EXT-OS-LEAN|ym4|CANDIDATE|Revised Lean OS reconstruction package|https://github.com/xiyin137/OSreconstruction/blob/cf0904e34a7c146a9f312f601e3707dca4a87697/os-reconstruction/README.md
+NODE|EXT-GFF|ym4|CANDIDATE|Dimension-generic Gaussian OS formalization|https://github.com/mrdouglasny/OSforGFF/blob/fef84a82937dfd2bb7f672108a72da329d3ef0fd/README.md
+NODE|EXT-BALABAN|ym4|CANDIDATE|Balaban O(N) RG Lean formalization in progress|https://github.com/scottnarmstrong/balaban-lean/blob/493e9eb97292ebf6070c1c217a09bcf1adc23857/docs/PROGRESS.md
+NODE|EXT-JACOBIAN|ym4|CANDIDATE|Exact rational quaternion Wilson holonomy fixture|https://github.com/morluto/jacobian/blob/f693b76a600f8ee0d95a4e429a53bb576e9aeac1/benchmarks/datasets/conjecture-probes-v1/yang-mills-gauge-invariance-certificate/solution/solve.py
+NODE|EXT-LOOP|ym4|CANDIDATE|SU(2) exact single-trace loop closure|https://arxiv.org/abs/2404.16925
+NODE|EXT-STATEMENT|ym4|CANDIDATE|Yang–Mills Lean anti-vacuity suite|https://github.com/lean-dojo/LeanMillenniumPrizeProblems/blob/603053dc267cf3efe422f438eb78098c0ececd6/Problems/YangMills/Millennium.lean
+NODE|EXT-CFT-DUAL|ym4|CANDIDATE|Primal/dual spectral certificate separation|https://github.com/Kevin-Langhoff/cft-gap/blob/30c5483861be8dc71b37e22e79325c6bc9a3572e/dual/README.md
+NODE|EXT-ANAXIA-D4|ym4|CANDIDATE|Anaxia companion rational D4 certificates|https://github.com/anaxia-research/anaxia-certificates/blob/1c49a75d8d45a6499e3a71e78655e2f4d4d8f280/PROOF-SCOPE.md
+NODE|EXT-LGT-STRONG|ym4|CANDIDATE|Lean strong-coupling plaquette decay|https://github.com/mrdouglasny/lgt/blob/b8793ccf6a51e00e9e2b1685ba191b8626e37137/LGT/MassGap/StrongCoupling.lean
+NODE|EXT-LGT-RG|ym4|CANDIDATE|Lean abstract RG correlation scale transfer|https://github.com/mrdouglasny/lgt/blob/b8793ccf6a51e00e9e2b1685ba191b8626e37137/LGT/Bridge/ScaleTransfer.lean
+NODE|EXT-ERIKSSON-AREA|ym4|CANDIDATE|Lean volume-uniform exact Wilson area law|https://github.com/lluiseriksson/THE-ERIKSSON-PROGRAMME/blob/357ef54cc7fc3f2190fab7d2daa7357ded7a2edf/YangMills/L1_GibbsMeasure/RestrictedGate.lean
+NODE|EXT-FUSION-6J|ym4|CANDIDATE|Exact Rust SU2 recoupling and intertwiner provider|https://github.com/Ryo-wtnb11/fusion-symbols/blob/f56244fe1bcf6038043a2afa695ea3afb7ea072e/src/lie/su2.rs
+NODE|EXT-LIBWIGNER|ym4|CANDIDATE|Independent Wigner symbol arithmetic engine|https://github.com/susilehtola/libwignernj/blob/529ab42bdb31a34bb2bfa0a77a36f2a3a646202e/README.md
+NODE|EXT-CAUSAL-BOOTSTRAP|ym4|CANDIDATE|Causal bootstrap dual spectral bounds|https://doi.org/10.1103/m9kj-y6t3
+NODE|EXT-KERNEL-TRANS|ym4|CANDIDATE|Spectral smearing kernel transformation|https://doi.org/10.1103/f4h2-pg8m
+NODE|EXT-U1-LEAN-AREA|ym4|CANDIDATE|Formal all-coupling U1 Wilson area-law proof|https://doi.org/10.5281/zenodo.23480809
+NODE|EXT-SCALET-QHAM|ym4|CANDIDATE|Certified local-Hamiltonian equilibrium observables|https://doi.org/10.1038/s41467-024-51592-3
+NODE|YM4-SW01|ym4|DRAFT_CHECKED|Exact Wilson spectral-window dual polynomial|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/8ea5221c585f51abce86d69a0d73b106432c0d1e/docs/certificate-atlas/NOTE-SPECTRAL-WINDOW-DUAL-20261121.md
+NODE|YM4-WT01|ym4|FINITE_PASS|Original SU2 Wilson local transfer|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/4860b55b739080c245533f238541971589eca8cf/docs/NOTE-YM4-SU2-WILSON-LOCAL-TRANSFER-20261121.md
+NODE|YM4-WC01|ym4|FINITE_PASS|Original 4D Wilson cylinder moments|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/4860b55b739080c245533f238541971589eca8cf/docs/NOTE-YM4-WC01-ORIGINAL-4D-WILSON-CYLINDER-20261121.md
+NODE|YM4-WV01|ym4|FINITE_PASS|Physical Gauss-vacuum Wilson source|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/4860b55b739080c245533f238541971589eca8cf/docs/NOTE-YM4-WV01-WILSON-PHYSICAL-VACUUM-TRACE-20261121.md
+NODE|YM4-WG01|ym4|FINITE_PASS|Original Wilson Gram and projector|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/4860b55b739080c245533f238541971589eca8cf/docs/NOTE-YM4-WG01-FIRST-WILSON-GRAM-PROJECTOR-20261121.md
+NODE|YM4-WG02|ym4|FINITE_PASS|Eight SU2 center-flux projectors|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/4860b55b739080c245533f238541971589eca8cf/docs/NOTE-YM4-WG02-SU2-CENTER-FLUX-WILSON-PROJECTORS-20261121.md
+NODE|YM4-WG03|ym4|FINITE_PASS|Charged first physical excitation|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/4860b55b739080c245533f238541971589eca8cf/docs/NOTE-YM4-WG03-FIRST-SU2-CENTER-CHARGED-ENERGY-ORDER-20261121.md
+NODE|YM4-WG04|ym4|FINITE_PASS|Neutral 42-state electric band|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/4860b55b739080c245533f238541971589eca8cf/docs/NOTE-YM4-WG04-NEUTRAL-42-WILSON-BAND-20261121.md
+NODE|YM4-WG05|ym4|FINITE_PASS|True vacuum 42-band Wilson weight|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/4860b55b739080c245533f238541971589eca8cf/docs/NOTE-YM4-WG05-POSITIVE-42BAND-WILSON-WEIGHT-20261121.md
+NODE|YM4-WG06|ym4|FINITE_PASS|Exact 42-Gram magnetic slope|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/4860b55b739080c245533f238541971589eca8cf/docs/NOTE-YM4-WG06-FIRST-MAGNETIC-42GRAM-20261121.md
+NODE|YM4-WG07|ym4|FINITE_PASS|Full physical six-eigenstate Feshbach|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/4860b55b739080c245533f238541971589eca8cf/docs/NOTE-YM4-WG07-SU2-SIX-FESHBACH-20261121.md
+NODE|YM4-WG08|ym4|FINITE_PASS|Wilson-visible symmetric eigenmode|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/4860b55b739080c245533f238541971589eca8cf/docs/NOTE-YM4-WG08-SYMMETRIC-WILSON-EIGENMODE-20261121.md
+NODE|YM4-WG09-ORBIT|ym4|FINITE_PASS|WG09 six-mode G48 orbital algebra|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/4860b55b739080c245533f238541971589eca8cf/docs/NOTE-YM4-WG09-SIX-ORBITALS-PILOT-20261121.md
+NODE|YM4-WG09-HAAR|ym4|FINITE_PASS|WG09 exact second and third Haar coefficients|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/4860b55b739080c245533f238541971589eca8cf/docs/NOTE-YM4-WG09-SECOND-THIRD-HAAR-PILOT-20261121.md
+NODE|YM4-WG09-SPIN|ym4|FINITE_PASS|WG09 independently checked spin-tail census|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/4860b55b739080c245533f238541971589eca8cf/docs/NOTE-YM4-WG09-FINITE-BETA-ORDER-CERT-20261121.md
+NODE|YM4-WG09-ORDER|ym4|FINITE_PASS|WG09 first-neutral finite-beta ordering|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/4860b55b739080c245533f238541971589eca8cf/docs/NOTE-YM4-WG09-FINITE-BETA-ORDER-CERT-20261121.md
+NODE|YM4-VOL01|ym4|DRAFT_CHECKED|L>=3 first magnetic plaquette slope obstruction|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/2610fa3674ce91fb9ba0f78acab34cfee4cdc886/docs/certificate-atlas/NOTE-YM4-VOL01-VOLUME-SLOPE-OBSTRUCTION-20261122.md
+NODE|YM4-VOL02|ym4|DRAFT_CHECKED|All-L>=3 five-plaquette parity and fourth-order threshold|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/befd5f53ebc3bb4c4ff7c4fffbc3bac2e1e2fe7f/docs/certificate-atlas/NOTE-YM4-VOL02-THIRD-MAGNETIC-SELECTION-20261122.md
+NODE|YM4-VOL03|ym4|DRAFT_CHECKED|Exact continuous SU2 fourth-order cube Haar and conditional cell tree|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/e6d0d5bee61337505cd1a0edde591dd2559fb2ef/docs/certificate-atlas/NOTE-YM4-VOL03-CUBE-HAAR-NAVIER-CERTIFICATE-20261122.md
+NODE|EXT-NS-CELL|ym4|EXTERNAL|Alpöge–Buckmaster Navier–Stokes cell-layer Lean certificate interface|https://github.com/tristanbuckmaster/navier-stokes/blob/ad53419de079eb8f95f60313473374624a348546/lean/README.md
+NODE|YM4-VOL04|ym4|DRAFT_CHECKED|Complete fourth-order original SU2 physical Schur coefficient|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/10859533a36e52ac4691abefa7d21797816c78b7/docs/certificate-atlas/NOTE-YM4-VOL04-COMPLETE-FOURTH-SCHUR-20261122.md
+NODE|YM4-VOL04-AUDIT|ym4|FINITE_PASS|Independent exhaustive quartic parity and SU2 loop audit|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/10859533a36e52ac4691abefa7d21797816c78b7/tests/ym4_su2_vol04_independent_parity_audit.py
+NODE|YM4-VOL05|ym4|CONDITIONAL|Uniform strong-coupling local Wilson-visible spectral support and mass|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/412f9a3c60694cc896c1622ea10e4dba84601dfd/docs/certificate-atlas/NOTE-YM4-VOL05-WILSON-SPECTRAL-SUPPORT-20261122.md
+NODE|YM4-VOL05-GEOM|ym4|FINITE_PASS|Independent four-dimensional Wilson locality and exact rational spectral ledger|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/412f9a3c60694cc896c1622ea10e4dba84601dfd/tests/ym4_su2_vol05_wilson_spectral_support.py
+NODE|YM4-VOL06|ym4|CONDITIONAL|Candidate full physical SU2 strong-coupling transfer gap|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/3d722e315db2fccf31d73f584e83eda46763d5ce/docs/certificate-atlas/NOTE-YM4-VOL06-FULL-PHYSICAL-STRONG-COUPLING-GAP-20261122.md
+NODE|YM4-VOL06-GEOM|ym4|DRAFT_CHECKED|Independent full-spectrum Dobrushin geometry and spectral-root falsifier|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/6b45d203ec6a0ea0320030297da0ba9d08c4472e/tests/ym4_su2_vol06_full_spectrum.py
+NODE|YM4-VOL06-AUDIT|ym4|DRAFT_CHECKED|Independent analytic reconstruction of all-sector strong-coupling transfer bound|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/e494ce3a03f093d9f359e25438343a9a91a85455/reviews/YM4-VOL06-INDEPENDENT-ANALYTIC-AUDIT-20261122.md
+NODE|YM4-VOL07|ym4|CONDITIONAL|Physical-size block covariance to full physical spectral gap criterion|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/87698a12c2539936041b9eb19707a7451d4dab60/docs/certificate-atlas/NOTE-YM4-VOL07-PHYSICAL-BLOCK-GAP-CRITERION-20261122.md
+NODE|YM4-VOL07-RATE|ym4|DRAFT_CHECKED|Independent ternary-scale integer physical-rate acceptance and negative controls|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/0cd2ad5c2a0269380de02f005c90d75ea0e60903/tests/ym4_su2_vol07_block_rate.py
+NODE|YM4-VOL08|ym4|DRAFT_CHECKED|Original continuous SU2 good-star conditional Wilson plaquette bound|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/112fb39923b77f8a99594c7c00b9b4e20789867e/docs/certificate-atlas/NOTE-YM4-VOL08-ORIGINAL-SU2-WILSON-STAR-20261122.md
+NODE|YM4-VOL08-TV|ym4|DRAFT_CHECKED|Single-original-external-link frustrated SU2 boundary gauge-invariant TV obstruction|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/a072eb8cd85df2429e5b1446293d002d263f2fcc/tests/ym4_su2_vol08_wilson_star.py
+NODE|YM4-VOL08-AUDIT|ym4|DRAFT_CHECKED|Independent Haar integration-by-parts and gauge-invariant TV proof audit|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/542817b81d1a216532c5c8a00e9b1d406a1c744b/reviews/YM4-VOL08-HAAR-BY-PARTS-INDEPENDENT-AUDIT-20261122.md
+NODE|YM4-VOL09|ym4|DRAFT_CHECKED|Original continuous SU2 periodic volume-uniform gauge-invariant good-star frequency|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/bddb78b960252e82ee278fd342ec80310f1b562b/docs/certificate-atlas/NOTE-YM4-VOL09-PERIODIC-GOOD-STAR-FREQUENCY-20261122.md
+NODE|YM4-VOL09-AUDIT|ym4|DRAFT_CHECKED|Independent Gibbs relative-entropy reconstruction of SU2 good-star frequency|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/9922861949a26c27cadc99276e2a3b547e4da09b/reviews/YM4-VOL09-KL-PERIODIC-GOOD-STAR-AUDIT-20261122.md
+NODE|YM4-VOL10-BOX|ym4|DRAFT_CHECKED|Original SU2 periodic finite-box bad-star occupancy and four-to-one plaquette defect budget|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/5993ef16145d0194fb4d07da8bd1c7f466ff6f9a/docs/certificate-atlas/NOTE-YM4-VOL10-BAD-ISLAND-CRITERION-20261122.md
+NODE|YM4-VOL10-ISLAND|ym4|CONDITIONAL|Exact 18-degree rooted bad-island combinatorics and conditional SU2 joint acceptance|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/81cd30a5b80f255f0a5eaa0d70e535e68c93e460/tests/ym4_su2_vol10_bad_island.py
+NODE|YM4-VOL10-AUDIT|ym4|DRAFT_CHECKED|Independent original SU2 Wilson defect packing and conditional island mathematical audit|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/d199bc831d57ad1101a2465f0de73a36cdbafc56/reviews/YM4-VOL10-ORIGINAL-SU2-BOX-ISLAND-AUDIT-20261122.md
+NODE|YM4-VOL11-HAAR|ym4|DRAFT_CHECKED|Original continuous SU2 exponential good-star Haar defect tail|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b4191a318aa8e8d9cb97d0f5e7e19a58f77c0162/docs/certificate-atlas/NOTE-YM4-VOL11-SEPARATED-DEFECTS-20261122.md
+NODE|YM4-VOL11-JOINT|ym4|DRAFT_CHECKED|Original SU2 exact separated-link conditional factorization and marked-plaquette joint defect inequality|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/4d35b43dad3244f83f0f4da9647445bfdd6e718d/tests/ym4_su2_vol11_separated_defects.py
+NODE|YM4-VOL11-AUDIT|ym4|DRAFT_CHECKED|Independent continuous SU2 Haar angular integral and conditional Wilson Gibbs factorization audit|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/5a008beb37133217f61d986d42d3976a005c6090/reviews/YM4-VOL11-HAAR-JOINT-INDEPENDENT-AUDIT-20261122.md
+NODE|YM4-VOL12-A|ym4|DRAFT_CHECKED|Closed-cube chessboard estimate|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/4119752e52a6043bf9fca96ea1672de7689ca5d7/docs/certificate-atlas/NOTE-YM4-VOL12-CHESSBOARD-BAD-STAR-CLUSTERS-20261124.md
+NODE|YM4-VOL12-B|ym4|DRAFT_CHECKED|Fourfold incidence and energy–entropy|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/4119752e52a6043bf9fca96ea1672de7689ca5d7/docs/certificate-atlas/NOTE-YM4-VOL12-CHESSBOARD-BAD-STAR-CLUSTERS-20261124.md
+NODE|YM4-VOL12-C|ym4|DRAFT_CHECKED|Arbitrary-set bad-star bound|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/4119752e52a6043bf9fca96ea1672de7689ca5d7/docs/certificate-atlas/NOTE-YM4-VOL12-CHESSBOARD-BAD-STAR-CLUSTERS-20261124.md
+NODE|YM4-VOL12-D|ym4|DRAFT_CHECKED|Unconditional connected-island tail|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/4119752e52a6043bf9fca96ea1672de7689ca5d7/docs/certificate-atlas/NOTE-YM4-VOL12-CHESSBOARD-BAD-STAR-CLUSTERS-20261124.md
+NODE|YM4-VOL12-E|ym4|DRAFT_CHECKED|Exact integer checker and frozen evidence|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/4119752e52a6043bf9fca96ea1672de7689ca5d7/tests/ym4_su2_vol12_chessboard_clusters.py
+NODE|YM4-VOL14-A|ym4|DRAFT_CHECKED|Gaussian screening of straight and translated-path blocking|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/54a5015ad005ef841b418a27bb3d58894f660170/docs/certificate-atlas/NOTE-YM4-VOL14-GAUSSIAN-BLOCKING-20261124.md
+NODE|YM4-VOL14-C|ym4|DRAFT_CHECKED|Symmetric nonlinear SU(2) path-average blocking map|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/54a5015ad005ef841b418a27bb3d58894f660170/docs/certificate-atlas/NOTE-YM4-VOL14C-SYMMETRIC-PATH-BLOCKING-20261124.md
+NODE|YM4-VOL14-D1|ym4|DRAFT_CHECKED|Exact constrained inverse in the block-tree gauge (flat)|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/54a5015ad005ef841b418a27bb3d58894f660170/docs/certificate-atlas/NOTE-YM4-VOL14D1-TREE-GAUGE-20261124.md
+NODE|YM4-VOL14-D2|ym4|DRAFT_CHECKED|Weighted local inverse and certified complex strip (flat)|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/54a5015ad005ef841b418a27bb3d58894f660170/docs/certificate-atlas/NOTE-YM4-VOL14D2-WEIGHTED-LOCALITY-20261125.md
+NODE|YM4-VOL14-D2S|ym4|DRAFT_CHECKED|Signed square certificates for the flat operator|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/54a5015ad005ef841b418a27bb3d58894f660170/docs/certificate-atlas/NOTE-YM4-VOL14D2S-SIGNED-SQUARE-CERTIFICATES-20261203.md
+NODE|YM4-VOL14-D3A|ym4|DRAFT_CHECKED|Covariant crossing-face coordinates and uniform right inverse|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/54a5015ad005ef841b418a27bb3d58894f660170/docs/certificate-atlas/NOTE-YM4-VOL14D3A-COVARIANT-FACE-20261126.md
+NODE|YM4-VOL14-D3B|ym4|DRAFT_CHECKED|Signed curvature test and stationary gauge identity|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/54a5015ad005ef841b418a27bb3d58894f660170/docs/certificate-atlas/NOTE-YM4-VOL14D3B-SIGNED-CURVATURE-20261126.md
+NODE|YM4-VOL14-D3C|ym4|DRAFT_CHECKED|Paired face cancellation and stationary curvature source|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/54a5015ad005ef841b418a27bb3d58894f660170/docs/certificate-atlas/NOTE-YM4-VOL14D3C-FACE-CANCELLATION-20261126.md
+NODE|YM4-VOL14-D3D|ym4|DRAFT_CHECKED|Exact nonlinear face chart and dual calibration|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/54a5015ad005ef841b418a27bb3d58894f660170/docs/certificate-atlas/NOTE-YM4-VOL14D3D-EXACT-FACE-CHART-20261126.md
+NODE|YM4-VOL14-D3E|ym4|DRAFT_CHECKED|Frozen path DAG and exact augmented operator action|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/54a5015ad005ef841b418a27bb3d58894f660170/docs/certificate-atlas/NOTE-YM4-VOL14D3E-FROZEN-DAG-20261126.md
+NODE|YM4-VOL14-D3F|ym4|DRAFT_CHECKED|Rational primitive-cell witnesses and signed local-to-global gluing|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/54a5015ad005ef841b418a27bb3d58894f660170/docs/certificate-atlas/NOTE-YM4-VOL14D3F-RATIONAL-SHADOW-GLUING-20261126.md
+NODE|YM4-VOL14-D3G|ym4|DRAFT_CHECKED|Keyed neutral curl certificate and local stationary enclosure|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/54a5015ad005ef841b418a27bb3d58894f660170/docs/certificate-atlas/NOTE-YM4-VOL14D3G-KEYED-NEUTRAL-20261127.md
+NODE|YM4-VOL14-D3H|ym4|DRAFT_CHECKED|Charged covariant source reconstruction and locality interface|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/54a5015ad005ef841b418a27bb3d58894f660170/docs/certificate-atlas/NOTE-YM4-VOL14D3H-COVARIANT-CHARGED-REPLAY-20261129.md
+NODE|YM4-VOL14-D3L|ym4|DRAFT_CHECKED|Background-uniform covariant locality from pre-cancellation envelopes|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/54a5015ad005ef841b418a27bb3d58894f660170/docs/certificate-atlas/NOTE-YM4-VOL14D3L-COVARIANT-LOCALITY-20261129.md
+NODE|YM4-VOL14-D3M|ym4|DRAFT_CHECKED|Face-factor lemma: background-uniform covariant locality at angle <= 1/30|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/54a5015ad005ef841b418a27bb3d58894f660170/docs/certificate-atlas/NOTE-YM4-VOL14D3M-FACE-FACTOR-20261129.md
+NODE|YM4-VOL14-D3N|ym4|CONDITIONAL|Relative-floor transfer: which D3 constant locality needs|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/54a5015ad005ef841b418a27bb3d58894f660170/docs/certificate-atlas/NOTE-YM4-VOL14D3N-RELATIVE-FLOOR-TRANSFER-20261203.md
+NODE|YM4-VOL14-D3I|ym4|DRAFT_CHECKED|Charged inertia at the D3F fixtures (integer certificate)|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/75d83edf275de52b64a1a6b39d9370b58df4c1f8/docs/certificate-atlas/NOTE-YM4-VOL14D3I-CHARGED-INERTIA-20261205.md
+NODE|YM4-27S|ym4|OPEN|Single-step background-uniform RG contraction|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/75d83edf275de52b64a1a6b39d9370b58df4c1f8/docs/PROOF_OBLIGATIONS.md
+NODE|YM4-VOL14-D3K|ym4|DRAFT_CHECKED|Weighted square floor of H_ref at the D3F fixtures (integer certificate)|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/dbff13a536334b653e67216c3450b4e840ab8982/docs/certificate-atlas/NOTE-YM4-VOL14D3K-FIXTURE-SQUARE-FLOOR-20261206.md
+NODE|YM4-VOL14-D3O|ym4|DRAFT_CHECKED|Weighted square floor of H_aug at the D3F fixtures (integer certificate)|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/dbff13a536334b653e67216c3450b4e840ab8982/docs/certificate-atlas/NOTE-YM4-VOL14D3O-FIXTURE-HAUG-FLOOR-20261206.md
+NODE|YM4-VOL14-D3P|ym4|DRAFT_CHECKED|Weighted square floor of H_aug at the non-Abelian minimizer gopt_v4 (integer certificate)|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/f81373a729d18a05404c22c933c23d62ed9c551e/docs/certificate-atlas/NOTE-YM4-VOL14D3P-NONABELIAN-HAUG-FLOOR-20261208.md
+NODE|S3-gap_measurements-1|s3|AS_RECORDED|2x2|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L523
+NODE|S3-gap_measurements-2|s3|AS_RECORDED|2x2|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L523
+NODE|S3-gap_measurements-3|s3|AS_RECORDED|2x2|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L523
+NODE|S3-gap_measurements-4|s3|AS_RECORDED|2x2|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L523
+NODE|S3-gap_measurements-5|s3|AS_RECORDED|2x3|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L523
+NODE|S3-gap_measurements-6|s3|AS_RECORDED|2x3|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L523
+NODE|S3-gap_measurements-7|s3|AS_RECORDED|2x3|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L523
+NODE|S3-gap_measurements-8|s3|AS_RECORDED|2x3|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L523
+NODE|S3-gap_measurements-9|s3|AS_RECORDED|2x4|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L523
+NODE|S3-gap_measurements-10|s3|AS_RECORDED|2x4|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L523
+NODE|S3-gap_measurements-11|s3|AS_RECORDED|2x4|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L523
+NODE|S3-gap_measurements-12|s3|AS_RECORDED|2x4|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L523
+NODE|S3-gap_measurements-13|s3|AS_RECORDED|3x3|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L523
+NODE|S3-gap_measurements-14|s3|AS_RECORDED|3x3|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L523
+NODE|S3-gap_measurements-15|s3|AS_RECORDED|3x3|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L523
+NODE|S3-gap_measurements-16|s3|AS_RECORDED|3x3|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L523
+NODE|S3-gap_measurements-17|s3|AS_RECORDED|2x5|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L528
+NODE|S3-gap_measurements-18|s3|AS_RECORDED|3x3|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L478
+NODE|S3-gap_measurements-19|s3|AS_RECORDED|3x4|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L353
+NODE|S3-gap_measurements-20|s3|AS_RECORDED|4x4|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L303
+NODE|S3-gap_measurements-21|s3|AS_RECORDED|4x4|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L303
+NODE|S3-gap_measurements-22|s3|AS_RECORDED|4x4|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L303
+NODE|S3-gap_measurements-23|s3|AS_RECORDED|4x4|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L303
+NODE|S3-gap_measurements-24|s3|AS_RECORDED|4x4|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L408
+NODE|S3-gap_measurements-25|s3|AS_RECORDED|4x5|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L303
+NODE|S3-gap_measurements-26|s3|AS_RECORDED|4x5|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L303
+NODE|S3-gap_measurements-27|s3|AS_RECORDED|4x5|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L303
+NODE|S3-gap_measurements-28|s3|AS_RECORDED|4x5|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L408
+NODE|S3-gap_measurements-29|s3|AS_RECORDED|5x5|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L303
+NODE|S3-gap_measurements-30|s3|AS_RECORDED|5x5|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L303
+NODE|S3-gap_measurements-31|s3|AS_RECORDED|5x5|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L303
+NODE|S3-gap_measurements-32|s3|AS_RECORDED|5x5|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L303
+NODE|S3-gap_measurements-33|s3|AS_RECORDED|4x6|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L303
+NODE|S3-gap_measurements-34|s3|AS_RECORDED|5x6|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L303
+NODE|S3-gap_measurements-35|s3|AS_RECORDED|6x6|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L304
+NODE|S3-gap_measurements-36|s3|AS_RECORDED|7x7|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L304
+NODE|S3-gap_measurements-37|s3|AS_RECORDED|7x7|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L304
+NODE|S3-gap_measurements-38|s3|AS_RECORDED|8x8|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L304
+NODE|S3-gap_measurements-39|s3|AS_RECORDED|8x8|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L304
+NODE|S3-spectral_measurements-1|s3|AS_RECORDED|12D Ritz|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L268
+NODE|S3-spectral_measurements-2|s3|AS_RECORDED|12D Ritz|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L268
+NODE|S3-spectral_measurements-3|s3|AS_RECORDED|144D Ritz|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L269
+NODE|S3-spectral_measurements-4|s3|AS_RECORDED|144D Ritz|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L269
+NODE|S3-spectral_measurements-5|s3|AS_RECORDED|2D trial in 20736D|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L270
+NODE|S3-spectral_measurements-6|s3|AS_RECORDED|2D trial in 20736D|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L270
+NODE|S3-spectral_measurements-7|s3|AS_RECORDED|4D Ritz in 20738D|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L180
+NODE|S3-spectral_measurements-8|s3|AS_RECORDED|4D Ritz in 20738D|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L180
+NODE|S3-spectral_measurements-9|s3|AS_RECORDED|full 20738D projected Ritz|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L116
+NODE|S3-spectral_measurements-10|s3|AS_RECORDED|full 20738D projected Ritz|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L116
+NODE|S3-spectral_measurements-11|s3|AS_RECORDED|full physical (conditional)|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L124
+NODE|S3-spectral_measurements-12|s3|AS_RECORDED|full physical (conditional)|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L124
+NODE|S3-spectral_measurements-13|s3|AS_RECORDED|full physical E3 lower|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L27
+NODE|S3-spectral_measurements-14|s3|AS_RECORDED|whole-Q floor|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L363
+NODE|S3-spectral_measurements-15|s3|AS_RECORDED|lift-free Q floor|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L315
+NODE|S3-algorithm_measurements-1|s3|PASS|2×2 full exact S3|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L431
+NODE|S3-algorithm_measurements-2|s3|PASS|3×3 full count|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L589
+NODE|S3-algorithm_measurements-3|s3|PASS|3×4 orbit count|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L228
+NODE|S3-algorithm_measurements-4|s3|PASS|3×4 Perron row rebuild|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L343
+NODE|S3-algorithm_measurements-5|s3|PASS|3×4 weighted reciprocity|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L513
+NODE|S3-algorithm_measurements-6|s3|PASS|3×4 60M inertia|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L597
+NODE|S3-algorithm_measurements-7|s3|PASS|Signed Stage C μ3|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L282
+NODE|S3-algorithm_measurements-8|s3|PASS|Stage D moment localizers|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L288
+NODE|S3-algorithm_measurements-9|s3|PASS|12D source Krylov|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L268
+NODE|S3-algorithm_measurements-10|s3|PASS|144D source selection|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L269
+NODE|S3-algorithm_measurements-11|s3|PASS|20,736D sparse operator|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L270
+NODE|S3-algorithm_measurements-12|s3|PILOT|429,981,696D pilot|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L229
+NODE|S3-algorithm_measurements-13|s3|PASS|H429M two-residual sampling|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L254
+NODE|S3-algorithm_measurements-14|s3|PASS|Two residual Krylov rank|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L206
+NODE|S3-algorithm_measurements-15|s3|PASS|Stage I Htt|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L168
+NODE|S3-algorithm_measurements-16|s3|PASS|Stage J cross block|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L142
+NODE|S3-algorithm_measurements-17|s3|PASS|Stage K full Ritz inertia|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L107
+NODE|S3-algorithm_measurements-18|s3|PASS|Stage L full-physical H²|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L84
+NODE|S3-algorithm_measurements-19|s3|PASS|Stage M 4D H² Gram|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L50
+NODE|S3-algorithm_measurements-20|s3|DIAGNOSTIC|Stage N Wilson first moment|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L33
+NODE|S3-algorithm_measurements-21|s3|CONDITIONAL|Two-state Wilson gate|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L61
+NODE|S3-algorithm_measurements-22|s3|PASS|6×6 Perron hybrid|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L304
+NODE|S3-algorithm_measurements-23|s3|PASS|7×7 Perron hybrid|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L304
+NODE|S3-algorithm_measurements-24|s3|PASS|8×8 Perron hybrid|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L304
+NODE|S3-algorithm_measurements-25|s3|PASS|2×L shard replay|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L583
+NODE|S3-algorithm_measurements-26|s3|PASS|3×4 clean-room verification|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/98c39fbaa1e6ecf9e6454062e90801f385356063/README.md#L330
+NODE|S3-new_gap_rechecks-1|s3|REVERIFIED|3x4 r=9 original bound — entire-Q lift verified|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/345
+NODE|S3-new_spectral_rechecks-1|s3|SOURCE_CONDITIONAL|E1 actual full-state interval — independently confirmed|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/319
+NODE|S3-new_spectral_rechecks-2|s3|SOURCE_CONDITIONAL|E2 actual full-state interval — independently confirmed|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/319
+NODE|S3-new_spectral_rechecks-3|s3|THEOREM_PASS|QHQ floor — whole-space lift proof signed off|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/345
+NODE|S3-new_algorithm_certificates-1|s3|SOURCE_PASS|Original Wilson P/Q mixed-block identity|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/270
+NODE|S3-new_algorithm_certificates-2|s3|SOURCE_PASS|Eight-flat B*B=72I coupling|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/272
+NODE|S3-new_algorithm_certificates-3|s3|AUXILIARY_PASS|Held-out 21-case SAT controls|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/302
+NODE|S3-new_algorithm_certificates-4|s3|SOURCE_CONDITIONAL|Original Wilson second moment localizer|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/305
+NODE|S3-new_algorithm_certificates-5|s3|SOURCE_CONDITIONAL|Original Wilson third moment support|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/307
+NODE|S3-new_algorithm_certificates-6|s3|SOURCE_CONDITIONAL|Correlated Feshbach–Gram projector|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/309
+NODE|S3-new_algorithm_certificates-7|s3|SOURCE_CONDITIONAL|Original same-Q Wilson dual|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/312
+NODE|S3-new_algorithm_certificates-8|s3|SOURCE_CONDITIONAL|Matched E1/E2 Wilson source dual|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/314
+NODE|S3-new_algorithm_certificates-9|s3|SOURCE_CONDITIONAL|First positive Wilson candidate|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/316
+NODE|S3-new_algorithm_certificates-10|s3|SOURCE_CONDITIONAL|Independent signed 8×8 Schur replay|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/318
+NODE|S3-new_algorithm_certificates-11|s3|SOURCE_CONDITIONAL|E1/E2 exact projector-angle checks|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/320
+NODE|S3-new_algorithm_certificates-12|s3|SOURCE_CONDITIONAL|Tightened first-Wilson candidate|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/321
+NODE|S3-new_algorithm_certificates-13|s3|SOURCE_PASS|Independent K3/Q4 signed source challenge|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/323
+NODE|S3-new_algorithm_certificates-14|s3|SOURCE_PASS|Independent Q5 geometry sample|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/326
+NODE|S3-new_algorithm_certificates-15|s3|SOURCE_PASS|Cross-block pairwise source audit|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/329
+NODE|S3-new_algorithm_certificates-16|s3|SOURCE_PASS|Whole signed μ3 two-energy source|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/330
+NODE|S3-new_algorithm_certificates-17|s3|SOURCE_PASS|Full K3/Q4 original source replay|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/331
+NODE|S3-new_algorithm_certificates-18|s3|SOURCE_PASS|Original Perron 34-sector replay|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/332
+NODE|S3-new_algorithm_certificates-19|s3|SOURCE_PASS|Independent Q5 original source replay|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/335
+NODE|S3-new_algorithm_certificates-20|s3|CONDITIONAL_THEOREM|Wilson full-state normalized transfer|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/337
+NODE|S3-new_algorithm_certificates-21|s3|THEOREM_PASS|Matrix Gauss/Lobatto Loewner|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/338
+NODE|S3-new_algorithm_certificates-22|s3|SOURCE_PASS|Complete physical weighted P/Q|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/341
+NODE|S3-new_algorithm_certificates-23|s3|THEOREM_PASS|Original physical source-to-Schur|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/343
+NODE|S3-new_algorithm_certificates-24|s3|THEOREM_PASS|Whole-Q Perron symmetry lift|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/345
+NODE|S3-new_algorithm_certificates-25|s3|THEOREM_PASS|Exact Schur–Gram Wilson recentering|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/348
+NODE|S3-new_algorithm_certificates-26|s3|SOURCE_PASS|Joined E1/E2 original Wilson proof|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/349
+NODE|S3-new_algorithm_certificates-27|s3|THEOREM_PASS|Cleanroom original S3 Q Wilson dual|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/350
+NODE|S3-new_proof_chain-1|s3|DIAGNOSTIC|Stage N fixed-trial Wilson diagnostic|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/267
+NODE|S3-new_proof_chain-2|s3|SOURCE_PASS|Wilson block structure|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/269
+NODE|S3-new_proof_chain-3|s3|SOURCE_PASS|P/Q coupling|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/271
+NODE|S3-new_proof_chain-4|s3|SOURCE_CONDITIONAL|Two-moment source|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/304
+NODE|S3-new_proof_chain-5|s3|SOURCE_CONDITIONAL|Third-moment/E3|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/306
+NODE|S3-new_proof_chain-6|s3|SOURCE_CONDITIONAL|Correlated Feshbach|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/308
+NODE|S3-new_proof_chain-7|s3|SOURCE_CONDITIONAL|Direct same-Q Wilson dual|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/310
+NODE|S3-new_proof_chain-8|s3|SOURCE_CONDITIONAL|Matched E1 projector|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/311
+NODE|S3-new_proof_chain-9|s3|SOURCE_CONDITIONAL|Matched E1/E2 dual|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/313
+NODE|S3-new_proof_chain-10|s3|SOURCE_CONDITIONAL|First positive squared weight|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/315
+NODE|S3-new_proof_chain-11|s3|SOURCE_CONDITIONAL|Schur independent replay|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/317
+NODE|S3-new_proof_chain-12|s3|SOURCE_CONDITIONAL|Projector-angle refinement|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/319
+NODE|S3-new_proof_chain-13|s3|FORMAL_HOLD|Tightened Wilson candidate|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/321
+NODE|S3-new_proof_chain-14|s3|SOURCE_PASS|K3/Q4 independent challenge|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/322
+NODE|S3-new_proof_chain-15|s3|SOURCE_CONDITIONAL|Q Dirichlet moment|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/325
+NODE|S3-new_proof_chain-16|s3|SOURCE_CONDITIONAL|Cross-block partition|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/327
+NODE|S3-new_proof_chain-17|s3|SOURCE_CONDITIONAL|Complete signed μ3|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/328
+NODE|S3-new_proof_chain-18|s3|SOURCE_PASS|K3/Q4 full signed source|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/331
+NODE|S3-new_proof_chain-19|s3|SOURCE_PASS|34-sector Perron physical source|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/332
+NODE|S3-new_proof_chain-20|s3|SOURCE_PASS|Q5 original source|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/335
+NODE|S3-new_proof_chain-21|s3|CONDITIONAL_THEOREM|Wilson transfer theorem|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/337
+NODE|S3-new_proof_chain-22|s3|THEOREM_PASS|Matrix moment Loewner|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/338
+NODE|S3-new_proof_chain-23|s3|THEOREM_PASS|Physical P/Q operator|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/341
+NODE|S3-new_proof_chain-24|s3|THEOREM_PASS|Original source–Schur identity|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/343
+NODE|S3-new_proof_chain-25|s3|THEOREM_PASS|Whole-Q Perron lower floor|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/345
+NODE|S3-new_proof_chain-26|s3|THEOREM_PASS|Exact Schur/Gram source jump|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/348
+NODE|S3-new_proof_chain-27|s3|SOURCE_PASS|Original Wilson joined physical proof|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/349
+NODE|S3-new_proof_chain-28|s3|THEOREM_PASS|Independent raw Wilson Q dual|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/350
+NODE|S3-new_wilson_bounds-1|s3|SOURCE_CONDITIONAL|Original source-conditional first Wilson floor|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/316
+NODE|S3-new_wilson_bounds-2|s3|FORMAL_HOLD|Tightened source-conditional first Wilson floor|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/337
+NODE|S3-new_wilson_bounds-3|s3|SOURCE_CONDITIONAL|Original E1 W-flat sine cap|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/315
+NODE|S3-new_wilson_bounds-4|s3|SOURCE_CONDITIONAL|Tightened E1 W-flat sine cap|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/319
+NODE|S3-new_wilson_bounds-5|s3|SOURCE_CONDITIONAL|Original E2 W-flat sine cap|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/315
+NODE|S3-new_wilson_bounds-6|s3|SOURCE_CONDITIONAL|Tightened E2 W-flat sine cap|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/319
+NODE|S3-new_wilson_bounds-7|s3|SOURCE_CONDITIONAL|Tightened signed O9 amplitude lower|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/337
+NODE|S3-WILSON-ACCEPTANCE|s3|ACCEPTED|Original finite Wilson acceptance|https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/blob/ad917e873e50f1c33170f599debaccd328629509/docs/certificate-atlas/WILSON-FORMAL-ACCEPTANCE-20261120.md
+NODE|PNP-SRC-1|pnp|INDEXED_SOURCE|2026 12 05 stream 10000000|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/2026-12-05-stream-10000000.md
+NODE|PNP-SRC-2|pnp|INDEXED_SOURCE|2026 12 05 stream 11000000|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/2026-12-05-stream-11000000.md
+NODE|PNP-SRC-3|pnp|INDEXED_SOURCE|2026 12 05 stream 12000000|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/2026-12-05-stream-12000000.md
+NODE|PNP-SRC-4|pnp|INDEXED_SOURCE|2026 12 05 stream 13000000|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/2026-12-05-stream-13000000.md
+NODE|PNP-SRC-5|pnp|INDEXED_SOURCE|2026 12 05 stream 14000000|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/2026-12-05-stream-14000000.md
+NODE|PNP-SRC-6|pnp|INDEXED_SOURCE|2026 12 05 stream 14348907|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/2026-12-05-stream-14348907.md
+NODE|PNP-SRC-7|pnp|INDEXED_SOURCE|2026 12 05 stream 15000000|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/2026-12-05-stream-15000000.md
+NODE|PNP-SRC-8|pnp|INDEXED_SOURCE|2026 12 05 stream 16000000|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/2026-12-05-stream-16000000.md
+NODE|PNP-SRC-9|pnp|INDEXED_SOURCE|2026 12 05 stream 8949000|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/2026-12-05-stream-8949000.md
+NODE|PNP-SRC-10|pnp|INDEXED_SOURCE|CIPC101 SKOLEM SUBSPACE FORMULA INTAKE|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC101-SKOLEM-SUBSPACE-FORMULA-INTAKE.md
+NODE|PNP-SRC-11|pnp|INDEXED_SOURCE|CIPC102 WAVE VALUATION FORMULA INTAKE|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC102-WAVE-VALUATION-FORMULA-INTAKE.md
+NODE|PNP-SRC-12|pnp|INDEXED_SOURCE|CIPC103 SOURCE CONTENT CERTIFICATES|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC103-SOURCE-CONTENT-CERTIFICATES.md
+NODE|PNP-SRC-13|pnp|INDEXED_SOURCE|CIPC104 BRANCH CONTENT AND CANCELLATION|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC104-BRANCH-CONTENT-AND-CANCELLATION.md
+NODE|PNP-SRC-14|pnp|INDEXED_SOURCE|CIPC105 RECURSIVE REPRESENTATION FLOOR|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC105-RECURSIVE-REPRESENTATION-FLOOR.md
+NODE|PNP-SRC-15|pnp|INDEXED_SOURCE|CIPC106 ADAPTIVE DIFFERENCE PROBE|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC106-ADAPTIVE-DIFFERENCE-PROBE.md
+NODE|PNP-SRC-16|pnp|INDEXED_SOURCE|CIPC107 SHARED GENERATIVE FUNCTIONS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC107-SHARED-GENERATIVE-FUNCTIONS.md
+NODE|PNP-SRC-17|pnp|INDEXED_SOURCE|CIPC108 GROUPED COMPUTATION|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC108-GROUPED-COMPUTATION.md
+NODE|PNP-SRC-18|pnp|INDEXED_SOURCE|CIPC109 RECURSIVE COLLECTIVE COMPUTATION|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC109-RECURSIVE-COLLECTIVE-COMPUTATION.md
+NODE|PNP-SRC-19|pnp|INDEXED_SOURCE|CIPC110 SOURCE COALESCENCE|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC110-SOURCE-COALESCENCE.md
+NODE|PNP-SRC-20|pnp|INDEXED_SOURCE|CIPC111 PRIME SIGNATURES AND FRONTIER RANK|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC111-PRIME-SIGNATURES-AND-FRONTIER-RANK.md
+NODE|PNP-SRC-21|pnp|INDEXED_SOURCE|CIPC112 SYMMETRY AND HOSTED SLICE CRT|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC112-SYMMETRY-AND-HOSTED-SLICE-CRT.md
+NODE|PNP-SRC-22|pnp|INDEXED_SOURCE|CIPC113 CUTSET FREEZE AND PLAY|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC113-CUTSET-FREEZE-AND-PLAY.md
+NODE|PNP-SRC-23|pnp|INDEXED_SOURCE|CIPC114 BATCHED MODULAR ARITHMETIC|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC114-BATCHED-MODULAR-ARITHMETIC.md
+NODE|PNP-SRC-24|pnp|INDEXED_SOURCE|CIPC115 BOUNDED CRT AND SHARDS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC115-BOUNDED-CRT-AND-SHARDS.md
+NODE|PNP-SRC-25|pnp|INDEXED_SOURCE|CIPC116 ADAPTIVE BOUNDS AND FANIN|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC116-ADAPTIVE-BOUNDS-AND-FANIN.md
+NODE|PNP-SRC-26|pnp|INDEXED_SOURCE|CIPC117 CERTIFIED DIVISIBILITY AND BOUNDARIES|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC117-CERTIFIED-DIVISIBILITY-AND-BOUNDARIES.md
+NODE|PNP-SRC-27|pnp|INDEXED_SOURCE|CIPC118 YANG MILLS BOUNDARY TRANSFER|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC118-YANG-MILLS-BOUNDARY-TRANSFER.md
+NODE|PNP-SRC-28|pnp|INDEXED_SOURCE|CIPC119 TRANSPORT AND BOUNDARY STABILITY|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC119-TRANSPORT-AND-BOUNDARY-STABILITY.md
+NODE|PNP-SRC-29|pnp|INDEXED_SOURCE|CIPC120 SOURCE SUPPORT AND SHARE BOUNDS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC120-SOURCE-SUPPORT-AND-SHARE-BOUNDS.md
+NODE|PNP-SRC-30|pnp|INDEXED_SOURCE|CIPC121 GRADIENT AND FACE HESSIAN|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC121-GRADIENT-AND-FACE-HESSIAN.md
+NODE|PNP-SRC-31|pnp|INDEXED_SOURCE|CIPC122 GLOBAL BOUNDARY INHERITANCE|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC122-GLOBAL-BOUNDARY-INHERITANCE.md
+NODE|PNP-SRC-32|pnp|INDEXED_SOURCE|CIPC123 FROBENIUS AND MATRIX INHERITANCE|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC123-FROBENIUS-AND-MATRIX-INHERITANCE.md
+NODE|PNP-SRC-33|pnp|INDEXED_SOURCE|CIPC124 PRIME LOCAL FROBENIUS AND TREE BOUNDS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC124-PRIME-LOCAL-FROBENIUS-AND-TREE-BOUNDS.md
+NODE|PNP-SRC-34|pnp|INDEXED_SOURCE|CIPC125 BROWN SPHERE TRIPLE INVERSE REGISTRATION|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC125-BROWN-SPHERE-TRIPLE-INVERSE-REGISTRATION.md
+NODE|PNP-SRC-35|pnp|INDEXED_SOURCE|CIPC125 PASCAL PYRAMID PRELIMINARY|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC125-PASCAL-PYRAMID-PRELIMINARY.md
+NODE|PNP-SRC-36|pnp|INDEXED_SOURCE|CIPC126 PROJECTIVE NINE SHADOW RECONSTRUCTION|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC126-PROJECTIVE-NINE-SHADOW-RECONSTRUCTION.md
+NODE|PNP-SRC-37|pnp|INDEXED_SOURCE|CIPC127 TRIPLED SHADOW FLOORS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC127-TRIPLED-SHADOW-FLOORS.md
+NODE|PNP-SRC-38|pnp|INDEXED_SOURCE|CIPC128 SOURCE MATRIX SHADOW AND ORBIT REUSE|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC128-SOURCE-MATRIX-SHADOW-AND-ORBIT-REUSE.md
+NODE|PNP-SRC-39|pnp|INDEXED_SOURCE|CIPC129 SPECTRAL AND CONTRACTION REUSE|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC129-SPECTRAL-AND-CONTRACTION-REUSE.md
+NODE|PNP-SRC-40|pnp|INDEXED_SOURCE|CIPC130 NESTED SUBPRODUCTS AND LOCAL BOUNDS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC130-NESTED-SUBPRODUCTS-AND-LOCAL-BOUNDS.md
+NODE|PNP-SRC-41|pnp|INDEXED_SOURCE|CIPC131 TRIPLED GROUPING AND CHORD BOUNDS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC131-TRIPLED-GROUPING-AND-CHORD-BOUNDS.md
+NODE|PNP-SRC-42|pnp|PROTOCOL_INDEXED|CIPC22 43M 18M PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC22-43M-18M-PROTOCOL.md
+NODE|PNP-SRC-43|pnp|INDEXED_SOURCE|CIPC22 43M 18M RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC22-43M-18M-RESULTS.md
+NODE|PNP-SRC-44|pnp|PROTOCOL_INDEXED|CIPC22 43M FRESH PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC22-43M-FRESH-PROTOCOL.md
+NODE|PNP-SRC-45|pnp|INDEXED_SOURCE|CIPC22 43M WAVE AND 17M RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC22-43M-WAVE-AND-17M-RESULTS.md
+NODE|PNP-SRC-46|pnp|INDEXED_SOURCE|CIPC23 AMPLITUDE INHERITANCE RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC23-AMPLITUDE-INHERITANCE-RESULTS.md
+NODE|PNP-SRC-47|pnp|PROTOCOL_INDEXED|CIPC23 AMPLITUDE PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC23-AMPLITUDE-PROTOCOL.md
+NODE|PNP-SRC-48|pnp|PROTOCOL_INDEXED|CIPC24 SELECTIVE AMPLIFICATION PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC24-SELECTIVE-AMPLIFICATION-PROTOCOL.md
+NODE|PNP-SRC-49|pnp|INDEXED_SOURCE|CIPC24 SELECTIVE AMPLIFICATION RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC24-SELECTIVE-AMPLIFICATION-RESULTS.md
+NODE|PNP-SRC-50|pnp|INDEXED_SOURCE|CIPC25 CIPC26 RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC25-CIPC26-RESULTS.md
+NODE|PNP-SRC-51|pnp|PROTOCOL_INDEXED|CIPC25 PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC25-PROTOCOL.md
+NODE|PNP-SRC-52|pnp|PROTOCOL_INDEXED|CIPC26 ADAPTIVE AMPLITUDE PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC26-ADAPTIVE-AMPLITUDE-PROTOCOL.md
+NODE|PNP-SRC-53|pnp|INDEXED_SOURCE|CIPC27 DYNAMIC AMPLITUDE RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC27-DYNAMIC-AMPLITUDE-RESULTS.md
+NODE|PNP-SRC-54|pnp|PROTOCOL_INDEXED|CIPC27 DYNAMIC PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC27-DYNAMIC-PROTOCOL.md
+NODE|PNP-SRC-55|pnp|PROTOCOL_INDEXED|CIPC28 COMPOSITE WAVE PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC28-COMPOSITE-WAVE-PROTOCOL.md
+NODE|PNP-SRC-56|pnp|INDEXED_SOURCE|CIPC28 COMPOSITE WAVE RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC28-COMPOSITE-WAVE-RESULTS.md
+NODE|PNP-SRC-57|pnp|PROTOCOL_INDEXED|CIPC29 MIXED OMEGA PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC29-MIXED-OMEGA-PROTOCOL.md
+NODE|PNP-SRC-58|pnp|INDEXED_SOURCE|CIPC29 MIXED OMEGA RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC29-MIXED-OMEGA-RESULTS.md
+NODE|PNP-SRC-59|pnp|PROTOCOL_INDEXED|CIPC30 QUANTUM OMEGA PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC30-QUANTUM-OMEGA-PROTOCOL.md
+NODE|PNP-SRC-60|pnp|INDEXED_SOURCE|CIPC30 QUANTUM OMEGA RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC30-QUANTUM-OMEGA-RESULTS.md
+NODE|PNP-SRC-61|pnp|PROTOCOL_INDEXED|CIPC31 QUADRATIC PATH PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC31-QUADRATIC-PATH-PROTOCOL.md
+NODE|PNP-SRC-62|pnp|INDEXED_SOURCE|CIPC31 QUADRATIC PATH RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC31-QUADRATIC-PATH-RESULTS.md
+NODE|PNP-SRC-63|pnp|PROTOCOL_INDEXED|CIPC32 CANONICAL QUANTUM PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC32-CANONICAL-QUANTUM-PROTOCOL.md
+NODE|PNP-SRC-64|pnp|INDEXED_SOURCE|CIPC32 CANONICAL QUANTUM RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC32-CANONICAL-QUANTUM-RESULTS.md
+NODE|PNP-SRC-65|pnp|INDEXED_SOURCE|CIPC33 OPERATOR OMEGA RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC33-OPERATOR-OMEGA-RESULTS.md
+NODE|PNP-SRC-66|pnp|PROTOCOL_INDEXED|CIPC33 OPERATOR PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC33-OPERATOR-PROTOCOL.md
+NODE|PNP-SRC-67|pnp|PROTOCOL_INDEXED|CIPC34 SHARED CONSTRAINT PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC34-SHARED-CONSTRAINT-PROTOCOL.md
+NODE|PNP-SRC-68|pnp|INDEXED_SOURCE|CIPC34 SHARED CONSTRAINT RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC34-SHARED-CONSTRAINT-RESULTS.md
+NODE|PNP-SRC-69|pnp|PROTOCOL_INDEXED|CIPC35 SEPARATOR PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC35-SEPARATOR-PROTOCOL.md
+NODE|PNP-SRC-70|pnp|INDEXED_SOURCE|CIPC35 SEPARATOR RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC35-SEPARATOR-RESULTS.md
+NODE|PNP-SRC-71|pnp|INDEXED_SOURCE|CIPC36 ORIGINAL TUPLE RECOVERY|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC36-ORIGINAL-TUPLE-RECOVERY.md
+NODE|PNP-SRC-72|pnp|INDEXED_SOURCE|CIPC37 FUNCTION TRANSPORT RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC37-FUNCTION-TRANSPORT-RESULTS.md
+NODE|PNP-SRC-73|pnp|PROTOCOL_INDEXED|CIPC38 COHERENT TUPLE PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC38-COHERENT-TUPLE-PROTOCOL.md
+NODE|PNP-SRC-74|pnp|INDEXED_SOURCE|CIPC38 COHERENT TUPLE RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC38-COHERENT-TUPLE-RESULTS.md
+NODE|PNP-SRC-75|pnp|INDEXED_SOURCE|CIPC39 COMPOSITE FUNCTION RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC39-COMPOSITE-FUNCTION-RESULTS.md
+NODE|PNP-SRC-76|pnp|PROTOCOL_INDEXED|CIPC40 DISCOVERY PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC40-DISCOVERY-PROTOCOL.md
+NODE|PNP-SRC-77|pnp|INDEXED_SOURCE|CIPC40 FUNCTION DISCOVERY RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC40-FUNCTION-DISCOVERY-RESULTS.md
+NODE|PNP-SRC-78|pnp|PROTOCOL_INDEXED|CIPC41 OVERLAPPING TUPLES PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC41-OVERLAPPING-TUPLES-PROTOCOL.md
+NODE|PNP-SRC-79|pnp|INDEXED_SOURCE|CIPC41 OVERLAPPING TUPLES RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC41-OVERLAPPING-TUPLES-RESULTS.md
+NODE|PNP-SRC-80|pnp|PROTOCOL_INDEXED|CIPC42 COST ROUTING PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC42-COST-ROUTING-PROTOCOL.md
+NODE|PNP-SRC-81|pnp|INDEXED_SOURCE|CIPC42 COST ROUTING RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC42-COST-ROUTING-RESULTS.md
+NODE|PNP-SRC-82|pnp|PROTOCOL_INDEXED|CIPC43 BOUNDARY TENSOR PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC43-BOUNDARY-TENSOR-PROTOCOL.md
+NODE|PNP-SRC-83|pnp|INDEXED_SOURCE|CIPC43 BOUNDARY TENSOR RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC43-BOUNDARY-TENSOR-RESULTS.md
+NODE|PNP-SRC-84|pnp|INDEXED_SOURCE|CIPC44 EXTERNAL AA CERTIFICATE INDEX|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC44-EXTERNAL-AA-CERTIFICATE-INDEX.md
+NODE|PNP-SRC-85|pnp|INDEXED_SOURCE|CIPC44 INFLUENCE INTERFACE RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC44-INFLUENCE-INTERFACE-RESULTS.md
+NODE|PNP-SRC-86|pnp|PROTOCOL_INDEXED|CIPC44 INFLUENCE PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC44-INFLUENCE-PROTOCOL.md
+NODE|PNP-SRC-87|pnp|INDEXED_SOURCE|CIPC45 TRIME GEOMETRY RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC45-TRIME-GEOMETRY-RESULTS.md
+NODE|PNP-SRC-88|pnp|PROTOCOL_INDEXED|CIPC46 COUPLED TRIME PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC46-COUPLED-TRIME-PROTOCOL.md
+NODE|PNP-SRC-89|pnp|INDEXED_SOURCE|CIPC46 COUPLED TRIME RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC46-COUPLED-TRIME-RESULTS.md
+NODE|PNP-SRC-90|pnp|PROTOCOL_INDEXED|CIPC47 INTERFACE DISCOVERY PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC47-INTERFACE-DISCOVERY-PROTOCOL.md
+NODE|PNP-SRC-91|pnp|INDEXED_SOURCE|CIPC47 INTERFACE DISCOVERY RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC47-INTERFACE-DISCOVERY-RESULTS.md
+NODE|PNP-SRC-92|pnp|PROTOCOL_INDEXED|CIPC48 ENERGY INTERFACE PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC48-ENERGY-INTERFACE-PROTOCOL.md
+NODE|PNP-SRC-93|pnp|INDEXED_SOURCE|CIPC48 ENERGY INTERFACE RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC48-ENERGY-INTERFACE-RESULTS.md
+NODE|PNP-SRC-94|pnp|PROTOCOL_INDEXED|CIPC49 FOURIER BOUNDARY PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC49-FOURIER-BOUNDARY-PROTOCOL.md
+NODE|PNP-SRC-95|pnp|INDEXED_SOURCE|CIPC49 FOURIER BOUNDARY RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC49-FOURIER-BOUNDARY-RESULTS.md
+NODE|PNP-SRC-96|pnp|PROTOCOL_INDEXED|CIPC50 TEMPORAL BOUNDARY PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC50-TEMPORAL-BOUNDARY-PROTOCOL.md
+NODE|PNP-SRC-97|pnp|INDEXED_SOURCE|CIPC50 TEMPORAL BOUNDARY RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC50-TEMPORAL-BOUNDARY-RESULTS.md
+NODE|PNP-SRC-98|pnp|PROTOCOL_INDEXED|CIPC51 HEREDITARY RULIAD PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC51-HEREDITARY-RULIAD-PROTOCOL.md
+NODE|PNP-SRC-99|pnp|INDEXED_SOURCE|CIPC51 HEREDITARY RULIAD RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC51-HEREDITARY-RULIAD-RESULTS.md
+NODE|PNP-SRC-100|pnp|PROTOCOL_INDEXED|CIPC52 SPARSE FAMILY PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC52-SPARSE-FAMILY-PROTOCOL.md
+NODE|PNP-SRC-101|pnp|INDEXED_SOURCE|CIPC52 SPARSE FAMILY RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC52-SPARSE-FAMILY-RESULTS.md
+NODE|PNP-SRC-102|pnp|PROTOCOL_INDEXED|CIPC53 FAMILY SELECTION PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC53-FAMILY-SELECTION-PROTOCOL.md
+NODE|PNP-SRC-103|pnp|INDEXED_SOURCE|CIPC53 FAMILY SELECTION RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC53-FAMILY-SELECTION-RESULTS.md
+NODE|PNP-SRC-104|pnp|PROTOCOL_INDEXED|CIPC54 COLLECTIVE DISPATCH PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC54-COLLECTIVE-DISPATCH-PROTOCOL.md
+NODE|PNP-SRC-105|pnp|INDEXED_SOURCE|CIPC54 COLLECTIVE DISPATCH RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC54-COLLECTIVE-DISPATCH-RESULTS.md
+NODE|PNP-SRC-106|pnp|PROTOCOL_INDEXED|CIPC55 ADAPTIVE ROUTING PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC55-ADAPTIVE-ROUTING-PROTOCOL.md
+NODE|PNP-SRC-107|pnp|INDEXED_SOURCE|CIPC55 ADAPTIVE ROUTING RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC55-ADAPTIVE-ROUTING-RESULTS.md
+NODE|PNP-SRC-108|pnp|PROTOCOL_INDEXED|CIPC56 FINITE SAT PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC56-FINITE-SAT-PROTOCOL.md
+NODE|PNP-SRC-109|pnp|INDEXED_SOURCE|CIPC56 FINITE SAT RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC56-FINITE-SAT-RESULTS.md
+NODE|PNP-SRC-110|pnp|PROTOCOL_INDEXED|CIPC57 SAT SEPARATOR PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC57-SAT-SEPARATOR-PROTOCOL.md
+NODE|PNP-SRC-111|pnp|INDEXED_SOURCE|CIPC57 SAT SEPARATOR RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC57-SAT-SEPARATOR-RESULTS.md
+NODE|PNP-SRC-112|pnp|PROTOCOL_INDEXED|CIPC58 AUTOMATIC SEPARATOR PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC58-AUTOMATIC-SEPARATOR-PROTOCOL.md
+NODE|PNP-SRC-113|pnp|INDEXED_SOURCE|CIPC58 AUTOMATIC SEPARATOR RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC58-AUTOMATIC-SEPARATOR-RESULTS.md
+NODE|PNP-SRC-114|pnp|INDEXED_SOURCE|CIPC59 L TRIADIC LOOP PILOT|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC59-L-TRIADIC-LOOP-PILOT.md
+NODE|PNP-SRC-115|pnp|PROTOCOL_INDEXED|CIPC59 STATEFUL ADDRESS PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC59-STATEFUL-ADDRESS-PROTOCOL.md
+NODE|PNP-SRC-116|pnp|INDEXED_SOURCE|CIPC59 STATEFUL ADDRESS RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC59-STATEFUL-ADDRESS-RESULTS.md
+NODE|PNP-SRC-117|pnp|PROTOCOL_INDEXED|CIPC60 MULTILAW NAVIGATION PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC60-MULTILAW-NAVIGATION-PROTOCOL.md
+NODE|PNP-SRC-118|pnp|INDEXED_SOURCE|CIPC60 MULTILAW NAVIGATION RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC60-MULTILAW-NAVIGATION-RESULTS.md
+NODE|PNP-SRC-119|pnp|INDEXED_SOURCE|CIPC61 LINEAR PLANNER RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC61-LINEAR-PLANNER-RESULTS.md
+NODE|PNP-SRC-120|pnp|PROTOCOL_INDEXED|CIPC62 LAW ACQUISITION PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC62-LAW-ACQUISITION-PROTOCOL.md
+NODE|PNP-SRC-121|pnp|INDEXED_SOURCE|CIPC62 LAW ACQUISITION RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC62-LAW-ACQUISITION-RESULTS.md
+NODE|PNP-SRC-122|pnp|INDEXED_SOURCE|CIPC63 ALTERNATING BINARY TRIANTI CONTROL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC63-ALTERNATING-BINARY-TRIANTI-CONTROL.md
+NODE|PNP-SRC-123|pnp|PROTOCOL_INDEXED|CIPC63 BINARY TRIANTI PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC63-BINARY-TRIANTI-PROTOCOL.md
+NODE|PNP-SRC-124|pnp|INDEXED_SOURCE|CIPC63 BINARY TRIANTI RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC63-BINARY-TRIANTI-RESULTS.md
+NODE|PNP-SRC-125|pnp|PROTOCOL_INDEXED|CIPC64 RECURSIVE FLOORS PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC64-RECURSIVE-FLOORS-PROTOCOL.md
+NODE|PNP-SRC-126|pnp|INDEXED_SOURCE|CIPC64 RECURSIVE FLOORS RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC64-RECURSIVE-FLOORS-RESULTS.md
+NODE|PNP-SRC-127|pnp|INDEXED_SOURCE|CIPC66 CALCULATED ADDRESSES RESULTS|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC66-CALCULATED-ADDRESSES-RESULTS.md
+NODE|PNP-SRC-128|pnp|PROTOCOL_INDEXED|CIPC82 QUANT RETURN PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC82-QUANT-RETURN-PROTOCOL.md
+NODE|PNP-SRC-129|pnp|INDEXED_SOURCE|CIPC86 95 CONSOLIDATED 2026 12 08|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC86-95-CONSOLIDATED-2026-12-08.md
+NODE|PNP-SRC-130|pnp|PROTOCOL_INDEXED|CIPC86 GROWING WIDTH PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC86-GROWING-WIDTH-PROTOCOL.md
+NODE|PNP-SRC-131|pnp|PROTOCOL_INDEXED|CIPC87 RESULTS CIPC88 PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC87-RESULTS-CIPC88-PROTOCOL.md
+NODE|PNP-SRC-132|pnp|PROTOCOL_INDEXED|CIPC91 DEPENDENCY PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC91-DEPENDENCY-PROTOCOL.md
+NODE|PNP-SRC-133|pnp|PROTOCOL_INDEXED|CIPC96 HEBC VIRTUAL MATRIX PROTOCOL|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC96-HEBC-VIRTUAL-MATRIX-PROTOCOL.md
+NODE|PNP-SRC-134|pnp|INDEXED_SOURCE|CIPC98 100 PRODUCTION AND DISCOVERY|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC98-100-PRODUCTION-AND-DISCOVERY.md
+NODE|PNP-SRC-135|pnp|INDEXED_SOURCE|OMEGA FUNCTION INHERITANCE|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/OMEGA-FUNCTION-INHERITANCE.md
+NODE|PNP-SRC-136|pnp|INDEXED_SOURCE|OPENGOAT 2026 12 08 CROSSWALK|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/OPENGOAT-2026-12-08-CROSSWALK.md
+NODE|PNP-SRC-137|pnp|INDEXED_DIRECTORY|cipc100|https://github.com/JesseBrown1980/P-NP/tree/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/cipc100
+NODE|PNP-SRC-138|pnp|INDEXED_DIRECTORY|cipc103|https://github.com/JesseBrown1980/P-NP/tree/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/cipc103
+NODE|PNP-SRC-139|pnp|INDEXED_SOURCE|cipc63_alternating_control.rs|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/cipc63_alternating_control.rs
+NODE|PNP-SRC-140|pnp|INDEXED_DIRECTORY|cipc82|https://github.com/JesseBrown1980/P-NP/tree/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/cipc82
+NODE|PNP-SRC-141|pnp|INDEXED_DIRECTORY|cipc83|https://github.com/JesseBrown1980/P-NP/tree/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/cipc83
+NODE|PNP-SRC-142|pnp|INDEXED_DIRECTORY|cipc84|https://github.com/JesseBrown1980/P-NP/tree/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/cipc84
+NODE|PNP-SRC-143|pnp|INDEXED_DIRECTORY|cipc85|https://github.com/JesseBrown1980/P-NP/tree/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/cipc85
+NODE|PNP-SRC-144|pnp|INDEXED_DIRECTORY|cipc86|https://github.com/JesseBrown1980/P-NP/tree/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/cipc86
+NODE|PNP-SRC-145|pnp|INDEXED_DIRECTORY|cipc87|https://github.com/JesseBrown1980/P-NP/tree/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/cipc87
+NODE|PNP-SRC-146|pnp|INDEXED_DIRECTORY|cipc88|https://github.com/JesseBrown1980/P-NP/tree/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/cipc88
+NODE|PNP-SRC-147|pnp|INDEXED_DIRECTORY|cipc89 audit|https://github.com/JesseBrown1980/P-NP/tree/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/cipc89-audit
+NODE|PNP-SRC-148|pnp|INDEXED_DIRECTORY|cipc89|https://github.com/JesseBrown1980/P-NP/tree/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/cipc89
+NODE|PNP-SRC-149|pnp|INDEXED_DIRECTORY|cipc90|https://github.com/JesseBrown1980/P-NP/tree/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/cipc90
+NODE|PNP-SRC-150|pnp|INDEXED_DIRECTORY|cipc91|https://github.com/JesseBrown1980/P-NP/tree/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/cipc91
+NODE|PNP-SRC-151|pnp|INDEXED_DIRECTORY|cipc92|https://github.com/JesseBrown1980/P-NP/tree/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/cipc92
+NODE|PNP-SRC-152|pnp|INDEXED_DIRECTORY|cipc93|https://github.com/JesseBrown1980/P-NP/tree/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/cipc93
+NODE|PNP-SRC-153|pnp|INDEXED_DIRECTORY|cipc94|https://github.com/JesseBrown1980/P-NP/tree/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/cipc94
+NODE|PNP-SRC-154|pnp|INDEXED_DIRECTORY|cipc95|https://github.com/JesseBrown1980/P-NP/tree/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/cipc95
+NODE|PNP-SRC-155|pnp|INDEXED_DIRECTORY|cipc96|https://github.com/JesseBrown1980/P-NP/tree/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/cipc96
+NODE|PNP-SRC-156|pnp|INDEXED_DIRECTORY|cipc97|https://github.com/JesseBrown1980/P-NP/tree/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/cipc97
+NODE|PNP-SRC-157|pnp|INDEXED_DIRECTORY|cipc98|https://github.com/JesseBrown1980/P-NP/tree/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/cipc98
+NODE|PNP-SRC-158|pnp|INDEXED_DIRECTORY|cipc99|https://github.com/JesseBrown1980/P-NP/tree/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/cipc99
+NODE|PNP-SRC-159|pnp|INDEXED_DIRECTORY|recovered hotels|https://github.com/JesseBrown1980/P-NP/tree/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/recovered-hotels
+NODE|YM-CIPC-SRC-1|cipcym|INDEXED_SOURCE|CIPC118 LOCAL WILSON PERTURBATION BOUND|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/486298d689548a8fb36b5719a00854d0cfff89a7/research/CIPC118-LOCAL-WILSON-PERTURBATION-BOUND.md
+NODE|YM-CIPC-SRC-2|cipcym|INDEXED_SOURCE|CIPC119 TRANSPORT AND BOUNDARY STABILITY|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/486298d689548a8fb36b5719a00854d0cfff89a7/research/CIPC119-TRANSPORT-AND-BOUNDARY-STABILITY.md
+NODE|YM-CIPC-SRC-3|cipcym|INDEXED_SOURCE|CIPC120 SOURCE SUPPORT AND SHARE BOUNDS|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/486298d689548a8fb36b5719a00854d0cfff89a7/research/CIPC120-SOURCE-SUPPORT-AND-SHARE-BOUNDS.md
+NODE|YM-CIPC-SRC-4|cipcym|INDEXED_SOURCE|CIPC121 GRADIENT ENDPOINT CHECK.json|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/486298d689548a8fb36b5719a00854d0cfff89a7/research/CIPC121-GRADIENT-ENDPOINT-CHECK.json
+NODE|YM-CIPC-SRC-5|cipcym|INDEXED_SOURCE|CIPC121 SIGNED GRADIENT AND FACE HESSIAN BOUNDS|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/486298d689548a8fb36b5719a00854d0cfff89a7/research/CIPC121-SIGNED-GRADIENT-AND-FACE-HESSIAN-BOUNDS.md
+NODE|YM-CIPC-SRC-6|cipcym|INDEXED_SOURCE|CIPC121 SIGNED GRADIENT RECEIPTS.json|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/486298d689548a8fb36b5719a00854d0cfff89a7/research/CIPC121-SIGNED-GRADIENT-RECEIPTS.json
+NODE|YM-CIPC-SRC-7|cipcym|INDEXED_SOURCE|CIPC122 GLOBAL BOUNDARY INHERITANCE|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/486298d689548a8fb36b5719a00854d0cfff89a7/research/CIPC122-GLOBAL-BOUNDARY-INHERITANCE.md
+NODE|YM-CIPC-SRC-8|cipcym|INDEXED_SOURCE|CIPC123 COLOR BLOCK AND FROBENIUS INHERITANCE|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/486298d689548a8fb36b5719a00854d0cfff89a7/research/CIPC123-COLOR-BLOCK-AND-FROBENIUS-INHERITANCE.md
+NODE|YM-CIPC-SRC-9|cipcym|INDEXED_SOURCE|CIPC124 TREE RESTRICTED BOUNDARY INHERITANCE|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/486298d689548a8fb36b5719a00854d0cfff89a7/research/CIPC124-TREE-RESTRICTED-BOUNDARY-INHERITANCE.md
+NODE|YM-CIPC-SRC-10|cipcym|INDEXED_SOURCE|CIPC125 BROWN SPHERE CERTIFICATE TRANSPORT|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/486298d689548a8fb36b5719a00854d0cfff89a7/research/CIPC125-BROWN-SPHERE-CERTIFICATE-TRANSPORT.md
+NODE|YM-CIPC-SRC-11|cipcym|INDEXED_SOURCE|CIPC125 PASCAL PYRAMID PRELIMINARY|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/486298d689548a8fb36b5719a00854d0cfff89a7/research/CIPC125-PASCAL-PYRAMID-PRELIMINARY.md
+NODE|YM-CIPC-SRC-12|cipcym|INDEXED_SOURCE|CIPC126 PROJECTIVE SHADOWS AND METRIC TRANSPORT|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/486298d689548a8fb36b5719a00854d0cfff89a7/research/CIPC126-PROJECTIVE-SHADOWS-AND-METRIC-TRANSPORT.md
+NODE|YM-CIPC-SRC-13|cipcym|INDEXED_SOURCE|CIPC127 TRIPLED SHADOW FLOORS AND ORDERED PATHS|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/486298d689548a8fb36b5719a00854d0cfff89a7/research/CIPC127-TRIPLED-SHADOW-FLOORS-AND-ORDERED-PATHS.md
+NODE|YM-CIPC-SRC-14|cipcym|INDEXED_SOURCE|CIPC128 SOURCE MATRIX SHADOW AND CERTIFICATE REUSE|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/486298d689548a8fb36b5719a00854d0cfff89a7/research/CIPC128-SOURCE-MATRIX-SHADOW-AND-CERTIFICATE-REUSE.md
+NODE|YM-CIPC-SRC-15|cipcym|INDEXED_SOURCE|CIPC129 SPECTRAL AND PLANE BOUNDS|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/486298d689548a8fb36b5719a00854d0cfff89a7/research/CIPC129-SPECTRAL-AND-PLANE-BOUNDS.md
+NODE|YM-CIPC-SRC-16|cipcym|INDEXED_SOURCE|CIPC130 LOCAL SPECTRAL BOUNDS AND NESTED REUSE|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/486298d689548a8fb36b5719a00854d0cfff89a7/research/CIPC130-LOCAL-SPECTRAL-BOUNDS-AND-NESTED-REUSE.md
+NODE|YM-CIPC-SRC-17|cipcym|INDEXED_SOURCE|CIPC131 NORMALIZED CHORD BOUNDS|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/486298d689548a8fb36b5719a00854d0cfff89a7/research/CIPC131-NORMALIZED-CHORD-BOUNDS.md
+NODE|PNP-README-1|pnp|INDEXED_REPORT|December 9, 2026 — CIPC-131 checkpoint|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L3
+NODE|PNP-README-2|pnp|INDEXED_REPORT|December 9, 2026 — CIPC-130 checkpoint|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L7
+NODE|PNP-README-3|pnp|INDEXED_REPORT|December 9, 2026 — CIPC-129 checkpoint|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L11
+NODE|PNP-README-4|pnp|INDEXED_REPORT|December 9, 2026 — CIPC-128 checkpoint|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L15
+NODE|PNP-README-5|pnp|INDEXED_REPORT|December 9, 2026 — CIPC-127 checkpoint|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L19
+NODE|PNP-README-6|pnp|INDEXED_REPORT|December 9, 2026 — CIPC-126 checkpoint|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L23
+NODE|PNP-README-7|pnp|INDEXED_REPORT|December 9, 2026 — CIPC-125 checkpoint|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L27
+NODE|PNP-README-8|pnp|INDEXED_REPORT|December 9, 2026 — CIPC-124 checkpoint|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L31
+NODE|PNP-README-9|pnp|INDEXED_REPORT|December 9, 2026 — CIPC-123 checkpoint|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L35
+NODE|PNP-README-10|pnp|INDEXED_REPORT|December 9, 2026 — CIPC-122 checkpoint|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L39
+NODE|PNP-README-11|pnp|INDEXED_REPORT|December 9, 2026 — CIPC-121 checkpoint|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L43
+NODE|PNP-README-12|pnp|INDEXED_REPORT|December 9, 2026 — CIPC-120 checkpoint|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L47
+NODE|PNP-README-13|pnp|INDEXED_REPORT|December 9, 2026 — CIPC-119 checkpoint|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L51
+NODE|PNP-README-14|pnp|INDEXED_REPORT|December 9, 2026 — CIPC-118 checkpoint|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L55
+NODE|PNP-README-15|pnp|INDEXED_REPORT|December 9, 2026 — CIPC-117 checkpoint (supersedes CIPC-116 coverage below)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L59
+NODE|PNP-README-16|pnp|INDEXED_REPORT|December 9, 2026 — finite-universe P=NP research checkpoint (CIPC-116)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L63
+NODE|PNP-README-17|pnp|INDEXED_REPORT|Mandatory native software acceptance (November 17–18, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L97
+NODE|PNP-README-18|pnp|INDEXED_REPORT|PRL-informed temporal prediction through the complete fabric (November 18, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L107
+NODE|PNP-README-19|pnp|INDEXED_REPORT|Full binary–ternary matrix fabric × original Omnibit40 × neural-source gate (November 18, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L125
+NODE|PNP-README-20|pnp|INDEXED_REPORT|Fischer function-room computation, actual recall and HRM-shape routing (November 18, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L165
+NODE|PNP-README-21|pnp|INDEXED_REPORT|Continuous entropy and native backend-only HTTP-0 fabric witness (November 18, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L189
+NODE|PNP-README-22|pnp|INDEXED_REPORT|Temporal probability entropy × Omnibit40: first hosted blockwise gate (November 18, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L221
+NODE|PNP-README-23|pnp|INDEXED_REPORT|Temporal TLS memory × all original 40 Omnibit operators with automatic GULP disposal (November 18, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L231
+NODE|PNP-README-24|pnp|INDEXED_REPORT|Stochastic hidden-reservoir memory and truly held-out ternary prediction (November 18, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L241
+NODE|PNP-README-25|pnp|INDEXED_REPORT|PRL-backed temporal-memory and hidden TLS reservoirs — source-scoped classical gate (November 18, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L251
+NODE|PNP-README-26|pnp|INDEXED_REPORT|All 40 original Omnibit operators on native mixed binary/ternary floors (November 18, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L261
+NODE|PNP-README-27|pnp|INDEXED_REPORT|Source-authenticated Omnibit public tournament — binary, ternary and mixed routing (November 18, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L271
+NODE|PNP-README-28|pnp|INDEXED_REPORT|Native binary ↔ balanced-ternary matrix bridge (November 18, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L281
+NODE|PNP-README-29|pnp|INDEXED_REPORT|Automatic GULP then garbage collection — verified knowledge retention (November 18, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L291
+NODE|PNP-README-30|pnp|INDEXED_REPORT|Exact COMB/PRISM matrix translation — BEHCS-256 ⇄ BEHCS-1024 (November 18, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L299
+NODE|PNP-README-31|pnp|INDEXED_REPORT|Neural-network fabric, GAC 60D tuples and Omni GC restoration (November 18, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L307
+NODE|PNP-README-32|pnp|INDEXED_REPORT|Original trained checkpoints: native integer storage import (November 18, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L317
+NODE|PNP-README-33|pnp|INDEXED_REPORT|Multi-GNN restoration and G4 Tier-0 supervisor (November 18, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L327
+NODE|PNP-README-34|pnp|INDEXED_REPORT|Native ternary wave computation and original-source score port (November 18, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L337
+NODE|PNP-README-35|pnp|INDEXED_REPORT|Historical GNN/FNN source authentication — HBI/HBP/SHA/SH/HASH (November 18, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L347
+NODE|PNP-README-36|pnp|INDEXED_REPORT|Exact ternary matrix witness (November 18, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L355
+NODE|PNP-README-37|pnp|INDEXED_REPORT|Native ternary engine rebuild (November 18, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L363
+NODE|PNP-README-38|pnp|INDEXED_REPORT|Purpose|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L374
+NODE|PNP-README-39|pnp|INDEXED_REPORT|Provenance and continuity|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L383
+NODE|PNP-README-40|pnp|INDEXED_REPORT|Evidence standards|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L389
+NODE|PNP-README-41|pnp|INDEXED_REPORT|Roadmap|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L393
+NODE|PNP-README-42|pnp|INDEXED_REPORT|Run the exact research pilots|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L406
+NODE|PNP-README-43|pnp|INDEXED_REPORT|Active mathematical and engineering questions|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L425
+NODE|PNP-README-44|pnp|INDEXED_REPORT|Original Fischer source preserved exactly|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L429
+NODE|PNP-README-45|pnp|INDEXED_REPORT|Hard SAT challenge: six competitors, four original CNFs|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L433
+NODE|PNP-README-46|pnp|INDEXED_REPORT|84-case six-competitor SAT array|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L438
+NODE|PNP-README-47|pnp|INDEXED_REPORT|Fourth engine: structure-aware Hall + XOR + fallback|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L442
+NODE|PNP-README-48|pnp|INDEXED_REPORT|Bitcoin SHA-256 challenge — seven SAT engines|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L447
+NODE|PNP-README-49|pnp|INDEXED_REPORT|RIME winding drills across all SAT and Bitcoin tests|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L451
+NODE|PNP-README-50|pnp|INDEXED_REPORT|Nested-agent + MTP + Fischer SAT research|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md#L456
+NODE|PNP-LEDGER-12|pnp|INDEXED_REPORT|Selected numerical receipts|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/docs/RESULTS.md#L12
+NODE|PNP-LEDGER-23|pnp|INDEXED_REPORT|First adaptive selector — exact verified, choice heuristic under study|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/docs/RESULTS.md#L23
+NODE|PNP-LEDGER-34|pnp|INDEXED_REPORT|Frozen Yang–Mills vs independently implemented Rime Fischer competition|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/docs/RESULTS.md#L34
+NODE|PNP-LEDGER-41|pnp|INDEXED_REPORT|Byte-identical historical ASOLARIA Rime Fischer replay (2026-11-17)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/docs/RESULTS.md#L41
+NODE|PNP-LEDGER-49|pnp|INDEXED_REPORT|Hard SAT six-arm comparison accepted (November 17, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/docs/RESULTS.md#L49
+NODE|PNP-LEDGER-54|pnp|INDEXED_REPORT|84-case SAT array accepted, November 17, 2026|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/docs/RESULTS.md#L54
+NODE|PNP-LEDGER-58|pnp|INDEXED_REPORT|Fourth structural engine HXF-1: 14/14, source-authenticated (November 17, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/docs/RESULTS.md#L58
+NODE|PNP-LEDGER-61|pnp|INDEXED_REPORT|Bitcoin genesis SHA256d seven-way cryptographic SAT benchmark (November 17, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/docs/RESULTS.md#L61
+NODE|PNP-LEDGER-65|pnp|INDEXED_REPORT|RIME wind/unwind 378-run accepted SAT competition (November 17–18, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/docs/RESULTS.md#L65
+NODE|PNP-LEDGER-70|pnp|INDEXED_REPORT|MTP × N-Nest × Fischer 270-case verified ablation (November 17–18, 2026)|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/docs/RESULTS.md#L70
+NODE|COL-W48|pnp|OPEN|w48 primary sum; independent coverage incomplete|https://github.com/JesseBrown1980/P-NP/actions/runs/48185277801
+NODE|COL-PNP|pnp|OPEN|General P versus NP|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/README.md
+NODE|COL-NATIVE|pnp|OPEN|Native Rust acceptance|https://github.com/JesseBrown1980/P-NP/blob/f7844696037b0603c02a4f46ac52052d6d120489/policy/NATIVE_ACCEPTANCE.md
+NODE|COL-RADIUS|cipcym|CONDITIONAL|CIPC131 local positivity inheritance|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/486298d689548a8fb36b5719a00854d0cfff89a7/research/CIPC131-NORMALIZED-CHORD-BOUNDS.md
+NODE|COL-SHTUKA|cipcym|OPEN|Absolute shtuka construction|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC124-PRIME-LOCAL-FROBENIUS-AND-TREE-BOUNDS.md
+NODE|COL-PI|pnp|OPEN|Historical Pi / Anti-Pi / Anti-Anti-Pi|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC126-PROJECTIVE-NINE-SHADOW-RECONSTRUCTION.md
+NODE|COL-D3P|cipcym|OPEN|Full D3P independent replay and actual projected derivative|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/486298d689548a8fb36b5719a00854d0cfff89a7/research/CIPC131-NORMALIZED-CHORD-BOUNDS.md
+NODE|FN-001|functions|EXPLORATORY_REPORTED|Order-three projective inverse registration|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC126-PROJECTIVE-NINE-SHADOW-RECONSTRUCTION.md
+NODE|FN-002|functions|EXPLORATORY_REPORTED|Normal-coordinate chart|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC126-PROJECTIVE-NINE-SHADOW-RECONSTRUCTION.md
+NODE|FN-003|functions|EXPLORATORY_REPORTED|Tripled shadow reconstruction rank|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC127-TRIPLED-SHADOW-FLOORS.md
+NODE|FN-004|functions|EXPLORATORY_REPORTED|Canonical Boolean factor orbit|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC128-SOURCE-MATRIX-SHADOW-AND-ORBIT-REUSE.md
+NODE|FN-005|functions|EXPLORATORY_REPLAY_PASS|Scope-only contraction plan|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC131-TRIPLED-GROUPING-AND-CHORD-BOUNDS.md
+NODE|FN-006|functions|EXPLORATORY_REPORTED|Gram-relative certificate transport|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC126-PROJECTIVE-NINE-SHADOW-RECONSTRUCTION.md
+NODE|FN-007|functions|CONDITIONAL_APPLICATION|Normalized chord bound|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC131-TRIPLED-GROUPING-AND-CHORD-BOUNDS.md
+NODE|FN-008|functions|EXPLORATORY_REPORTED|Prime-local quadratic Frobenius family|https://github.com/JesseBrown1980/P-NP/blob/ecb9131f6fb6629c200320dc7929e3bf72585bb7/research/collective-coin/CIPC124-PRIME-LOCAL-FROBENIUS-AND-TREE-BOUNDS.md
+NODE|FN-009|functions|EXPLORATORY_REPLAY_PASS|Relative-axis instruction transfer|https://github.com/JesseBrown1980/P-NP/blob/cb441856764946e6c2394152ff96d94e70ec2f18/docs/collective-atlas/CIPC133-INSTRUCTION-TRANSFER-RESULTS.md
+NODE|FN-010|functions|EXPLORATORY_REPLAY_PASS|Adaptive compiled instruction groups|https://github.com/JesseBrown1980/P-NP/blob/290f110ee050f4ad456437cebffc7d7c64b36ab6/docs/collective-atlas/CIPC134-ADAPTIVE-GROUPS-RESULTS.md
+NODE|FN-011|functions|EXPLORATORY_REPLAY_PASS|Dependency-connected relative-axis interface|https://github.com/JesseBrown1980/P-NP/blob/ed0d0fae878c643b43a5e502a2db145c295fa155/docs/collective-atlas/CIPC135-DEPENDENCY-INTERFACE-RESULTS.md
+NODE|FN-012|functions|CONDITIONAL_APPLICATION|Face constraint projector and low-rank Hessian update|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/5000b6e11df8ddff0d803f13f01d143884a6b9de/research/CIPC135-FACE-PROJECTION-AND-RANK-UPDATE.md
+NODE|FN-013|functions|EXPLORATORY_REPLAY_PASS|Executable relative-axis group kernels|https://github.com/JesseBrown1980/P-NP/blob/f5cda5ff9c48ae513bf59213879251fa17041c65/docs/collective-atlas/CIPC136-EXECUTABLE-KERNELS-RESULTS.md
+NODE|FN-014|functions|EXPLORATORY_MODULAR_REPLAY_PASS|Normalized numerical face Jacobian|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/a40334dad8711d44674564c4b83e7b5c7377f04b/research/CIPC136-NUMERICAL-FACE-JACOBIAN.md
+NODE|FN-015|functions|EXPLORATORY_REPLAY_PASS|Prebound target registration|https://github.com/JesseBrown1980/P-NP/blob/83a52e784878b4e3f08a43489b84ab0cb8a6eca6/docs/collective-atlas/CIPC137-ALL-FACES-AND-PREBOUND-RESULTS.md
+NODE|FN-016|functions|EXPLORATORY_FIXTURE_REPLAY_PASS|Numerical crossing inverse bounds and raw Wilson rank update|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b3197026b81e1fbbd34d3e883539a2a351bae2d8/research/CIPC137-ALL-FACES-AND-RANK-UPDATE.md
+NODE|FN-017|functions|EXPLORATORY_FIXTURE_REPLAY_PASS|Gradient-attributed shares and ordered second-jet face corrections|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/447f640bf19757f5519b387cda38bb028ab4cafc/research/CIPC138-AUGMENTED-SHARES-AND-LOCAL-RADIUS.md
+NODE|FN-018|functions|CONDITIONAL_APPLICATION|Reference-local resolvent perturbation bound|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/447f640bf19757f5519b387cda38bb028ab4cafc/research/CIPC138-AUGMENTED-SHARES-AND-LOCAL-RADIUS.md
+NODE|FN-019|functions|EXPLORATORY_FIXTURE_REPLAY_PASS|Original transported tree-zero basis|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/baf980117ec724a213d1bc7a7b758875daff5cd0/research/CIPC139-TRANSPORTED-BASIS-AND-METRIC.md
+NODE|FN-020|functions|EXPLORATORY_REPLAY_PASS|Exact fixed coordinate Gram and inverse|https://github.com/JesseBrown1980/P-NP/blob/92ed9022d53a9e058a4444e0d779683c1a3ffb6b/docs/collective-atlas/CIPC139-TRANSPORTED-BASIS-RESULTS.md
+NODE|FN-021|functions|REGISTERED_SPECIFICATION|Row-oriented fixed-point Cholesky|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-022|functions|REGISTERED_SPECIFICATION|Exact row residual positivity|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-023|functions|REGISTERED_SPECIFICATION|Reverse-Horner residue checksum|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-024|functions|REGISTERED_SPECIFICATION|Ordered plaquette derivative and sparse bilinear contraction|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-025|functions|REGISTERED_SPECIFICATION|Signed Pascal directional view registration|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-026|functions|REGISTERED_SPECIFICATION|Registered four-direction shadow reconstruction (CIPC155)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-027|functions|REGISTERED_SPECIFICATION|Reconcile independently registered observations|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-028|functions|REGISTERED_SPECIFICATION|Direct generating-rule inheritance on one 9-cell shadow (CIPC156)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-029|functions|REGISTERED_SPECIFICATION|Versioned signed chamber registration (CIPC157)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-030|functions|REGISTERED_SPECIFICATION|Reversible two-field lifting kernel|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-031|functions|REGISTERED_SPECIFICATION|Freeze and Fischer bidirectional verification|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-032|functions|REGISTERED_SPECIFICATION|Ternary composition of reversible function kernels (CIPC158)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-033|functions|REGISTERED_SPECIFICATION|Recover the generating map while preserving registration ambiguity (CIPC159)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-034|functions|REGISTERED_SPECIFICATION|Bounded signed CRT inheritance (CIPC162)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-035|functions|REGISTERED_SPECIFICATION|Extended modular ternary jump (CIPC164)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-036|functions|REGISTERED_SPECIFICATION|Cost-aware cold/warm compiled PLAY (CIPC163)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-037|functions|REGISTERED_SPECIFICATION|Small modes generate long-distance functions on the unchanged cube (CIPC166)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-038|functions|REGISTERED_SPECIFICATION|Eight generators for all local Boolean ternary relations (CIPC167)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-039|functions|REGISTERED_SPECIFICATION|Ordered boundary-operator composition on bounded-width CNF (CIPC168)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-040|functions|REGISTERED_SPECIFICATION|Hold-out function inheritance and cost-accounted bank (CIPC168)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-041|functions|REGISTERED_SPECIFICATION|Shared registered Boolean function DAG (CIPC169)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-042|functions|REGISTERED_SPECIFICATION|Signed local registration selection with transported weights (CIPC170)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-043|functions|REGISTERED_SPECIFICATION|Scalar-normalized global boundary block functions (CIPC174)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-044|functions|REGISTERED_SPECIFICATION|Direct registered primitive boundary contraction (CIPC175)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-045|functions|REGISTERED_SPECIFICATION|Recursive separable boundary functions (CIPC177–178)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-046|functions|REGISTERED_SPECIFICATION|Conditional boundary generating functions (CIPC179)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-047|functions|REGISTERED_SPECIFICATION|Dependency-scoped incremental conditional PLAY (CIPC182)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-048|functions|REGISTERED_SPECIFICATION|Dependency-cost observation scheduling (CIPC183)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-049|functions|REGISTERED_SPECIFICATION|Planned projected intermediate message bank (CIPC184)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-050|functions|REGISTERED_SPECIFICATION|Exact cutset boundary contraction (CIPC185)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-051|functions|REGISTERED_SPECIFICATION|Bounded modular conditional and cutset PLAY (CIPC185)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-052|functions|REGISTERED_SPECIFICATION|Source-bounded nonnegative CRT reconstruction (CIPC188–189)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-053|functions|REGISTERED_SPECIFICATION|Wide source mini-bucket sum/max bound (CIPC190)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-054|functions|REGISTERED_SPECIFICATION|Shared-topology modular lane batching (CIPC191)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-055|functions|REGISTERED_SPECIFICATION|Primitive unary modular messages (CIPC192–193)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-056|functions|REGISTERED_SPECIFICATION|Gap/radical prime pair registration (CIPC194)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-057|functions|REGISTERED_SPECIFICATION|Ordered prime-group registration (CIPC195)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-058|functions|REGISTERED_SPECIFICATION|Hierarchical CRT composition (CIPC196)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-059|functions|REGISTERED_SPECIFICATION|Cubic phase registration of Trime unit cells (CIPC198)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-060|functions|REGISTERED_SPECIFICATION|Recursive Trime unit coordinates (CIPC199)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-061|functions|REGISTERED_SPECIFICATION|Exact color coordinates for all radial levels (CIPC200)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-062|functions|REGISTERED_SPECIFICATION|Direct color-field orbit registration (CIPC201)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-063|functions|REGISTERED_SPECIFICATION|Executable nine-cell color-rule identity (CIPC202)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|FN-064|functions|REGISTERED_SPECIFICATION|Registered relative-color CNF evaluation (CIPC203)|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|DOC-001|current|MERGED_SOURCE_RECORD|CIPC142-FUNCTION-BANK-ADDENDUM.md|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|DOC-002|current|MERGED_SOURCE_RECORD|CIPC145-PASCAL-SIGNED-VIEWS.md|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC145-PASCAL-SIGNED-VIEWS.md
+NODE|DOC-003|current|MERGED_SOURCE_RECORD|CIPC146-HISTORICAL-PASCAL-CHAMBERS.md|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC146-HISTORICAL-PASCAL-CHAMBERS.md
+NODE|DOC-004|current|MERGED_SOURCE_RECORD|CIPC169-ORIGINAL-NETWORK-FUNCTION-DAG.md|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC169-ORIGINAL-NETWORK-FUNCTION-DAG.md
+NODE|DOC-005|current|MERGED_SOURCE_RECORD|CIPC170-171-REGISTERED-DAG-AND-BOUNDARY-PLANS.md|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC170-171-REGISTERED-DAG-AND-BOUNDARY-PLANS.md
+NODE|DOC-006|current|MERGED_SOURCE_RECORD|CIPC172-173-BITCOIN-BOUNDED.md|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC172-173-BITCOIN-BOUNDED.md
+NODE|DOC-007|current|MERGED_SOURCE_RECORD|CIPC174-GLOBAL-BOUNDARY-FUNCTIONS.md|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC174-GLOBAL-BOUNDARY-FUNCTIONS.md
+NODE|DOC-008|current|MERGED_SOURCE_RECORD|CIPC175-DIRECT-BOUNDARY-CONTRACTION.md|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC175-DIRECT-BOUNDARY-CONTRACTION.md
+NODE|DOC-009|current|MERGED_SOURCE_RECORD|CIPC177-178-SEPARABLE-BOUNDARIES.md|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC177-178-SEPARABLE-BOUNDARIES.md
+NODE|DOC-010|current|MERGED_SOURCE_RECORD|CIPC179-CONDITIONAL-BOUNDARY-GENERATORS.md|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC179-CONDITIONAL-BOUNDARY-GENERATORS.md
+NODE|DOC-011|current|MERGED_SOURCE_RECORD|CIPC182-INCREMENTAL-BOUNDARY-PLAY.md|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC182-INCREMENTAL-BOUNDARY-PLAY.md
+NODE|DOC-012|current|MERGED_SOURCE_RECORD|CIPC183-184-SCHEDULED-MESSAGE-BANK.md|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC183-184-SCHEDULED-MESSAGE-BANK.md
+NODE|DOC-013|current|MERGED_SOURCE_RECORD|CIPC185-CUTSET-RESIDUE-PLAY.md|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC185-CUTSET-RESIDUE-PLAY.md
+NODE|DOC-014|current|MERGED_SOURCE_RECORD|CIPC188-189-CERTIFIED-CRT.md|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC188-189-CERTIFIED-CRT.md
+NODE|DOC-015|current|MERGED_SOURCE_RECORD|CIPC190-191-TIGHT-BOUNDS-AND-LANES.md|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC190-191-TIGHT-BOUNDS-AND-LANES.md
+NODE|DOC-016|current|MERGED_SOURCE_RECORD|CIPC192-194-PRIMITIVE-MESSAGES-AND-PRIMES.md|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC192-194-PRIMITIVE-MESSAGES-AND-PRIMES.md
+NODE|DOC-017|current|MERGED_SOURCE_RECORD|CIPC195-196-PRIME-GROUP-CRT.md|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC195-196-PRIME-GROUP-CRT.md
+NODE|DOC-018|current|MERGED_SOURCE_RECORD|CIPC197-PRIME-PATTERN-RECURRENCE.md|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC197-PRIME-PATTERN-RECURRENCE.md
+NODE|DOC-019|current|MERGED_SOURCE_RECORD|CIPC198-TRIME-CUBIC-PHASE.md|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC198-TRIME-CUBIC-PHASE.md
+NODE|DOC-020|current|MERGED_SOURCE_RECORD|CIPC199-201-COLOR-FIELD-GENERATORS.md|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC199-201-COLOR-FIELD-GENERATORS.md
+NODE|DOC-021|current|MERGED_SOURCE_RECORD|CIPC202-COLOR-RULE-IDENTITIES.md|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC202-COLOR-RULE-IDENTITIES.md
+NODE|DOC-022|current|MERGED_SOURCE_RECORD|CIPC203-ORIGINAL-COLOR-NETWORK.md|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC203-ORIGINAL-COLOR-NETWORK.md
+NODE|PR-78|prs|OPEN_DRAFT|#78 Research: synthetic coin stream at 8,949,000 training records|https://github.com/JesseBrown1980/P-NP/pull/78
+NODE|PR-72|prs|OPEN_REVIEW|#72 Draft least-action SAT transfer: exact bounded-width window kernel|https://github.com/JesseBrown1980/P-NP/pull/72
+NODE|PR-71|prs|OPEN_DRAFT|#71 Research bridge: P=NP swarm collective elimination and V7 QNN certificates|https://github.com/JesseBrown1980/P-NP/pull/71
+NODE|PR-70|prs|OPEN_DRAFT|#70 Research: original Anthropic eight-square identity, exact signed 3-SAT and two-order rank certificate|https://github.com/JesseBrown1980/P-NP/pull/70
+NODE|PR-69|prs|OPEN_DRAFT|#69 Research: learn unseen 27-symbol alphabets from independent behavior, Brown third-seat acceptance|https://github.com/JesseBrown1980/P-NP/pull/69
+NODE|PR-68|prs|OPEN_DRAFT|#68 Research: three-language blind alphabet and AES matched-baseline certificate|https://github.com/JesseBrown1980/P-NP/pull/68
+NODE|PR-67|prs|OPEN_DRAFT|#67 Research: source-pinned Omega six-view held-out ternary rule prediction with no-information-gain controls|https://github.com/JesseBrown1980/P-NP/pull/67
+NODE|PR-66|prs|OPEN_DRAFT|#66 Research: Bitcoin white-hole-first tail funnel, eight reversible 256 alphabets and paid three-path nine-cat search|https://github.com/JesseBrown1980/P-NP/pull/66
+NODE|PR-65|prs|OPEN_DRAFT|#65 Research: test nine toroidal Shadow Cats as actual 512-node Bitcoin SAT branch guidance with paid Shannon ledger|https://github.com/JesseBrown1980/P-NP/pull/65
+NODE|PR-64|prs|OPEN_DRAFT|#64 Research: nine toroidal Shadow Cats with paid Shannon Ledger and independent original Bitcoin source referee|https://github.com/JesseBrown1980/P-NP/pull/64
+NODE|PR-63|prs|OPEN_DRAFT|#63 Independent adversarial audit: unique-SAT and exhaustive-UNSAT frontier freeze/replay across three shadow modes|https://github.com/JesseBrown1980/P-NP/pull/63
+NODE|PR-62|prs|OPEN_DRAFT|#62 Independent test: Bitcoin continuous Fischer frontier 128→256→512 and exhaustive SAT restart oracle|https://github.com/JesseBrown1980/P-NP/pull/62
+NODE|PR-61|prs|OPEN_DRAFT|#61 Research: continuous Bitcoin SAT play with complete shadow-guided DPLL frontier and independent restart parity|https://github.com/JesseBrown1980/P-NP/pull/61
+NODE|PR-60|prs|OPEN_DRAFT|#60 Research: original Bitcoin live SAT branch selection using one 2D shadow versus three 2D shadows|https://github.com/JesseBrown1980/P-NP/pull/60
+NODE|PR-59|prs|OPEN_DRAFT|#59 Research: three independent 2D shadows and exact eight-trit inverse for every Bitcoin 3D RimeSphere room|https://github.com/JesseBrown1980/P-NP/pull/59
+NODE|PR-58|prs|OPEN_DRAFT|#58 Research: stream original Bitcoin CNFs through 3/27/81 RimeSphere into Fischer-played GGUF|https://github.com/JesseBrown1980/P-NP/pull/58
+NODE|PR-57|prs|OPEN_DRAFT|#57 Brown Ledger: Shannon-paid reversible matrix and prime-tower Fischer inverse|https://github.com/JesseBrown1980/P-NP/pull/57
+NODE|PR-56|prs|OPEN_DRAFT|#56 Bitcoin genesis SHA256d: frozen GGUF verifies nonce8 SAT in 3.13s (native 12s HOLD)|https://github.com/JesseBrown1980/P-NP/pull/56
+NODE|PR-55|prs|OPEN_DRAFT|#55 CPU-only Constellation GGUF: exact replay, 19+8 shadow witness, SAT speed controls|https://github.com/JesseBrown1980/P-NP/pull/55
+NODE|PR-53|prs|OPEN_REVIEW|#53 Restore original Asolaria spherical kernel pump into four-floor Omnibit40 native HTTP-0 matrix fabric|https://github.com/JesseBrown1980/P-NP/pull/53
+NODE|PR-24|prs|OPEN_DRAFT|#24 All 22 SAT engines: uncapped completion test and measured scaling on 16 CNFs|https://github.com/JesseBrown1980/P-NP/pull/24
+NODE|PR-8|prs|OPEN_DRAFT|#8 PHP(21,20) soundness gates: exact clause audit, 5 solver comparisons, 100 flips and DRAT|https://github.com/JesseBrown1980/P-NP/pull/8
+NODE|PR-81|prs|MERGED|#81 Collective CIPC183–203|https://github.com/JesseBrown1980/P-NP/pull/81
+NODE|PR-73|prs|MERGED|#73 External complexity source ledger|https://github.com/JesseBrown1980/P-NP/pull/73
+NODE|PR-76|prs|MERGED|#76 Certified finite SAT symmetry classes|https://github.com/JesseBrown1980/P-NP/pull/76
+NODE|ARCH-001|archive|UNREVIEWED_SOURCE_LOCATOR|NATIVE_ACCEPTANCE.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/policy/NATIVE_ACCEPTANCE.md
+NODE|ARCH-002|archive|UNREVIEWED_SOURCE_LOCATOR|2026-12-05-stream-10000000.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/2026-12-05-stream-10000000.md
+NODE|ARCH-003|archive|UNREVIEWED_SOURCE_LOCATOR|2026-12-05-stream-11000000.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/2026-12-05-stream-11000000.md
+NODE|ARCH-004|archive|UNREVIEWED_SOURCE_LOCATOR|2026-12-05-stream-12000000.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/2026-12-05-stream-12000000.md
+NODE|ARCH-005|archive|UNREVIEWED_SOURCE_LOCATOR|2026-12-05-stream-13000000.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/2026-12-05-stream-13000000.md
+NODE|ARCH-006|archive|UNREVIEWED_SOURCE_LOCATOR|2026-12-05-stream-14000000.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/2026-12-05-stream-14000000.md
+NODE|ARCH-007|archive|UNREVIEWED_SOURCE_LOCATOR|2026-12-05-stream-14348907.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/2026-12-05-stream-14348907.md
+NODE|ARCH-008|archive|UNREVIEWED_SOURCE_LOCATOR|2026-12-05-stream-15000000.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/2026-12-05-stream-15000000.md
+NODE|ARCH-009|archive|UNREVIEWED_SOURCE_LOCATOR|2026-12-05-stream-16000000.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/2026-12-05-stream-16000000.md
+NODE|ARCH-010|archive|UNREVIEWED_SOURCE_LOCATOR|2026-12-05-stream-8949000.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/2026-12-05-stream-8949000.md
+NODE|ARCH-011|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC101-SKOLEM-SUBSPACE-FORMULA-INTAKE.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC101-SKOLEM-SUBSPACE-FORMULA-INTAKE.md
+NODE|ARCH-012|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC102-WAVE-VALUATION-FORMULA-INTAKE.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC102-WAVE-VALUATION-FORMULA-INTAKE.md
+NODE|ARCH-013|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC103-SOURCE-CONTENT-CERTIFICATES.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC103-SOURCE-CONTENT-CERTIFICATES.md
+NODE|ARCH-014|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC104-BRANCH-CONTENT-AND-CANCELLATION.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC104-BRANCH-CONTENT-AND-CANCELLATION.md
+NODE|ARCH-015|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC105-RECURSIVE-REPRESENTATION-FLOOR.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC105-RECURSIVE-REPRESENTATION-FLOOR.md
+NODE|ARCH-016|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC22-43M-18M-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC22-43M-18M-PROTOCOL.md
+NODE|ARCH-017|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC22-43M-18M-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC22-43M-18M-RESULTS.md
+NODE|ARCH-018|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC22-43M-FRESH-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC22-43M-FRESH-PROTOCOL.md
+NODE|ARCH-019|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC22-43M-WAVE-AND-17M-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC22-43M-WAVE-AND-17M-RESULTS.md
+NODE|ARCH-020|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC23-AMPLITUDE-INHERITANCE-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC23-AMPLITUDE-INHERITANCE-RESULTS.md
+NODE|ARCH-021|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC23-AMPLITUDE-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC23-AMPLITUDE-PROTOCOL.md
+NODE|ARCH-022|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC24-SELECTIVE-AMPLIFICATION-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC24-SELECTIVE-AMPLIFICATION-PROTOCOL.md
+NODE|ARCH-023|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC24-SELECTIVE-AMPLIFICATION-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC24-SELECTIVE-AMPLIFICATION-RESULTS.md
+NODE|ARCH-024|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC25-CIPC26-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC25-CIPC26-RESULTS.md
+NODE|ARCH-025|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC25-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC25-PROTOCOL.md
+NODE|ARCH-026|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC26-ADAPTIVE-AMPLITUDE-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC26-ADAPTIVE-AMPLITUDE-PROTOCOL.md
+NODE|ARCH-027|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC27-DYNAMIC-AMPLITUDE-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC27-DYNAMIC-AMPLITUDE-RESULTS.md
+NODE|ARCH-028|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC27-DYNAMIC-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC27-DYNAMIC-PROTOCOL.md
+NODE|ARCH-029|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC28-COMPOSITE-WAVE-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC28-COMPOSITE-WAVE-PROTOCOL.md
+NODE|ARCH-030|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC28-COMPOSITE-WAVE-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC28-COMPOSITE-WAVE-RESULTS.md
+NODE|ARCH-031|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC29-MIXED-OMEGA-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC29-MIXED-OMEGA-PROTOCOL.md
+NODE|ARCH-032|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC29-MIXED-OMEGA-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC29-MIXED-OMEGA-RESULTS.md
+NODE|ARCH-033|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC30-QUANTUM-OMEGA-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC30-QUANTUM-OMEGA-PROTOCOL.md
+NODE|ARCH-034|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC30-QUANTUM-OMEGA-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC30-QUANTUM-OMEGA-RESULTS.md
+NODE|ARCH-035|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC31-QUADRATIC-PATH-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC31-QUADRATIC-PATH-PROTOCOL.md
+NODE|ARCH-036|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC31-QUADRATIC-PATH-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC31-QUADRATIC-PATH-RESULTS.md
+NODE|ARCH-037|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC32-CANONICAL-QUANTUM-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC32-CANONICAL-QUANTUM-PROTOCOL.md
+NODE|ARCH-038|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC32-CANONICAL-QUANTUM-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC32-CANONICAL-QUANTUM-RESULTS.md
+NODE|ARCH-039|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC33-OPERATOR-OMEGA-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC33-OPERATOR-OMEGA-RESULTS.md
+NODE|ARCH-040|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC33-OPERATOR-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC33-OPERATOR-PROTOCOL.md
+NODE|ARCH-041|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC34-SHARED-CONSTRAINT-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC34-SHARED-CONSTRAINT-PROTOCOL.md
+NODE|ARCH-042|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC34-SHARED-CONSTRAINT-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC34-SHARED-CONSTRAINT-RESULTS.md
+NODE|ARCH-043|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC35-SEPARATOR-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC35-SEPARATOR-PROTOCOL.md
+NODE|ARCH-044|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC35-SEPARATOR-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC35-SEPARATOR-RESULTS.md
+NODE|ARCH-045|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC36-ORIGINAL-TUPLE-RECOVERY.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC36-ORIGINAL-TUPLE-RECOVERY.md
+NODE|ARCH-046|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC37-FUNCTION-TRANSPORT-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC37-FUNCTION-TRANSPORT-RESULTS.md
+NODE|ARCH-047|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC38-COHERENT-TUPLE-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC38-COHERENT-TUPLE-PROTOCOL.md
+NODE|ARCH-048|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC38-COHERENT-TUPLE-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC38-COHERENT-TUPLE-RESULTS.md
+NODE|ARCH-049|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC39-COMPOSITE-FUNCTION-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC39-COMPOSITE-FUNCTION-RESULTS.md
+NODE|ARCH-050|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC40-DISCOVERY-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC40-DISCOVERY-PROTOCOL.md
+NODE|ARCH-051|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC40-FUNCTION-DISCOVERY-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC40-FUNCTION-DISCOVERY-RESULTS.md
+NODE|ARCH-052|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC41-OVERLAPPING-TUPLES-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC41-OVERLAPPING-TUPLES-PROTOCOL.md
+NODE|ARCH-053|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC41-OVERLAPPING-TUPLES-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC41-OVERLAPPING-TUPLES-RESULTS.md
+NODE|ARCH-054|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC42-COST-ROUTING-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC42-COST-ROUTING-PROTOCOL.md
+NODE|ARCH-055|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC42-COST-ROUTING-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC42-COST-ROUTING-RESULTS.md
+NODE|ARCH-056|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC43-BOUNDARY-TENSOR-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC43-BOUNDARY-TENSOR-PROTOCOL.md
+NODE|ARCH-057|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC43-BOUNDARY-TENSOR-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC43-BOUNDARY-TENSOR-RESULTS.md
+NODE|ARCH-058|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC44-EXTERNAL-AA-CERTIFICATE-INDEX.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC44-EXTERNAL-AA-CERTIFICATE-INDEX.md
+NODE|ARCH-059|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC44-INFLUENCE-INTERFACE-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC44-INFLUENCE-INTERFACE-RESULTS.md
+NODE|ARCH-060|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC44-INFLUENCE-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC44-INFLUENCE-PROTOCOL.md
+NODE|ARCH-061|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC45-TRIME-GEOMETRY-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC45-TRIME-GEOMETRY-RESULTS.md
+NODE|ARCH-062|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC46-COUPLED-TRIME-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC46-COUPLED-TRIME-PROTOCOL.md
+NODE|ARCH-063|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC46-COUPLED-TRIME-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC46-COUPLED-TRIME-RESULTS.md
+NODE|ARCH-064|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC47-INTERFACE-DISCOVERY-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC47-INTERFACE-DISCOVERY-PROTOCOL.md
+NODE|ARCH-065|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC47-INTERFACE-DISCOVERY-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC47-INTERFACE-DISCOVERY-RESULTS.md
+NODE|ARCH-066|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC48-ENERGY-INTERFACE-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC48-ENERGY-INTERFACE-PROTOCOL.md
+NODE|ARCH-067|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC48-ENERGY-INTERFACE-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC48-ENERGY-INTERFACE-RESULTS.md
+NODE|ARCH-068|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC49-FOURIER-BOUNDARY-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC49-FOURIER-BOUNDARY-PROTOCOL.md
+NODE|ARCH-069|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC49-FOURIER-BOUNDARY-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC49-FOURIER-BOUNDARY-RESULTS.md
+NODE|ARCH-070|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC50-TEMPORAL-BOUNDARY-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC50-TEMPORAL-BOUNDARY-PROTOCOL.md
+NODE|ARCH-071|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC50-TEMPORAL-BOUNDARY-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC50-TEMPORAL-BOUNDARY-RESULTS.md
+NODE|ARCH-072|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC51-HEREDITARY-RULIAD-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC51-HEREDITARY-RULIAD-PROTOCOL.md
+NODE|ARCH-073|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC51-HEREDITARY-RULIAD-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC51-HEREDITARY-RULIAD-RESULTS.md
+NODE|ARCH-074|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC52-SPARSE-FAMILY-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC52-SPARSE-FAMILY-PROTOCOL.md
+NODE|ARCH-075|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC52-SPARSE-FAMILY-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC52-SPARSE-FAMILY-RESULTS.md
+NODE|ARCH-076|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC53-FAMILY-SELECTION-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC53-FAMILY-SELECTION-PROTOCOL.md
+NODE|ARCH-077|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC53-FAMILY-SELECTION-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC53-FAMILY-SELECTION-RESULTS.md
+NODE|ARCH-078|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC54-COLLECTIVE-DISPATCH-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC54-COLLECTIVE-DISPATCH-PROTOCOL.md
+NODE|ARCH-079|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC54-COLLECTIVE-DISPATCH-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC54-COLLECTIVE-DISPATCH-RESULTS.md
+NODE|ARCH-080|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC55-ADAPTIVE-ROUTING-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC55-ADAPTIVE-ROUTING-PROTOCOL.md
+NODE|ARCH-081|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC55-ADAPTIVE-ROUTING-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC55-ADAPTIVE-ROUTING-RESULTS.md
+NODE|ARCH-082|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC56-FINITE-SAT-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC56-FINITE-SAT-PROTOCOL.md
+NODE|ARCH-083|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC56-FINITE-SAT-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC56-FINITE-SAT-RESULTS.md
+NODE|ARCH-084|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC57-SAT-SEPARATOR-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC57-SAT-SEPARATOR-PROTOCOL.md
+NODE|ARCH-085|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC57-SAT-SEPARATOR-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC57-SAT-SEPARATOR-RESULTS.md
+NODE|ARCH-086|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC58-AUTOMATIC-SEPARATOR-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC58-AUTOMATIC-SEPARATOR-PROTOCOL.md
+NODE|ARCH-087|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC58-AUTOMATIC-SEPARATOR-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC58-AUTOMATIC-SEPARATOR-RESULTS.md
+NODE|ARCH-088|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC59-L-TRIADIC-LOOP-PILOT.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC59-L-TRIADIC-LOOP-PILOT.md
+NODE|ARCH-089|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC59-STATEFUL-ADDRESS-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC59-STATEFUL-ADDRESS-PROTOCOL.md
+NODE|ARCH-090|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC59-STATEFUL-ADDRESS-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC59-STATEFUL-ADDRESS-RESULTS.md
+NODE|ARCH-091|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC60-MULTILAW-NAVIGATION-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC60-MULTILAW-NAVIGATION-PROTOCOL.md
+NODE|ARCH-092|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC60-MULTILAW-NAVIGATION-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC60-MULTILAW-NAVIGATION-RESULTS.md
+NODE|ARCH-093|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC61-LINEAR-PLANNER-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC61-LINEAR-PLANNER-RESULTS.md
+NODE|ARCH-094|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC62-LAW-ACQUISITION-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC62-LAW-ACQUISITION-PROTOCOL.md
+NODE|ARCH-095|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC62-LAW-ACQUISITION-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC62-LAW-ACQUISITION-RESULTS.md
+NODE|ARCH-096|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC63-ALTERNATING-BINARY-TRIANTI-CONTROL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC63-ALTERNATING-BINARY-TRIANTI-CONTROL.md
+NODE|ARCH-097|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC63-BINARY-TRIANTI-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC63-BINARY-TRIANTI-PROTOCOL.md
+NODE|ARCH-098|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC63-BINARY-TRIANTI-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC63-BINARY-TRIANTI-RESULTS.md
+NODE|ARCH-099|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC64-RECURSIVE-FLOORS-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC64-RECURSIVE-FLOORS-PROTOCOL.md
+NODE|ARCH-100|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC64-RECURSIVE-FLOORS-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC64-RECURSIVE-FLOORS-RESULTS.md
+NODE|ARCH-101|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC66-CALCULATED-ADDRESSES-RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC66-CALCULATED-ADDRESSES-RESULTS.md
+NODE|ARCH-102|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC82-QUANT-RETURN-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC82-QUANT-RETURN-PROTOCOL.md
+NODE|ARCH-103|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC86-95-CONSOLIDATED-2026-12-08.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC86-95-CONSOLIDATED-2026-12-08.md
+NODE|ARCH-104|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC86-GROWING-WIDTH-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC86-GROWING-WIDTH-PROTOCOL.md
+NODE|ARCH-105|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC87-RESULTS-CIPC88-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC87-RESULTS-CIPC88-PROTOCOL.md
+NODE|ARCH-106|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC91-DEPENDENCY-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC91-DEPENDENCY-PROTOCOL.md
+NODE|ARCH-107|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC96-HEBC-VIRTUAL-MATRIX-PROTOCOL.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC96-HEBC-VIRTUAL-MATRIX-PROTOCOL.md
+NODE|ARCH-108|archive|UNREVIEWED_SOURCE_LOCATOR|CIPC98-100-PRODUCTION-AND-DISCOVERY.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC98-100-PRODUCTION-AND-DISCOVERY.md
+NODE|ARCH-109|archive|UNREVIEWED_SOURCE_LOCATOR|OMEGA-FUNCTION-INHERITANCE.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/OMEGA-FUNCTION-INHERITANCE.md
+NODE|ARCH-110|archive|UNREVIEWED_SOURCE_LOCATOR|OPENGOAT-2026-12-08-CROSSWALK.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/OPENGOAT-2026-12-08-CROSSWALK.md
+NODE|ARCH-111|archive|UNREVIEWED_SOURCE_LOCATOR|BENCHMARK-INTAKE.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/cipc86/BENCHMARK-INTAKE.md
+NODE|ARCH-112|archive|UNREVIEWED_SOURCE_LOCATOR|RECOVERY-LEDGER.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/recovered-hotels/RECOVERY-LEDGER.md
+NODE|ARCH-113|archive|UNREVIEWED_SOURCE_LOCATOR|ADDRESSABLY-ADDRESSING.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/recovered-hotels/canon/ADDRESSABLY-ADDRESSING.md
+NODE|ARCH-114|archive|UNREVIEWED_SOURCE_LOCATOR|MATRIX-FABRIC-README.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/recovered-hotels/canon/MATRIX-FABRIC-README.md
+NODE|ARCH-115|archive|UNREVIEWED_SOURCE_LOCATOR|METATAGGING-LINEAGE-2026-07-03.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/recovered-hotels/canon/METATAGGING-LINEAGE-2026-07-03.md
+NODE|ARCH-116|archive|UNREVIEWED_SOURCE_LOCATOR|METATAGGING-README.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/recovered-hotels/canon/METATAGGING-README.md
+NODE|ARCH-117|archive|UNREVIEWED_SOURCE_LOCATOR|RESULTS.md|https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/recovered-hotels/room81/RESULTS.md
+NODE|BOOK|book|ACCESS_CONTROLLED_SOURCE|Master Collective Book|https://docs.google.com/document/d/1iTcicFra1foq2KZNT82obLmZzSdNHZ1itPaT4WOPbLk/edit
+NODE|BOOK-FOLDER|book|ACCESS_CONTROLLED_SOURCE|Source capture folder|https://drive.google.com/drive/folders/1a4otHkE4lBifsigU5rHSpTPRUYl6-rC8
+NODE|BOOK-CONCORD|book|ACCESS_CONTROLLED_SOURCE|Source concordance|https://drive.google.com/file/d/1DDfGmTatBUoBIOSzqNVTheelt8EIDBpx/view
+NODE|BOOK-INTAKE|book|ACCESS_CONTROLLED_SOURCE|Canonical intake v2|https://drive.google.com/file/d/1YxVXpoqkAEBQezuKfEn7sDIfzQukBWji/view
+NODE|CUR-W48|current|OPEN|Independent full w48 fan-in|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC185-CUTSET-RESIDUE-PLAY.md
+NODE|CUR-PNP|current|OPEN|Unrestricted P versus NP|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/EXTERNAL_COMPLEXITY_20261130.md
+NODE|CUR-D3P|current|OPEN|Full augmented D3P and continuum obligation|https://github.com/JesseBrown1980/P-NP/blob/b41b0c25134056c84d223425a7074854aec9ffcb/docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md
+NODE|CUR-GATE|current|NATIVE_GATE_PASS|Current native acceptance, PR #76|https://github.com/JesseBrown1980/P-NP/actions/runs/48813887512
+EDGE|YM4-01|YM4-02|source-dependency
+EDGE|YM4-02|YM4-03|source-dependency
+EDGE|YM4-01|YM4-04|source-dependency
+EDGE|YM4-02|YM4-04|source-dependency
+EDGE|YM4-04|YM4-05|source-dependency
+EDGE|YM4-04|YM4-06|source-dependency
+EDGE|YM4-04|YM4-07|source-dependency
+EDGE|YM4-04|YM4-08|source-dependency
+EDGE|YM4-08|YM4-09|source-dependency
+EDGE|YM4-08|YM4-10|source-dependency
+EDGE|YM4-02|YM4-11|source-dependency
+EDGE|YM4-02|YM4-12|source-dependency
+EDGE|YM4-09|YM4-12|source-dependency
+EDGE|YM4-10|YM4-13|source-dependency
+EDGE|YM4-10|YM4-14|source-dependency
+EDGE|YM4-06|YM4-15|source-dependency
+EDGE|YM4-14|YM4-15|source-dependency
+EDGE|YM4-02|YM4-16|source-dependency
+EDGE|YM4-04|YM4-16|source-dependency
+EDGE|YM4-16|YM4-17|source-dependency
+EDGE|YM4-08|YM4-18|source-dependency
+EDGE|YM4-16|YM4-18|source-dependency
+EDGE|YM4-18|YM4-19|source-dependency
+EDGE|YM4-04|YM4-20|source-dependency
+EDGE|YM4-19|YM4-20|source-dependency
+EDGE|YM4-20|YM4-21|source-dependency
+EDGE|YM4-12|YM4-22|source-dependency
+EDGE|YM4-20|YM4-22|source-dependency
+EDGE|YM4-06|YM4-23|source-dependency
+EDGE|YM4-22|YM4-23|source-dependency
+EDGE|YM4-23|YM4-24|source-dependency
+EDGE|YM4-22|YM4-25|source-dependency
+EDGE|YM4-24|YM4-25|source-dependency
+EDGE|YM4-24|YM4-26|source-dependency
+EDGE|YM4-25|YM4-26|source-dependency
+EDGE|YM4-27S|YM4-27|source-dependency
+EDGE|YM4-23|YM4-28|source-dependency
+EDGE|YM4-27|YM4-28|source-dependency
+EDGE|EXT-OPENAI-LEAN|YM4-29|source-dependency
+EDGE|FINITE-350|FINITE-ATLAS|source-dependency
+EDGE|EXT-LEAN|EXT-W|source-dependency
+EDGE|EXT-LEAN|EXT-BE|source-dependency
+EDGE|EXT-W|EXT-CHAR|source-dependency
+EDGE|EXT-LEAN|EXT-SEAM|source-dependency
+EDGE|YM4-22|S-B4N27|source-dependency
+EDGE|YM4-22|S-B9N81|source-dependency
+EDGE|YM4-22|S-B64N243|source-dependency
+EDGE|YM4-22|S-B64N729|source-dependency
+EDGE|YM4-23|S-B64N59049|source-dependency
+EDGE|YM4-23|S-B64N177147|source-dependency
+EDGE|YM4-25|YM4-Q01|source-dependency
+EDGE|YM4-Q01|YM4-Q02|source-dependency
+EDGE|YM4-01|YM4-Q03|source-dependency
+EDGE|YM4-24|YM4-Q04|source-dependency
+EDGE|YM4-26|YM4-Q05|source-dependency
+EDGE|YM4-22|YM4-Q06|source-dependency
+EDGE|YM4-28|YM4-Q07|source-dependency
+EDGE|YM4-27|YM4-Q08|source-dependency
+EDGE|YM4-29|YM4-Q09|source-dependency
+EDGE|YM4-29|YM4-Q10|source-dependency
+EDGE|YM4-28|YM4-Q10|source-dependency
+EDGE|YM4-Q07|YM4-Q10|source-dependency
+EDGE|YM4-15|YM4-Q11|source-dependency
+EDGE|YM4-Q08|EXT-ONE-CUBE|source-dependency
+EDGE|YM4-Q09|EXT-LEAN-OS|source-dependency
+EDGE|YM4-Q10|EXT-LEAN-OS|source-dependency
+EDGE|YM4-Q09|EXT-OPENAI-VERIFY|source-dependency
+EDGE|YM4-Q09|EXT-INFORMAL|source-dependency
+EDGE|YM4-Q09|EXT-OS-LEAN|source-dependency
+EDGE|YM4-Q09|EXT-GFF|source-dependency
+EDGE|YM4-Q08|EXT-BALABAN|source-dependency
+EDGE|YM4-Q02|EXT-JACOBIAN|source-dependency
+EDGE|YM4-Q02|EXT-LOOP|source-dependency
+EDGE|YM4-Q10|EXT-STATEMENT|source-dependency
+EDGE|YM4-Q05|EXT-CFT-DUAL|source-dependency
+EDGE|YM4-Q11|EXT-ANAXIA-D4|source-dependency
+EDGE|YM4-Q07|EXT-LGT-STRONG|source-dependency
+EDGE|YM4-Q08|EXT-LGT-RG|source-dependency
+EDGE|YM4-Q07|EXT-ERIKSSON-AREA|source-dependency
+EDGE|YM4-Q02|EXT-FUSION-6J|source-dependency
+EDGE|YM4-Q01|EXT-FUSION-6J|source-dependency
+EDGE|YM4-Q02|EXT-LIBWIGNER|source-dependency
+EDGE|YM4-Q05|EXT-CAUSAL-BOOTSTRAP|source-dependency
+EDGE|YM4-Q04|EXT-CAUSAL-BOOTSTRAP|source-dependency
+EDGE|YM4-Q05|EXT-KERNEL-TRANS|source-dependency
+EDGE|YM4-Q08|EXT-U1-LEAN-AREA|source-dependency
+EDGE|YM4-Q06|EXT-SCALET-QHAM|source-dependency
+EDGE|YM4-Q05|YM4-SW01|source-dependency
+EDGE|YM4-24|YM4-SW01|source-dependency
+EDGE|YM4-02|YM4-WT01|source-dependency
+EDGE|YM4-04|YM4-WT01|source-dependency
+EDGE|YM4-WT01|YM4-WC01|source-dependency
+EDGE|YM4-WC01|YM4-WV01|source-dependency
+EDGE|YM4-WV01|YM4-WG01|source-dependency
+EDGE|YM4-WG01|YM4-WG02|source-dependency
+EDGE|YM4-WG02|YM4-WG03|source-dependency
+EDGE|YM4-WG03|YM4-WG04|source-dependency
+EDGE|YM4-WG04|YM4-WG05|source-dependency
+EDGE|YM4-WG05|YM4-WG06|source-dependency
+EDGE|YM4-WG06|YM4-WG07|source-dependency
+EDGE|YM4-WG07|YM4-WG08|source-dependency
+EDGE|YM4-WG08|YM4-WG09-ORBIT|source-dependency
+EDGE|YM4-WG09-ORBIT|YM4-WG09-HAAR|source-dependency
+EDGE|YM4-WG06|YM4-WG09-HAAR|source-dependency
+EDGE|YM4-WG04|YM4-WG09-SPIN|source-dependency
+EDGE|YM4-WG09-HAAR|YM4-WG09-ORDER|source-dependency
+EDGE|YM4-WG09-SPIN|YM4-WG09-ORDER|source-dependency
+EDGE|YM4-WG08|YM4-WG09-ORDER|source-dependency
+EDGE|YM4-WG09-ORDER|YM4-VOL01|source-dependency
+EDGE|YM4-WG04|YM4-VOL01|source-dependency
+EDGE|YM4-Q07|YM4-VOL01|source-dependency
+EDGE|YM4-VOL01|YM4-VOL02|source-dependency
+EDGE|YM4-WG09-ORDER|YM4-VOL02|source-dependency
+EDGE|YM4-Q07|YM4-VOL02|source-dependency
+EDGE|YM4-VOL02|YM4-VOL03|source-dependency
+EDGE|YM4-02|YM4-VOL03|source-dependency
+EDGE|YM4-VOL03|EXT-NS-CELL|source-dependency
+EDGE|YM4-Q08|EXT-NS-CELL|source-dependency
+EDGE|YM4-VOL03|YM4-VOL04|source-dependency
+EDGE|YM4-VOL02|YM4-VOL04|source-dependency
+EDGE|YM4-WG09-ORDER|YM4-VOL04|source-dependency
+EDGE|YM4-VOL04|YM4-VOL04-AUDIT|source-dependency
+EDGE|YM4-VOL02|YM4-VOL04-AUDIT|source-dependency
+EDGE|YM4-11|YM4-VOL05|source-dependency
+EDGE|YM4-VOL04|YM4-VOL05|source-dependency
+EDGE|YM4-WC01|YM4-VOL05|source-dependency
+EDGE|YM4-WV01|YM4-VOL05|source-dependency
+EDGE|YM4-VOL05|YM4-VOL05-GEOM|source-dependency
+EDGE|YM4-11|YM4-VOL05-GEOM|source-dependency
+EDGE|YM4-VOL05|YM4-VOL06|source-dependency
+EDGE|YM4-11|YM4-VOL06|source-dependency
+EDGE|YM4-WC01|YM4-VOL06|source-dependency
+EDGE|YM4-WV01|YM4-VOL06|source-dependency
+EDGE|YM4-VOL06|YM4-VOL06-GEOM|source-dependency
+EDGE|YM4-VOL05-GEOM|YM4-VOL06-GEOM|source-dependency
+EDGE|YM4-VOL06|YM4-VOL06-AUDIT|source-dependency
+EDGE|YM4-VOL05|YM4-VOL06-AUDIT|source-dependency
+EDGE|YM4-11|YM4-VOL06-AUDIT|source-dependency
+EDGE|YM4-VOL06|YM4-VOL07|source-dependency
+EDGE|YM4-VOL06-AUDIT|YM4-VOL07|source-dependency
+EDGE|YM4-Q08|YM4-VOL07|source-dependency
+EDGE|YM4-Q10|YM4-VOL07|source-dependency
+EDGE|YM4-VOL07|YM4-VOL07-RATE|source-dependency
+EDGE|YM4-VOL06-GEOM|YM4-VOL07-RATE|source-dependency
+EDGE|YM4-VOL07|YM4-VOL08|source-dependency
+EDGE|YM4-VOL06-AUDIT|YM4-VOL08|source-dependency
+EDGE|YM4-VOL05|YM4-VOL08|source-dependency
+EDGE|YM4-VOL08|YM4-VOL08-TV|source-dependency
+EDGE|YM4-VOL07|YM4-VOL08-TV|source-dependency
+EDGE|YM4-VOL06-GEOM|YM4-VOL08-TV|source-dependency
+EDGE|YM4-VOL08|YM4-VOL08-AUDIT|source-dependency
+EDGE|YM4-VOL08-TV|YM4-VOL08-AUDIT|source-dependency
+EDGE|YM4-VOL07|YM4-VOL08-AUDIT|source-dependency
+EDGE|YM4-VOL08|YM4-VOL09|source-dependency
+EDGE|YM4-VOL08-TV|YM4-VOL09|source-dependency
+EDGE|YM4-VOL07|YM4-VOL09|source-dependency
+EDGE|YM4-VOL09|YM4-VOL09-AUDIT|source-dependency
+EDGE|YM4-VOL08-AUDIT|YM4-VOL09-AUDIT|source-dependency
+EDGE|YM4-VOL07|YM4-VOL09-AUDIT|source-dependency
+EDGE|YM4-VOL09|YM4-VOL10-BOX|source-dependency
+EDGE|YM4-VOL08|YM4-VOL10-BOX|source-dependency
+EDGE|YM4-VOL07|YM4-VOL10-BOX|source-dependency
+EDGE|YM4-VOL10-BOX|YM4-VOL10-ISLAND|source-dependency
+EDGE|YM4-VOL09|YM4-VOL10-ISLAND|source-dependency
+EDGE|YM4-VOL08-TV|YM4-VOL10-ISLAND|source-dependency
+EDGE|YM4-VOL10-BOX|YM4-VOL10-AUDIT|source-dependency
+EDGE|YM4-VOL10-ISLAND|YM4-VOL10-AUDIT|source-dependency
+EDGE|YM4-VOL09-AUDIT|YM4-VOL10-AUDIT|source-dependency
+EDGE|YM4-VOL10-BOX|YM4-VOL11-HAAR|source-dependency
+EDGE|YM4-VOL08|YM4-VOL11-HAAR|source-dependency
+EDGE|YM4-VOL09|YM4-VOL11-HAAR|source-dependency
+EDGE|YM4-VOL11-HAAR|YM4-VOL11-JOINT|source-dependency
+EDGE|YM4-VOL10-ISLAND|YM4-VOL11-JOINT|source-dependency
+EDGE|YM4-VOL09|YM4-VOL11-JOINT|source-dependency
+EDGE|YM4-VOL11-HAAR|YM4-VOL11-AUDIT|source-dependency
+EDGE|YM4-VOL11-JOINT|YM4-VOL11-AUDIT|source-dependency
+EDGE|YM4-VOL10-AUDIT|YM4-VOL11-AUDIT|source-dependency
+EDGE|YM4-04|YM4-VOL12-A|source-dependency
+EDGE|YM4-VOL12-A|YM4-VOL12-B|source-dependency
+EDGE|YM4-VOL09|YM4-VOL12-B|source-dependency
+EDGE|YM4-VOL12-B|YM4-VOL12-C|source-dependency
+EDGE|YM4-VOL10-BOX|YM4-VOL12-C|source-dependency
+EDGE|YM4-VOL08|YM4-VOL12-C|source-dependency
+EDGE|YM4-VOL12-C|YM4-VOL12-D|source-dependency
+EDGE|YM4-VOL10-ISLAND|YM4-VOL12-D|source-dependency
+EDGE|YM4-VOL12-A|YM4-VOL12-E|source-dependency
+EDGE|YM4-VOL12-B|YM4-VOL12-E|source-dependency
+EDGE|YM4-VOL12-C|YM4-VOL12-E|source-dependency
+EDGE|YM4-VOL12-D|YM4-VOL12-E|source-dependency
+EDGE|YM4-08|YM4-VOL14-A|source-dependency
+EDGE|YM4-VOL14-A|YM4-VOL14-C|source-dependency
+EDGE|YM4-04|YM4-VOL14-C|source-dependency
+EDGE|YM4-VOL12-D|YM4-VOL14-C|source-dependency
+EDGE|YM4-VOL14-C|YM4-VOL14-D1|source-dependency
+EDGE|YM4-VOL14-D1|YM4-VOL14-D2|source-dependency
+EDGE|YM4-VOL14-D2|YM4-VOL14-D2S|source-dependency
+EDGE|YM4-VOL14-D3L|YM4-VOL14-D2S|source-dependency
+EDGE|YM4-VOL14-C|YM4-VOL14-D3A|source-dependency
+EDGE|YM4-VOL14-D1|YM4-VOL14-D3A|source-dependency
+EDGE|YM4-VOL14-D3A|YM4-VOL14-D3B|source-dependency
+EDGE|YM4-VOL14-D3B|YM4-VOL14-D3C|source-dependency
+EDGE|YM4-VOL14-D3C|YM4-VOL14-D3D|source-dependency
+EDGE|YM4-VOL14-D3D|YM4-VOL14-D3E|source-dependency
+EDGE|YM4-VOL14-D3E|YM4-VOL14-D3F|source-dependency
+EDGE|YM4-VOL14-D2|YM4-VOL14-D3F|source-dependency
+EDGE|YM4-VOL14-D3F|YM4-VOL14-D3G|source-dependency
+EDGE|YM4-VOL14-D3G|YM4-VOL14-D3H|source-dependency
+EDGE|YM4-VOL14-D1|YM4-VOL14-D3L|source-dependency
+EDGE|YM4-VOL14-D2|YM4-VOL14-D3L|source-dependency
+EDGE|YM4-VOL14-D3A|YM4-VOL14-D3L|source-dependency
+EDGE|YM4-VOL14-D3L|YM4-VOL14-D3M|source-dependency
+EDGE|YM4-VOL14-D3L|YM4-VOL14-D3N|source-dependency
+EDGE|YM4-VOL14-D3M|YM4-VOL14-D3N|source-dependency
+EDGE|YM4-VOL14-D3F|YM4-VOL14-D3N|source-dependency
+EDGE|YM4-VOL14-D3H|YM4-VOL14-D3I|source-dependency
+EDGE|YM4-VOL14-D3G|YM4-VOL14-D3I|source-dependency
+EDGE|YM4-VOL14-D3F|YM4-VOL14-D3I|source-dependency
+EDGE|YM4-14|YM4-27S|source-dependency
+EDGE|YM4-22|YM4-27S|source-dependency
+EDGE|YM4-VOL14-D2S|YM4-VOL14-D3K|source-dependency
+EDGE|YM4-VOL14-D3L|YM4-VOL14-D3K|source-dependency
+EDGE|YM4-VOL14-D3F|YM4-VOL14-D3K|source-dependency
+EDGE|YM4-VOL14-D3K|YM4-VOL14-D3O|source-dependency
+EDGE|YM4-VOL14-D3I|YM4-VOL14-D3O|source-dependency
+EDGE|YM4-VOL14-D3F|YM4-VOL14-D3O|source-dependency
+EDGE|YM4-VOL14-D3O|YM4-VOL14-D3P|source-dependency
+EDGE|YM4-VOL14-D3K|YM4-VOL14-D3P|source-dependency
+EDGE|YM4-VOL14-D2S|YM4-VOL14-D3P|source-dependency
+EDGE|YM4-VOL14-D3P|COL-RADIUS|conditional-premise
+EDGE|PNP-SRC-27|YM-CIPC-SRC-1|research-correspondence
+EDGE|PNP-SRC-28|YM-CIPC-SRC-2|research-correspondence
+EDGE|PNP-SRC-29|YM-CIPC-SRC-3|research-correspondence
+EDGE|PNP-SRC-30|YM-CIPC-SRC-5|research-correspondence
+EDGE|PNP-SRC-31|YM-CIPC-SRC-7|research-correspondence
+EDGE|PNP-SRC-32|YM-CIPC-SRC-8|research-correspondence
+EDGE|PNP-SRC-33|YM-CIPC-SRC-9|research-correspondence
+EDGE|PNP-SRC-34|YM-CIPC-SRC-10|research-correspondence
+EDGE|PNP-SRC-36|YM-CIPC-SRC-12|research-correspondence
+EDGE|PNP-SRC-37|YM-CIPC-SRC-13|research-correspondence
+EDGE|PNP-SRC-38|YM-CIPC-SRC-14|research-correspondence
+EDGE|PNP-SRC-39|YM-CIPC-SRC-15|research-correspondence
+EDGE|PNP-SRC-40|YM-CIPC-SRC-16|research-correspondence
+EDGE|PNP-SRC-41|YM-CIPC-SRC-17|research-correspondence
+EDGE|FN-002|FN-003|historical-function-dependency
+EDGE|FN-004|FN-005|historical-function-dependency
+EDGE|FN-001|FN-006|historical-function-dependency
+EDGE|FN-005|FN-009|historical-function-dependency
+EDGE|FN-005|FN-010|historical-function-dependency
+EDGE|FN-009|FN-010|historical-function-dependency
+EDGE|FN-009|FN-011|historical-function-dependency
+EDGE|FN-010|FN-011|historical-function-dependency
+EDGE|FN-006|FN-012|historical-function-dependency
+EDGE|FN-007|FN-012|historical-function-dependency
+EDGE|FN-009|FN-013|historical-function-dependency
+EDGE|FN-011|FN-013|historical-function-dependency
+EDGE|FN-007|FN-014|historical-function-dependency
+EDGE|FN-012|FN-014|historical-function-dependency
+EDGE|FN-013|FN-015|historical-function-dependency
+EDGE|FN-012|FN-016|historical-function-dependency
+EDGE|FN-014|FN-016|historical-function-dependency
+EDGE|FN-014|FN-017|historical-function-dependency
+EDGE|FN-016|FN-017|historical-function-dependency
+EDGE|FN-007|FN-018|historical-function-dependency
+EDGE|FN-016|FN-018|historical-function-dependency
+EDGE|FN-012|FN-019|historical-function-dependency
+EDGE|FN-016|FN-019|historical-function-dependency
+EDGE|FN-017|FN-019|historical-function-dependency
+EDGE|FN-006|FN-020|historical-function-dependency
+EDGE|FN-019|FN-020|historical-function-dependency
+EDGE|DOC-001|FN-021|register-membership
+EDGE|DOC-001|FN-022|register-membership
+EDGE|DOC-001|FN-023|register-membership
+EDGE|DOC-001|FN-024|register-membership
+EDGE|DOC-001|FN-025|register-membership
+EDGE|DOC-001|FN-026|register-membership
+EDGE|DOC-001|FN-027|register-membership
+EDGE|DOC-001|FN-028|register-membership
+EDGE|DOC-001|FN-029|register-membership
+EDGE|DOC-001|FN-030|register-membership
+EDGE|DOC-001|FN-031|register-membership
+EDGE|DOC-001|FN-032|register-membership
+EDGE|DOC-001|FN-033|register-membership
+EDGE|DOC-001|FN-034|register-membership
+EDGE|DOC-001|FN-035|register-membership
+EDGE|DOC-001|FN-036|register-membership
+EDGE|DOC-001|FN-037|register-membership
+EDGE|DOC-001|FN-038|register-membership
+EDGE|DOC-001|FN-039|register-membership
+EDGE|DOC-001|FN-040|register-membership
+EDGE|DOC-001|FN-041|register-membership
+EDGE|DOC-001|FN-042|register-membership
+EDGE|DOC-001|FN-043|register-membership
+EDGE|DOC-001|FN-044|register-membership
+EDGE|DOC-001|FN-045|register-membership
+EDGE|DOC-001|FN-046|register-membership
+EDGE|DOC-001|FN-047|register-membership
+EDGE|DOC-001|FN-048|register-membership
+EDGE|DOC-001|FN-049|register-membership
+EDGE|DOC-001|FN-050|register-membership
+EDGE|DOC-001|FN-051|register-membership
+EDGE|DOC-001|FN-052|register-membership
+EDGE|DOC-001|FN-053|register-membership
+EDGE|DOC-001|FN-054|register-membership
+EDGE|DOC-001|FN-055|register-membership
+EDGE|DOC-001|FN-056|register-membership
+EDGE|DOC-001|FN-057|register-membership
+EDGE|DOC-001|FN-058|register-membership
+EDGE|DOC-001|FN-059|register-membership
+EDGE|DOC-001|FN-060|register-membership
+EDGE|DOC-001|FN-061|register-membership
+EDGE|DOC-001|FN-062|register-membership
+EDGE|DOC-001|FN-063|register-membership
+EDGE|DOC-001|FN-064|register-membership
+EDGE|PR-65|PR-66|stack-parent
+EDGE|PR-64|PR-65|stack-parent
+EDGE|PR-63|PR-64|stack-parent
+EDGE|PR-62|PR-63|stack-parent
+EDGE|PR-61|PR-62|stack-parent
+EDGE|PR-60|PR-61|stack-parent
+EDGE|PR-59|PR-60|stack-parent
+EDGE|PR-58|PR-59|stack-parent
+EDGE|PR-57|PR-58|stack-parent
+EDGE|PR-78|ARCH-001|branch-source-inventory
+EDGE|PR-78|ARCH-002|branch-source-inventory
+EDGE|PR-78|ARCH-003|branch-source-inventory
+EDGE|PR-78|ARCH-004|branch-source-inventory
+EDGE|PR-78|ARCH-005|branch-source-inventory
+EDGE|PR-78|ARCH-006|branch-source-inventory
+EDGE|PR-78|ARCH-007|branch-source-inventory
+EDGE|PR-78|ARCH-008|branch-source-inventory
+EDGE|PR-78|ARCH-009|branch-source-inventory
+EDGE|PR-78|ARCH-010|branch-source-inventory
+EDGE|PR-78|ARCH-011|branch-source-inventory
+EDGE|PR-78|ARCH-012|branch-source-inventory
+EDGE|PR-78|ARCH-013|branch-source-inventory
+EDGE|PR-78|ARCH-014|branch-source-inventory
+EDGE|PR-78|ARCH-015|branch-source-inventory
+EDGE|PR-78|ARCH-016|branch-source-inventory
+EDGE|PR-78|ARCH-017|branch-source-inventory
+EDGE|PR-78|ARCH-018|branch-source-inventory
+EDGE|PR-78|ARCH-019|branch-source-inventory
+EDGE|PR-78|ARCH-020|branch-source-inventory
+EDGE|PR-78|ARCH-021|branch-source-inventory
+EDGE|PR-78|ARCH-022|branch-source-inventory
+EDGE|PR-78|ARCH-023|branch-source-inventory
+EDGE|PR-78|ARCH-024|branch-source-inventory
+EDGE|PR-78|ARCH-025|branch-source-inventory
+EDGE|PR-78|ARCH-026|branch-source-inventory
+EDGE|PR-78|ARCH-027|branch-source-inventory
+EDGE|PR-78|ARCH-028|branch-source-inventory
+EDGE|PR-78|ARCH-029|branch-source-inventory
+EDGE|PR-78|ARCH-030|branch-source-inventory
+EDGE|PR-78|ARCH-031|branch-source-inventory
+EDGE|PR-78|ARCH-032|branch-source-inventory
+EDGE|PR-78|ARCH-033|branch-source-inventory
+EDGE|PR-78|ARCH-034|branch-source-inventory
+EDGE|PR-78|ARCH-035|branch-source-inventory
+EDGE|PR-78|ARCH-036|branch-source-inventory
+EDGE|PR-78|ARCH-037|branch-source-inventory
+EDGE|PR-78|ARCH-038|branch-source-inventory
+EDGE|PR-78|ARCH-039|branch-source-inventory
+EDGE|PR-78|ARCH-040|branch-source-inventory
+EDGE|PR-78|ARCH-041|branch-source-inventory
+EDGE|PR-78|ARCH-042|branch-source-inventory
+EDGE|PR-78|ARCH-043|branch-source-inventory
+EDGE|PR-78|ARCH-044|branch-source-inventory
+EDGE|PR-78|ARCH-045|branch-source-inventory
+EDGE|PR-78|ARCH-046|branch-source-inventory
+EDGE|PR-78|ARCH-047|branch-source-inventory
+EDGE|PR-78|ARCH-048|branch-source-inventory
+EDGE|PR-78|ARCH-049|branch-source-inventory
+EDGE|PR-78|ARCH-050|branch-source-inventory
+EDGE|PR-78|ARCH-051|branch-source-inventory
+EDGE|PR-78|ARCH-052|branch-source-inventory
+EDGE|PR-78|ARCH-053|branch-source-inventory
+EDGE|PR-78|ARCH-054|branch-source-inventory
+EDGE|PR-78|ARCH-055|branch-source-inventory
+EDGE|PR-78|ARCH-056|branch-source-inventory
+EDGE|PR-78|ARCH-057|branch-source-inventory
+EDGE|PR-78|ARCH-058|branch-source-inventory
+EDGE|PR-78|ARCH-059|branch-source-inventory
+EDGE|PR-78|ARCH-060|branch-source-inventory
+EDGE|PR-78|ARCH-061|branch-source-inventory
+EDGE|PR-78|ARCH-062|branch-source-inventory
+EDGE|PR-78|ARCH-063|branch-source-inventory
+EDGE|PR-78|ARCH-064|branch-source-inventory
+EDGE|PR-78|ARCH-065|branch-source-inventory
+EDGE|PR-78|ARCH-066|branch-source-inventory
+EDGE|PR-78|ARCH-067|branch-source-inventory
+EDGE|PR-78|ARCH-068|branch-source-inventory
+EDGE|PR-78|ARCH-069|branch-source-inventory
+EDGE|PR-78|ARCH-070|branch-source-inventory
+EDGE|PR-78|ARCH-071|branch-source-inventory
+EDGE|PR-78|ARCH-072|branch-source-inventory
+EDGE|PR-78|ARCH-073|branch-source-inventory
+EDGE|PR-78|ARCH-074|branch-source-inventory
+EDGE|PR-78|ARCH-075|branch-source-inventory
+EDGE|PR-78|ARCH-076|branch-source-inventory
+EDGE|PR-78|ARCH-077|branch-source-inventory
+EDGE|PR-78|ARCH-078|branch-source-inventory
+EDGE|PR-78|ARCH-079|branch-source-inventory
+EDGE|PR-78|ARCH-080|branch-source-inventory
+EDGE|PR-78|ARCH-081|branch-source-inventory
+EDGE|PR-78|ARCH-082|branch-source-inventory
+EDGE|PR-78|ARCH-083|branch-source-inventory
+EDGE|PR-78|ARCH-084|branch-source-inventory
+EDGE|PR-78|ARCH-085|branch-source-inventory
+EDGE|PR-78|ARCH-086|branch-source-inventory
+EDGE|PR-78|ARCH-087|branch-source-inventory
+EDGE|PR-78|ARCH-088|branch-source-inventory
+EDGE|PR-78|ARCH-089|branch-source-inventory
+EDGE|PR-78|ARCH-090|branch-source-inventory
+EDGE|PR-78|ARCH-091|branch-source-inventory
+EDGE|PR-78|ARCH-092|branch-source-inventory
+EDGE|PR-78|ARCH-093|branch-source-inventory
+EDGE|PR-78|ARCH-094|branch-source-inventory
+EDGE|PR-78|ARCH-095|branch-source-inventory
+EDGE|PR-78|ARCH-096|branch-source-inventory
+EDGE|PR-78|ARCH-097|branch-source-inventory
+EDGE|PR-78|ARCH-098|branch-source-inventory
+EDGE|PR-78|ARCH-099|branch-source-inventory
+EDGE|PR-78|ARCH-100|branch-source-inventory
+EDGE|PR-78|ARCH-101|branch-source-inventory
+EDGE|PR-78|ARCH-102|branch-source-inventory
+EDGE|PR-78|ARCH-103|branch-source-inventory
+EDGE|PR-78|ARCH-104|branch-source-inventory
+EDGE|PR-78|ARCH-105|branch-source-inventory
+EDGE|PR-78|ARCH-106|branch-source-inventory
+EDGE|PR-78|ARCH-107|branch-source-inventory
+EDGE|PR-78|ARCH-108|branch-source-inventory
+EDGE|PR-78|ARCH-109|branch-source-inventory
+EDGE|PR-78|ARCH-110|branch-source-inventory
+EDGE|PR-78|ARCH-111|branch-source-inventory
+EDGE|PR-78|ARCH-112|branch-source-inventory
+EDGE|PR-78|ARCH-113|branch-source-inventory
+EDGE|PR-78|ARCH-114|branch-source-inventory
+EDGE|PR-78|ARCH-115|branch-source-inventory
+EDGE|PR-78|ARCH-116|branch-source-inventory
+EDGE|PR-78|ARCH-117|branch-source-inventory
+EDGE|BOOK|BOOK-FOLDER|source-reference
+EDGE|BOOK|BOOK-CONCORD|source-reference
+EDGE|BOOK|BOOK-INTAKE|source-reference

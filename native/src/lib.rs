@@ -5,6 +5,7 @@
 pub mod binary_ternary_bridge;
 pub mod checkpoint;
 pub mod ensemble;
+pub mod eight_square_signed_count;
 pub mod freeze;
 pub mod fabric_gc;
 pub mod gc_archive;
@@ -19,7 +20,6 @@ pub mod omega_operator_catalog;
 pub mod omnibit_operator_gate;
 pub mod policy;
 pub mod relic;
-pub mod eight_square_signed_count;
 pub mod prism;
 pub mod scoring;
 pub mod sha256;
