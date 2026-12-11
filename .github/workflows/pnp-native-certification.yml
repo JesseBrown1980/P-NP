@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   pnp-native-rust181-gate:
     name: native-rust181-int-only-clippy-sources-replay
@@ -84,6 +85,23 @@ jobs:
           test "$(grep -c '^\[\[package\]\]' native/Cargo.lock)" -eq 1
           test "$(find native -name Cargo.toml -type f | wc -l)" -eq 1
           test "$(find native -name Cargo.lock -type f | wc -l)" -eq 1
+      - name: Download and verify the exact CIPC203 source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/16228962279/zip" \
+            --output "$RUNNER_TEMP/original-w28-production.zip"
+          echo "4e4ea7ce1c32dcf9da627f807fdf7f15992d1c34db0df0d384813f58867fbee5  $RUNNER_TEMP/original-w28-production.zip" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/cipc203-source"
+          unzip -q "$RUNNER_TEMP/original-w28-production.zip" -d "$RUNNER_TEMP/cipc203-source"
+          echo "CIPC203_REQUIRED=1" >> "$GITHUB_ENV"
+          echo "CIPC203_ARCHIVE_PATH=$RUNNER_TEMP/original-w28-production.zip" >> "$GITHUB_ENV"
+          echo "CIPC203_SOURCE_DIR=$RUNNER_TEMP/cipc203-source/inputs" >> "$GITHUB_ENV"
       - name: All native tests, zero-warning Clippy, and locked release build
         working-directory: native
         run: |
