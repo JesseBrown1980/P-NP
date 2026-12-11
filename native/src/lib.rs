@@ -36,6 +36,7 @@ mod cipc150_rime;
 pub mod collective_shadow;
 pub mod collective_reversible;
 pub mod collective_composed;
+pub mod collective_crt;
 pub mod tls_memory;
 pub mod tls_stochastic;
 pub mod tls_omnibit_gc;
