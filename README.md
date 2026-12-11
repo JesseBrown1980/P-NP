@@ -1,5 +1,9 @@
 # P-NP — exact complexity research laboratory
 
+## December 11, 2026 — CIPC196 ordered prime groups and hierarchical CRT
+
+[FN057–058](docs/collective-atlas/CIPC195-196-PRIME-GROUP-CRT.md): 58 registered specifications. 59,904 prime windows reconstructed exactly from ordered gaps plus endpoint radical; six original/tight w48 CRT receipts recovered in 84 tree/order replays with 181 single-lane mutation controls rejected. Native group registration and bounded three-prime CRT bundles submitted, acceptance pending. No new contractions, speedup benchmark, abc proof or absolute shtuka identification. Full w48 count remains open.
+
 ## December 11, 2026 — CIPC194 primitive messages and prime registration
 
 [FN055–056](docs/collective-atlas/CIPC192-194-PRIMITIVE-MESSAGES-AND-PRIMES.md): 56 specifications; 240 modular comparisons, 304 planned normalized message hits per sweep and 1.30% fewer output cells. Checkpoint36 remains HOLD under cell cap. Exact elementary gap/radical registration recovered 9,999 adjacent small prime pairs and 35 actual CRT-prime pairs; the radical carries additional information. Native registration candidate pending; FN053 native gate passed. No proof of abc, identification of absolute shtuki or full w48 count.
