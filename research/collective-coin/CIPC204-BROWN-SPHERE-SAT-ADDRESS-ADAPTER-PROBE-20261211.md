@@ -54,15 +54,13 @@ The adapter uses the CIPC125 rank/unrank, cyclic rotation and three-channel subg
 
 Each diagnostic packet is 10 bytes: one byte for total degree, one for the ternary depth, three 16-bit channel residues, one bank slot and one orientation. The 27 packets total 270 bytes. That is **not a compression result**: the 3,108-byte authenticated bank and decoder remain required, and the 32-byte external packet digest per record is not included in the 270-byte figure. This probe establishes a working address-to-payload binding and exposes the collision structure; it does not show that this address is smaller or faster than CIPC59's existing 5-bit descriptor index.
 
-## Reproduction
+## Native Rust replay
 
-The committed probe accepts the original CIPC59 archive as its argument:
+The adapter's acceptance fixture is committed at `native/fixtures/cipc204_cipc59_brown_triple.hbp`. The dependency-free native Rust replay is `native/src/cipc204_brown_triple.rs`, registered in the native test crate. It uses the existing `native/src/sha256.rs` implementation and the exact integer prime-channel, rank/unrank, cyclic-rotation and decode rules from CIPC125.
 
-\`\`\`sh
-python brown_sphere_sat_adapter_probe.py cipc59_stateful_addresses.zip
-\`\`\`
+The fixture SHA-256 is `54b2043e0cb1609a60e6f7ee46b073d00aaead84254ac370fee1a5163f94e0a4`; its source archive and SAT bank anchors are recorded in its first three lines. The independent Python diagnostic used to construct and cross-check the fixture was run from the recovered archive; it is not retained as executable repository code, preserving the repository's Rust-only acceptance rule.
 
-It verifies the archive SHA and ZIP CRC, checks the bank digest, reconstructs all 27 descriptor variants, performs all three channel round-trips, rebinds the payloads, and runs byte-mutation controls.
+Native Rust 1.81 test suite, zero-warning Clippy and locked release build passed in workflow run #48853257669. The remaining repository-wide acceptance steps were still running when this record was updated.
 
 ## Acceptance boundary and next gate
 
