@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - "native/src/cipc203_full_source.rs"
+      - "native/src/cipc204_view_group.rs"
       - ".github/workflows/cipc203-source-replay.yml"
       - "native/src/lib.rs"
 
