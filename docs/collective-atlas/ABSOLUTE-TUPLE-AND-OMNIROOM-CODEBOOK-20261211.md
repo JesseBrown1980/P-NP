@@ -47,11 +47,11 @@ A new agent should be able to start with an ID, locate the source, reproduce the
 
 ### 3.1 Brown free-center triple
 
-For an ordered integer triple ((A,B,C)), the native source `native/src/relic.rs` defines:
+For an ordered integer triple `(A,B,C)`, the native source `native/src/relic.rs` defines:
 
 `S=A+B+C`, `d_A=3A-S`, `d_B=3B-S`, and `d_C=-d_A-d_B`.
 
-The reconstruction is (A=(S+d_A)/3), (B=(S+d_B)/3), (C=(S+d_C)/3), with divisibility and round-trip checks. The retained triple ((S,d_A,d_B)) is injective on the tested integer domain. On the restricted slice (S=0), (C=-(A+B)), so any two components determine the third. Outside that slice, the center (S) must remain available.
+The reconstruction is `A=(S+d_A)/3`, `B=(S+d_B)/3`, and `C=(S+d_C)/3`, with divisibility and round-trip checks. The retained triple `(S,d_A,d_B)` is injective on the tested integer domain. On the restricted slice `S=0`, `C=-(A+B)`, so any two components determine the third. Outside that slice, the center `S` must remain available.
 
 **Do not** silently impose (S=0) on arbitrary tuples. The zero-sum slice is a restriction, not a universal property.
 
