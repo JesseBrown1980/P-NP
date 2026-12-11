@@ -15,16 +15,16 @@ fn shadow_route(i:usize,j:usize)->usize {
 fn reduce<const N:usize>(a:Pair<N>)->Pair<N> {
     a.map(|v|v.map(|x|x.rem_euclid(MODULUS)))
 }
-fn impulse<const N:usize>(f:impl Fn(&Pair<N>)->Option<Pair<N>>)->Option<Kernel<N>> {
+fn impulse_mod<const N:usize>(f:impl Fn(&Pair<N>)->Option<Pair<N>>, modulus:i128)->Option<Kernel<N>> {
     let mut k=[[[0;N];2];2];
     for col in 0..2 {
         let mut x=[[0;N];2];x[col][0]=1;
-        let y=reduce(f(&x)?);
+        let y=f(&x)?.map(|v|v.map(|x|x.rem_euclid(modulus)));
         for (row,v) in k.iter_mut().zip(y) {row[col]=v;}
     }
     Some(k)
 }
-fn compose<const N:usize>(a:&Kernel<N>,b:&Kernel<N>,route:Route)->Kernel<N> {
+fn compose<const N:usize>(a:&Kernel<N>,b:&Kernel<N>,route:Route,modulus:i128)->Kernel<N> {
     let mut c=[[[0;N];2];2];
     for (ar,cr) in a.iter().zip(c.iter_mut()) {
         for (ak,bk) in ar.iter().zip(b.iter()) {
@@ -32,7 +32,7 @@ fn compose<const N:usize>(a:&Kernel<N>,b:&Kernel<N>,route:Route)->Kernel<N> {
                 for (i,&v) in ak.iter().enumerate().filter(|(_,v)|**v!=0) {
                     for (j,&w) in bc.iter().enumerate().filter(|(_,w)|**w!=0) {
                         let h=route(i,j);
-                        cc[h]=(cc[h]+v*w)%MODULUS;
+                        cc[h]=(cc[h]+v*w)%modulus;
                     }
                 }
             }
@@ -40,44 +40,48 @@ fn compose<const N:usize>(a:&Kernel<N>,b:&Kernel<N>,route:Route)->Kernel<N> {
     }
     c
 }
-fn apply<const N:usize>(a:&Kernel<N>,x:&Pair<N>,route:Route)->Pair<N> {
-    let x=reduce(*x);
+fn apply<const N:usize>(a:&Kernel<N>,x:&Pair<N>,route:Route,modulus:i128)->Pair<N> {
+    let x=x.map(|v|v.map(|x|x.rem_euclid(modulus)));
     let mut y=[[0;N];2];
     for (ar,yr) in a.iter().zip(y.iter_mut()) {
         for (ak,xk) in ar.iter().zip(x.iter()) {
             for (i,&v) in ak.iter().enumerate().filter(|(_,v)|**v!=0) {
                 for (j,&w) in xk.iter().enumerate() {
                     let h=route(i,j);
-                    yr[h]=(yr[h]+v*w)%MODULUS;
+                    yr[h]=(yr[h]+v*w)%modulus;
                 }
             }
         }
     }
     y
 }
-fn power3<const N:usize>(mut a:Kernel<N>,level:u8,route:Route)->Kernel<N> {
+fn power3<const N:usize>(mut a:Kernel<N>,level:u8,route:Route,modulus:i128)->Kernel<N> {
     for _ in 0..level {
-        a=compose(&compose(&a,&a,route),&a,route);
+        a=compose(&compose(&a,&a,route,modulus),&a,route,modulus);
     }
     a
 }
 
 /// Compiled group of 3^level steps. Coefficients are a function, not a state.
-pub struct CubeGroup(Kernel<27>);
+pub struct CubeGroup(Kernel<27>,i128);
 impl CubeGroup {
     pub fn compile(rule:Rule,level:u8,inverse:bool)->Option<Self> {
-        if level>5 {return None;}
-        Some(Self(power3(impulse(|x|rule.cube(x,inverse))?,level,cube_route)))
+        Self::compile_mod(rule,level,inverse,MODULUS)
     }
-    pub fn play(&self,x:&Pair<27>)->Pair<27> {apply(&self.0,x,cube_route)}
+    /// Bounded modulus keeps each coefficient multiplication within i128.
+    pub fn compile_mod(rule:Rule,level:u8,inverse:bool,modulus:i128)->Option<Self> {
+        if level>8 || !(2..=1_000_000).contains(&modulus) {return None;}
+        Some(Self(power3(impulse_mod(|x|rule.cube(x,inverse),modulus)?,level,cube_route,modulus),modulus))
+    }
+    pub fn play(&self,x:&Pair<27>)->Pair<27> {apply(&self.0,x,cube_route,self.1)}
 }
 pub struct ShadowGroup(Kernel<9>);
 impl ShadowGroup {
     pub fn compile(rule:Rule,axis:usize,slot:usize,level:u8,inverse:bool)->Option<Self> {
-        if level>5 {return None;}
-        Some(Self(power3(impulse(|x|rule.shadow(x,axis,slot,inverse))?,level,shadow_route)))
+        if level>8 {return None;}
+        Some(Self(power3(impulse_mod(|x|rule.shadow(x,axis,slot,inverse),MODULUS)?,level,shadow_route,MODULUS)))
     }
-    pub fn play(&self,x:&Pair<9>)->Pair<9> {apply(&self.0,x,shadow_route)}
+    pub fn play(&self,x:&Pair<9>)->Pair<9> {apply(&self.0,x,shadow_route,MODULUS)}
 }
 
 /// Exhaustive small candidate bank, returning ALL matching registrations.
@@ -140,7 +144,7 @@ mod tests {
             }
         }
         assert_eq!((cube_checks,shadow_checks),(77_760,25_920));
-        assert!(CubeGroup::compile(Rule::new(0).unwrap(),6,false).is_none());
+        assert!(CubeGroup::compile(Rule::new(0).unwrap(),9,false).is_none());
         println!("CIPC158|cube_checks={cube_checks}|shadow_checks={shadow_checks}|PASS");
     }
 
@@ -167,7 +171,7 @@ mod tests {
                 checks+=54;
             }
             // Test equality of the actual maps, not only sample outputs.
-            assert_eq!(impulse(|v|candidates[0].cube(v,false)),impulse::<27>(|v|candidates[1].cube(v,false)));
+            assert_eq!(impulse_mod(|v|candidates[0].cube(v,false),MODULUS),impulse_mod::<27>(|v|candidates[1].cube(v,false),MODULUS));
         }
         assert_eq!((one.len(),two.len(),full.len(),checks),(12,24,24,7776));
         let mut invalid=[observation(&reduce(Rule::new(0).unwrap().cube(&x,false).unwrap()),0,0),
