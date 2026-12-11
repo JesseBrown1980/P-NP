@@ -94,6 +94,46 @@ CIPC104's branch/cancellation perspective motivates recording the extra divisibi
 
 CIPC195–197's prime-group, endpoint-radical and CRT work may be useful for exact support reconstruction and bounded modular verification. Their existing finite-source results must not be promoted into an infinite uniform ABC bound.
 
+## 6. CIPC103–105 transfer audit
+
+The historical source records were reopened at their pinned source commit and their exact hypotheses were compared with the ABC setup.
+
+### CIPC103 — source-derived prime-valuation content
+
+CIPC103 certifies lower bounds of the form
+\[
+v_p\!\left(\sum_{b\in\{0,1\}}\prod_i T_i(y,b)\right)
+\geq
+\min_{b\in\{0,1\}}\sum_i v_p(T_i(y,b)),
+\]
+with source tables providing certified lower bounds for the factor valuations. This is useful for proving common divisors of structured sums of products without scanning output-table GCDs. The historical record explicitly notes that source-only metadata can miss extra p-adic cancellation in sums.
+
+For the elementary ABC sum (a+b), the direct valuation inequality gives only
+\[
+v_p(a+b)\geq\min(v_p(a),v_p(b))=0
+\]
+when (gcd(a,b)=1). This is valid but trivial. It does **not** certify the positive exponent (v_p(c)) when (p\mid c), and it gives no uniform upper bound on that exponent. Therefore CIPC103's source-lower-bound mechanism cannot simply be relabeled as an ABC surplus bound.
+
+### CIPC104 — branch-local content and exact 2-adic refresh
+
+CIPC104 separates pointwise branch-local divisors and then refreshes (v_2) exactly on bounded output scopes using the lowbit of nonzero entries. Its source record says this detects additional divisibility created by addition, including odd-plus-odd, and charges the scan and divisions. This is the closest direct precedent for the local cancellation part of the ABC certificate.
+
+The transfer is limited: the recorded refresh is specifically (p=2), on bounded contraction outputs. It is not a proof of corresponding all-prime estimates and does not give a triple-independent bound on (S_c).
+
+### CIPC105 — exact residual representation
+
+CIPC105 establishes exact factor/residual decompositions and fraction-free identities for its tested matrices and weighted contractions. This can inform exact bookkeeping and reconstruction of factors, but its record explicitly warns that a storage floor does not imply an arithmetic-complexity floor. No estimate there bounds the product of excess prime powers in (a+b).
+
+### Consequence for the ABC program
+
+The source audit supports a disciplined split:
+
+1. **Local instance verification:** for each (p\mid c), prove (p^{e_p}\mid c) and (p^{e_p+1}\nmid c). This certifies (e_p=v_p(c)) exactly.
+2. **Surplus assembly:** multiply (p^{e_p-1}) over the distinct primes dividing (c).
+3. **Global theorem:** prove a uniform bound for that product across every primitive triple. None of CIPC103–105 supplies this last step.
+
+For (p\mid c=a+b), coprimality implies (p\nmid a b), and the local certificate says (a\equiv-b\pmod{p^{e_p}}) but (a\not\equiv-b\pmod{p^{e_p+1}}). This is a useful exact witness; by itself it is just a restatement of the valuation and has no global force.
+
 ## 6. Research obligations (OPEN)
 
 - Reopen and audit the exact CIPC103–105 source artifacts and identify which lemmas transfer without changing their hypotheses.
