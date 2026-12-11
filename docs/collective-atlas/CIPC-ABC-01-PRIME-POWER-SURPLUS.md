@@ -179,3 +179,23 @@ The two published high-quality regression cases used in the native tests are sou
 - MathAtlas, “Quality and Hits”: https://mathatlas.app/abc-conjecture/quality-and-hits . It reports the Reyssat record as \(2+3^{10}\cdot109=23^5\), with \(\operatorname{rad}(abc)=15042\), and the Benne de Weger case \(1+2\cdot3^7=5^4\cdot7\). It describes multiplying out the rows and independently checking the sum, coprimality, radical and quality.
 
 These are regression inputs, not proof evidence for the uniform conjecture. The native verifier independently checks the supplied prime-power products, exact sums, coprimality, radical identity, selected finite rational-bound comparisons and rational quality thresholds.
+
+
+## 8. Published regression batch — 6 independently replayed records
+
+The native test suite now includes six published high-quality triples: the two previously recorded examples (Reyssat and de Weger 1988), plus four additional rows from Bart de Smit's list of 241 known triples with quality above 1.4. The added rows are the 1985 de Weger record, Browkin–Brzeziński (1994), Browkin–Brzeziński–Nitaj (1993), and a second de Weger (1988) record. Their published prime-power forms are supplied as factorization witnesses to `certify_from_factorizations`; the verifier independently checks primality, exponents, exact products, the sum, coprimality, radical identity, and surplus.
+
+| Record | Exact prime-power equation | rad(abc) | S_c |
+|---|---|---:|---:|
+| Reyssat (1987) | $2+3^{10}\cdot109=23^5$ | 15,042 | $23^4$ |
+| de Weger (1985) | $11^2+3^2\cdot5^6\cdot7^3=2^{21}\cdot23$ | 53,130 | $2^{20}$ |
+| Browkin–Brzeziński (1994) | $19\cdot1307+7\cdot29^2\cdot31^8=2^8\cdot3^{22}\cdot5^4$ | 4,688,222,070 | $2^7\cdot3^{21}\cdot5^3$ |
+| Browkin–Brzeziński–Nitaj (1993) | $283+5^{11}\cdot13^2=2^8\cdot3^8\cdot17^3$ | 1,876,290 | $2^7\cdot3^7\cdot17^2$ |
+| de Weger (1988) | $1+2\cdot3^7=5^4\cdot7$ | 210 | 125 |
+| de Weger (1988) | $7^3+3^{10}=2^{11}\cdot29$ | 1,218 | $2^{10}$ |
+
+For every row, the test checks the exact quality threshold $q>3/2$ by the integer comparison $c^2>\operatorname{rad}(abc)^3$. This is a finite regression check only. The rational ABC upper-bound checker is a different direction of inequality: these high-quality examples are expected to violate the unscaled $\epsilon=1/2$, $M=1$ instance, and do not contradict ABC because its constant is allowed to depend on $\epsilon$.
+
+**Range note:** all six selected records fit the current $u64$ input domain and their quality comparisons fit the current checked $u128$ power arithmetic. The 241-row source list includes larger entries that exceed this verifier's current $u64$ domain; they are not silently claimed as tested. Extending to those records requires a wider integer/factorization-certificate interface or a separate big-integer verifier.
+
+**Source:** Bart de Smit, [ABC triples — high-quality list](https://pub.math.leidenuniv.nl/~smitbde/abc/?set=2), last updated 2019-03-02; the same 241-record list and provenance are summarized by [MathAtlas, Quality and Hits](https://mathatlas.app/abc-conjecture/quality-and-hits). The repository tests use the exact prime-power forms printed in the Leiden table. No claim is made that the list is complete beyond its stated historical scope.
