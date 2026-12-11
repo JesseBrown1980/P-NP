@@ -93,3 +93,29 @@ Pin these existing source hashes in the CIPC-204 run manifest, then connect CIPC
 The exact CIPC-204 adapter is now present in `native/src/cipc204_brown_triple.rs` and its committed fixture is replayable under the native Rust crate. The focused replay reports 27 records, 24 raw points, 8 C3 orbits, 81 channel round-trips and 270 tamper controls. The full local native suite passes 173/173 tests and strict Clippy passes after the repository adds LF checkout rules for byte-authenticated fixtures.
 
 This updates only the native adapter/replay status. Resident capacity, exact-fill/first-overflow, end-to-end CIPC56–59 witness retrieval, full CIPC145/CIPC147 mapping, and CIPC203 scale-up remain open.
+
+
+## 2026-12-11 CIPC203 registration-payload audit — source replay still blocked
+
+Recovered `CIPC203-original-color-network-replay.zip` from the Library and verified its archive SHA-256:
+
+`3f7596072bbd1a08951fd4bfca9bd2b492827001a3e55fff1e63236eb250ca01`.
+
+The archive contains `color_network.py`, `cipc169.py`, `cipc170-results.json`, `results.json`, `run.log`, and `SHA256SUMS`. It does **not** contain the source input `original-w28-production.zip`. The embedded `cipc169.py` requires that exact file and pins its SHA-256 to:
+
+`4e4ea7ce1c32dcf9da627f807fdf7f15992d1c34db0df0d384813f58867fbee5`.
+
+A fresh execution of `color_network.py` stops because that input is missing. The exact source archive was not located in the complete Library ZIP filename sweep or GitHub code search in this pass. Therefore the reported 1,179-component run is not yet independently reproduced from original CNF bytes.
+
+A separate payload-level audit was performed on the stored CIPC170 registration records, without claiming source-CNF reconstruction:
+
+- Parsed all 1,179 registrations.
+- Confirmed that all 48 signed coordinate-view IDs (0–47) occur.
+- Inverted each recorded CIPC170 permutation/mask mapping to reconstruct its original 256-bit truth table.
+- Recomputed all 4,716 ordinary boundary counts; zero mismatches against the stored per-registration tables.
+- Recomputed all 4,716 weighted boundary values using the six internal-variable weights specified by the archived replay code.
+- Recomputed both aggregate SHA-256 digests exactly:
+  - counts: `1238de27ad6661368618313bfa85db074ea4fe1c52ffb31d73c0e5b91238707c`
+  - weighted: `18514d689b2bb78cced07a193696f589fb209e1efdd665fed062ffe8f93d8fdb`
+
+This establishes internal consistency of the published registration payload and its aggregate receipts. It does **not** authenticate those registrations against the missing original CNF source. Source-incidence-derived Brown-triple addresses and a native Rust fixture for all 1,179 components remain blocked until the exact source archive is recovered. The 48 local signed coordinate views remain a separate concept from the Brown sphere's geometric 48-view action unless an explicit source mapping is tested.
