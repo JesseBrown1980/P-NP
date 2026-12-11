@@ -186,7 +186,10 @@ mod tests {
         assert_eq!(cert.radical_ab, 15);
         assert_eq!(cert.radical_abc.to_u128(), Some(30));
         assert_eq!(cert.surplus_c, 64);
-        assert_eq!(128_u128 * cert.radical_ab, cert.surplus_c * cert.radical_abc);
+        assert_eq!(
+            U192::from_u128(128_u128 * cert.radical_ab),
+            cert.radical_abc.checked_mul_u64(64).unwrap()
+        );
         assert_eq!(check_rational_bound(&cert, 1, 1, 100), Some(true));
         let mut tampered = cert.clone();
         tampered.surplus_c += 1;
