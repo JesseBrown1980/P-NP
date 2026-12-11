@@ -1,4 +1,4 @@
-ATLAS|date=2026-12-11|nodes=767|edges=442|scope=NAVIGATION_ONLY|historical_ref=0bc8d5a379850a1e659becd1e55b9ff8de689d46|current_ref=b41b0c25134056c84d223425a7074854aec9ffcb
+ATLAS|date=2026-12-11|nodes=768|edges=448|scope=NAVIGATION_ONLY|historical_ref=0bc8d5a379850a1e659becd1e55b9ff8de689d46|current_ref=b41b0c25134056c84d223425a7074854aec9ffcb
 NODE|YM4-01|ym4|FINITE_PASS|Gauge invariance|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/LEMMA-0001-GAUGE-INVARIANCE.md
 NODE|YM4-02|ym4|FINITE_PASS|Haar moment identities|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/LEMMA-0002-HAAR-MOMENTS.md
 NODE|YM4-03|ym4|FINITE_PASS|Finite subgroup designs|https://github.com/JesseBrown1980/yang-mills-4-dimensional-continum-proof/blob/b8f4260d2c74f93a0222a4a3de24d90131afd4a6/docs/LEMMA-0003-SUBGROUP-DESIGNS.md
@@ -1208,3 +1208,11 @@ EDGE|PR-78|ARCH-117|branch-source-inventory
 EDGE|BOOK|BOOK-FOLDER|source-reference
 EDGE|BOOK|BOOK-CONCORD|source-reference
 EDGE|BOOK|BOOK-INTAKE|source-reference
+
+NODE|C204-01|pnp|SPECIFICATION_OPEN|Brown sphere finite-matrix capacity criterion (CIPC-204)|https://github.com/JesseBrown1980/P-NP/blob/main/docs/collective-atlas/CIPC-204-BROWN-SPHERE-FINITE-MATRIX-CAPACITY.md
+EDGE|C204-01|ARCH-083|reuses_CIPC56_finite_SAT_baseline
+EDGE|C204-01|ARCH-085|reuses_CIPC57_separator_baseline
+EDGE|C204-01|ARCH-087|reuses_CIPC58_automatic_separator_baseline
+EDGE|C204-01|ARCH-090|reuses_CIPC59_address_stream_baseline
+EDGE|C204-01|ARCH-107|distinguishes_CIPC96_stencil_matrix
+EDGE|C204-01|DOC-022|CIPC203_larger_weighted_scaleup
