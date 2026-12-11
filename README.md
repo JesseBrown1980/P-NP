@@ -1,5 +1,9 @@
 # P-NP — exact complexity research laboratory
 
+## December 11, 2026 — CIPC203 original P-NP color-network replay
+
+[FN064](docs/collective-atlas/CIPC203-ORIGINAL-COLOR-NETWORK.md): 64 registered specifications. All1,179 original components evaluated through relative color rules;301,824 truth comparisons,1,207,296 color-reference comparisons,9,432 ordinary/weighted boundary values pass. Partial unknown is not a SAT witness; explicit palette truth evaluation was53.70x slower than packed bitmask in the exploratory Python test. Preserve fast Boolean machinery. FN063 native gate passed, FN064 candidate pending. Full independent w48 fan-in and general P=NP remain open.
+
 ## December 11, 2026 — CIPC202 executable color-rule identity
 
 [FN063](docs/collective-atlas/CIPC202-COLOR-RULE-IDENTITIES.md) connects the original [Identity Kernel Registry](https://jessebrown1980.github.io/identity-kernel-registry/) to exact ternary color-rule composition. All19,683 equivariant rules,1,594,323 identity comparisons and9,801 compact compositions passed independent integer replay. Nine-cell normalized rule instead of27-cell expansion for this family; no universal speedup. 63 registered specifications, FN060–062 native acceptance PASS, FN063 native candidate pending. No new w48 count, general P=NP proof or absolute shtuka identification.
