@@ -87,3 +87,9 @@ Pinned identities:
 Pin these existing source hashes in the CIPC-204 run manifest, then connect CIPC56–59's existing authenticated SAT records to the existing tuple/address/freeze-and-play path. Test encode/decode identity, duplicate and collision behavior, exact fill and first overflow, tamper rejection, positive witness retrieval, independently checkable UNSAT evidence, and all cold/amortized costs. Only after that baseline passes should the unchanged adapter be applied to CIPC203. Do not rebuild the sphere or substitute a new coordinate scheme.
 
 **Corrected verdict:** Brown sphere/Pascal/chamber/address structures are source-identified and already implemented in the project. CIPC-204 SAT integration, usable resident capacity, collision/overflow acceptance, and end-to-end witness retrieval remain unverified. This correction claims no new Rust test run, SAT integration run, finite-domain acceptance, or standard P=NP result.
+
+## 2026-12-11 native replay update
+
+The exact CIPC-204 adapter is now present in `native/src/cipc204_brown_triple.rs` and its committed fixture is replayable under the native Rust crate. The focused replay reports 27 records, 24 raw points, 8 C3 orbits, 81 channel round-trips and 270 tamper controls. The full local native suite passes 173/173 tests and strict Clippy passes after the repository adds LF checkout rules for byte-authenticated fixtures.
+
+This updates only the native adapter/replay status. Resident capacity, exact-fill/first-overflow, end-to-end CIPC56–59 witness retrieval, full CIPC145/CIPC147 mapping, and CIPC203 scale-up remain open.

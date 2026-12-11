@@ -60,12 +60,12 @@ The adapter's acceptance fixture is committed at `native/fixtures/cipc204_cipc59
 
 The fixture SHA-256 is `54b2043e0cb1609a60e6f7ee46b073d00aaead84254ac370fee1a5163f94e0a4`; its source archive and SAT bank anchors are recorded in its first three lines. The independent Python diagnostic used to construct and cross-check the fixture was run from the recovered archive; it is not retained as executable repository code, preserving the repository's Rust-only acceptance rule.
 
-Native Rust 1.81 test suite, zero-warning Clippy and locked release build passed in workflow run #48853257669. The remaining repository-wide acceptance steps were still running when this record was updated.
+Native Rust 1.81 test suite, zero-warning Clippy and locked release build passed in workflow run #48853257669. The local native replay was subsequently rerun after the Windows LF checkout safeguard: 173/173 native tests passed, including the CIPC-204 test, and strict Clippy passed. This confirms the committed adapter replay; it does not close the broader integration gates below.
 
 ## Acceptance boundary and next gate
 
 **Accepted in this probe:** source archive identity, C3 point transport, three-channel address round-trip, exact descriptor rebind for this 27-record bank, and collision detection.
 
-**Still open:** native Rust 1.81 port; mapping the full CIPC145 48 signed views without conflating them with this C3 action; integration with the CIPC147 27-coordinate fold; exact-fill/first-overflow on the actual resident store; end-to-end CIPC56–59 retrieval through the combined Brown-sphere adapter; and unchanged scale-up to CIPC203.
+**Still open:** mapping the full CIPC145 48 signed views without conflating them with this C3 action; integration with the CIPC147 27-coordinate fold; exact-fill/first-overflow on the actual resident store; end-to-end CIPC56–59 retrieval through the combined Brown-sphere adapter; and unchanged scale-up to CIPC203.
 
-Next implementation should port this exact, collision-preserving adapter into the dependency-free native Rust crate, then replay the same archived bank and compare byte-for-byte receipts. Do not remove the bank slot, orientation, or authenticated descriptor binding. Do not claim a P=NP result.
+The native port and archived-bank replay are complete. The next implementation step is the bounded resident-store/retrieval harness described above. Do not remove the bank slot, orientation, or authenticated descriptor binding. Do not claim a P=NP result.
