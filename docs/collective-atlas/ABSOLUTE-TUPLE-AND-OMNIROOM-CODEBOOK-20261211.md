@@ -441,3 +441,8 @@ A measured capacity of a particular Rust struct, buffer, file format, or test fi
 ## Change control
 
 This is an additive working specification. It does not rewrite historical certificates, upgrade diagnostics to acceptance, claim a universal 3,200 bound, or claim that the complete source archive has been semantically audited.
+
+
+## 5. Brown sphere finite-matrix capacity criterion — CIPC-204
+
+[CIPC-204 specification](CIPC-204-BROWN-SPHERE-FINITE-MATRIX-CAPACITY.md) formalizes the proposal as two separate obligations: (a) tuple/witness capacity and (b) efficient retrieval. For a declared finite input universe, one-state-per-record storage requires T_N <= M_N; compressed encodings require a task-sound decoder or witness extraction rule. For SAT with n variables, the full assignment universe has 2^n members, but a solver need not store all assignments—it must find a valid witness or certify UNSAT without exponential enumeration. The exact CIPC203 archive is the first proposed stimulus; its prior replay and four-fixture native gate are baselines, not a completed C204 experiment. The historical RIME 3,200-tuple statement is not a proven maximum, and the 2^60 Brown-Hilbert prefix count is an address-space count, not demonstrated resident witness capacity. Finite-domain correctness and standard asymptotic P=NP are separate acceptance levels. Current C204 status: specification only; all capacity, encoding, retrieval and scaling gates OPEN.
