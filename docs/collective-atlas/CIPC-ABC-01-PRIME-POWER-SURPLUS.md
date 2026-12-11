@@ -20,7 +20,7 @@ Define the prime-power surplus of the sum:
 \[
 S_c(a,b)=\prod_{p\mid c}p^{v_p(c)-1}.
 \]
-Equivalently, (S_c=c/\operatorname{rad}(c)). This is an integer.
+Equivalently, $S_c=c/\operatorname{rad}(c)$. This is an integer.
 
 For a local addition/cancellation record, define
 \[
@@ -38,7 +38,7 @@ Pairwise coprimality gives
 \[
 \operatorname{rad}(abc)=\operatorname{rad}(ab)\operatorname{rad}(c).
 \]
-Also (c=S_c(a,b)\operatorname{rad}(c)). Therefore
+Also $c=S_c(a,b)\operatorname{rad}(c)$. Therefore
 \[
 \boxed{
 \frac{c}{\operatorname{rad}(abc)}
