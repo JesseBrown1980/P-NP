@@ -28,6 +28,8 @@ pub mod ternary;
 #[cfg(test)]
 mod ternary_energy;
 #[cfg(test)]
+mod sat_classes;
+#[cfg(test)]
 mod list_distinctness;
 #[cfg(test)]
 mod cipc147_pascal;
