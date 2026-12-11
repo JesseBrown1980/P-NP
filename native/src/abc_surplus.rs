@@ -310,6 +310,29 @@ mod tests {
     }
 
     #[test]
+    fn supplied_factorizations_are_independently_verified() {
+        let fa = [(3, 1)];
+        let fb = [(5, 3)];
+        let fc = [(2, 7)];
+        assert!(verify_factorization(3, &fa));
+        assert!(verify_factorization(125, &fb));
+        assert!(verify_factorization(128, &fc));
+        let cert = certify_from_factorizations(3, 125, 128, &fa, &fb, &fc).unwrap();
+        assert_eq!(cert.surplus_c, 64);
+        assert!(!verify_factorization(3, &[(3, 2)]));
+        assert!(!verify_factorization(3, &[(4, 1)]));
+        assert!(!verify_factorization(3, &[(3, 1), (2, 1)]));
+        assert!(!verify_factorization(1, &[(2, 1)]));
+    }
+
+    #[test]
+    fn deterministic_u64_primality_rejects_pseudoprimes() {
+        assert!(is_prime(18_446_744_073_709_551_557));
+        assert!(!is_prime(341_550_071_728_321));
+        assert!(!is_prime(3_825_123_056_546_413_051));
+    }
+
+    #[test]
     fn exact_p_adic_witnesses_cover_binary_and_odd_primes() {
         assert!(verify_p_adic_witness(3, 125, 2, 7));
         assert!(verify_p_adic_witness(1, 8, 3, 2));
