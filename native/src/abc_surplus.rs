@@ -337,6 +337,29 @@ mod tests {
     }
 
     #[test]
+    fn published_high_quality_abc_examples_have_exact_surplus_certificates() {
+        // Reyssat record: 2 + 3^10*109 = 23^5; rad(abc)=15,042.
+        let record = certify_from_factorizations(
+            2, 6_436_341, 6_436_343,
+            &[(2, 1)], &[(3, 10), (109, 1)], &[(23, 5)],
+        ).unwrap();
+        assert_eq!(record.radical_ab, 654);
+        assert_eq!(record.radical_abc.to_u128(), Some(15_042));
+        assert_eq!(record.surplus_c, 23_u128.pow(4));
+        assert_eq!(check_rational_bound(&record, 1, 1, 1), Some(true));
+
+        // Another established high-quality example: 1 + 2*3^7 = 5^4*7.
+        let second = certify_from_factorizations(
+            1, 4_374, 4_375,
+            &[], &[(2, 1), (3, 7)], &[(5, 4), (7, 1)],
+        ).unwrap();
+        assert_eq!(second.radical_ab, 6);
+        assert_eq!(second.radical_abc.to_u128(), Some(210));
+        assert_eq!(second.surplus_c, 125);
+        assert_eq!(check_rational_bound(&second, 1, 1, 1), Some(true));
+    }
+
+    #[test]
     fn rational_bound_replays_supplied_large_factorizations() {
         let a = 4_294_967_279_u64;
         let b = 125_u64;
