@@ -197,3 +197,11 @@ Source-bound CRT chooses fewer lanes via exact nonnegative mini-bucket inequalit
 ## FN-054 — Shared-topology modular lane batching (CIPC191)
 
 Python integer diagnostic only: 192 residue comparisons, matched eight-lane workload on three checkpoints, two repetitions; eight-lane median1.18x/1.33x/1.56x vs separate lanes, two-lane slowdown. Distinct numeric residue per prime; native batched implementation outstanding. [Evidence and limits](CIPC190-191-TIGHT-BOUNDS-AND-LANES.md). No full w48 recovery or general complexity claim.
+
+## FN-055 — Primitive unary modular messages (CIPC192–193)
+
+Python diagnostic only. 240 residue comparisons; planned normalized-message admission gives304 hits per sweep and1.30% fewer output cells; complete primitive patterns remain distinct, LRU no hits, checkpoint36 HOLD at47,974,144 cells. No general speedup.
+
+## FN-056 — Gap/radical prime pair registration (CIPC194)
+
+For p<q prime, d=q-p, R=rad(pdq), recover p from d and R/rad(d)=pq by exact quadratic inversion. 9999 sieve-generated adjacent pairs and35 actual CRT-prime pairs recovered, despite repeated gaps. Radical supplies extra information; no general abc conjecture or absolute shtuka claim. Native candidate pending. [Evidence and limits](CIPC192-194-PRIMITIVE-MESSAGES-AND-PRIMES.md). FN053 native gate PASS run48790257068.
