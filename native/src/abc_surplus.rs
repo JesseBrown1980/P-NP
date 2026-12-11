@@ -382,6 +382,53 @@ mod tests {
     }
 
     #[test]
+    fn leiden_published_high_quality_regression_batch_exactly_replays() {
+        // Four additional rows from Bart de Smit's published q>1.4 list.
+        // All inputs fit the verifier's u64 domain; factorization witnesses
+        // are copied from the published prime-power forms, not rediscovered.
+        let cases = [
+            (
+                121_u64, 48_234_375_u64, 48_234_496_u64,
+                &[(11, 2)][..],
+                &[(3, 2), (5, 6), (7, 3)][..],
+                &[(2, 21), (23, 1)][..],
+                53_130_u128, 1_048_576_u128,
+            ),
+            (
+                24_833_u64, 5_020_969_537_415_167_u64, 5_020_969_537_440_000_u64,
+                &[(19, 1), (1307, 1)][..],
+                &[(7, 1), (29, 2), (31, 8)][..],
+                &[(2, 8), (3, 22), (5, 4)][..],
+                4_688_222_070_u128, 167_365_651_248_000_u128,
+            ),
+            (
+                283_u64, 8_251_953_125_u64, 8_251_953_408_u64,
+                &[(283, 1)][..],
+                &[(5, 11), (13, 2)][..],
+                &[(2, 8), (3, 8), (17, 3)][..],
+                1_876_290_u128, 80_901_504_u128,
+            ),
+            (
+                343_u64, 59_049_u64, 59_392_u64,
+                &[(7, 3)][..],
+                &[(3, 10)][..],
+                &[(2, 11), (29, 1)][..],
+                1_218_u128, 1_024_u128,
+            ),
+        ];
+
+        for (a, b, c, fa, fb, fc, expected_radical, expected_surplus) in cases {
+            let cert = certify_from_factorizations(a, b, c, fa, fb, fc).unwrap();
+            assert_eq!(cert.radical_abc.to_u128(), Some(expected_radical));
+            assert_eq!(cert.surplus_c, expected_surplus);
+            assert_eq!(check_quality_exceeds(&cert, 1, 2), Some(true));
+            for &(p, exponent) in fc {
+                assert!(verify_p_adic_witness(a, b, p, exponent));
+            }
+        }
+    }
+
+    #[test]
     fn rational_bound_replays_supplied_large_factorizations() {
         let a = 4_294_967_279_u64;
         let b = 125_u64;
