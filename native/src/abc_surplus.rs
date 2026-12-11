@@ -120,6 +120,26 @@ fn surplus_from_factors(factors: &[(u64, u32)]) -> Option<u128> {
     Some(out)
 }
 
+/// Verify one exact all-prime p-adic cancellation witness for a+b=c.
+/// The prime-power divisibility checks are performed with checked u64 products;
+/// overflow of p^(e+1) proves that this larger power cannot divide a u64 sum.
+pub fn verify_p_adic_witness(a: u64, b: u64, p: u64, e: u32) -> bool {
+    if a == 0 || b == 0 || e == 0 || !is_prime(p) || gcd(a, b) != 1 {
+        return false;
+    }
+    let Some(c) = a.checked_add(b) else { return false; };
+    let mut p_to_e = 1_u64;
+    for _ in 0..e {
+        let Some(next) = p_to_e.checked_mul(p) else { return false; };
+        p_to_e = next;
+    }
+    if c % p_to_e != 0 { return false; }
+    match p_to_e.checked_mul(p) {
+        Some(p_to_e_plus_one) => c % p_to_e_plus_one != 0,
+        None => true,
+    }
+}
+
 /// Verify a primitive positive triple and construct its exact surplus record.
 pub fn certify(a: u64, b: u64, c: u64) -> Result<SurplusCertificate, VerifyError> {
     if a == 0 || b == 0 || c == 0 { return Err(VerifyError::ZeroInput); }
@@ -213,6 +233,17 @@ mod tests {
             }
         }
         assert_eq!(accepted, 3931);
+    }
+
+    #[test]
+    fn exact_p_adic_witnesses_cover_binary_and_odd_primes() {
+        assert!(verify_p_adic_witness(3, 125, 2, 7));
+        assert!(verify_p_adic_witness(1, 8, 3, 2));
+        assert!(verify_p_adic_witness(2, 3, 5, 1));
+        assert!(verify_p_adic_witness(3, 5, 2, 3));
+        assert!(!verify_p_adic_witness(3, 125, 2, 6));
+        assert!(!verify_p_adic_witness(3, 125, 4, 1));
+        assert!(!verify_p_adic_witness(2, 4, 3, 1));
     }
 
     #[test]
