@@ -113,4 +113,12 @@ Not established:
 - That color-table execution is faster; the recorded implementation is slower.
 - That local recovery or finite fixture results establish a polynomial worst-case SAT bound or unrestricted P=NP.
 
-Next review should not create another ABC demonstration. It should compare canonical nine-cell color-rule identities against the existing registered Boolean DAG on the same source corpus, and count only reuse that avoids actual work. Preserve the full Brown residual, original variable registration, support, weights and phase reference. Compare cold construction, warm reuse, storage, peak memory and total work against the existing bitmask/DAG baseline. The full w48 contraction and general P=NP claim remain open.
+## 7. Domain check before applying the nine-cell reduction to SAT factors
+
+The nine-cell representation applies to a rule with exactly three arguments satisfying the common-shift identity. It cannot simply be applied to an arbitrary eight-input CNF factor: that factor has a different input domain, and CIPC203 does not establish invariance under independent shifts of its eight inputs. The reference color and the TRUE/FALSE neutral elements are part of the gate semantics. Shifting the reference is a change of registration; it is not, by itself, a quotient of the eight-input assignment space. Do not claim a 3-fold reduction of the 3^8 partial-state table without a separate proof for the complete composed circuit and its constants.
+
+The safe reuse target is therefore gate-level: preserve each gate's three-input ColorRule identity, retain the exact support and registration of its operands, and intern repeated subexpressions only when their ordered supports and phase references match (or when an explicitly proved transport maps them). A composed node whose support grows beyond three inputs must remain a registered expression/DAG node or use a separately proved k-input normal form; it must not be mislabeled as a nine-cell rule.
+
+## 8. Consolidated next review
+
+Do not create another ABC demonstration. Compare a support-aware gate-level color-expression DAG against the existing registered Boolean DAG on the same source corpus. Count reuse only when it avoids actual construction or execution work. Preserve the full Brown residual, original variable registration, support, weights and phase reference. Compare cold construction, warm reuse, storage, peak memory and total work against the existing bitmask/DAG baseline. Keep the existing bitmask path as the control because the recorded explicit color-table path is slower. The full w48 contraction and general P=NP claim remain open.
