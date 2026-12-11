@@ -13,3 +13,20 @@ Matched exploratory local truth-table timings over all1179 components, three rep
 Native candidate adds cnf_color and color_boundary in collective_color_rule.rs, checked u128 weights, relative logic validation; four source fixtures in collective_boolean_dag.rs cross-check all3072 complete assignment/reference values,12 ordinary boundary tables and108 weighted tables, plus malformed, overflow and unknown controls. Commits b2b62ff6ca878402fd8e21ca89865e0e3d18d94a and7a9b67384fdac00c4fe739b1fb7ad60f28f07e97 passed both mandatory jobs in workflow [#48806934299](https://github.com/JesseBrown1980/P-NP/actions/runs/48806934299), run 699 (Rust 1.81 tests, strict Clippy, locked build and independent published-evidence verification). This gate covers the four native fixtures, not a native replay of all 1179 components. Previous FN063 full gate PASS run48804634428. Replay archive CIPC203-original-color-network-replay.zip SHA256 3f7596072bbd1a08951fd4bfca9bd2b492827001a3e55fff1e63236eb250ca01; SHA manifest and ZIP CRC passed. Requires original archive separately. No Python runtime added to repo.
 
 Next: test whether exact compiled color-rule equivalence provides measurable reuse beyond existing Boolean DAG; avoid slower explicit truth enumeration; combine modular/cutset plans and advance checkpoint36 under explicit resource budget. Full independent w48 fan-in and general P=NP remain open. No absolute shtuka identification.
+
+
+## 2026-12-11 source recovery and native full-corpus acceptance
+
+The exact original network archive is now recovered from historical Actions artifact 16228962279 (run 48185277801), SHA-256 `4e4ea7ce1c32dcf9da627f807fdf7f15992d1c34db0df0d384813f58867fbee5`. The earlier statement that the source archive was still required is superseded.
+
+A separate direct source-to-view audit applies each registration's CIPC170 six-variable permutation/sign mask to the source-derived local truth table. All 1,179/1,179 transformed tables match the stored `truth_hex`; all 48 view IDs occur; zero mismatches. These 48 local six-variable views are not the same action as CIPC145's 48 B3 signed permutations on three geometric coordinates.
+
+The new native test `native/src/cipc203_full_source.rs` reconstructs the four DIMACS inputs and all 1,179 components from the original archive. Rust 1.81 workflow [#48862818396](https://github.com/JesseBrown1980/P-NP/actions/runs/48862818396) passed the source-backed full-corpus test, zero-warning strict Clippy, and locked release build.
+
+Native receipt:
+
+```
+CIPC203_NATIVE_SOURCE|components=1179|truth=301824|color=1207296|ordinary=4716|weighted=4716|partial=26244|bank_nodes=8794|registered_nodes=5577|PASS
+```
+
+The source-backed replay report is [CIPC203-SOURCE-BACKED-REPLAY-20261211.md](CIPC203-SOURCE-BACKED-REPLAY-20261211.md). This closes the local 1,179-component native replay gate. It does not claim a complete global w48 contraction, a standard P=NP proof, or a Brown B3-to-SAT witness decoder.
