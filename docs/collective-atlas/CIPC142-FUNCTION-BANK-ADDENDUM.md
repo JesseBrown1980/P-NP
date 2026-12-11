@@ -185,3 +185,7 @@ CutsetPlan partitions interior assignments without omission; fixed factors becom
 ## FN-051 — Bounded modular conditional and cutset PLAY (CIPC185)
 
 Exact residue evaluation modulo a validated ring size2..=u32::MAX. Nine source-diagnostic residue comparisons pass on three original conditional queries. Not full CRT reconstruction; no independent full w48 coverage. Native candidate pending. [Evidence and scope](CIPC185-CUTSET-RESIDUE-PLAY.md).
+
+## FN-052 — Source-bounded nonnegative CRT reconstruction (CIPC188–189)
+
+Exact source GCD scale and upper bound choose sufficient pairwise-coprime modular lanes before knowing final answer. Original w48 selected checkpoints30,32,34: 103 calculated reconstruction residues, three independently ordered witness residues, three complete exact values of 841,868,898 bits match prior arbitrary-precision results; 109 incorrect reconstruction controls rejected. Native bounded 2048-bit reconstruction candidate with original normalized fixtures, acceptance pending; full native source-bound contraction remains outstanding. [Evidence, prior art and scope](CIPC188-189-CERTIFIED-CRT.md). No novelty claim for CRT or modular contraction, no full w48 count.
