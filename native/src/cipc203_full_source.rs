@@ -98,7 +98,8 @@ fn source_backed_1179_component_replay(){
     }
     let archive=std::fs::read(ap.unwrap()).expect("read source archive");
     assert_eq!(hash_bytes(&archive),ARCHIVE_SHA);
-    let root=Path::new(&sp.unwrap());
+    let source_dir=sp.unwrap();
+    let root=Path::new(&source_dir);
     let unit=[[1u128,1u128];6];
     let weights:[[u128;2];6]=std::array::from_fn(|i|[1+(i%3) as u128,2+((i+1)%4) as u128]);
     let mut bank=FunctionBank::default();
