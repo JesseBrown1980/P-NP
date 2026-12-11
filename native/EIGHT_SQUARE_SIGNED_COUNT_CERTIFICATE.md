@@ -127,3 +127,7 @@ Verification:
   and independent published-evidence acceptance
 - original \`main\`, original solver, original Omega operators,
   and all other open drafts unchanged.
+
+## Consolidation review — December 11, 2026
+
+Historical PR #70 exact head 5c222198493969a5b203dbfd776e718960b6af0f passed both native and independent jobs in run45252990426. The integration candidate preserves the original Rust blob e9ad791434ea36f5e1444e5151d7cd6794e6c90a and adds only module registration and documentation. The exhaustive fixture tests do not certify arbitrary input CNF handling (the internal clause evaluator short-circuits). Scope remains fixed three-bit local signed identity and finite comparison. Matching-orientation rank upper bound also follows from grouping by three-bit XOR: within each of eight XOR blocks the matching signed matrix is an outer product. The opposite orientation rank64 is certified by modular elimination at the stated prime. No full recursive #SAT implementation or speedup. Fresh combined-head gate required before merge.
