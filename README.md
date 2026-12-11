@@ -1,5 +1,9 @@
 # P-NP — exact complexity research laboratory
 
+## December 11, 2026 — CIPC197 finite prime-pattern identifiability
+
+[Prime recurrence theorem and million-prime replay](docs/collective-atlas/CIPC197-PRIME-PATTERN-RECURRENCE.md): two independent sieves agree on the first million primes. Exactly one duplicate 14-prime gap pattern and zero duplicate 15-prime patterns. The 2015 Banks–Freiberg–Turnage–Butterbaugh theorem guarantees some pattern recurs infinitely often at every fixed group size, so finite uniqueness is not universal. Complementary endpoint radical resolves the exhibited 14-prime collision. No new native function slot, abc proof, absolute shtuka identification or w48 count. Previous grouped CRT strict-Clippy predicate corrected; new gate pending.
+
 ## December 11, 2026 — CIPC196 ordered prime groups and hierarchical CRT
 
 [FN057–058](docs/collective-atlas/CIPC195-196-PRIME-GROUP-CRT.md): 58 registered specifications. 59,904 prime windows reconstructed exactly from ordered gaps plus endpoint radical; six original/tight w48 CRT receipts recovered in 84 tree/order replays with 181 single-lane mutation controls rejected. Native group registration and bounded three-prime CRT bundles submitted, acceptance pending. No new contractions, speedup benchmark, abc proof or absolute shtuka identification. Full w48 count remains open.
