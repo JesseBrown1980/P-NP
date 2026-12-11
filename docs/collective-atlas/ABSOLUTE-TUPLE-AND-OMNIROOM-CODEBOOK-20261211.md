@@ -43,6 +43,27 @@ Every codebook entry must contain:
 
 A new agent should be able to start with an ID, locate the source, reproduce the tuple, and know which claims are safe without guessing from a label.
 
+### 2.1 Concrete P-NP stimulus binding: CIPC203 original SAT network
+
+This is a concrete, source-identified stimulus used by the P-NP color/DAG work. It is **not automatically the stimulus for the original 3,200-engine tuple hypothesis**; that mapping remains open.
+
+- Original network archive SHA-256: `4e4ea7ce1c32dcf9da627f807fdf7f15992d1c34db0df0d384813f58867fbee5`.
+- Four embedded CNF hashes were checked against the archive manifest.
+- CIPC169 independently rederived component ownership and exact registrations. Each of the 1,179 local components has eight registered variables: two boundary/exterior variables followed by six interior/summed variables.
+- The registration order is part of function identity. CIPC169 defines identity as the complete Boolean relation under that registration, not the unweighted count alone.
+- Integer weights remain separate exact coefficients. A color/phase representation does not encode arbitrary integer amplitude or weight information.
+- CIPC203 reports 301,824 relative truth cells matching the original bitmask evaluator, 4,716 ordinary boundary values matching, and 4,716 weighted boundary values matching. Its partial-state checks preserve UNKNOWN as UNKNOWN; UNKNOWN is not a witness of a satisfying completion.
+- Status boundary: CIPC203 used a separate NumPy integer replay and did not execute an archived binary. The native Rust 1.81/Clippy/independent-evidence gate covers four authenticated component fixtures, not a native replay of all 1,179 components. Do not silently upgrade the latter to native acceptance.
+
+| Stimulus member | Variables | Clauses | Boundary width | Components | CNF SHA-256 |
+|---|---:|---:|---:|---:|---|
+| w28 bank r0 | 1,216 | 4,356 | 28 | 198 | `82a0e1ae8a00ef5c4c4edeb83291fe7386d2fd9877adcc83cb8da69003527f89` |
+| w28 unseen r1 | 1,252 | 4,789 | 28 | 204 | `71e9763fc234d221e771f0127e40c8f800775ef8af93416006a9d855e2e60d1e` |
+| w28 unseen r2 | 1,258 | 4,776 | 28 | 205 | `0552a26b43b19577cbe1e2bdedaf66c06ef7d206199c10957770754caf67f0de` |
+| w48 unseen r2 | 3,480 | 13,543 | 48 | 572 | `7c72557c114e273d9a834b53c9079751bcc786695921900773d02cc4c3fd53d9` |
+
+A new experiment using this stimulus must declare whether it reuses the exact archive hash, CNF member, component registration, boundary assignment, weight vector, reference/phase and replay implementation. Any difference creates a new stimulus/experiment ID. Re-running the same exact truth-table checks without a changed hypothesis or independent verifier is not a new discovery.
+
 ## 3. Established reconstruction mechanisms and their boundaries
 
 ### 3.1 Brown free-center triple
