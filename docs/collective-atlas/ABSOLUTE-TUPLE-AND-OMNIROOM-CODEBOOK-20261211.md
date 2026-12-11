@@ -18,7 +18,7 @@ The following terms are used as provisional interface names. They must be tied t
 - **Shadow:** a derived observation/projection. A shadow is reusable only with its reconstruction map or a proof that the target operation depends solely on that shadow.
 - **Codebook:** the complete mapping from source objects and registered operations to tuple encodings, addresses, reconstruction rules, and evidence records.
 
-Source recovery has now identified the original meaning of the 3,200-engine statement and several distinct room/tuple structures. The exact terms “omniroom” and “absolute tuple string”, and the proposed one-room maximum, still lack a complete canonical schema.
+Source recovery has now located three distinct 3,200-related objects across the Asolaria repositories: the RIME Law 2 statement about 3,200 tuples played with engines; the Q4 Quant8 four-channel tupleBuffer of 3,200 bytes; and a separate Q-PRISM 3,200-byte source-cube test that round-trips through 2,560 BEHCS-1024 symbols. These are different units and different objects. The exact RIME tuple roster/schema, “omniroom”, “absolute tuple string”, and proposed one-room maximum still lack a complete canonical definition.
 
 ## 2. Required identity record
 
@@ -45,7 +45,7 @@ A new agent should be able to start with an ID, locate the source, reproduce the
 
 ### 2.1 Concrete P-NP stimulus binding: CIPC203 original SAT network
 
-This is a concrete, source-identified stimulus used by the P-NP color/DAG work. It is **not automatically the stimulus for the original 3,200-engine tuple hypothesis**; that mapping remains open.
+This is a concrete, source-identified stimulus used by the P-NP color/DAG work. It is **not automatically the stimulus for the original RIME 3,200-tuple statement**; that mapping remains open.
 
 - Original network archive SHA-256: `4e4ea7ce1c32dcf9da627f807fdf7f15992d1c34db0df0d384813f58867fbee5`.
 - Four embedded CNF hashes were checked against the archive manifest.
@@ -80,7 +80,7 @@ Rules:
 - `length_unit` is mandatory and must say functions, symbols, glyphs, bytes, bits, fields, or addresses. A bare number such as 3,200 is invalid.
 - `room_kind` must name the actual substrate (Omega, OmniHotel, Brown-Hilbert, Host8 positional, Host8 PID-folder, tuple-range, or another source-backed type). Do not enter `OMNIROOM` as a synonym until its owner-defined mapping is supplied.
 - `process_id` and `slice_id` are both required for the proposed one-room/one-slice/one-process maximum.
-- The original RIME 3,200-engine stimulus remains `OPEN`. The CIPC203 SAT archive is a separate concrete stimulus example, not a substitute.
+- The original RIME 3,200-tuple statement still has no source-identified stimulus binding. The CIPC203 SAT archive, Q4 Quant8 packet, and Q-PRISM 3,200-byte cube are separate concrete objects; none may be substituted without an explicit source mapping.
 - `NULLSPACE_ZERO`, `NUMERIC_ZERO`, `ABSENT`, and `OPAQUE_SELECTOR_UNBOUND` are distinct values. Translucent trime/residual is a separate channel.
 ## 3. Established reconstruction mechanisms and their boundaries
 
@@ -122,16 +122,18 @@ The original source reconciliation establishes several different objects. Their 
 
 | Record | What the source actually says | What it does **not** establish |
 |---|---|---|
-| RIME Law 2 / CIPC36, July 23–December 2026 | CIPC36 reads the source as **3,200 tuples operating engines rather than glyphs**, with density powering the next level. | CIPC36 confirms no complete 3,200-entry roster or serialization grammar, and no 3,200 native transport, original Shadow Play or Rust execution. It is not a proven maximum. |
-| Q-PRISM Q4 / Q-CUBE3200, July 13, 2026 | The historical four-channel `tupleBuffer` is exactly **3,200 bytes**: Turbo 1,024 + sign bits 128 + Zeta 1,024 + histogram 1,024. `Q-CUBE3200-ABSORB-v1` is explicitly a lossy numeric sketch plus referential lookup. | It is not the 3,200-engine roster or a lossless archive. Triple, Quadruple, prime-power accumulation and scale are computed but omitted from the buffer; the Zeta lane was a layout-compatible stand-in pending bilateral byte-parity verification. Exact identity still needs retained content/raw SHA. |
+| RIME Law 2 / CIPC36, July 23–December 2026 | The original Law 2 explicitly says **“3200 tuples”** and distinguishes the tuples from glyphs; it describes engines as collections of data in space, time and color. | It gives no tuple fields, ordered roster, per-tuple function IDs, wire grammar, decoder, or proof that 3,200 is a maximum. CIPC36 likewise records no recovered roster, serialization, native transport or original Shadow Play. |
+| Q-PRISM Q4 / Q-CUBE3200, July 13, 2026 | `ASOLARIA-AS-NEURAL-NETWORK/tools/behcs/quant-huge-message-benchmark.mjs` fixes `D=1024`; `tupleBuffer(q)` serializes Turbo 1,024 + sign bits 128 + Zeta 1,024 + histogram 1,024 = **3,200 bytes**. The test checks deterministic fixed size. | This is a lossy/referential head, not an archive or the RIME tuple population. Triple, Quadruple, von-Mangoldt accumulator and scale are computed but omitted. The benchmark labels itself not bound to the live fabric engines and fidelity unswept; its source uses Node and floating-point operations, so it is not the P-NP integer-only Rust implementation. |
+| Q-PRISM Host-8 / P-NP PRISM 256↔1024, November 18, 2026 | A separate deterministic **3,200-byte source cube** is encoded as exactly **2,560** 10-bit BEHCS-1024 symbols and decoded byte-identically. The native Rust source pins the original Host-8 Git commit/blob and checks full source and glyph-stream SHA-256 digests. | This is an exact byte-representation fixture, not 3,200 function IDs, not the Q4 Quant8 sketch, and not an Omniroom capacity or maximum. |
 | LightDOOR play-address | The page applies a 1,024-bucket count-sketch and a fixed 3,200-byte tail: Turbo 1,024 + signs 128 + Zeta 1,024 + histogram 1,024. Its README reports 40/40 byte-identical comparisons with the shipped engine. | The 3,200 bytes are an address/sketch, not an archive: a 500KB input cannot be recovered from it. This is not 3,200 executable functions or a maximum tuple length. |
 
 | Q8-PACKET-3200 / Q8v2 | The lattice registry names a 3,200-byte Q8 route packet: eight channels are computed, four are serialized, dot metadata is not self-contained, and authority is routing-hint-not-gating. A separate measured addendum reports Q8v2 at 3,260 bytes. | Q8v2 reports `restore_capable=0`; neither record is a complete reconstruction payload or a proof of 3,200 executable functions. |
 | Acer Glyph Codec v1 contract | `tuple_dim=60` is a 60-axis type whose semantic binding is explicitly held; `CATALOGHINT value=3200` has **unit unresolved** and is explicitly not equal to packet bytes; `quant8_route_tail_bytes=3200` is a separate original fixed packet with `complete_reconstruction_payload=0`. | It does not identify 3,200 as functions, bytes, glyphs or a maximum; it does not define the absolute tuple string or provide a complete reconstruction payload. |
 | CIPC40 pilot | A new bounded discovery registry was capped at 3,200 entries; six generators over three active qutrits produced 4,822 candidate transitions and a 3,200-entry partial sixth layer. | It is explicitly a new pilot, not the original historical roster. |
-| CIPC41 pilot | A new four-coordinate overlapping-tuple registry used a 3,200-entry cap; the reported registry had 2,455 length-four entries. | It is not the original 3,200-engine inventory or proof of a global maximum. |
+| CIPC41 pilot | A new four-coordinate overlapping-tuple registry used a 3,200-entry cap; the reported registry had 2,455 length-four entries. | It is not the original RIME 3,200-tuple roster or proof of a global maximum. |
 | Quant operator catalogs | The combined quant registry has 28 normalized public slots (exact local manifest still open); the expanded lattice contains 62 QREG entries. Its own QCOUNT says engine census 8, estate report approximately 28, expanded graph 40+, and explicitly says these counts use different units. | These counts cannot be added, equated or substituted for the RIME 3,200 tuple statement. The 62-entry lattice is append-only and heterogeneous, not a 3,200-function roster. |
 | HyperBEHCS 60D | One addressable glyph-word is represented as a 60-coordinate tuple; at BEHCS-1024 the address capacity is `1024^60 ≈ 10^180`. | Address capacity is not materialized storage, a 3,200-byte payload, or a 3,200-function roster. OMNIEVENT47 says D1–D47 are catalog-grounded, D48–D60 unresolved, and the 60D selector opaque/null pending its owner registry. |
+| Asolaria Universe Simulator Law 38 / `glyph_tuple_language.py` | A reference grammar separates glyph function → letter → word/instruction → declarative 60D+ tuple command → PID/room → separately authorized executor. The fixture sets `MIN_TUPLE_DIM=60` and is explicitly E=0. | It is not a 3,200-dimensional tuple or the original RIME roster; the fixture reports no live speaker, runtime, or execution authority. |
 | Host8 hash handles | Two 8-byte short-handle families appear: a SHA-256 prefix of the 60-glyph tuple (retired as identity) and an FNV-1a64 runtime handle. | Both are hash handles, not positional room stubs; short hashes can collide and must not be treated as full identity without an authoritative full digest. |
 | Host8 positional room | A drive slot at sector `n/R`, byte offset `(n mod R)×8`, storing an 8-byte **stub** `mix(word XOR seed)`. `word` packs the room's centered 27-trit address; `unmix(stub) XOR seed` recovers it. ACER reports 12.5B rooms / 100GB / 125 sectors and 0 bad on full readback; an independent cloud check decoded 300M rooms across three sectors and rejected wrong-seed/sector controls. | The 8 bytes are a self-checking address stub, not arbitrary tuple payload. The full 12.5B readback is operator-reported; independent cloud replay covered 300M. Changing room count changes the seed and all addresses, requiring a full rewrite; the tool does not refuse counts beyond the 3^27 address domain. |
 | 10k PID-folder rooms | A separate `omni-room-behcs-256-NNNN` folder scheme maps PIDs by a rolling hash modulo 10,000; two documented PIDs collide at folder 3176. | This is not the 12.5B direct-address positional room system and is not collision-free. |
@@ -174,7 +176,7 @@ The RIME source also gives a more precise **freeze / slice / play** contract:
 - **One RIME dimension:** the source defines one Omega box with its 27 glyphs frozen together as one addressable unit. Its compact dimension descriptor is `(p,g,k=27)`, reported as 24 bytes; a coordinate is addressed by `glyph j, position i → g^(j+27·i) mod p`. Four coprime dimensions stack by CRT in the recorded experiment.
 - **A corpus is a slice:** Law 17 describes a corpus as one addressed/radiated slice of the larger sphere. The slice is not the whole sphere.
 
-This 27-glyph RIME dimension is not the same object as the separate 60-D HyperBEHCS address tuple. The 60-D tuple gives an address coordinate for glyph content; the 27 glyphs form one RIME dimension. Neither fact identifies an Omniroom with a Host8 room or proves a 3,200-function maximum.
+This 27-glyph RIME dimension is not the same object as the separate 60-D HyperBEHCS address tuple. The 60-D tuple gives an address coordinate for glyph content; the 27 glyphs form one RIME dimension. Neither fact identifies an Omniroom with a Host8 room or proves a 3,200-function maximum. The separate Universe Simulator Law 38 fixture uses a 60D+ declarative command tuple; it does not supply the RIME 3,200 tuple schema.
 
 The OMNIEVENT47 bridge record further narrows the 60-D status: D1–D47 coordinates are catalog-grounded; D48–D60 semantics are unresolved; the 60D selector is explicitly opaque/null until its owning registry is supplied. That word “null” is a status marker for an unbound selector, not the RIME `NULLSPACE_ZERO`. The Acer `Tuple60` signed-integer type is a third object: it has 60 axes but semantic binding is held. Equal dimension counts do not prove identity.
 
@@ -205,15 +207,16 @@ The Host8 positional room is not a payload container for arbitrary tuples: its e
 
 ### 4.3 What the 3,200 number means now
 
-There are at least seven distinct 3,200-related records:
+There are at least eight distinct 3,200-related records:
 
-1. **3,200 historical tuples operating engines** in the July RIME source: inventory and serialization still missing.
-2. **3,200 bytes** in the Q4 four-channel packet / Q-CUBE3200-ABSORB-v1: a lossy sketch plus referential lookup, not a lossless archive.
-3. **Q8-PACKET-3200**: the same four serialized channels total 3,200 bytes while eight channels are computed; the Q8v2 measured variant is 3,260 bytes and reports `restore_capable=0`.
-4. **3,200-entry cap** in the CIPC40 bounded function-discovery pilot: partial generated registry, not original roster.
-5. **3,200-entry cap** in CIPC41 overlapping-tuple discovery: partial four-coordinate registry, not original roster.
-6. **A 3,200 catalog hint** in Acer Glyph Codec v1: the contract explicitly leaves its unit unresolved and states it is not equal to packet bytes.
-7. **LightDOOR play-address**: a 1,024-bucket count-sketch plus fixed 3,200-byte tail, with a reported 40/40 byte-identical engine comparison; it is an address/sketch, not a lossless archive or proof of 3,200 executable functions.
+1. **RIME Law 2: “3200 tuples.”** This is a source statement about tuples played with engines, distinct from glyphs; the tuple roster and schema are still missing.
+2. **Q4 Quant8 tupleBuffer: 3,200 bytes.** Four serialized channels form a lossy/referential head; the benchmark source and unit test exist, but fidelity to live fabric engines is explicitly unswept.
+3. **Q-PRISM Host-8 source cube: 3,200 bytes.** A deterministic test payload round-trips exactly through 2,560 10-bit symbols; this is byte-representation equivalence, not 3,200 functions.
+4. **Q8 route-tail packet: 3,200 bytes.** The contract calls it a fixed route packet with `complete_reconstruction_payload=0`; Q8v2 is 3,260 bytes and also reports `restore_capable=0`.
+5. **CIPC40 pilot cap: 3,200 entries.** A partial generated function-discovery registry, not the original RIME roster.
+6. **CIPC41 pilot cap: 3,200 entries.** A bounded four-coordinate overlapping-tuple search, not the original roster or a maximum.
+7. **Acer Glyph Codec catalog hint: 3,200.** Its unit is explicitly unresolved and it is not equal to packet bytes.
+8. **LightDOOR play-address: 3,200 bytes.** A 1,024-bucket count-sketch plus fixed tail; its README reports 40/40 engine comparisons, but it is an address/sketch rather than a lossless archive.
 
 The equal numerals do not establish a common object. No source supports treating any of these as a universal maximum number of functions in one tuple, or a maximum payload in one Omniroom.
 
@@ -226,7 +229,7 @@ The separate Omega operator catalog contains **40 stable operator IDs, 0–39**:
 - IDs 8–19: twelve newly specified TRI12 chunk-direction transforms;
 - IDs 20–39: twenty newly specified PI20/icosahedron-face transforms.
 
-The operator receipt records 18 tests passing, including inverse checks, floor-symbol round trips at 6/8/10/12 bits, and boundary lengths through 16,381. This is a verified 40-operator computational catalog, not a recovered 3,200-engine roster. Its newer transforms are software coordinate permutations, not physical sectors or lenses.
+The operator receipt records 18 tests passing, including inverse checks, floor-symbol round trips at 6/8/10/12 bits, and boundary lengths through 16,381. This is a verified 40-operator computational catalog, not a recovered RIME 3,200-tuple roster. Its newer transforms are software coordinate permutations, not physical sectors or lenses.
 
 The Acer codec contract also records 168 typed direction cells from 42 prime-lag selectors × two projections × two traversals, and a separate 6,912-cell nested Cartesian proposal that is **held and not materialized**. Neither count supplies the missing unit for the 3,200 catalog hint.
 ### 4.4.1 Count and room cross-checks
@@ -237,11 +240,37 @@ The source registries deliberately preserve heterogeneous counts:
 - The expanded quant lattice: 62 QREG entries, including quant operators, representations, watchers, composites and language/address records.
 - The lattice's own count row: engine census 8, estate report approximately 28, expanded graph 40+, with the explicit rule that these counts use different units and must not be forced into equivalence.
 - The separate Omega computational operator catalog: 40 stable IDs (8 RNQ, 12 TRI12, 20 PI20).
-- The RIME Law 2 / CIPC36 historical statement: 3,200 tuples operating engines; original roster and serialization still missing.
+- The RIME Law 2 / CIPC36 historical statement: 3,200 tuples played with engines; original roster and serialization still missing.
 
 These are not contradictory once their units are preserved. They do not yet define a single canonical function set from which a one-Omniroom maximum can be computed.
 
 The Host8 positional-room build has 12.5 billion rooms, each with an eight-byte reversible address stub. A 3,200-byte quant packet is numerically equal to 400 eight-byte fields, but those Host8 fields hold generated address stubs, not arbitrary payload bytes. To place a Q4-3200 packet there, the architecture would need a distinct payload room type, a retained-body store, or an explicit reference scheme. None is implied by the current Host8 room-maker.
+
+### 4.4.2 Asolaria Universe Simulator: command-tuple grammar
+
+The Universe Simulator's Law 38 and `glyph_tuple_language.py` provide a useful semantic bridge, but not the missing RIME roster. The declared sequence is:
+
+```text
+glyph function → letter → word/instruction
+→ declarative 60D+ HyperBEHCS tuple command → PID/room
+→ separately authorized executor
+```
+
+The Python fixture sets `TONGUE_SIZE=1024`, `MIN_TUPLE_DIM=60`, and `ARTIFACT_CLASS=REFERENCE_GRAMMAR_FIXTURE`. Its `MAP MAP MAPPED` example uses a 60-axis command with named D-axis updates. The emitted rows state `execution_authority=0`, `runtime_loaded=0`, and `live=0`. Law 38 explicitly warns that a PID, tuple, glyph symbol, glyph function, word, instruction, room and executor are separate ledgers.
+
+This gives the collective codebook a concrete command grammar and prevents raw glyph IDs from being treated as executable functions. It does not define a 3,200-axis tuple, enumerate 3,200 function IDs, or prove a live speaker/executor.
+
+### 4.4.3 Q-PRISM's exact 3,200-byte source-cube representation
+
+The Q-PRISM Host-8 source and P-NP's native `prism.rs` define an exact representation conversion:
+
+\[
+5\text{ bytes}=40\text{ bits}=4\text{ symbols}\times10\text{ bits}.
+\]
+
+For the original deterministic 3,200-byte cube, the encoder emits exactly 2,560 BEHCS-1024 symbols. The checked decoder requires the original byte length, rejects symbols above 1023, and rejects nonzero padding. The pinned source protocol records source SHA-256 `fe28e4a1813ea87aa55d9e4aad3e8ac028a2142890e39b3ab8e5eb40ba4ef05e` and glyph-stream SHA-256 `9593d266e75e5494172c62f4ceaebc2c4bd9a9cb9476f528f9d71543f313d4ab`; the native test checks every 2-byte input and lengths 0–101 as well as the cube fixture.
+
+This is a real, exact 3,200-byte source object and a useful representation law. It is not evidence that the RIME phrase “3200 tuples” means 3,200 bytes, 3,200 functions, or 3,200 axes. It also does not supply the original Omniroom or absolute tuple-string schema.
 
 ### 4.5 Maximum proof obligations
 
@@ -296,7 +325,10 @@ A measured capacity of a particular Rust struct, buffer, file format, or test fi
 | Diagonal color rule | FN063 / CIPC202 | Nine-cell form only for three-input diagonal-equivariant rules |
 | Original weighted color application | FN064 / CIPC203 | Exact tested local equivalence; bitmask remains faster |
 | Boolean subfunction sharing | `native/src/collective_boolean_dag.rs` | Retain bank, ordered support and registration |
-| 3,200 engine roster | RIME Law 2; CIPC36 | Source meaning recovered; complete roster and wire grammar OPEN |
+| RIME 3,200-tuple statement | RIME Law 2; CIPC36 | Source wording recovered; tuple roster/schema and wire grammar OPEN |
+| Q4 Quant8 implementation | ASOLARIA-AS-NEURAL-NETWORK benchmark + unit test; Algorithms-of-Asolaria atlas | Exact 3,200-byte four-channel tupleBuffer; lossy/referential, Node/float, live-engine fidelity unswept |
+| Q-PRISM 3,200-byte cube | Q-PRISM Host-8 source; P-NP native PRISM protocol and Rust source | Exact 3,200-byte payload ↔ 2,560 symbols; byte-exact representation, not 3,200 functions |
+| Universe Simulator command tuple | Law 38; `glyph_tuple_language.py` | Reference grammar for 60D+ command tuple; E=0, no live speaker/executor |
 | Acer catalog hint 3200 | Acer Glyph Codec v1 contract | Unit explicitly unresolved; separate from packet bytes |
 | Tuple60 / 40 operator catalog | Acer Glyph Codec v1; Omega operator catalog | Tuple60 is type-only; 40 stable operator IDs have their own test receipt; neither is the 3,200 roster |
 | Q4/Q8 3,200-byte packets | Algorithms-of-Asolaria quant atlas and measured addendum | Four serialized channels; eight computed channels; Q8v2 is 3,260 bytes and restore-capable=0 |
@@ -313,7 +345,7 @@ A measured capacity of a particular Rust struct, buffer, file format, or test fi
 ## 8. Open obligations
 
 - Complete the formal typed transition for the source model's null-space seed becoming a new 1; retain the source wording but do not infer an implementation from it.
-- Recover the canonical definition of “omniroom” and “absolute tuple string”, plus the complete original 3,200-engine roster and wire grammar. RIME Law 2 identifies the engine-level meaning but does not supply the roster. CIPC36 records that gap explicitly.
+- Recover the canonical definition of “omniroom” and “absolute tuple string”, plus the complete original RIME 3,200-tuple roster, tuple field schema and wire grammar. Law 2 supplies the 3,200-tuple wording and distinguishes tuples from glyphs, but does not define their contents or engine mapping. The Q4 Quant8 packet and Q-PRISM 3,200-byte cube are not substitutes. CIPC36 records the roster/serialization gap.
 - Audit the entire function registry and source archive for duplicate identities, inverse pairs, compatible projections, and common generators before claiming a complete codebook.
 - Add machine-readable codebook entries and graph nodes only after source IDs and schema are stable.
 - Compare support-aware color-expression DAG reuse against the registered Boolean DAG with full cost accounting; do not repeat the small ABC example.
@@ -321,13 +353,16 @@ A measured capacity of a particular Rust struct, buffer, file format, or test fi
 
 ## Primary source crosswalk
 
-- [Original RIME 27 Laws, pinned July 23, 2026](https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/laws/RIME-27-LAWS-operator-original-2026-07-23/0UnM.md) — Law 0 / Law 2, Omega box, null-space zero and the 3,200 tuple-engine statement.
+- [Original RIME 27 Laws, pinned July 23, 2026](https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/laws/RIME-27-LAWS-operator-original-2026-07-23/0UnM.md) — Law 0 / Law 2, Omega box, null-space zero and the original “3200 tuples” wording.
 - [RIME Laws 15–17](https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/laws/RIME-27-LAWS-operator-original-2026-07-23/STZ9.md) — freeze/slice/play, one Omega box as a 27-glyph dimension, corpus-as-slice and translucent process-conversion steps.
 - [Addressably Addressing](https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/docs/ADDRESSABLY-ADDRESSING.md) — Brown-Hilbert, Omega, OmniHotel and Host8 room references.
 - [Host8 rooms on storage audit](https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/docs/HOST8-ROOMS-ON-STORAGE.md) — distinguishes FNV/SHA short handles, 10k PID folders, positional 8-byte stub rooms and Host kernel; records limitations.
 - [Host8 room guide](https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/docs/handoffs/acer-host8-rooms-guide-2026-10-19/HOST8-ROOMS-GUIDE.md), [Rust room-maker source](https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/docs/handoffs/acer-host8-rooms-guide-2026-10-19/host8rooms/src/main.rs), [make receipt](https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/docs/handoffs/acer-host8-rooms-guide-2026-10-19/receipts/ROOMS-MAKE.hbp), and [verify receipt](https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/docs/handoffs/acer-host8-rooms-guide-2026-10-19/receipts/ROOMS-VERIFY.hbp) — exact 8-byte stub law, 27-trit address and 12.5B-room build.
 - [Map vertices are not Host8 processes](https://github.com/JesseBrown1980/Algorithms-of-Asolaria/blob/main/research/MAP-VERTICES-NOT-HOST8-PROCESSES-2026-06-30.md) — map nodes, room stubs and live processes are separate claims.
 - [CIPC36 original tuple recovery](https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC36-ORIGINAL-TUPLE-RECOVERY.md) — no original 3,200-entry roster, serialization grammar, native transport or original Shadow Play recovered.
+- [Quant8 benchmark source](https://github.com/JesseBrown1980/ASOLARIA-AS-NEURAL-NETWORK/blob/main/tools/behcs/quant-huge-message-benchmark.mjs), [unit test](https://github.com/JesseBrown1980/ASOLARIA-AS-NEURAL-NETWORK/blob/main/tests/quant-huge-message-benchmark.unit.test.mjs), and [benchmark receipt](https://github.com/JesseBrown1980/ASOLARIA-AS-NEURAL-NETWORK/blob/main/docs/ACER-QUANT-HUGE-MESSAGE-BENCH-2026-06-11.hbp) — the concrete four-channel 3,200-byte tupleBuffer; Node/Float64 benchmark, not live-fabric binding, fidelity unswept.
+- [Q-PRISM Host-8 source](https://github.com/JesseBrown1980/Q-PRISM-human-organoid-neural-stream-as-a-high-dimensional-control/blob/b4a21a25381d6920b7aab92c94c3c3e1420fc9e4/host8/qprism_cube_host8.rs), [P-NP native PRISM source](https://github.com/JesseBrown1980/P-NP/blob/main/native/src/prism.rs), and [native protocol](https://github.com/JesseBrown1980/P-NP/blob/main/native/PRISM_256_1024_PROTOCOL.md) — pinned exact 3,200-byte cube ↔ 2,560-symbol representation and SHA checks.
+- [Universe Simulator Law 38](https://github.com/JesseBrown1980/ASOLARIA-UNIVERSE-SIMULATOR-with-gravity-light-time-space-color-rime-winding-drills/blob/main/books/LAW-38-GLYPH-TONGUES-COMMAND-TUPLES.md), [glyph_tuple_language.py](https://github.com/JesseBrown1980/ASOLARIA-UNIVERSE-SIMULATOR-with-gravity-light-time-space-color-rime-winding-drills/blob/main/glyph_tuple_language.py), and [CODEBOOK.md](https://github.com/JesseBrown1980/ASOLARIA-UNIVERSE-SIMULATOR-with-gravity-light-time-space-color-rime-winding-drills/blob/main/CODEBOOK.md) — 60D+ declarative command grammar, 1,024-symbol tongue and E=0 reference fixture; not a 3,200 roster.
 - [Acer Glyph Codec v1 contract](https://github.com/JesseBrown1980/asolaria-omega-omnibit-tournament/blob/main/contracts/ACER-GLYPH-CODEC-V1.hbp) — Tuple60 type-only, catalog hint 3,200 with unresolved unit, distinct route-tail packet.
 - [Omega operator catalog source](https://github.com/JesseBrown1980/asolaria-omega-omnibit-tournament/blob/main/reference/omega-operator-catalog-v0/omega_operator_catalog.rs) and [test receipt](https://github.com/JesseBrown1980/asolaria-omega-omnibit-tournament/blob/main/provenance/receipts/operator-catalog/OPERATOR-CATALOG.hbp) — 40 stable operator IDs and recorded inverse tests.
 - [Combined quant registry](https://github.com/JesseBrown1980/Algorithms-of-Asolaria/blob/main/ASOLARIA-COMBINED-QUANT-REGISTRY-2026-07-13.hbp) and [62-entry quant lattice](https://github.com/JesseBrown1980/Algorithms-of-Asolaria/blob/main/ASOLARIA-COMBINED-QUANT-LATTICE-2026-07-13.hbp) — 28 normalized public slots, 62 heterogeneous entries, explicit 8 / ~28 / 40+ count-unit separation.
