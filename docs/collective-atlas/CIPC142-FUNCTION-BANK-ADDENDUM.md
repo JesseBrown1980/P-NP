@@ -205,3 +205,11 @@ Python diagnostic only. 240 residue comparisons; planned normalized-message admi
 ## FN-056 — Gap/radical prime pair registration (CIPC194)
 
 For p<q prime, d=q-p, R=rad(pdq), recover p from d and R/rad(d)=pq by exact quadratic inversion. 9999 sieve-generated adjacent pairs and35 actual CRT-prime pairs recovered, despite repeated gaps. Radical supplies extra information; no general abc conjecture or absolute shtuka claim. Native candidate pending. [Evidence and limits](CIPC192-194-PRIMITIVE-MESSAGES-AND-PRIMES.md). FN053 native gate PASS run48790257068.
+
+## FN-057 — Ordered prime-group registration (CIPC195)
+
+Retain adjacent gap vector and endpoint abc radical; reconstruct endpoints then interior primes. 59,904 small prime windows at sizes3,6,9,12,24,48 exactly recovered; six actual CRT lane groups recovered. Endpoints alone ambiguous. Native bounded candidate pending.
+
+## FN-058 — Hierarchical CRT composition (CIPC196)
+
+Associative exact coprime congruence composition; 84 replays of six previously verified w48 receipts under seven tree arities and reversed lane order,181 single-residue controls rejected. No new contractions or measured speedup. Native bundles of1..3 lanes pending acceptance. [Evidence and limits](CIPC195-196-PRIME-GROUP-CRT.md). No proof of abc, absolute shtuka identity or full w48 count.
