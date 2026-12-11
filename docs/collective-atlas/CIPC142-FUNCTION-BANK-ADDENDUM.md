@@ -189,3 +189,11 @@ Exact residue evaluation modulo a validated ring size2..=u32::MAX. Nine source-d
 ## FN-052 — Source-bounded nonnegative CRT reconstruction (CIPC188–189)
 
 Exact source GCD scale and upper bound choose sufficient pairwise-coprime modular lanes before knowing final answer. Original w48 selected checkpoints30,32,34: 103 calculated reconstruction residues, three independently ordered witness residues, three complete exact values of 841,868,898 bits match prior arbitrary-precision results; 109 incorrect reconstruction controls rejected. Native bounded 2048-bit reconstruction candidate with original normalized fixtures, acceptance pending; full native source-bound contraction remains outstanding. [Evidence, prior art and scope](CIPC188-189-CERTIFIED-CRT.md). No novelty claim for CRT or modular contraction, no full w48 count.
+
+## FN-053 — Wide source mini-bucket sum/max bound (CIPC190)
+
+Source-bound CRT chooses fewer lanes via exact nonnegative mini-bucket inequalities. Original w48 selected checkpoints30,32,34: bound bits1041/1087/1131 to773/807/844; fresh reconstruction lanes103 to78, three separately ordered witness lanes, all three exact values recovered and84 controls rejected. Native 2048-bit bounded source-bound candidate pending.
+
+## FN-054 — Shared-topology modular lane batching (CIPC191)
+
+Python integer diagnostic only: 192 residue comparisons, matched eight-lane workload on three checkpoints, two repetitions; eight-lane median1.18x/1.33x/1.56x vs separate lanes, two-lane slowdown. Distinct numeric residue per prime; native batched implementation outstanding. [Evidence and limits](CIPC190-191-TIGHT-BOUNDS-AND-LANES.md). No full w48 recovery or general complexity claim.
