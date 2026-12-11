@@ -102,8 +102,7 @@ impl ConditionalPlan {
     pub fn width(&self)->usize {self.width}
     pub fn output_cells(&self)->usize {self.cells}
     pub fn incremental(&self)->Incremental<'_> { Incremental::new(self) }
-    /// The most significant assignment bit is the first sorted boundary address.
-    pub fn play(&self,a:u64)->Option<u128> {
+    fn initial_values(&self,a:u64)->Option<Vec<Vec<u128>>> {
         if a>=1u64<<self.boundary.len() {return None;}
         let mut vals=vec![vec![1u128;2];self.inside.len()];
         for &(i,j,k,first) in &self.cross {
@@ -115,6 +114,80 @@ impl ConditionalPlan {
             }
         }
         vals.extend(self.inner.iter().map(|&i|self.pairs[i].values.to_vec()));
+        Some(vals)
+    }
+    /// Schedule an unchanged set of distinct observations. Preserve the first
+    /// address; optimize the predicted incremental output-cell count only.
+    pub fn schedule(&self,queries:&[u64])->Option<QuerySchedule> {
+        if queries.is_empty() || queries.len()>243 ||
+            queries.iter().any(|&a|a>=1u64<<self.boundary.len()) ||
+            queries.iter().collect::<BTreeSet<_>>().len()!=queries.len() {return None;}
+        let deps=self.incremental().deps;
+        let n=queries.len();
+        let offset=self.inside.len()+self.inner.len();
+        let mut costs=vec![vec![0i64;n];n];
+        for (i,&a) in queries.iter().enumerate() {
+            for (j,&b) in queries.iter().enumerate().skip(i+1) {
+                let cost=self.steps.iter().enumerate().filter(|(k,_)|deps[offset+k]&(a^b)!=0)
+                    .map(|(_,s)|1i64<<s.width).sum::<i64>();
+                costs[i][j]=cost;costs[j][i]=cost;
+            }
+        }
+        let score=|p:&[usize]|p.windows(2).map(|w|costs[w[0]][w[1]]).sum::<i64>();
+        let original:Vec<_>=(0..n).collect();
+        let baseline=score(&original);
+        let mut pending:BTreeSet<_>=(1..n).collect();
+        let mut path=vec![0];
+        while !pending.is_empty() {
+            let last=*path.last()?;
+            let j=*pending.iter().min_by_key(|&&j|(costs[last][j],j))?;
+            pending.remove(&j);path.push(j);
+        }
+        if baseline<score(&path) {path=original;}
+        for _ in 0..9 {
+            let mut best=(0,0,0);
+            for i in 1..n.saturating_sub(1) {
+                for j in i+1..n {
+                    let mut d=costs[path[i-1]][path[j]]-costs[path[i-1]][path[i]];
+                    if j+1<n {d+=costs[path[i]][path[j+1]]-costs[path[j]][path[j+1]];}
+                    if d<best.0 {best=(d,i,j);}
+                }
+            }
+            if best.0>=0 {break;}
+            path[best.1..=best.2].reverse();
+        }
+        Some(QuerySchedule{original_cells:baseline,scheduled_cells:score(&path),
+            order:path.iter().map(|&i|queries[i]).collect()})
+    }
+    /// Preselect intermediate messages for a known query sequence under a
+    /// scalar-slot cap. Final scalar outputs are never admitted.
+    pub fn message_bank(&self,queries:&[u64],cap:usize)->Option<MessageBank<'_>> {
+        if queries.is_empty() || queries.len()>485 || cap>262_144 ||
+            queries.iter().any(|&a|a>=1u64<<self.boundary.len()) {return None;}
+        let deps=self.incremental().deps;
+        let offset=self.inside.len()+self.inner.len();
+        let mut candidates=Vec::new();
+        for (k,s) in self.steps.iter().enumerate() {
+            let id=offset+k;
+            if self.final_ids.contains(&id) {continue;}
+            let mut counts=BTreeMap::<u64,usize>::new();
+            for &a in queries {*counts.entry(a&deps[id]).or_default()+=1;}
+            for (a,count) in counts {
+                if count>1 {candidates.push((std::cmp::Reverse(count),1usize<<s.width,id,a));}
+            }
+        }
+        candidates.sort_unstable();
+        let mut remaining=cap;
+        let mut admitted=BTreeSet::new();
+        for (_,size,id,a) in candidates {
+            if size<=remaining {admitted.insert((id,a));remaining-=size;}
+        }
+        Some(MessageBank{plan:self,deps,admitted,cache:BTreeMap::new(),capacity:cap-remaining})
+    }
+    /// The most significant assignment bit is the first sorted boundary address.
+    pub fn play(&self,a:u64)->Option<u128> {
+        if a>=1u64<<self.boundary.len() {return None;}
+        let mut vals=self.initial_values(a)?;
         for s in &self.steps {
             let out=s.eval(&vals)?;
             for &i in &s.ids {vals[i]=Vec::new();}
@@ -195,6 +268,53 @@ impl<'a> Incremental<'a> {
     }
 }
 
+/// Predicted cell costs exclude the cold first query and the reverse journey.
+#[derive(Debug,Eq,PartialEq)]
+pub struct QuerySchedule {
+    pub order:Vec<u64>,
+    pub original_cells:i64,
+    pub scheduled_cells:i64,
+}
+/// Bound to one immutable plan. Keys use only the bits on which a message
+/// depends; successful messages are valid independently of query order.
+pub struct MessageBank<'a> {
+    plan:&'a ConditionalPlan,
+    deps:Vec<u64>,
+    admitted:BTreeSet<(usize,u64)>,
+    cache:BTreeMap<(usize,u64),Vec<u128>>,
+    capacity:usize,
+}
+#[derive(Debug,Default,Eq,PartialEq)]
+pub struct MessageWork {
+    pub hits:usize,
+    pub computed_steps:usize,
+    pub output_cells:usize,
+}
+impl MessageBank<'_> {
+    pub fn reserved_slots(&self)->usize {self.capacity}
+    pub fn cached_slots(&self)->usize {self.cache.values().map(Vec::len).sum()}
+    pub fn play(&mut self,a:u64)->Option<(u128,MessageWork)> {
+        let g=self.plan;
+        let mut vals=g.initial_values(a)?;
+        let mut work=MessageWork::default();
+        for s in &g.steps {
+            let key=(vals.len(),a&self.deps[vals.len()]);
+            let out=if let Some(v)=self.cache.get(&key) {
+                work.hits+=1;v.clone()
+            } else {
+                let v=s.eval(&vals)?;
+                work.computed_steps+=1;work.output_cells+=v.len();
+                if self.admitted.contains(&key) {self.cache.insert(key,v.clone());}
+                v
+            };
+            for &i in &s.ids {vals[i]=Vec::new();}
+            vals.push(out);
+        }
+        let result=g.final_ids.iter().try_fold(1u128,|v,&i|v.checked_mul(*vals[i].first()?))?;
+        Some((result,work))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -225,6 +345,45 @@ mod tests {
         assert_eq!(c.play(0).unwrap().0,2);
         assert!(c.play(1).is_none());
         assert_eq!(c.play(0).unwrap().0,2);
+    }
+
+    #[test]
+    fn scheduled_projected_messages_and_caps() {
+        let pairs=[
+            Pair{scope:[1,2],values:[2,3,5,7]},
+            Pair{scope:[1,3],values:[1,4,2,3]},
+            Pair{scope:[2,4],values:[3,2,1,5]},
+            Pair{scope:[2,5],values:[2,1,5,4]},
+        ];
+        let g=ConditionalPlan::compile(&pairs,&[1,2]).unwrap();
+        let q=[0,1,3,2,6,7,5,4];
+        let p=g.schedule(&q).unwrap();
+        assert_eq!(p.order[0],q[0]);
+        assert_eq!(p.order.iter().copied().collect::<BTreeSet<_>>(),q.into_iter().collect());
+        assert!(p.scheduled_cells<=p.original_cells);
+        let mut seq=p.order.clone();
+        seq.extend(p.order[..p.order.len()-1].iter().rev());
+        let mut inc=g.incremental();
+        let mut count=0i64;
+        for &a in &seq {let (v,w)=inc.play(a).unwrap();assert_eq!(Some(v),g.play(a));count+=w.output_cells as i64;}
+        assert_eq!(count,g.output_cells() as i64+2*p.scheduled_cells);
+        for cap in [0,2,16,262144] {
+            let mut bank=g.message_bank(&seq,cap).unwrap();
+            let mut hits=0;
+            for &a in &seq {
+                let (v,w)=bank.play(a).unwrap();
+                assert_eq!(Some(v),g.play(a));
+                assert!(w.computed_steps>0);
+                hits+=w.hits;
+                assert!(bank.cached_slots()<=bank.reserved_slots());
+                assert!(bank.reserved_slots()<=cap);
+            }
+            assert_eq!(hits>0,cap>0);
+            assert!(bank.play(8).is_none());
+        }
+        assert!(g.schedule(&[0,0]).is_none());
+        assert!(g.schedule(&[8]).is_none());
+        assert!(g.message_bank(&q,262145).is_none());
     }
 
     #[test]
