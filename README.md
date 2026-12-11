@@ -1,5 +1,51 @@
 # P-NP — exact complexity research laboratory
 
+## December 11, 2026 — CIPC203 original P-NP color-network replay
+
+[FN064](docs/collective-atlas/CIPC203-ORIGINAL-COLOR-NETWORK.md): 64 registered specifications. All1,179 original components evaluated through relative color rules;301,824 truth comparisons,1,207,296 color-reference comparisons,9,432 ordinary/weighted boundary values pass. Partial unknown is not a SAT witness; explicit palette truth evaluation was53.70x slower than packed bitmask in the exploratory Python test. Preserve fast Boolean machinery. FN063 native gate passed, FN064 candidate pending. Full independent w48 fan-in and general P=NP remain open.
+
+## December 11, 2026 — CIPC202 executable color-rule identity
+
+[FN063](docs/collective-atlas/CIPC202-COLOR-RULE-IDENTITIES.md) connects the original [Identity Kernel Registry](https://jessebrown1980.github.io/identity-kernel-registry/) to exact ternary color-rule composition. All19,683 equivariant rules,1,594,323 identity comparisons and9,801 compact compositions passed independent integer replay. Nine-cell normalized rule instead of27-cell expansion for this family; no universal speedup. 63 registered specifications, FN060–062 native acceptance PASS, FN063 native candidate pending. No new w48 count, general P=NP proof or absolute shtuka identification.
+
+## December 11, 2026 — CIPC201 direct color-field representation
+
+[FN060–062 and generator taxonomy](docs/collective-atlas/CIPC199-201-COLOR-FIELD-GENERATORS.md): 62 specifications classified by six primary purposes, not a minimal generator proof. Exact Trime unit coordinates extend to every residue; direct 27-cell color-field experiment uses implicit positions, canonical spatial/phase registration and retained restore transform. 162 synthetic field restores and 6,561 action compositions pass; native candidates pending. FN059 native gate passed. No original w48 speedup, complete count, abc proof or absolute shtuka identification.
+
+## December 11, 2026 — CIPC198 Trime cubic phase registration
+
+[FN059](docs/collective-atlas/CIPC198-TRIME-CUBIC-PHASE.md): 59 registered specifications. Candidate cubic character on 18 units modulo27 yields three classes of six; all324 independent integer multiplication checks pass. The actual repeated14-prime gap pattern fails a constant cubic phase offset, unlike its identical mod3 signs and opposite mod4 signs. Native candidate pending, historical Anti-Prime/Anti-Anti-Prime and Trime formulas not recovered by this experiment. No new w48 count or general P=NP result.
+
+## December 11, 2026 — CIPC197 finite prime-pattern identifiability
+
+[Prime recurrence theorem and million-prime replay](docs/collective-atlas/CIPC197-PRIME-PATTERN-RECURRENCE.md): two independent sieves agree on the first million primes. Exactly one duplicate 14-prime gap pattern and zero duplicate 15-prime patterns. The 2015 Banks–Freiberg–Turnage–Butterbaugh theorem guarantees some pattern recurs infinitely often at every fixed group size, so finite uniqueness is not universal. Complementary endpoint radical resolves the exhibited 14-prime collision. No new native function slot, abc proof, absolute shtuka identification or w48 count. Previous grouped CRT strict-Clippy predicate corrected; new gate pending.
+
+## December 11, 2026 — CIPC196 ordered prime groups and hierarchical CRT
+
+[FN057–058](docs/collective-atlas/CIPC195-196-PRIME-GROUP-CRT.md): 58 registered specifications. 59,904 prime windows reconstructed exactly from ordered gaps plus endpoint radical; six original/tight w48 CRT receipts recovered in 84 tree/order replays with 181 single-lane mutation controls rejected. Native group registration and bounded three-prime CRT bundles submitted, acceptance pending. No new contractions, speedup benchmark, abc proof or absolute shtuka identification. Full w48 count remains open.
+
+## December 11, 2026 — CIPC194 primitive messages and prime registration
+
+[FN055–056](docs/collective-atlas/CIPC192-194-PRIMITIVE-MESSAGES-AND-PRIMES.md): 56 specifications; 240 modular comparisons, 304 planned normalized message hits per sweep and 1.30% fewer output cells. Checkpoint36 remains HOLD under cell cap. Exact elementary gap/radical registration recovered 9,999 adjacent small prime pairs and 35 actual CRT-prime pairs; the radical carries additional information. Native registration candidate pending; FN053 native gate passed. No proof of abc, identification of absolute shtuki or full w48 count.
+
+## December 11, 2026 — CIPC191 tighter CRT bounds and lane batching
+
+[FN053–054](docs/collective-atlas/CIPC190-191-TIGHT-BOUNDS-AND-LANES.md): 54 registered specifications (new native bound candidate and separate Python lane diagnostic). Three original selected w48 conditional integers recovered again with 78 rather than 103 reconstruction lanes, three separate witnesses and 84 rejected controls. Eight-lane matched exploratory batching gave 1.18x–1.56x median gains; batch2 slower. Source-derived mini-bucket bounds, explicit resource limits and all planning costs recorded. Full independent w48 fan-in and general P=NP remain open. Native batched lane kernel not yet implemented.
+
+## December 11, 2026 — CIPC189 source-bounded CRT recovery
+
+[FN-052 and prior-art comparison](docs/collective-atlas/CIPC188-189-CERTIFIED-CRT.md): 52 registered specifications; 103 computed prime lanes plus three independently ordered witness lanes recover three original w48 conditional values of 841,868,898 bits, with 109 reconstruction controls rejected. Source-derived magnitude bounds certify sufficient lanes. Native 2048-bit reconstruction candidate pending acceptance. This is a bounded source-specific application of established CRT and tensor contraction; no full w48 count, general P=NP proof or universal speedup. See cited 2022 Liu et al. Appendix D precedent.
+
+
+## December 11, 2026 — CIPC185 exact cutset and residue checkpoint
+
+[FN-050–051](docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md) add exact cutset and bounded residue evaluation, expanding the register to51 specifications. [Original w48 diagnostic](docs/collective-atlas/CIPC185-CUTSET-RESIDUE-PLAY.md): three selected conditional queries independently match through checkpoint34; checkpoint34 width22 becomes16 across64 exhaustive cut branches (64x smaller maximum output table,1.25% greater total output-cell work). Nine residue comparisons match exact arbitrary-precision values. New native candidates pending; no full CRT reconstruction, full w48 count, or universal speedup claim.
+
+
+## December 11, 2026 — CIPC184 scheduled collective message inheritance
+
+The [function register](docs/collective-atlas/CIPC142-FUNCTION-BANK-ADDENDUM.md) now includes FN-048 and FN-049 (49 specifications; new native candidates pending). [CIPC183–184 original w48 tests](docs/collective-atlas/CIPC183-184-SCHEDULED-MESSAGE-BANK.md): 3,324 exact forward/reverse comparisons on identical query sets, 15 independent probes, 13.19% fewer computed output cells than FN-047 Gray incremental PLAY, 3,360 planned intermediate message hits. No final answers cached. Timing improvement is workload dependent; planning cost and width18 negative timing result retained. FN-047 full native acceptance [passed](https://github.com/JesseBrown1980/P-NP/actions/runs/48782654678) and CIPC182 merged to main. No new full w48 count, independent slice coverage or general complexity theorem.
+
 
 ## December 11, 2026 — CIPC182 collective function inheritance checkpoint
 

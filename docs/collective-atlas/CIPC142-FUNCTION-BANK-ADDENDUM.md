@@ -169,3 +169,71 @@ Native source collective_conditional_boundary.rs. Restrict crossing factors at s
 ## FN-047 — Dependency-scoped incremental conditional PLAY (CIPC182)
 
 Exact dependency masks, recompute changed inputs and downstream contraction messages, preserve immutable plan identity and invalidate on arithmetic failure. Original w48 277 forward/reverse comparisons per repetition across five checkpoints through step30, 15 independently ordered source probes; 5198 vs4098 contractions, 5975239 vs5681167 output cells. Step16 median 38.13 vs22.43ms; step30 993.79 vs1015.20ms (negative speed result). Native candidate pending, FN046 accepted run48781743503. [Evidence and scope](CIPC182-INCREMENTAL-BOUNDARY-PLAY.md). No new w48 full count, general complexity proof or atlas regeneration.
+
+## FN-048 — Dependency-cost observation scheduling (CIPC183)
+
+ConditionalPlan::schedule retains the exact observation set and first address; nearest-neighbor and up to nine segment reversals minimize a conservative predicted output-cell cost. Five original w48 checkpoints, 277 forward/reverse queries; scheduled cells 5659967 vs5681167 Gray incremental, exact predicted/actual counters. Planning charged separately; no global optimality claim.
+
+## FN-049 — Planned projected intermediate message bank (CIPC184)
+
+ConditionalPlan::message_bank uses immutable plan-step ID and masked boundary assignment as exact key, frequency-based admission with 262144 retained scalar slot cap, excludes final scalar answers. Four arms x three repetitions x277 queries =3324 exact comparisons, 15 independently ordered source checks. Planned bank 4932099 computed cells (13.19% fewer than Gray incremental), 3360 hits, zero evictions. Width18 gains work reduction but not robust elapsed speedup. Native bounded u128 candidate pending; Python diagnostic separate. [Evidence and limits](CIPC183-184-SCHEDULED-MESSAGE-BANK.md). FN047 complete native gate PASS run48782654678, merged main fcdf763. Full independent w48 count and general complexity proof remain open; historical atlas not regenerated.
+
+## FN-050 — Exact cutset boundary contraction (CIPC185)
+
+CutsetPlan partitions interior assignments without omission; fixed factors become scalar weights, remaining factors enter reusable conditional contraction. Original w48 checkpoints30,32,34 independently verified one exact query each. Width18/20/22 reduced to16, with4/16/64 branches; total output-cell work slightly increases. Maximum table at checkpoint34 is64x smaller, not a measured RSS or speedup claim. Native checked-u128 candidate pending.
+
+## FN-051 — Bounded modular conditional and cutset PLAY (CIPC185)
+
+Exact residue evaluation modulo a validated ring size2..=u32::MAX. Nine source-diagnostic residue comparisons pass on three original conditional queries. Not full CRT reconstruction; no independent full w48 coverage. Native candidate pending. [Evidence and scope](CIPC185-CUTSET-RESIDUE-PLAY.md).
+
+## FN-052 — Source-bounded nonnegative CRT reconstruction (CIPC188–189)
+
+Exact source GCD scale and upper bound choose sufficient pairwise-coprime modular lanes before knowing final answer. Original w48 selected checkpoints30,32,34: 103 calculated reconstruction residues, three independently ordered witness residues, three complete exact values of 841,868,898 bits match prior arbitrary-precision results; 109 incorrect reconstruction controls rejected. Native bounded 2048-bit reconstruction candidate with original normalized fixtures, acceptance pending; full native source-bound contraction remains outstanding. [Evidence, prior art and scope](CIPC188-189-CERTIFIED-CRT.md). No novelty claim for CRT or modular contraction, no full w48 count.
+
+## FN-053 — Wide source mini-bucket sum/max bound (CIPC190)
+
+Source-bound CRT chooses fewer lanes via exact nonnegative mini-bucket inequalities. Original w48 selected checkpoints30,32,34: bound bits1041/1087/1131 to773/807/844; fresh reconstruction lanes103 to78, three separately ordered witness lanes, all three exact values recovered and84 controls rejected. Native 2048-bit bounded source-bound candidate pending.
+
+## FN-054 — Shared-topology modular lane batching (CIPC191)
+
+Python integer diagnostic only: 192 residue comparisons, matched eight-lane workload on three checkpoints, two repetitions; eight-lane median1.18x/1.33x/1.56x vs separate lanes, two-lane slowdown. Distinct numeric residue per prime; native batched implementation outstanding. [Evidence and limits](CIPC190-191-TIGHT-BOUNDS-AND-LANES.md). No full w48 recovery or general complexity claim.
+
+## FN-055 — Primitive unary modular messages (CIPC192–193)
+
+Python diagnostic only. 240 residue comparisons; planned normalized-message admission gives304 hits per sweep and1.30% fewer output cells; complete primitive patterns remain distinct, LRU no hits, checkpoint36 HOLD at47,974,144 cells. No general speedup.
+
+## FN-056 — Gap/radical prime pair registration (CIPC194)
+
+For p<q prime, d=q-p, R=rad(pdq), recover p from d and R/rad(d)=pq by exact quadratic inversion. 9999 sieve-generated adjacent pairs and35 actual CRT-prime pairs recovered, despite repeated gaps. Radical supplies extra information; no general abc conjecture or absolute shtuka claim. Native candidate pending. [Evidence and limits](CIPC192-194-PRIMITIVE-MESSAGES-AND-PRIMES.md). FN053 native gate PASS run48790257068.
+
+## FN-057 — Ordered prime-group registration (CIPC195)
+
+Retain adjacent gap vector and endpoint abc radical; reconstruct endpoints then interior primes. 59,904 small prime windows at sizes3,6,9,12,24,48 exactly recovered; six actual CRT lane groups recovered. Endpoints alone ambiguous. Native bounded candidate pending.
+
+## FN-058 — Hierarchical CRT composition (CIPC196)
+
+Associative exact coprime congruence composition; 84 replays of six previously verified w48 receipts under seven tree arities and reversed lane order,181 single-residue controls rejected. No new contractions or measured speedup. Native bundles of1..3 lanes pending acceptance. [Evidence and limits](CIPC195-196-PRIME-GROUP-CRT.md). No proof of abc, absolute shtuka identity or full w48 count.
+
+## FN-059 — Cubic phase registration of Trime unit cells (CIPC198)
+
+Candidate mathematical bridge, not recovered historical formula. The 18 units modulo27 split into three classes of six via e(2^j)=j mod3; 324 unit-pair checks passed in independent integer diagnostic. Actual repeated14-prime gap pattern has identical mod3 signs, opposite mod4 signs, and cubic phase offsets [0,7,7], rejecting uniform rotation. Native candidate pending. [Evidence and scope](CIPC198-TRIME-CUBIC-PHASE.md). No new w48 contraction or absolute shtuka claim.
+
+## FN-060 — Recursive Trime unit coordinates (CIPC199)
+
+Unique sign and ternary exponent on units modulo3^k, exact recursive digit lift and multiplicative composition. 59048 unit reconstructions in earlier diagnostic; native candidate pending.
+
+## FN-061 — Exact color coordinates for all radial levels (CIPC200)
+
+Extend with valuation and canonical zero, 9840 roundtrips,180153 multiplication comparisons,9832 opposite checks. Native candidate pending.
+
+## FN-062 — Direct color-field orbit registration (CIPC201)
+
+Full grid is the representation; implicit geometry instead of separate cell IDs. 81 affine fields yield27 canonical classes,81 irregular views yield one canonical class, all162 restores and6561 action composition checks passed in synthetic integer diagnostic. Keep restoring action and ambiguity count. Native candidate pending. [Evidence and complete generator taxonomy](CIPC199-201-COLOR-FIELD-GENERATORS.md). FN059 full native acceptance PASS run48794806692. No full w48 count or absolute shtuka identification.
+
+## FN-063 — Executable nine-cell color-rule identity (CIPC202)
+
+Total ternary rules equivariant under uniform phase shift are exactly F(a,b,c)=a+H(b-a,c-a). All19683 nine-cell rules,1594323 identity checks,9801 composed-rule comparisons and18 tamper refusals passed in independent exact diagnostic. Composition inherits equivariance and needs nine rather than27 output cells. Native candidate pending; prior FN060–062 full native gate PASS run48796350697. [Evidence, original Identity Kernel Registry connection and limits](CIPC202-COLOR-RULE-IDENTITIES.md). No arbitrary amplitude recovery, w48 count or general complexity claim.
+
+## FN-064 — Registered relative-color CNF evaluation (CIPC203)
+
+Exact ternary Kleene gates with shared reference; complete Boolean assignments retain separate checked integer weights. Original1179 components,301824 truth cells,1207296 reference comparisons,9432 ordinary/weighted counts all pass. Four original fixtures exhaust26244 partial states;6545 unknown states have no satisfying completion. Direct palette-table diagnostic53.70x slower than packed bitmask baseline, not a SAT speedup. Native candidate pending; FN063 native gate PASS run48804634428. [Evidence and limits](CIPC203-ORIGINAL-COLOR-NETWORK.md). No new full w48 count.
