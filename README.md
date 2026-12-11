@@ -1,5 +1,9 @@
 # P-NP — exact complexity research laboratory
 
+## December 11, 2026 — CIPC189 source-bounded CRT recovery
+
+[FN-052 and prior-art comparison](docs/collective-atlas/CIPC188-189-CERTIFIED-CRT.md): 52 registered specifications; 103 computed prime lanes plus three independently ordered witness lanes recover three original w48 conditional values of 841,868,898 bits, with 109 reconstruction controls rejected. Source-derived magnitude bounds certify sufficient lanes. Native 2048-bit reconstruction candidate pending acceptance. This is a bounded source-specific application of established CRT and tensor contraction; no full w48 count, general P=NP proof or universal speedup. See cited 2022 Liu et al. Appendix D precedent.
+
 
 ## December 11, 2026 — CIPC185 exact cutset and residue checkpoint
 
