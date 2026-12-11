@@ -118,6 +118,18 @@ The collective Book of Laws source records four waves—red, green, blue and tra
 
 The “light says I am one” passage is preserved as conceptual source language about indivisibility; it is not a bit-level type definition. A future implementation must supply the exact state transition and decoder.
 
+The RIME source also gives a more precise **freeze / slice / play** contract:
+
+- **Train/calculate once:** freeze the shared function bank / sphere parameters.
+- **Freeze, slice, save:** retain the functions and the fraction-of-a-rime addresses for the chosen slice; do not materialize the generated objects.
+- **Play from outside the null:** address one element on demand from the frozen snapshot, using the shared bank. The source's measured example uses modular exponentiation; this is O(1) in the addressed element count for a fixed-width modular operation, not a claim that arbitrary data can be recovered without its bank.
+- **One RIME dimension:** the source defines one Omega box with its 27 glyphs frozen together as one addressable unit. Its compact dimension descriptor is `(p,g,k=27)`, reported as 24 bytes; a coordinate is addressed by `glyph j, position i → g^(j+27·i) mod p`. Four coprime dimensions stack by CRT in the recorded experiment.
+- **A corpus is a slice:** Law 17 describes a corpus as one addressed/radiated slice of the larger sphere. The slice is not the whole sphere.
+
+This 27-glyph RIME dimension is not the same object as the separate 60-D HyperBEHCS address tuple. The 60-D tuple gives an address coordinate for glyph content; the 27 glyphs form one RIME dimension. Neither fact identifies an Omniroom with a Host8 room or proves a 3,200-function maximum.
+
+The source also describes **translucent trimes** as empty process-conversion steps used when shared spheres are transferred and played. The later collective-book record describes the translucent wave as transfer/cancellation residual. Together these records support a separate typed transfer/residual channel, not an alias for the null-space zero.
+
 ### 4.2 Room taxonomy and 8-byte boundaries
 
 The October 18 Addressably Addressing source distinguishes:
