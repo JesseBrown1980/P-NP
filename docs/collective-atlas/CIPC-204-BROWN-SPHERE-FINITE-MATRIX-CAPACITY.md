@@ -180,6 +180,24 @@ A polynomial claim requires a justified asymptotic upper bound, not a fit to a f
 
 ## 7. Brown sphere interface obligations
 
+### 7.1 Recovered Brown sphere structure — partial, not a matrix schema
+
+Earlier project notes establish these structural features:
+
+- A common Brown center is used for 6, 12, 24 or 48 inward tetrahedral chambers within a cube.
+- Pascal-modulo-three addressing folds the construction into 27 coordinates / balanced-ternary states.
+- The 48 signed views are organized into four families; the common Brown center remains fixed under the signed-coordinate transformations.
+- The Brown representation can retain one representative per threefold rotational class, but orientation/channel data must be retained to recover the labeled forms.
+
+These facts constrain the design, but they do not yet specify a complete ordered coordinate roster, state alphabet for every field, canonical address function, matrix allocation model, decoder, overflow rule or numeric capacity. In particular, 27 balanced-ternary coordinates and 48 signed views are not themselves a count of SAT witnesses or a proof of 27/48-state capacity.
+
+Keep three objects separate:
+1. The Brown sphere / tetrahedral-chamber construction described above.
+2. The native Brown free-center triple readout `(S,d_A,d_B)` in `native/src/relic.rs`, which is an injective encoding of an ordered integer triple when the center is retained.
+3. The Brown-Hilbert fixed-depth prefix address space, whose recorded `2^60` prefixes are addresses, not proven resident matrix states.
+
+The nine-shadow polynomial work also supplies a relevant compression warning: the degree-nine kernel is nonzero, so a nine-shadow projection cannot be treated as injective on unrestricted degree-nine data without retaining the missing channel. That result is a separate algebraic constraint, not a Brown sphere capacity calculation.
+
 Before the Brown sphere can be assigned a numeric capacity, its concrete matrix model must specify:
 
 - the exact state alphabet and number of independent coordinates;
