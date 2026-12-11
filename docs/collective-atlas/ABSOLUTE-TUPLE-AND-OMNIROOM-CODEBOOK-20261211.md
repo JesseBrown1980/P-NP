@@ -63,9 +63,9 @@ CIPC155–156's four registered line-sum channels reconstruct the 3×3×3 cube u
 
 ### 3.3 Diagonal color-equivariant rule
 
-CIPC202 studies (F:mathbb F_3^3	omathbb F_3) satisfying
-(F(a+t,b+t,c+t)=F(a,b,c)+t). Exactly these rules have
-(F(a,b,c)=a+H(b-a,c-a)), where (H) is a nine-cell table. The family contains (3^9=19,683) rules and is closed under composition.
+CIPC202 studies functions `F:(Z/3Z)^3 -> Z/3Z` satisfying
+`F(a+t,b+t,c+t)=F(a,b,c)+t`. Every such rule has the form
+`F(a,b,c)=a+H(b-a,c-a)`, where `H` is a nine-cell table. The family contains `3^9=19,683` rules and is closed under composition.
 
 This identity concerns a restricted three-input rule family. It is not the Brown zero-sum condition, does not imply that arbitrary eight-input SAT factors are equivariant, and does not preserve arbitrary signed magnitudes or weights by itself.
 
@@ -87,7 +87,7 @@ The original source reconciliation establishes several different objects. Their 
 | Q-PRISM quant atlas, July 13, 2026 | A historical four-channel `tupleBuffer` is exactly **3,200 bytes**: Turbo 1,024 + sign bits 128 + Zeta 1,024 + histogram 1,024. | It is not the 3,200-engine roster, not a maximum tuple length, and not a self-contained eight-channel packet. Triple, Quadruple, prime-power accumulation and scale are computed but omitted from that buffer. |
 | CIPC40 pilot | A new bounded discovery registry was capped at 3,200 entries; six generators over three active qutrits produced 4,822 candidate transitions and a 3,200-entry partial sixth layer. | It is explicitly a new pilot, not the original historical roster. |
 | CIPC41 pilot | A new four-coordinate overlapping-tuple registry used a 3,200-entry cap; the reported registry had 2,455 length-four entries. | It is not the original 3,200-engine inventory or proof of a global maximum. |
-| HyperBEHCS 60D | One addressable glyph-word is represented as a 60-coordinate tuple; at BEHCS-1024 the address capacity is (1024^{60}\approx10^{180}). | Address capacity is not materialized storage, a 3,200-byte payload, or a 3,200-function roster. D48–D60 semantics remain unresolved in the OmniEvent source ledger. |
+| HyperBEHCS 60D | One addressable glyph-word is represented as a 60-coordinate tuple; at BEHCS-1024 the address capacity is `1024^60 ≈ 10^180`. | Address capacity is not materialized storage, a 3,200-byte payload, or a 3,200-function roster. D48–D60 semantics remain unresolved in the OmniEvent source ledger. |
 | Host8 handle | An 8-byte truncated SHA-256 handle derived from a 60-glyph tuple. | It is not a unique identity: different full addresses can collide. The source says it was retired as an identity. |
 | Host8 room | A positional eight-byte storage slot; the October source reports 12.5 billion rooms, addressed by position (n) and an eight-byte encoding of its 27-trit word. | It is not the Host8 handle and not proven to be the same object as an OmniHotel/Omega room. A room-count change changes the address build. |
 | OmniHotel prototype | A 12-lane × 100-shard (1,200-room) substrate is described; the audited minimal port overwrote 1,025 of 2,000 guest assignments. | The prototype is not a verified collision-free universal hotel. Its own documented overwrite failure must remain visible. |
@@ -167,8 +167,7 @@ No universal maximum tuple length or Omniroom capacity is established. A defensi
 6. A proof that the claimed maximum is attained and that no longer valid tuple is admissible under the same rules.
 7. A machine-level test if the claim is also about bytes, room count, or memory.
 
-For a lossless fixed-length binary code that distinguishes every state in a finite set (Omega), the basic lower bound is
-(L\ge\lceil\log_2|\Omega|\rceil) bits. This is a lower bound on information capacity, not a derivation of an Omniroom maximum. Variable-length codes, side information, process state, shared dictionaries, and external references must be counted explicitly.
+For a lossless fixed-length binary code that distinguishes every state in a finite set `Ω`, the basic lower bound is `L ≥ ceil(log_2 |Ω|)` bits. This is a lower bound on information capacity, not a derivation of an Omniroom maximum. Variable-length codes, side information, process state, shared dictionaries, and external references must be counted explicitly.
 
 ## 5. Absolute tuple candidate: verification worksheet
 
