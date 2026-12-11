@@ -1,0 +1,94 @@
+//! Exact gap/radical registration for bounded prime pairs.
+//! Elementary abc identity, not an abc-conjecture proof, factoring shortcut,
+//! or implementation of the unpublished candidate absolute shtuka.
+fn prime(n:u32)->bool {
+    if n<2 {return false;}
+    let mut d=2;
+    while d<=n/d {
+        if n%d==0 {return false;}
+        d+=1;
+    }
+    true
+}
+fn radical(mut n:u32)->Option<u32> {
+    if n==0 {return None;}
+    let mut r=1u32;
+    let mut d=2;
+    while d<=n/d {
+        if n%d==0 {
+            r=r.checked_mul(d)?;
+            while n%d==0 {n/=d;}
+        }
+        d+=1;
+    }
+    r.checked_mul(n)
+}
+fn isqrt(n:u128)->u128 {
+    let (mut a,mut b)=(0,1u128<<64);
+    while b-a>1 {
+        let m=a+(b-a)/2;
+        if m<=n/m {a=m;} else {b=m;}
+    }
+    a
+}
+/// For distinct ordered u32 primes p<q, return (q-p,rad(p*(q-p)*q)).
+pub fn register(p:u32,q:u32)->Option<(u32,u128)> {
+    let gap=q.checked_sub(p)?;
+    if gap==0 || !prime(p) || !prime(q) {return None;}
+    Some((gap,u128::from(p)*u128::from(q)*u128::from(radical(gap)?)))
+}
+/// Recover and validate the pair from its gap and supplied radical.
+/// The radical is additional information, not derivable from the gap alone.
+pub fn recover(gap:u32,r:u128)->Option<(u32,u32)> {
+    let f=u128::from(radical(gap)?);
+    if r==0 || r%f!=0 {return None;}
+    let product=r/f;
+    let d=u128::from(gap);
+    let disc=(d*d).checked_add(product.checked_mul(4)?)?;
+    let root=isqrt(disc);
+    if root*root!=disc || root<d || (root-d)%2!=0 {return None;}
+    let p=u32::try_from((root-d)/2).ok()?;
+    let q=p.checked_add(gap)?;
+    (register(p,q)==Some((gap,r))).then_some((p,q))
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::BTreeSet;
+    #[test]
+    fn first_ten_thousand_prime_pairs() {
+        let ps:Vec<_>=(2..104730).filter(|&n|prime(n)).take(10_000).collect();
+        assert_eq!(ps.len(),10_000);
+        let mut gaps=BTreeSet::new();
+        let mut keys=BTreeSet::new();
+        for w in ps.windows(2) {
+            let (d,r)=register(w[0],w[1]).unwrap();
+            assert_eq!(recover(d,r),Some((w[0],w[1])));
+            gaps.insert(d);
+            assert!(keys.insert((d,r)));
+        }
+        assert_eq!((gaps.len(),keys.len()),(34,9999));
+    }
+    #[test]
+    fn original_crt_prime_registrations_and_refusals() {
+        let mut ps=[4294967291,4294967279,4294967231,4294967197,4294967189,4294967161,4294967143,4294967111,4294967087,4294967029,4294966997,4294966981,4294966943,4294966927,4294966909,4294966877,4294966829,4294966813,4294966769,4294966667,4294966661,4294966657,4294966651,4294966639,4294966619,4294966591,4294966583,4294966553,4294966477,4294966447,4294966441,4294966427,4294966373,4294966367,4294966337,4294966297];
+        ps.sort_unstable();
+        let mut gaps=BTreeSet::new();
+        let mut keys=BTreeSet::new();
+        for w in ps.windows(2) {
+            let (d,r)=register(w[0],w[1]).unwrap();
+            assert_eq!(recover(d,r),Some((w[0],w[1])));
+            gaps.insert(d);
+            assert!(keys.insert((d,r)));
+        }
+        assert_eq!((gaps.len(),keys.len()),(21,35));
+        assert_eq!(register(17,19),Some((2,646)));
+        assert_eq!(register(41,43),Some((2,3526)));
+        assert_eq!(radical(72),radical(12)); // radical alone is not injective
+        assert!(register(4,7).is_none());
+        assert!(register(7,7).is_none());
+        assert!(recover(0,646).is_none());
+        assert!(recover(2,647).is_none());
+        assert!(recover(2,u128::MAX).is_none());
+    }
+}
