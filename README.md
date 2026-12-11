@@ -9,6 +9,10 @@
 The cumulative atlas preserves the 531 historical nodes and243 typed links, adds all64 function specifications, current source records, original PR lifecycle and PR78 document locators. 767 navigation records and 442 links are overlapping inventory categories, not a count of independent mathematical results. Historical records remain unchanged. The cumulative identity crosswalk identifies overlooked reusable structures and explicit counterexamples; it is not a proved minimal generating set. PRs #81,#73,#76 merged, latest gate [48813887512](https://github.com/JesseBrown1980/P-NP/actions/runs/48813887512) PASS. Remaining branch and full semantic codebook audit ongoing.
 
 
+### Recovered cumulative research — source content, CRT and residual functions
+
+[CIPC103–105 identity crosswalk](docs/collective-atlas/CUMULATIVE-INDEX-20261211.md#recovered-priority-identities-from-the-older-cipc103105-branch): older PR #78 source-derived prime valuations certify common divisors, pointwise divisors remain as registered factors, and fraction-free pivot residuals preserve exact bilinear contraction. These are complementary to current FN053 magnitude bounds and FN052 bounded CRT. Proposed normalized reconstruction: prove D divides S and S/D<=B, compute correct normalized residues with coprime product P>B, restore D. This integration has not been executed. Older tests saved retained integer bits/RSS in some arms but retained full entry work; dense residuals and slower variants remain visible. Do not mistake representation savings for a solver complexity result.
+
 ## Current acceptance and research scope — December 11, 2026
 
 **General asymptotic P vs NP: OPEN.** The primary project target is exact decision and witness discovery within a declared finite domain and predeclared resource budget. See the [external complexity source ledger and EXT01–07 gates](docs/EXTERNAL_COMPLEXITY_20261130.md); external claims retain their reported status, with independent replay pending.
