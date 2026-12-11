@@ -164,7 +164,7 @@ For (p\mid c=a+b), coprimality implies (p\nmid a b), and the local certificate s
 ## 9. Acceptance labels
 
 - **IDENTITY:** the surplus identity in §2 is proved.
-- **INSTANCE-CERTIFIED:** individual finite triples in the verifier's `u64` domain are checked; tests include 3,931 primitive pairs with inputs `1..=80` and the high-quality example `3+125=128`.
+- **INSTANCE-CERTIFIED:** individual finite triples in the verifier's `u64` domain are checked; tests include 3,931 primitive pairs with inputs `1..=80` and six published high-quality triples with exact supplied factorization witnesses.
 - **UNIFORM-BOUND:** not achieved; requires a proof valid for every primitive triple.
 - **ABC:** remains OPEN.
 
