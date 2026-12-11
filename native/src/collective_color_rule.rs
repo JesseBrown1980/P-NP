@@ -44,12 +44,75 @@ pub fn full_compose(f:&RuleField,g:&RuleField,h:&RuleField,i:&RuleField)->Option
     Some(std::array::from_fn(|j|f[at(g[j],h[j],i[j])]))
 }
 
+/// Relative colors: 0=false, 1=true, 2=unknown. All gates at a
+/// position use the same registered reference color. Unknown is conservative,
+/// not proof of satisfiability. No integer amplitudes are encoded in a phase.
+const AND:ColorRule=ColorRule([0,0,0,0,1,2,0,2,2]);
+const OR:ColorRule=ColorRule([0,1,2,1,1,1,2,1,2]);
+const NOT:ColorRule=ColorRule([1,1,1,0,0,0,2,2,2]);
+
+/// Execute a bounded local CNF with eight co-registered color inputs.
+/// Signed literals refer to local addresses 1..8. Inputs are relative colors;
+/// the reference may vary between independent observations.
+pub fn cnf_color(clauses:&[Vec<i32>],inputs:[u8;8],reference:u8)->Option<u8> {
+    if reference>=3 || inputs.iter().any(|&v|v>=3) || clauses.len()>8192 {return None;}
+    let colors=inputs.map(|v|(v+reference)%3);
+    let mut f=(reference+1)%3;
+    for clause in clauses {
+        if clause.len()>8 {return None;}
+        let mut g=reference;
+        for &literal in clause {
+            let k=literal.unsigned_abs();
+            if !(1..=8).contains(&k) {return None;}
+            let mut v=colors[k as usize-1];
+            if literal<0 {v=NOT.eval(reference,v,reference);}
+            g=OR.eval(reference,g,v);
+        }
+        f=AND.eval(reference,f,g);
+    }
+    Some((f+3-reference)%3)
+}
+
+/// Exact weighted local boundary table. First two inputs are fixed boundary
+/// bits, remaining six are summed. Only Boolean assignments enter this sum.
+pub fn color_boundary(clauses:&[Vec<i32>],weights:&[[u128;2];6],reference:u8)->Option<[u128;4]> {
+    let mut table=[0u128;4];
+    for a in 0..256usize {
+        let inputs=std::array::from_fn(|i|((a>>(7-i))&1) as u8);
+        if cnf_color(clauses,inputs,reference)?==1 {
+            let mut w=1u128;
+            for (i,pair) in weights.iter().enumerate() {
+                w=w.checked_mul(pair[usize::from(inputs[i+2])])?;
+            }
+            table[a/64]=table[a/64].checked_add(w)?;
+        }
+    }
+    Some(table)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     fn digits(mut n:u32)->[u8;9] {
         std::array::from_fn(|_|{let d=(n%3) as u8;n/=3;d})
     }
+    #[test]
+    fn partial_logic_and_invalid_controls() {
+        let clauses=vec![vec![1,-2],vec![3]];
+        for r in 0..3 {
+            assert_eq!(cnf_color(&clauses,[1,2,1,0,0,0,0,0],r),Some(1));
+            assert_eq!(cnf_color(&clauses,[0,1,2,0,0,0,0,0],r),Some(0));
+            assert_eq!(cnf_color(&clauses,[2,1,1,0,0,0,0,0],r),Some(2));
+            // Unknown can hide a contradiction: this is not SAT search.
+            assert_eq!(cnf_color(&[vec![1],vec![-1]],[2;8],r),Some(2));
+        }
+        assert!(cnf_color(&clauses,[0;8],3).is_none());
+        assert!(cnf_color(&clauses,[3;8],0).is_none());
+        assert!(cnf_color(&[vec![0]],[0;8],0).is_none());
+        assert!(cnf_color(&[vec![9]],[0;8],0).is_none());
+        assert!(color_boundary(&[],&[[u128::MAX;2];6],0).is_none());
+    }
+
     #[test]
     fn exhaustive_nine_color_rules() {
         let mut cells=0;
