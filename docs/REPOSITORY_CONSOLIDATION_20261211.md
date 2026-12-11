@@ -50,3 +50,7 @@ The following inventory covers all 24 remaining initial PRs, not a completed ind
 ## Resume point
 
 Complete #73 fresh gate, merge after exact-head verification, then #76 fresh combined gate and merge after checking changed paths against new main. Record their final merge SHAs and actual results. Then review #70, #69, #67, #72, #71, #53; handle #78 separately as large historical research consolidation; assess #8/#24 legacy benchmark evidence and #55–66/#68 historical source branches in dependency order. This is a proposed work order, not a decision to merge all code. Reconcile current README certificate register and historical atlas pinned links after branch consolidation, including all missing historical stage inventory gaps and source receipts. Zero-loss, finite Yang–Mills, 4D and account-wide audit not started. 
+
+## Checkpoint 2
+
+PR #73 merged as d0e81a778303dda77ab0d1d19430c676af93309a after exact-head run48812190151 completed both gates successfully. Main tree equals tested #73 tree. PR #76 ancestry reconciled against that actual merge commit; preserve byte-identical source and existing docs, add only this audit entry. Require new exact-head gate before merge.
