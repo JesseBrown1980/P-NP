@@ -53,7 +53,7 @@ fn parse_row(line: &str) -> Row {
     }
 }
 
-fn mod_pow(mut base: u64, mut exponent: u64, modulus: u64) -> u64 {
+pub(crate) fn mod_pow(mut base: u64, mut exponent: u64, modulus: u64) -> u64 {
     let mut result = 1_u64;
     base %= modulus;
     while exponent != 0 {
@@ -80,7 +80,7 @@ fn is_prime(n: u64) -> bool {
     true
 }
 
-fn channels(k: u32) -> [[u64; 2]; 3] {
+pub(crate) fn channels(k: u32) -> [[u64; 2]; 3] {
     let period = 3_u64.checked_pow(k).expect("period overflow");
     let mut output = [[0_u64; 2]; 3];
     let mut found = 0_usize;
@@ -104,7 +104,7 @@ fn channels(k: u32) -> [[u64; 2]; 3] {
     output
 }
 
-fn decode(y: u64, p: u64, g: u64, k: u32) -> Option<u64> {
+pub(crate) fn decode(y: u64, p: u64, g: u64, k: u32) -> Option<u64> {
     let period = 3_u64.checked_pow(k)?;
     if p < 3 || y == 0 || y >= p || !is_prime(p) || mod_pow(y, period, p) != 1 {
         return None;
@@ -127,13 +127,13 @@ fn decode(y: u64, p: u64, g: u64, k: u32) -> Option<u64> {
     (mod_pow(g, x, p) == y).then_some(x)
 }
 
-fn rank(point: [u64; 3]) -> u64 {
+pub(crate) fn rank(point: [u64; 3]) -> u64 {
     let [a, b, _] = point;
     let n = point.iter().sum::<u64>();
     a * (n + 1) - a * a.saturating_sub(1) / 2 + b
 }
 
-fn unrank(n: u64, index: u64) -> Option<[u64; 3]> {
+pub(crate) fn unrank(n: u64, index: u64) -> Option<[u64; 3]> {
     if index >= (n + 1).checked_mul(n + 2)? / 2 {
         return None;
     }
@@ -156,7 +156,7 @@ fn rotate(p: [u64; 3]) -> [u64; 3] {
     [p[2], p[0], p[1]]
 }
 
-fn rotate_n(mut p: [u64; 3], count: usize) -> [u64; 3] {
+pub(crate) fn rotate_n(mut p: [u64; 3], count: usize) -> [u64; 3] {
     for _ in 0..count {
         p = rotate(p);
     }
