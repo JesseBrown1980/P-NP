@@ -253,23 +253,40 @@ mod tests {
                 ref_table.iter().zip(incoming).map(|(row,v)|row[j]*v).sum())));
         }
         assert_eq!(bank.len(),23);
+        // Fresh bank: train three 27-window blocks; test all 27 distinct
+        // three-block compositions, never reuse a complete held-out word.
+        let mut bank = Bank::default();
+        let motifs = [motif.repeat(9), [8,16,32].repeat(9), [64,128,1].repeat(9)];
+        let mut training = Work::default();
+        for word in &motifs {
+            let (op, w) = bank.compile(&formula(word)).unwrap();
+            assert_eq!(op.table(), direct(word).0);
+            training.products += w.products;
+            training.lookups += w.lookups;
+        }
+        assert_eq!((bank.len(),bank.payload_bytes(),training.products,training.lookups),(17,4477,817,30));
         let mut totals = Work::default();
         let mut direct_adds = 0;
+        let mut counts = std::collections::BTreeSet::new();
         for seed in 0..27 {
-            let word: Vec<_> = (0..27).flat_map(|i| if (seed+i)%3!=0 { motif } else {[8,16,32]}).collect();
+            let word: Vec<_> = [seed/9,seed/3%3,seed%3].into_iter()
+                .flat_map(|d| motifs[d].iter().copied()).collect();
             let (op,work) = bank.compile(&formula(&word)).unwrap();
             let (d,adds) = direct(&word);
             assert_eq!(op.table(),d);
+            assert_eq!((work.built,work.reused,work.lookups),(1,3,4));
+            assert!(counts.insert(op.count()));
             direct_adds += adds;
             totals.lookups += work.lookups; totals.reused += work.reused;
             totals.built += work.built; totals.products += work.products;
             totals.key_bytes += work.key_bytes;
         }
         assert_eq!((totals.lookups,totals.reused,totals.built,totals.products,totals.key_bytes,direct_adds,bank.len()),
-            (54,45,9,1116,2538,60075,32));
+            (108,81,27,3456,4374,60021,44));
+        assert_eq!(bank.payload_bytes(),13576);
         let wide = Cnf { variables: 16, clauses: (1..=16).flat_map(|a|
             (a+1..=16).flat_map(move |b| (b+1..=16).map(move |c|vec![a,b,c]))).collect() };
         assert!(bank.compile(&wide).is_err());
-        println!("CIPC168|heldout_boundaries=432|hits=45|new=9|products=1116|direct_adds=60075|PASS");
+        println!("CIPC168|heldout_boundaries=432|distinct_counts=27|hits=81|new=27|products=3456|direct_adds=60021|PASS");
     }
 }
