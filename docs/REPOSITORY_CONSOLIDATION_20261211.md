@@ -54,3 +54,8 @@ Complete #73 fresh gate, merge after exact-head verification, then #76 fresh com
 ## Checkpoint 2
 
 PR #73 merged as d0e81a778303dda77ab0d1d19430c676af93309a after exact-head run48812190151 completed both gates successfully. Main tree equals tested #73 tree. PR #76 ancestry reconciled against that actual merge commit; preserve byte-identical source and existing docs, add only this audit entry. Require new exact-head gate before merge.
+
+
+## Checkpoint 4 — current-main source preservation for PR #70
+
+The original eight-square signed-count module and certificate were reviewed against the current `main` after cumulative atlas and historical-source audit merges. The source files are being reintroduced byte-for-byte from the reviewed PR #70 head; the only native integration change is registering `pub mod eight_square_signed_count;` in `native/src/lib.rs`. The original PR #70 exact-head gate [48818528795](https://github.com/JesseBrown1980/P-NP/actions/runs/48818528795) passed, but it does not transfer to this newly reconciled tree. Require the fresh PR gate before merge. Scope remains the bounded 3-bit local signed identity, exact rank tests, and 35 fixed 12-variable CNF fixtures; it is not the paper's recursive solver or a general P=NP result.
