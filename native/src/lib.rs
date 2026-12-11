@@ -25,6 +25,28 @@ pub mod sha256;
 pub mod source;
 pub mod solver;
 pub mod ternary;
+#[cfg(test)]
+mod ternary_energy;
+#[cfg(test)]
+mod list_distinctness;
+#[cfg(test)]
+mod cipc147_pascal;
+#[cfg(test)]
+mod cipc150_rime;
+pub mod collective_shadow;
+pub mod collective_reversible;
+pub mod collective_composed;
+pub mod collective_crt;
+pub mod collective_spectral;
+pub mod collective_clause_chain;
+pub mod collective_boolean_dag;
+pub mod collective_boundary_functions;
+pub mod collective_separable_boundary;
+pub mod collective_conditional_boundary;
+pub mod collective_wide_crt;
+pub mod collective_prime_registration;
+pub mod collective_color_field;
+pub mod collective_color_rule;
 pub mod tls_memory;
 pub mod tls_stochastic;
 pub mod tls_omnibit_gc;
