@@ -1,0 +1,81 @@
+name: CIPC94 exact treewidth graph binding
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/collective-coin-8949000]
+    paths: ['research/collective-coin/cipc94/**','.github/workflows/cipc94-treewidth.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Regenerate authenticated frozen CNFs and bind graph hashes
+        run: |
+          set -euo pipefail
+          test "$(git hash-object research/collective-coin/cipc89-audit/structure.py)" = 10570f2080eaf906cd6fa24c1e3afc4f3814922f
+          test "$(git hash-object research/collective-coin/cipc87/fixtures.py)" = 92dbf7f1987cd99b6a74021db0c8df76ac53b0f5
+          test "$(git hash-object research/collective-coin/cipc90/freeze_extension.py)" = 1732323f228dd9bc14a09fe48c139be27163f7f0
+          test "$(git hash-object research/collective-coin/cipc90/SCALING-PRE-SOLVE.json)" = 5f8c89413923c61d620a05467c1573ad3c6396ae
+          python3 research/collective-coin/cipc87/fixtures.py research/collective-coin/cipc82/representatives.hex inputs
+          python3 research/collective-coin/cipc90/freeze_extension.py
+          python3 - <<'PY'
+          import hashlib,json,pathlib,sys
+          p=pathlib.Path
+          root=p("research/collective-coin")
+          sys.path.insert(0,str(root/"cipc89-audit"))
+          from structure import parse,extract
+          expected=json.loads((root/"cipc94/EXPECTED-GRAPHS.json").read_text())["cases"]
+          frozen={r["id"]:r["sha256"] for r in json.loads((root/"cipc90/SCALING-PRE-SOLVE.json").read_text())["cases"]}
+          assert len(expected)==18
+          rows=[];p("receipts/graphs").mkdir(parents=True)
+          for dirname in ("inputs","extension"):
+              for r in json.loads(p(dirname,"MANIFEST.json").read_text()):
+                  cid=r["id"];file=p(dirname,cid+".cnf");sha=hashlib.sha256(file.read_bytes()).hexdigest()
+                  assert sha==r["sha256"]
+                  if dirname=="extension":assert sha==frozen[cid]
+                  n,cls=parse(file);assert (n,len(cls))==(r["n"],r["m"])
+                  core,reason=extract(n,cls);assert core is not None,reason
+                  vs,fs,audit,free=core
+                  idx={v:i+1 for i,v in enumerate(vs)}
+                  assert all(len(s)<=2 for s,t in fs)
+                  edges=sorted({tuple(sorted((idx[s[0]],idx[s[1]]))) for s,t in fs if len(s)==2})
+                  content=f"p tw {len(vs)} {len(edges)}\n"+"".join(f"{u} {v}\n" for u,v in edges)
+                  graph_sha=hashlib.sha256(content.encode()).hexdigest()
+                  e=next(e for e in expected if e["id"]==cid)
+                  assert graph_sha==e["graph_sha256"],cid
+                  path=p("receipts/graphs",cid+".gr");path.write_text(content)
+                  rows.append(dict(**e,cnf_sha256=sha,edges=len(edges)))
+                  print(f"CIPC94_BIND|id={cid}|sha256={graph_sha}|status=EXACT")
+          assert len(rows)==18 and len({r["id"] for r in rows})==18
+          p("receipts/binding.json").write_text(json.dumps(rows,indent=2)+"\n")
+          PY
+      - name: Replay lower and upper bounds under native Rust 1.81
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.81.0 --profile minimal --component clippy
+          rustup run 1.81.0 clippy-driver --edition=2021 -O -D warnings -F unsafe_code -F clippy::float_arithmetic -F clippy::float_cmp -F clippy::cast_precision_loss research/collective-coin/cipc94/check.rs -o check
+          python3 - <<'PY'
+          import json,pathlib,subprocess
+          p=pathlib.Path
+          rows=json.loads(p("receipts/binding.json").read_text())
+          for r in rows:
+              cmd=["./check",str(p("receipts/graphs",r["id"]+".gr")),str(r["tw"])]
+              result=subprocess.check_output(cmd,text=True,timeout=120)
+              print(result,end="",flush=True)
+              assert f"|lower_failed_states={r['local_explicit_fill_lower_states']}|" in result
+              r["native_receipt"]=result.strip()
+          p("receipts/verified.json").write_text(json.dumps(rows,indent=2)+"\n")
+          print("CIPC94_ACCEPT|bound_graphs=18|exact_widths=18|status=PASS")
+          PY
+          (cd receipts; sha256sum *.json graphs/*.gr > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cipc94-treewidth-binding
+          path: receipts/
+          if-no-files-found: warn

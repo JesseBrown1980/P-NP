@@ -1,0 +1,15 @@
+# CIPC37 — source-formula function transport compatibility
+
+Original historical 3200 roster/wire grammar remains unresolved. New TP37 adapter, not original native integration. Original sources unchanged:
+- asolaria-omega-omnibit-tournament @ dad4647, reference/omega-path123-v0/omega_path123.rs blob 6e06516e2f3a722d6ce72195a054d174f9ae1ffd: floor MSB packing, CRT pairs (7,11),(17,19),(31,37),(61,71), two u16 LE residue fields. Independent successive-multiple decoder.
+- original integrated floor contract blob a494d4f87cb027e458a5f326dfa10a68fac5c2d1: both residues and external decoder/state charged.
+- path2-two-shadow-recovery src/lib.rs blob c62cf03000b6dade20362b1baacea429d281e031: 33554467,33554393, 6-byte big-endian padded blocks. Independent reverse-basis CRT audit.
+- original 40 operator IDs unchanged, not executed. No Rust toolchain locally. Formula ports only, not full P123 codec.
+
+Verified CIPC35,36,29,33 parent archives/manifests. 17 actual packets (10 classical cold,1 reference-only,5 matrix,1 quantum period9). 85 roundtrips in five formats; 348303 residue checks per packed and independent formula route; 5440 legal alphabet values,438 out-of-floor pairs rejected;255 corrupted packets rejected;65 short-length roundtrips,65 wrong anchor refusals,4 invalid modulus/capacity/residue refusals. TP37 header45 bytes, separately packed lanes, trusted external SHA256 and canonical padding. Not a native wire, not physical network transmission, no trust-anchor replacement protection.
+
+17 packets total input87802 bytes. Packed transmitted bytes including headers: 6bit103216;8bit110535;10bit97369;12bit95906;48bit94103. Raw residue fields alone468296,351208,280988,234164,234224; latter counts two u64 per six-byte block, not historical serialization. Every route expands input; no compression claim. Reference packet188 raw ->249 packed48, requires verified registry. Timing medians3, local integer Python; excludes parent loading and function verification.
+
+Recipient playback: 7290 classical counts match original CIPC35 certs; warm reference42768 solutions with zero new character terms after cold setup3186 terms. Five matrix certs:9 lane-cycle structure and33 scalar period/inverse checks, source sums accepted from authenticated prior certs, NOT recomputed; no full-capacity new dense run. Quantum 243 basis/exponent checks via CIPC33 compiler and independent primitive stepping, exact operator period9 and 3^80 identity.
+
+Archive [Drive](https://drive.google.com/file/d/1XtBsQC0-nVnzmhHjmwwBMJ7AxFygSoDU/view) SHA256 b1ad5a5102910db3c7d298cb50d7e6302e9d3d9404c621dfe068b8fc2fcfc98f. Manifest and ZIP CRC passed. Includes executable scripts, actual payloads, results, source pins and parent dependencies. Next: recover actual historical tuple inventory/grammar, native Rust1.81 parity, coherent amplitude and operator packets beyond recurrence example, paid cold/warm accounting. No new mining, 21M frozen. No P=NP or P=BQP proof, no background process.

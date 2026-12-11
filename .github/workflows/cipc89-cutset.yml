@@ -1,0 +1,112 @@
+name: CIPC89 dense-core cutset conditioning
+on:
+  push:
+    branches: [research/collective-coin-8949000]
+    paths: ['research/collective-coin/cipc89/**','.github/workflows/cipc89-cutset.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs:
+      matrix: ${{ steps.pilot.outputs.matrix }}
+      run: ${{ steps.pilot.outputs.run }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Authenticate parent source and compile exact solver
+        run: |
+          set -euo pipefail
+          test "$(git hash-object research/collective-coin/cipc86/player.rs)" = 33c74d6bef4bc3c0888a2373cf3b9616ff9a2b29
+          test "$(git hash-object research/collective-coin/cipc87/diagram.rs)" = 80f3a47807462452d26d78f35d2466155b1844b8
+          test "$(git hash-object research/collective-coin/cipc87/fixtures.py)" = 92dbf7f1987cd99b6a74021db0c8df76ac53b0f5
+          rustup toolchain install 1.81.0 --profile minimal --component clippy
+          sed '/^fn run()/,$d' research/collective-coin/cipc86/player.rs > cutset.rs
+          sed '/^fn run87()/,$d' research/collective-coin/cipc87/diagram.rs >> cutset.rs
+          cat research/collective-coin/cipc89/cutset.rs >> cutset.rs
+          rustup run 1.81.0 rustc --edition=2021 --test -O -A dead_code cutset.rs -o tests
+          ./tests
+          mkdir root
+          rustup run 1.81.0 clippy-driver --edition=2021 -O -D warnings -A dead_code -A clippy::needless_range_loop -A clippy::type_complexity -F unsafe_code -F clippy::float_arithmetic -F clippy::float_cmp -F clippy::cast_precision_loss cutset.rs -o root/cutset
+          strip root/cutset
+          cp cutset.rs root/
+          (cd root; sha256sum cutset cutset.rs > SHA256SUMS)
+          python3 research/collective-coin/cipc87/fixtures.py research/collective-coin/cipc82/representatives.hex inputs
+      - name: Verify three known full counts and pilot one dense40 slice per case
+        id: pilot
+        run: python3 research/collective-coin/cipc89/run_cutset.py pilot
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cutset-pilot
+          path: pilot/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cutset-root
+          path: |
+            root/
+            inputs/
+          compression-level: 0
+  shard:
+    needs: pilot
+    if: needs.pilot.outputs.run == 'true'
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix: ${{ fromJSON(needs.pilot.outputs.matrix) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: cutset-root
+      - name: Authenticate and execute disjoint conditional assignments
+        env:
+          CASE: ${{ matrix.case }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          (cd root; sha256sum -c SHA256SUMS)
+          chmod 700 root/cutset
+          python3 research/collective-coin/cipc89/run_cutset.py shard "$CASE" "$SHARD"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cutset-${{ matrix.case }}-${{ matrix.shard }}
+          path: shard-result/
+          if-no-files-found: warn
+  reconcile:
+    needs: [pilot, shard]
+    if: always() && needs.pilot.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: cutset-root
+      - uses: actions/download-artifact@v4
+        with:
+          name: cutset-pilot
+          path: pilot
+      - uses: actions/download-artifact@v4
+        if: needs.pilot.outputs.run == 'true'
+        with:
+          pattern: cutset-net_dense_w40_*
+          path: shards
+      - name: Reconcile only exact disjoint and exhaustive conditional sums
+        run: |
+          (cd root; sha256sum -c SHA256SUMS)
+          python3 research/collective-coin/cipc89/run_cutset.py aggregate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cipc89-provisional-counts
+          path: aggregate.json

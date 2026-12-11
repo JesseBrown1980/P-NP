@@ -1,0 +1,52 @@
+name: CIPC90 rank growth and frozen width extension
+on:
+  push:
+    branches: [research/collective-coin-8949000]
+    paths: ['research/collective-coin/cipc90/rank_profile.py','research/collective-coin/cipc90/freeze_extension.py','.github/workflows/cipc90-rank.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rank:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Authenticate dense inputs and audit source
+        run: |
+          set -euo pipefail
+          test "$(git hash-object research/collective-coin/cipc89-audit/structure.py)" = 10570f2080eaf906cd6fa24c1e3afc4f3814922f
+          test "$(git hash-object research/collective-coin/cipc87/fixtures.py)" = 92dbf7f1987cd99b6a74021db0c8df76ac53b0f5
+          python3 research/collective-coin/cipc87/fixtures.py research/collective-coin/cipc82/representatives.hex inputs
+          python3 -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check numpy==2.2.6
+      - name: Audit modular rank and exact latent-variable upper bounds
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: |
+          core=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          taskset -c "$core" prlimit --as=6291456000 -- .venv/bin/python research/collective-coin/cipc90/rank_profile.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cipc90-rank-profile
+          path: rank-profile.json
+  extension:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Freeze six new instances without solving or selection
+        run: |
+          set -euo pipefail
+          test "$(git hash-object research/collective-coin/cipc87/fixtures.py)" = 92dbf7f1987cd99b6a74021db0c8df76ac53b0f5
+          python3 research/collective-coin/cipc90/freeze_extension.py
+          (cd extension; sha256sum *.cnf MANIFEST.json > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cipc90-dense-extension
+          path: extension/

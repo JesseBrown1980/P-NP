@@ -1,0 +1,85 @@
+name: CIPC95 exact latent-rank minors
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/collective-coin-8949000]
+    paths: ['research/collective-coin/cipc95/rank_minors.py','.github/workflows/cipc95-rank-minors.yml']
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.freeze.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Authenticate sources and freeze all 18 cases
+        id: freeze
+        run: |
+          set -euo pipefail
+          test "$(git hash-object research/collective-coin/cipc89-audit/structure.py)" = 10570f2080eaf906cd6fa24c1e3afc4f3814922f
+          test "$(git hash-object research/collective-coin/cipc87/fixtures.py)" = 92dbf7f1987cd99b6a74021db0c8df76ac53b0f5
+          test "$(git hash-object research/collective-coin/cipc90/freeze_extension.py)" = 1732323f228dd9bc14a09fe48c139be27163f7f0
+          test "$(git hash-object research/collective-coin/cipc90/SCALING-PRE-SOLVE.json)" = 5f8c89413923c61d620a05467c1573ad3c6396ae
+          python3 research/collective-coin/cipc87/fixtures.py research/collective-coin/cipc82/representatives.hex inputs
+          python3 research/collective-coin/cipc90/freeze_extension.py
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib
+          p=pathlib.Path
+          base=p("research/collective-coin")
+          a=json.loads((base/"cipc94/ACCEPTED-WIDTHS.json").read_text())["cases"]
+          f={r["id"]:r["sha256"] for r in json.loads((base/"cipc90/SCALING-PRE-SOLVE.json").read_text())["cases"]}
+          rows=[]
+          for root in (p("inputs"),p("extension")):
+              for c in json.loads((root/"MANIFEST.json").read_text()):
+                  assert hashlib.sha256((root/(c["id"]+".cnf")).read_bytes()).hexdigest()==c["sha256"]
+                  if root.name=="extension":assert f[c["id"]]==c["sha256"]
+                  rows.append(c["id"])
+          assert len(rows)==18 and set(rows)=={c["id"] for c in a}
+          with open(os.environ["GITHUB_OUTPUT"],"a") as h:h.write("matrix="+json.dumps({"case":rows},separators=(",",":"))+"\n")
+          PY
+          mkdir frozen
+          cp -r inputs extension frozen/
+          mkdir -p frozen/research/collective-coin
+          cp -r research/collective-coin/cipc89-audit research/collective-coin/cipc94 research/collective-coin/cipc95 frozen/research/collective-coin/
+          (cd frozen; find inputs extension research -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cipc95-frozen
+          path: frozen/
+  rank:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: cipc95-frozen
+      - name: Exact modular rank lower bounds and structural upper bounds
+        env:
+          CASE: ${{ matrix.case }}
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          python3 -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check numpy==2.2.6
+          mkdir receipt
+          core=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          /usr/bin/time -v -o receipt/resource.txt timeout -k 5s 720s taskset -c "$core" prlimit --as=6291456000 -- .venv/bin/python research/collective-coin/cipc95/rank_minors.py "$CASE" | tee receipt/log.txt
+          mv rank-minors.json receipt/
+          (cd receipt; sha256sum *.json *.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cipc95-rank-${{ matrix.case }}
+          path: receipt/
+          if-no-files-found: warn

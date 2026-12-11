@@ -1,0 +1,3 @@
+CIPC98_AUTH|case=net_dense_w48_unseen_r2|shards=128|limit_s=1200|cut=13|target=22|status=AUTHORIZED|json=0
+CIPC99_AUTH|scope=independent_CRT_after_primary|jobs_max=256|worker_limit_s=1800|admission=MEASURED|json=0
+CIPC100_AUTH|scope=exact_wave_symmetry_discovery|cases=18|software=ACCEPTANCE_PENDING|json=0

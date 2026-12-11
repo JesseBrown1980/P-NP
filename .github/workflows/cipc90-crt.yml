@@ -1,0 +1,115 @@
+name: CIPC90 independent full-product CRT verification
+on:
+  push:
+    branches: [research/collective-coin-8949000]
+    paths: ['research/collective-coin/cipc90/crt_audit.py','.github/workflows/cipc90-crt.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Authenticate independent audit and frozen input generator
+        run: |
+          set -euo pipefail
+          test "$(git hash-object research/collective-coin/cipc89-audit/structure.py)" = 10570f2080eaf906cd6fa24c1e3afc4f3814922f
+          test "$(git hash-object research/collective-coin/cipc87/fixtures.py)" = 92dbf7f1987cd99b6a74021db0c8df76ac53b0f5
+          python3 research/collective-coin/cipc87/fixtures.py research/collective-coin/cipc82/representatives.hex inputs
+          python3 -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check numpy==2.2.6
+          mkdir -p plan
+          .venv/bin/python -c 'import numpy; print(numpy.__version__)' > plan/NUMPY.txt
+      - name: Independently calculate exact bounds and check nine known counts
+        id: plan
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: |
+          set -euo pipefail
+          core=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          taskset -c "$core" prlimit --as=6291456000 -- .venv/bin/python research/collective-coin/cipc90/crt_audit.py prepare
+          mkdir -p frozen/research/collective-coin/cipc90 frozen/research/collective-coin/cipc89-audit
+          cp research/collective-coin/cipc90/crt_audit.py frozen/research/collective-coin/cipc90/
+          cp research/collective-coin/cipc89-audit/structure.py frozen/research/collective-coin/cipc89-audit/
+          cp -r inputs plan frozen/
+          (cd frozen; find inputs plan research -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crt-frozen-root
+          path: frozen/
+          compression-level: 1
+  residue:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: crt-frozen-root
+      - name: Independent residue calculation from frozen inputs only
+        env:
+          CASE: ${{ matrix.case }}
+          BATCH: ${{ matrix.batch }}
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          test ! -e research/collective-coin/cipc89/RECONCILIATION-MODULAR-CROSSCHECK.json
+          python3 -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check numpy==2.2.6
+          core=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          mkdir receipt
+          /usr/bin/time -v -o receipt/resource.txt taskset -c "$core" prlimit --as=6291456000 -- .venv/bin/python research/collective-coin/cipc90/crt_audit.py batch "$CASE" "$BATCH"
+          (cd receipt; sha256sum residues.json resource.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crt-${{ matrix.case }}-${{ matrix.batch }}
+          path: receipt/
+          if-no-files-found: warn
+  reconcile:
+    needs: [plan, residue]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: crt-frozen-root
+          path: frozen
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: crt-net_dense_w40_*
+          path: batches
+      - name: Verify modulus coverage, reconstruct independently, and compare exact integers
+        run: |
+          set -euo pipefail
+          (cd frozen; sha256sum -c SHA256SUMS)
+          cmp frozen/research/collective-coin/cipc90/crt_audit.py research/collective-coin/cipc90/crt_audit.py
+          cmp frozen/research/collective-coin/cipc89-audit/structure.py research/collective-coin/cipc89-audit/structure.py
+          for dir in batches/*; do if test -f "$dir/SHA256SUMS"; then (cd "$dir"; sha256sum -c SHA256SUMS); fi; done
+          cp -r frozen/inputs frozen/plan .
+          python3 -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check numpy==2.2.6
+          .venv/bin/python research/collective-coin/cipc90/crt_audit.py reconcile
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cipc90-crt-results
+          path: CRT-RESULTS.json
+          if-no-files-found: warn

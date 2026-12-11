@@ -1,0 +1,46 @@
+name: CIPC92 local tensor contraction scope census
+on:
+  push:
+    branches: [research/collective-coin-8949000]
+    paths: ['research/collective-coin/cipc92/census.py','.github/workflows/cipc92-census.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  census:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Authenticate parents and regenerate frozen inputs
+        run: |
+          set -euo pipefail
+          test "$(git hash-object research/collective-coin/cipc89-audit/structure.py)" = 10570f2080eaf906cd6fa24c1e3afc4f3814922f
+          test "$(git hash-object research/collective-coin/cipc87/fixtures.py)" = 92dbf7f1987cd99b6a74021db0c8df76ac53b0f5
+          test "$(git hash-object research/collective-coin/cipc90/freeze_extension.py)" = 1732323f228dd9bc14a09fe48c139be27163f7f0
+          test "$(git hash-object research/collective-coin/cipc90/SCALING-PRE-SOLVE.json)" = 5f8c89413923c61d620a05467c1573ad3c6396ae
+          python3 research/collective-coin/cipc87/fixtures.py research/collective-coin/cipc82/representatives.hex inputs
+          python3 research/collective-coin/cipc90/freeze_extension.py
+          python3 - <<'PY'
+          import json,hashlib,pathlib
+          p=pathlib.Path
+          actual=json.loads(p("extension/MANIFEST.json").read_text())
+          frozen=json.loads(p("research/collective-coin/cipc90/SCALING-PRE-SOLVE.json").read_text())["cases"]
+          assert len(actual)==len(frozen)==6
+          for a,b in zip(actual,frozen):
+              assert a["id"]==b["id"] and a["sha256"]==b["sha256"]
+              assert hashlib.sha256((p("extension")/(a["id"]+".cnf")).read_bytes()).hexdigest()==b["sha256"]
+          PY
+      - name: Count eligible contractions without materializing core tables
+        run: |
+          set -euo pipefail
+          python3 research/collective-coin/cipc92/census.py
+          sha256sum census.json > CENSUS.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cipc92-census
+          path: |
+            census.json
+            CENSUS.sha256

@@ -1,0 +1,90 @@
+{
+  "date": "2026-12-08",
+  "source": {
+    "run": 48134182281,
+    "job": 147718086209,
+    "artifact": 16202175127,
+    "archive_sha256": "07d35cf343e3c7d045b6a6f702a99f7f6c2d3315a0ab596462ba883c5fdab547"
+  },
+  "scope": "Inspected complete authenticated rank-profile.json; all factors with output width >=8, two balanced bipartitions each, min-fill on six w20/w28 cases. Upper bound min(2^ancestry,2^floor(scope/2)). Modular rank at upper bound certifies rational rank exactly. Deficient modular rank alone is not an upper bound.",
+  "cases": [
+    {
+      "id": "net_dense_w20_bank_r0",
+      "saturated": 15,
+      "measured": 16
+    },
+    {
+      "id": "net_dense_w20_unseen_r1",
+      "saturated": 20,
+      "measured": 20
+    },
+    {
+      "id": "net_dense_w20_unseen_r2",
+      "saturated": 22,
+      "measured": 22
+    },
+    {
+      "id": "net_dense_w28_bank_r0",
+      "saturated": 40,
+      "measured": 40
+    },
+    {
+      "id": "net_dense_w28_unseen_r1",
+      "saturated": 40,
+      "measured": 40
+    },
+    {
+      "id": "net_dense_w28_unseen_r2",
+      "saturated": 40,
+      "measured": 40
+    }
+  ],
+  "total": {
+    "saturated": 177,
+    "measured": 178
+  },
+  "exception": {
+    "id": "net_dense_w20_bank_r0",
+    "scope": 11,
+    "ancestry": 4,
+    "upper": 16,
+    "observed_modular_ranks": [
+      16,
+      8
+    ],
+    "rational_rank_of_second": "not determined"
+  },
+  "w28_bank_examples": [
+    [
+      19,
+      5,
+      32
+    ],
+    [
+      19,
+      8,
+      256
+    ],
+    [
+      18,
+      10,
+      512
+    ],
+    [
+      16,
+      12,
+      256
+    ],
+    [
+      14,
+      14,
+      128
+    ]
+  ],
+  "verdict": "No evidence of general balanced-matrix rank compression beyond latent-assignment bound on these w28 cases. Not a lower bound on all algorithms or unmeasured cuts.",
+  "next": {
+    "run": 48164873715,
+    "method": "CIPC95 bounded sampled minors on min-fill and certified-width orders, all 18 cases. Max 256 rows/columns and 14 latent variables. Nonzero modular minor gives lower bound; matching/latent-support upper bounds; capped samples cannot prove low rank.",
+    "status": "RUNNING"
+  }
+}

@@ -1,0 +1,118 @@
+name: CIPC91 latent dependency circuit bounded diagnostics
+on:
+  push:
+    branches: [research/collective-coin-8949000]
+    paths: ['research/collective-coin/cipc91/dependency.rs','.github/workflows/cipc91-dependency.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Authenticate parents, compile and run exact test controls
+        run: |
+          set -euo pipefail
+          test "$(git hash-object research/collective-coin/cipc86/player.rs)" = 33c74d6bef4bc3c0888a2373cf3b9616ff9a2b29
+          test "$(git hash-object research/collective-coin/cipc87/diagram.rs)" = 80f3a47807462452d26d78f35d2466155b1844b8
+          test "$(git hash-object research/collective-coin/cipc89/cutset.rs)" = 8bbfa25a294ae4025a6b88d2b3452d459e98db08
+          test "$(git hash-object research/collective-coin/cipc90/SCALING-PRE-SOLVE.json)" = 5f8c89413923c61d620a05467c1573ad3c6396ae
+          test "$(git hash-object research/collective-coin/cipc90/freeze_extension.py)" = 1732323f228dd9bc14a09fe48c139be27163f7f0
+          rustup toolchain install 1.81.0 --profile minimal --component clippy
+          mkdir root
+          sed '/^fn run()/,$d' research/collective-coin/cipc86/player.rs > root/dependency.rs
+          sed '/^fn run87()/,$d' research/collective-coin/cipc87/diagram.rs >> root/dependency.rs
+          sed '/^fn run89()/,$d' research/collective-coin/cipc89/cutset.rs | sed 's/const CUT_CAP:usize=12;/const CUT_CAP:usize=32;/;s/cutset_exceeds_12/cutset_exceeds_32/' >> root/dependency.rs
+          cat research/collective-coin/cipc91/dependency.rs >> root/dependency.rs
+          rustup run 1.81.0 rustc --edition=2021 --test -O -A dead_code root/dependency.rs -o tests
+          ./tests
+          rustup run 1.81.0 clippy-driver --edition=2021 -O -D warnings -A dead_code -A clippy::needless_range_loop -A clippy::type_complexity -F unsafe_code -F clippy::float_arithmetic -F clippy::float_cmp -F clippy::cast_precision_loss root/dependency.rs -o root/dependency
+          strip root/dependency
+          python3 research/collective-coin/cipc87/fixtures.py research/collective-coin/cipc82/representatives.hex inputs
+          python3 research/collective-coin/cipc90/freeze_extension.py
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path
+          expected=json.loads(p("research/collective-coin/cipc90/SCALING-PRE-SOLVE.json").read_text())["cases"]
+          actual=json.loads(p("extension/MANIFEST.json").read_text())
+          assert len(actual)==len(expected)==6
+          for a,b in zip(actual,expected):
+              assert a["id"]==b["id"] and a["sha256"]==b["sha256"]
+              assert hashlib.sha256((p("extension")/(a["id"]+".cnf")).read_bytes()).hexdigest()==b["sha256"]
+          rows=[r for r in json.loads(p("inputs/MANIFEST.json").read_text()) if r["w"] in (28,40)]+actual
+          for r in rows:
+              src=p("inputs" if r["w"]<=40 else "extension")/(r["id"]+".cnf")
+              (p("root")/src.name).write_bytes(src.read_bytes())
+          (p("root")/"MANIFEST.json").write_text(json.dumps(rows,indent=2)+"\n")
+          PY
+          (cd root; sha256sum dependency dependency.rs MANIFEST.json *.cnf > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cipc91-frozen-root
+          path: root/
+  diagnostic:
+    needs: compile
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        case: [net_dense_w28_bank_r0, net_dense_w28_unseen_r1, net_dense_w28_unseen_r2, net_dense_w40_bank_r0, net_dense_w40_unseen_r1, net_dense_w40_unseen_r2, net_dense_w48_bank_r0, net_dense_w48_unseen_r1, net_dense_w48_unseen_r2, net_dense_w56_bank_r0, net_dense_w56_unseen_r1, net_dense_w56_unseen_r2]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: cipc91-frozen-root
+          path: root
+      - name: Bounded same-plan recomputation versus dependency reuse
+        env:
+          CASE: ${{ matrix.case }}
+        run: |
+          set -euo pipefail
+          (cd root; sha256sum -c SHA256SUMS)
+          chmod 700 root/dependency
+          mkdir receipts
+          core=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          case "$CASE" in
+            net_dense_w28_*) target=16; slices=4096;;
+            net_dense_w40_*) target=22; slices=4;;
+            net_dense_w48_*|net_dense_w56_*) target=20; slices=2;;
+            *) exit 2;;
+          esac
+          set +e
+          timeout -k 5s 720s /usr/bin/time -v -o receipts/resource.txt taskset -c "$core" prlimit --as=6291456000 -- root/dependency "root/$CASE.cnf" "$target" "$slices" 2>&1 | tee receipts/diagnostic.log
+          code=${PIPESTATUS[0]}
+          set -e
+          echo "$code" > receipts/returncode.txt
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path
+          case=next(r for r in json.loads(p("root/MANIFEST.json").read_text()) if r["id"]==os.environ["CASE"])
+          log=p("receipts/diagnostic.log").read_text()
+          code=int(p("receipts/returncode.txt").read_text())
+          if code==0:
+              lines=[l for l in log.splitlines() if l.startswith("CIPC91_TRIAL|")]
+              assert len(lines)==1
+              r=dict(x.split("=",1) for x in lines[0].split("|")[1:])
+              done,total=map(int,r["slices"].split("/"))
+              if case["w"]==28:
+                  assert done==total
+                  assert int(r["sum_mod"])==int(case["expected"])%int(r["prime"])
+              else:
+                  assert done<= (4 if case["w"]==40 else 2)
+              status="MATCH"
+          elif code==3 and "c s REFUSED" in log:status="HOLD"
+          elif code==124 or code==137:status="TIMEOUT"
+          else:raise SystemExit(f"unexpected exit {code}")
+          print(f"CIPC91_DIAGNOSTIC|id={case['id']}|status={status}|scope=bounded_modular_work_measurement",flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cipc91-${{ matrix.case }}
+          path: receipts/
+          if-no-files-found: warn

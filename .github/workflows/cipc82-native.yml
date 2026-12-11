@@ -1,0 +1,67 @@
+name: CIPC82 native finite Ruliad payload return
+on:
+  push:
+    branches: [research/collective-coin-8949000]
+    paths: ['.github/workflows/cipc82-native.yml','research/collective-coin/cipc82/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  freeze:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Authenticate inherited payload and build integer-only Rust
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.81.0 --profile minimal --component clippy
+          mkdir root
+          xxd -r -p research/collective-coin/cipc82/representatives.hex root/bank.bin
+          test "$(stat -c%s root/bank.bin)" -eq 399
+          echo '18258fafd743da98515b3622653dba752d93b3e47a70d4fba6b16495396f5531  root/bank.bin' | sha256sum -c -
+          rustup run 1.81.0 clippy-driver --edition=2021 -O -D warnings -A clippy::needless_range_loop -F unsafe_code -F clippy::float_arithmetic -F clippy::float_cmp -F clippy::cast_precision_loss research/collective-coin/cipc82/native.rs -o player
+          strip player
+          ./player root/bank.bin | tee FREEZE.hbp
+          xz -6 -c player > root/player.xz
+          cat > root/play.sh <<'SH'
+          #!/bin/bash
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          xz -dc player.xz > "$work/player"
+          chmod 700 "$work/player"
+          "$work/player" bank.bin
+          SH
+          (cd root; sha256sum bank.bin player.xz play.sh > SHA256SUMS)
+          printf 'CIPC82_PAID|bank_bytes=399|paid_root=%s|player_bytes=%s\n' "$(find root -type f -printf '%s\n' | awk '{s+=$1}END{print s}')" "$(stat -c%s root/player.xz)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cipc82-paid-root
+          path: root/
+          compression-level: 0
+  play:
+    needs: freeze
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: cipc82-paid-root
+          path: root
+      - name: Independent offline native replay
+        working-directory: root
+        run: |
+          set -euo pipefail
+          paid=$(find . -type f -printf '%s\n' | awk '{s+=$1}END{print s}')
+          mkdir ../result
+          sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups env -i PATH=/usr/bin:/bin HOME="$PWD" bash play.sh | tee ../result/ACCEPT.hbp
+          grep -F 'CIPC82_ACCEPT|status=PASS|modules=9|addresses=6480|count_checks=77760|witness_checks=56160|polarity_misses=6480|' ../result/ACCEPT.hbp
+          printf 'CIPC82_PAID|bank_bytes=399|paid_root=%s|player_bytes=%s|isolated=1\n' "$paid" "$(stat -c%s player.xz)" | tee -a ../result/ACCEPT.hbp
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cipc82-acceptance
+          path: result/

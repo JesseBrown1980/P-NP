@@ -1,0 +1,79 @@
+name: CIPC87 compressed factor diagram trial
+on:
+  push:
+    branches: [research/collective-coin-8949000]
+    paths: ['research/collective-coin/cipc87/**','.github/workflows/cipc87-diagram.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trial:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Compile and audit native arbitrary precision diagram
+        run: |
+          set -euo pipefail
+          test "$(git hash-object research/collective-coin/cipc86/player.rs)" = 33c74d6bef4bc3c0888a2373cf3b9616ff9a2b29
+          rustup toolchain install 1.81.0 --profile minimal --component clippy
+          sed '/^fn run()/,$d' research/collective-coin/cipc86/player.rs > diagram.rs
+          cat research/collective-coin/cipc87/diagram.rs >> diagram.rs
+          rustup run 1.81.0 rustc --edition=2021 --test -O -A dead_code diagram.rs -o tests
+          ./tests
+          mkdir receipts
+          rustup run 1.81.0 clippy-driver --edition=2021 -O -D warnings -A dead_code -A clippy::needless_range_loop -A clippy::type_complexity -F unsafe_code -F clippy::float_arithmetic -F clippy::float_cmp -F clippy::cast_precision_loss diagram.rs -o diagram
+          rustup run 1.81.0 rustc --edition=2021 -O research/collective-coin/cipc86/player.rs -o cold
+          strip diagram cold
+          sha256sum diagram cold > receipts/BINARIES.sha256
+          stat -c '%n %s' diagram cold > receipts/BYTES.txt
+          python3 research/collective-coin/cipc87/fixtures.py research/collective-coin/cipc82/representatives.hex inputs
+          cp inputs/MANIFEST.json receipts/
+      - name: Matched dense trials under original resource caps
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import csv,hashlib,json,os,pathlib,re,signal,subprocess,time
+          rows=json.load(open('inputs/MANIFEST.json'))
+          core=min(os.sched_getaffinity(0))
+          with open('receipts/RESULTS.csv','w',newline='') as f:
+              fields=['id','w','mode','status','count','elapsed_ns','rss_kb','metrics','oracle']
+              w=csv.DictWriter(f,fieldnames=fields);w.writeheader()
+              for case in rows:
+                  p=pathlib.Path('inputs')/(case['id']+'.cnf')
+                  assert hashlib.sha256(p.read_bytes()).hexdigest()==case['sha256']
+                  for mode,args in [('cold',['./cold','cold']),('diagram',['./diagram'])]:
+                      t=pathlib.Path('receipts')/(case['id']+'-'+mode+'.time')
+                      log=pathlib.Path('receipts')/(case['id']+'-'+mode+'.log')
+                      cmd=['taskset','-c',str(core),'/usr/bin/time','-o',str(t),'-f','%M','prlimit','--as=6291456000','--']+args+[str(p)]
+                      start=time.monotonic_ns();timed=False
+                      with log.open('wb') as stream:
+                          q=subprocess.Popen(cmd,stdout=stream,stderr=subprocess.STDOUT,start_new_session=True)
+                          try:q.wait(timeout=60)
+                          except subprocess.TimeoutExpired:
+                              timed=True
+                              try:os.killpg(q.pid,signal.SIGKILL)
+                              except ProcessLookupError:pass
+                              q.wait()
+                      ns=time.monotonic_ns()-start
+                      text=log.read_text(errors='replace')
+                      m=re.search(r'^c s exact arb int (\d+)$',text,re.M)
+                      count=m.group(1) if m and q.returncode==0 and not timed else ''
+                      status='TIMEOUT' if timed else 'OK' if count else 'HOLD' if 'c s REFUSED' in text else 'ERROR'
+                      oracle='UNKNOWN' if case['expected'] is None else 'NOT_SOLVED' if not count else 'MATCH' if count==case['expected'] else 'MISMATCH'
+                      metrics=';'.join(line for line in text.splitlines() if line.startswith('c o ') or line.startswith('c s REFUSED'))
+                      rss=t.read_text().strip().splitlines()[-1] if t.exists() and t.read_text().strip() else ''
+                      row=dict(id=case['id'],w=case['w'],mode=mode,status=status,count=count,elapsed_ns=ns,rss_kb=rss,metrics=metrics,oracle=oracle)
+                      w.writerow(row);f.flush()
+                      print('CIPC87_TRIAL|'+'|'.join(f'{k}={v}' for k,v in row.items()),flush=True)
+                      assert oracle!='MISMATCH',row
+          print('CIPC87_TRIAL_COMPLETE|cases=12|modes=2|repeats=1|scope=diagnostic_not_official_PAR2')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cipc87-diagnostic-receipts
+          path: receipts/
+          if-no-files-found: warn

@@ -1,0 +1,302 @@
+{
+  "date": "2026-12-08",
+  "scope": "Three fixed dense w40 benchmark counts independently reconstructed; no P=NP claim",
+  "candidate_source": "73758fbfc99a6a20d2e801b2432cf58968f6a9ed",
+  "crt_source": {
+    "run": 48133875483,
+    "job": 147770192156
+  },
+  "external_source": {
+    "run": 48098539085,
+    "job": 147591193074
+  },
+  "results": [
+    {
+      "id": "net_dense_w40_bank_r0",
+      "count": "145875740827788564038725845200613850077474291708567390698789930051635238695373895701224424355602377969727660639368300308609815392629350186116142127497366296203887660663198428255204440381849600000000000000000000000000000000000000000000000000000000",
+      "digits": 246,
+      "shards": 16,
+      "slices": 64,
+      "aggregate_worker_ns": "527683593950",
+      "residues": [
+        1234457604,
+        745262087,
+        844897859
+      ],
+      "reviewer_residues": [
+        1234457604,
+        745262087,
+        844897859
+      ],
+      "status": "INDEPENDENT_EXACT_MATCH",
+      "crt": {
+        "id": "net_dense_w40_bank_r0",
+        "status": "INDEPENDENT_EXACT_MATCH",
+        "primes": "41/41",
+        "product_bits": "1271",
+        "bound_bits": "1254",
+        "elapsed_ns": "10199904660158"
+      }
+    },
+    {
+      "id": "net_dense_w40_unseen_r1",
+      "count": "67698291524237874161443085412080311057843288612531574369948404219815982276615499062296570684056775948283860947538227986918140712060039082773971523543675526151841307189339838916672550873593085199439073280547008940710297600",
+      "digits": 221,
+      "shards": 16,
+      "slices": 128,
+      "aggregate_worker_ns": "1165642715092",
+      "residues": [
+        2101303679,
+        1382070296,
+        1286363121
+      ],
+      "reviewer_residues": [
+        2101303679,
+        1382070296,
+        1286363121
+      ],
+      "status": "INDEPENDENT_EXACT_MATCH",
+      "crt": {
+        "id": "net_dense_w40_unseen_r1",
+        "status": "INDEPENDENT_EXACT_MATCH",
+        "primes": "34/34",
+        "product_bits": "1054",
+        "bound_bits": "1041",
+        "elapsed_ns": "25600929326612"
+      }
+    },
+    {
+      "id": "net_dense_w40_unseen_r2",
+      "count": "41052659090023659414176273330535600606086075290446972105602105304505145240870347852430440381134168197202998774108085835739286772330397146911093527127123205400743413638363197645577036860878169070471438102536762152714240000000000000000000000",
+      "digits": 239,
+      "shards": 16,
+      "slices": 64,
+      "aggregate_worker_ns": "725447846785",
+      "residues": [
+        8114440,
+        544275536,
+        503028610
+      ],
+      "reviewer_residues": [
+        8114440,
+        544275536,
+        503028610
+      ],
+      "status": "INDEPENDENT_EXACT_MATCH",
+      "crt": {
+        "id": "net_dense_w40_unseen_r2",
+        "status": "INDEPENDENT_EXACT_MATCH",
+        "primes": "34/34",
+        "product_bits": "1054",
+        "bound_bits": "1047",
+        "elapsed_ns": "12767540153908"
+      }
+    }
+  ],
+  "external": [
+    {
+      "instance": "net_dense_w40_bank_r0",
+      "solver": "d4",
+      "timeout_s": "1800",
+      "mem_mb": "6000",
+      "core": "0",
+      "input_sha256": "340837cf9f49e408b39893ad3186981d14811779711450189b19b60610d0d6d8",
+      "binary_sha256": "91ab09a8943a85dbbbc765d7326515e54143656daea0bab6f56f8d972b2e3be5",
+      "wall_s": "1800.01",
+      "returncode": "-9",
+      "status": "TIMEOUT"
+    },
+    {
+      "instance": "net_dense_w40_bank_r0",
+      "solver": "sharpsat_td",
+      "timeout_s": "1800",
+      "mem_mb": "6000",
+      "core": "0",
+      "input_sha256": "340837cf9f49e408b39893ad3186981d14811779711450189b19b60610d0d6d8",
+      "binary_sha256": "f7e40fdc03d8dc6150b27dec051ee16bd115ed4b230c2e92ed466a9be0c5b97a",
+      "wall_s": "1800.0017",
+      "returncode": "-9",
+      "status": "TIMEOUT"
+    },
+    {
+      "instance": "net_dense_w40_bank_r0",
+      "solver": "ganak",
+      "timeout_s": "1800",
+      "mem_mb": "6000",
+      "core": "0",
+      "input_sha256": "340837cf9f49e408b39893ad3186981d14811779711450189b19b60610d0d6d8",
+      "binary_sha256": "b45e4cc944c5432d1906cad286d7557a5fac0ca52b6cbd64f473239c80ff9427",
+      "wall_s": "1800.0018",
+      "returncode": "-9",
+      "status": "TIMEOUT"
+    },
+    {
+      "instance": "net_dense_w40_unseen_r1",
+      "solver": "d4",
+      "timeout_s": "1800",
+      "mem_mb": "6000",
+      "core": "0",
+      "input_sha256": "99ad6132a91277515fb9cbb47fd968f22c07063f5c852adac18c16fab93dd841",
+      "binary_sha256": "91ab09a8943a85dbbbc765d7326515e54143656daea0bab6f56f8d972b2e3be5",
+      "wall_s": "1800.0017",
+      "returncode": "-9",
+      "status": "TIMEOUT"
+    },
+    {
+      "instance": "net_dense_w40_unseen_r1",
+      "solver": "sharpsat_td",
+      "timeout_s": "1800",
+      "mem_mb": "6000",
+      "core": "0",
+      "input_sha256": "99ad6132a91277515fb9cbb47fd968f22c07063f5c852adac18c16fab93dd841",
+      "binary_sha256": "f7e40fdc03d8dc6150b27dec051ee16bd115ed4b230c2e92ed466a9be0c5b97a",
+      "wall_s": "1800.0012",
+      "returncode": "-9",
+      "status": "TIMEOUT"
+    },
+    {
+      "instance": "net_dense_w40_unseen_r1",
+      "solver": "ganak",
+      "timeout_s": "1800",
+      "mem_mb": "6000",
+      "core": "0",
+      "input_sha256": "99ad6132a91277515fb9cbb47fd968f22c07063f5c852adac18c16fab93dd841",
+      "binary_sha256": "b45e4cc944c5432d1906cad286d7557a5fac0ca52b6cbd64f473239c80ff9427",
+      "wall_s": "1800.0014",
+      "returncode": "-9",
+      "status": "TIMEOUT"
+    },
+    {
+      "instance": "net_dense_w40_unseen_r2",
+      "solver": "d4",
+      "timeout_s": "1800",
+      "mem_mb": "6000",
+      "core": "0",
+      "input_sha256": "42cf83bf0246c7b095bbc9bad3e58e6a9c849a4376d15f0af454c8f9fceeddd0",
+      "binary_sha256": "91ab09a8943a85dbbbc765d7326515e54143656daea0bab6f56f8d972b2e3be5",
+      "wall_s": "1800.0017",
+      "returncode": "-9",
+      "status": "TIMEOUT"
+    },
+    {
+      "instance": "net_dense_w40_unseen_r2",
+      "solver": "sharpsat_td",
+      "timeout_s": "1800",
+      "mem_mb": "6000",
+      "core": "0",
+      "input_sha256": "42cf83bf0246c7b095bbc9bad3e58e6a9c849a4376d15f0af454c8f9fceeddd0",
+      "binary_sha256": "f7e40fdc03d8dc6150b27dec051ee16bd115ed4b230c2e92ed466a9be0c5b97a",
+      "wall_s": "1800.0011",
+      "returncode": "-9",
+      "status": "TIMEOUT"
+    },
+    {
+      "instance": "net_dense_w40_unseen_r2",
+      "solver": "ganak",
+      "timeout_s": "1800",
+      "mem_mb": "6000",
+      "core": "0",
+      "input_sha256": "42cf83bf0246c7b095bbc9bad3e58e6a9c849a4376d15f0af454c8f9fceeddd0",
+      "binary_sha256": "b45e4cc944c5432d1906cad286d7557a5fac0ca52b6cbd64f473239c80ff9427",
+      "wall_s": "1800.0013",
+      "returncode": "-9",
+      "status": "TIMEOUT"
+    }
+  ],
+  "treewidth_review": {
+    "status": "REVIEWER_REPORTED_ARCHIVE_NOT_AVAILABLE_FOR_LOCAL_REPLAY",
+    "archive": "CIPC-treewidth-exact.tar.gz",
+    "rows": [
+      {
+        "w": 14,
+        "reported_exact": [
+          8,
+          7,
+          8
+        ],
+        "minfill": [
+          8,
+          7,
+          8
+        ]
+      },
+      {
+        "w": 20,
+        "reported_exact": [
+          11,
+          12,
+          14
+        ],
+        "minfill": [
+          11,
+          13,
+          14
+        ]
+      },
+      {
+        "w": 28,
+        "reported_exact": [
+          19,
+          18,
+          18
+        ],
+        "minfill": [
+          19,
+          18,
+          18
+        ]
+      },
+      {
+        "w": 40,
+        "reported_exact": [
+          28,
+          29,
+          28
+        ],
+        "minfill": [
+          30,
+          30,
+          29
+        ]
+      },
+      {
+        "w": 48,
+        "reported_exact": [
+          35,
+          37,
+          35
+        ],
+        "minfill": [
+          37,
+          37,
+          36
+        ]
+      },
+      {
+        "w": 56,
+        "reported_exact": [
+          43,
+          43,
+          43
+        ],
+        "minfill": [
+          43,
+          45,
+          43
+        ]
+      }
+    ],
+    "cutset_bound": "tw(G) <= tw(G-S)+|S|; target width 22 requires at least max(0,tw(G)-22) conditioned variables. This does not certify minimum arithmetic work or every possible exact solver.",
+    "w40_minimum_cuts": [
+      6,
+      7,
+      6
+    ],
+    "w56_minimum_cuts": [
+      21,
+      21,
+      21
+    ],
+    "note": "Minimum cut counts conditional on reported exact widths. Original 60s PAR2 scoring unchanged."
+  }
+}
