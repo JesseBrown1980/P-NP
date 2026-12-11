@@ -1,5 +1,5 @@
 //! CIPC160–164: bounded exact CRT inheritance and modular jump cost controls.
-use crate::collective_composed::{CubeGroup,MODULUS};
+use crate::collective_composed::CubeGroup;
 use crate::collective_reversible::{Pair,Rule};
 
 const LANES:[i128;5]=[65_521,65_519,65_497,65_479,65_449];
@@ -62,6 +62,7 @@ impl ExactGroup {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::collective_composed::MODULUS;
 
     fn probe(seed:i128)->Pair<27> {
         std::array::from_fn(|f|std::array::from_fn(|i|{
