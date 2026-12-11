@@ -85,6 +85,7 @@ The original source reconciliation establishes several different objects. Their 
 |---|---|---|
 | RIME Law 2, July 23, 2026 | “3,200 tuples” are omnidirectionally played as **engines**, not as glyphs; they operate on collections of data and density helps power the next level. | No complete 3,200-engine roster, canonical IDs, wire grammar, or proof that 3,200 is a maximum. |
 | Q-PRISM quant atlas, July 13, 2026 | A historical four-channel `tupleBuffer` is exactly **3,200 bytes**: Turbo 1,024 + sign bits 128 + Zeta 1,024 + histogram 1,024. | It is not the 3,200-engine roster, not a maximum tuple length, and not a self-contained eight-channel packet. Triple, Quadruple, prime-power accumulation and scale are computed but omitted from that buffer. |
+| Acer Glyph Codec v1 contract | `tuple_dim=60` is a 60-axis type whose semantic binding is explicitly held; `CATALOGHINT value=3200` has **unit unresolved** and is explicitly not equal to packet bytes; `quant8_route_tail_bytes=3200` is a separate original fixed packet with `complete_reconstruction_payload=0`. | It does not identify 3,200 as functions, bytes, glyphs or a maximum; it does not define the absolute tuple string or provide a complete reconstruction payload. |
 | CIPC40 pilot | A new bounded discovery registry was capped at 3,200 entries; six generators over three active qutrits produced 4,822 candidate transitions and a 3,200-entry partial sixth layer. | It is explicitly a new pilot, not the original historical roster. |
 | CIPC41 pilot | A new four-coordinate overlapping-tuple registry used a 3,200-entry cap; the reported registry had 2,455 length-four entries. | It is not the original 3,200-engine inventory or proof of a global maximum. |
 | HyperBEHCS 60D | One addressable glyph-word is represented as a 60-coordinate tuple; at BEHCS-1024 the address capacity is `1024^60 ≈ 10^180`. | Address capacity is not materialized storage, a 3,200-byte payload, or a 3,200-function roster. D48–D60 semantics remain unresolved in the OmniEvent source ledger. |
@@ -147,16 +148,29 @@ The Host8 positional room record is unusually specific: address (n), sector/offs
 
 ### 4.3 What the 3,200 number means now
 
-There are at least four distinct 3,200-related records:
+There are at least five distinct 3,200-related records:
 
 1. **3,200 historical engines/tuples** in the July RIME source: inventory and serialization still missing.
 2. **3,200 bytes** in the Q4 four-channel packet: exact channel arithmetic is documented.
 3. **3,200-entry cap** in the CIPC40 bounded function-discovery pilot: partial generated registry, not original roster.
 4. **3,200-entry cap** in CIPC41 overlapping-tuple discovery: partial four-coordinate registry, not original roster.
+5. **A 3,200 catalog hint** in Acer Glyph Codec v1: the contract explicitly leaves its unit unresolved and states it is not equal to the 3,200-byte packet.
 
 No source supports treating any of these as a universal maximum number of functions in one tuple, or a maximum payload in one Omniroom.
 
-### 4.4 Maximum proof obligations
+### 4.4 The implemented 60-axis type and the 40-operator catalog
+
+The Acer Glyph Codec v1 source defines `Tuple60` as exactly 60 signed 64-bit integer axes. Its contract explicitly marks the tuple's semantic binding as **TYPE_ONLY** and **HELD**: the axis count and integer representation exist, but learned noun/verb meanings, executable glyph opcodes and tuple-command bindings are not complete. The 60-axis type must not be relabelled as a 3,200-entry function tuple.
+
+The separate Omega operator catalog contains **40 stable operator IDs, 0–39**:
+- IDs 0–7: eight inherited RNQ operators, exact at the 8-bit scope;
+- IDs 8–19: twelve newly specified TRI12 chunk-direction transforms;
+- IDs 20–39: twenty newly specified PI20/icosahedron-face transforms.
+
+The operator receipt records 18 tests passing, including inverse checks, floor-symbol round trips at 6/8/10/12 bits, and boundary lengths through 16,381. This is a verified 40-operator computational catalog, not a recovered 3,200-engine roster. Its newer transforms are software coordinate permutations, not physical sectors or lenses.
+
+The Acer codec contract also records 168 typed direction cells from 42 prime-lag selectors × two projections × two traversals, and a separate 6,912-cell nested Cartesian proposal that is **held and not materialized**. Neither count supplies the missing unit for the 3,200 catalog hint.
+### 4.5 Maximum proof obligations
 
 No universal maximum tuple length or Omniroom capacity is established. A defensible maximum requires:
 1. A formal definition of one tuple, including whether length counts functions, symbols, bytes, bits, fields, or address slots.
@@ -209,7 +223,9 @@ A measured capacity of a particular Rust struct, buffer, file format, or test fi
 | Diagonal color rule | FN063 / CIPC202 | Nine-cell form only for three-input diagonal-equivariant rules |
 | Original weighted color application | FN064 / CIPC203 | Exact tested local equivalence; bitmask remains faster |
 | Boolean subfunction sharing | `native/src/collective_boolean_dag.rs` | Retain bank, ordered support and registration |
-| 3,200 engine roster | RIME Law 2; CIPC36 | Source meaning recovered; complete roster and wire grammar OPEN |\n| Q4-3200 packet | Algorithms-of-Asolaria quant atlas | Four-channel 3,200-byte historical buffer; not an eight-channel packet |\n| CIPC40/CIPC41 registries | P-NP archived records | New bounded 3,200-entry pilots; not the original roster |\n| Omega/Host8 room taxonomy | RIME Law 2; Addressably Addressing | Several distinct room/handle types; Omniroom mapping OPEN |\n| Null-space / translucent residual | RIME Laws 0–2; collective Book of Laws turns 0686–0688 | Distinct typed roles; executable state transition OPEN |\n| Absolute tuple/Omniroom bound | Not yet recovered | No universal maximum accepted |
+| 3,200 engine roster | RIME Law 2; CIPC36 | Source meaning recovered; complete roster and wire grammar OPEN |
+| Acer catalog hint 3200 | Acer Glyph Codec v1 contract | Unit explicitly unresolved; separate from packet bytes |
+| Tuple60 / 40 operator catalog | Acer Glyph Codec v1; Omega operator catalog | Tuple60 is type-only; 40 stable operator IDs have their own test receipt; neither is the 3,200 roster |\n| Q4-3200 packet | Algorithms-of-Asolaria quant atlas | Four-channel 3,200-byte historical buffer; not an eight-channel packet |\n| CIPC40/CIPC41 registries | P-NP archived records | New bounded 3,200-entry pilots; not the original roster |\n| Omega/Host8 room taxonomy | RIME Law 2; Addressably Addressing | Several distinct room/handle types; Omniroom mapping OPEN |\n| Null-space / translucent residual | RIME Laws 0–2; collective Book of Laws turns 0686–0688 | Distinct typed roles; executable state transition OPEN |\n| Absolute tuple/Omniroom bound | Not yet recovered | No universal maximum accepted |
 
 ## 8. Open obligations
 
