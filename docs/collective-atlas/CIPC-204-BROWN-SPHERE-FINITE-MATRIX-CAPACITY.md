@@ -239,3 +239,10 @@ Current status: **BROWN SPHERE / ADDRESS ARCHITECTURE ALREADY BUILT; CIPC204 SAT
 - [CIPC203 original weighted network](CIPC203-ORIGINAL-COLOR-NETWORK.md)
 - [CIPC169 original-network function DAG](CIPC169-ORIGINAL-NETWORK-FUNCTION-DAG.md)
 - [CIPC-ABC-01 prime-power surplus specification](CIPC-ABC-01-PRIME-POWER-SURPLUS.md)
+
+
+## 11. CIPC204 view-group identity guard
+
+The native group comparison in `native/src/cipc204_view_group.rs` checks the 48 CIPC169/CIPC170 six-variable transformations against CIPC145's 48-element B3 action. Both are closed groups of order 48, but they are not isomorphic: the local six-variable group has four elements of order 12, while B3 has none. The complete order histograms differ. Therefore the CIPC203 registered local view IDs cannot be treated as B3 geometric view IDs by relabeling alone.
+
+This does not invalidate either existing implementation. It means CIPC204 must use an explicit source-backed transport from the local SAT payload and registration into the existing three-coordinate B3/Pascal/chamber machinery. The transport must preserve the full function identity, weights, orientation, center/residual channels, and decoder, and must pass round-trip, collision, overflow, and independent witness checks. Do not infer a map from the shared number 48.
