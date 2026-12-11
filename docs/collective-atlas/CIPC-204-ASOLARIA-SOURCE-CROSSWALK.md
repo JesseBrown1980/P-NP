@@ -119,3 +119,20 @@ A separate payload-level audit was performed on the stored CIPC170 registration 
   - weighted: `18514d689b2bb78cced07a193696f589fb209e1efdd665fed062ffe8f93d8fdb`
 
 This establishes internal consistency of the published registration payload and its aggregate receipts. It does **not** authenticate those registrations against the missing original CNF source. Source-incidence-derived Brown-triple addresses and a native Rust fixture for all 1,179 components remain blocked until the exact source archive is recovered. The 48 local signed coordinate views remain a separate concept from the Brown sphere's geometric 48-view action unless an explicit source mapping is tested.
+
+
+## 2026-12-11 CIPC203 source-chain recovery and fresh replay — PASS
+
+The missing source archive has now been recovered from the original GitHub Actions artifact, so the earlier source-chain blocker recorded above is superseded:
+
+- Historical run `48185277801`, artifact `16228962279`.
+- Exact archive SHA-256: `4e4ea7ce1c32dcf9da627f807fdf7f15992d1c34db0df0d384813f58867fbee5`.
+- All four source CNF hashes match the embedded manifest.
+- Fresh CIPC169 replay reproduced all 1,179 local components and the 8,794-node shared bank; three w28 exact full contractions matched their manifest counts. No full w48 contraction is claimed.
+- Fresh CIPC203 replay against original CNFs reproduced 301,824 truth cells, 1,207,296 complete color-view checks, 4,716 ordinary and 4,716 weighted boundary checks, and 26,244 partial-assignment checks.
+- Independently applying each CIPC170 six-variable permutation/sign mask to the source-derived truth table matched all 1,179 stored transformed truth tables; all 48 view IDs occurred and there were zero mismatches.
+- Both frozen aggregate SHA-256 receipts matched exactly: ordinary `1238de27ad6661368618313bfa85db074ea4fe1c52ffb31d73c0e5b91238707c`, weighted `18514d689b2bb78cced07a193696f589fb209e1efdd665fed062ffe8f93d8fdb`.
+
+Full details: [CIPC203 source-backed replay report](CIPC203-SOURCE-BACKED-REPLAY-20261211.md).
+
+This is a fresh source-backed Python/NumPy reference replay and independent source-to-view audit, not yet the native Rust 1,179-component acceptance gate. The next step is to port the decomposition, local-function replay, 48 six-variable views, color checks, and partial controls to the existing Rust 1.81 crate. Keep those 48 local six-variable transforms distinct from CIPC145's B3 signed permutations on three geometric coordinates and from CIPC204's C3 index adapter.
