@@ -14,6 +14,10 @@ This index joins the original December 9 atlas (531 historical nodes,243 typed e
 
 [Pass 3: operator pullback, canonical registry discovery, Trime shell identities and cost controls](CUMULATIVE-INHERITANCE-PASS3-20261211.md). Eight additional original PR78 records reviewed; preserve exact historical scope and negative results. This is a documentary supplement, not a change to graph counts or native acceptance.
 
+## ABC — prime-power surplus formulation
+
+[CIPC-ABC-01: Prime-Power Surplus Representation](CIPC-ABC-01-PRIME-POWER-SURPLUS.md) defines S_c(a,b)=∏_{p|c}p^{v_p(c)-1}=c/rad(c) for primitive positive-integer triples. It proves the exact identity c/rad(abc)=S_c/rad(ab), and rewrites the classical ABC inequality as a uniform surplus bound. The integer-only rational-exponent form and a finite-instance valuation certificate schema are recorded. This is an exact reformulation and verifier target, not an ABC proof; the uniform bound remains OPEN. CIPC103–105 and CIPC195–197 are listed as candidate certificate sources with explicit scope limits.
+
 ## ABC, Brown and color-rule consolidation
 
 ## Absolute tuple and omniroom codebook
