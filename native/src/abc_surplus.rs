@@ -127,6 +127,9 @@ pub fn check_rational_bound(
     multiplier: u128,
 ) -> Option<bool> {
     if r == 0 || s == 0 || multiplier == 0 { return None; }
+    // Public certificate fields are untrusted input: replay the source triple
+    // and compare every derived field before using the claimed products.
+    if certify(cert.a, cert.b, cert.c).ok().as_ref() != Some(cert) { return None; }
     let left = cert.surplus_c.checked_pow(s)?;
     let right = multiplier
         .checked_mul(cert.radical_ab.checked_pow(s)?)?
@@ -148,6 +151,9 @@ mod tests {
         assert_eq!(cert.surplus_c, 64);
         assert_eq!(128_u128 * cert.radical_ab, cert.surplus_c * cert.radical_abc);
         assert_eq!(check_rational_bound(&cert, 1, 1, 100), Some(true));
+        let mut tampered = cert.clone();
+        tampered.surplus_c += 1;
+        assert_eq!(check_rational_bound(&tampered, 1, 1, 100), None);
     }
 
     #[test]
