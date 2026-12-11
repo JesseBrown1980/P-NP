@@ -87,3 +87,25 @@ Port the already-replayed source decomposition and checks into the existing Rust
 7. Only then run the separate CIPC145 B3 / CIPC146 chamber adapter against the complete source registration set, retaining explicit mapping metadata and collision accounting.
 
 No standard P=NP result, arbitrary-CNF complexity bound, full w48 contraction, or geometric B3 equivalence is claimed by this replay.
+
+
+## 6. Native Rust 1.81 full-corpus replay — PASS
+
+The source-backed gate is now implemented in `native/src/cipc203_full_source.rs` and runs through a dedicated workflow that downloads the exact historical artifact, checks its SHA-256, and extracts only the four pinned CNF inputs for the test.
+
+- Commit: `63d8b6065a523d827eaff223d4c877017c698a7f`
+- Workflow run: [CIPC203 source-backed native replay #48862818396](https://github.com/JesseBrown1980/P-NP/actions/runs/48862818396)
+- Rust: `1.81.0`
+- Full native source-backed test: **PASS**
+- Strict Clippy: **PASS**, zero warnings
+- Locked release build: **PASS**
+
+Native test receipt:
+
+```
+CIPC203_NATIVE_SOURCE|components=1179|truth=301824|color=1207296|ordinary=4716|weighted=4716|partial=26244|bank_nodes=8794|registered_nodes=5577|PASS
+```
+
+The Rust test independently parses all four DIMACS files, rebuilds the source degree cut and 1,179 six-interior/two-boundary components, verifies source archive and CNF hashes, recomputes the local Boolean truth tables, checks ordinary and weighted boundary PLAY through both original and registered DAG banks, tests all four relative-color references over every complete local assignment, and repeats all 26,244 partial controls. The original bank contains 8,794 nodes; the 48-view registered bank contains 5,577 nodes.
+
+This closes the native full-corpus local-component acceptance gate. It does not perform the global w48 contraction, prove arbitrary-CNF complexity bounds, or establish equivalence between six-variable local views and CIPC145's three-coordinate B3 geometry.
