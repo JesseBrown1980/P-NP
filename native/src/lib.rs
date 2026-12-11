@@ -5,6 +5,7 @@
 pub mod binary_ternary_bridge;
 pub mod checkpoint;
 pub mod ensemble;
+pub mod eight_square_signed_count;
 pub mod freeze;
 pub mod fabric_gc;
 pub mod gc_archive;
