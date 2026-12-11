@@ -3,6 +3,14 @@
 use crate::collective_separable_boundary::Pair;
 use std::collections::{BTreeMap,BTreeSet};
 
+fn multiply(a:u128,b:u128,p:Option<u128>)->Option<u128> {
+    match p {Some(p)=>Some((a%p)*(b%p)%p),None=>a.checked_mul(b)}
+}
+fn add(a:u128,b:u128,p:Option<u128>)->Option<u128> {
+    match p {Some(p)=>Some((a%p+b%p)%p),None=>a.checked_add(b)}
+}
+fn valid_modulus(p:u128)->bool {(2..=u128::from(u32::MAX)).contains(&p)}
+
 #[derive(Clone)]
 struct Step {
     ids: Vec<usize>,
@@ -12,6 +20,9 @@ struct Step {
 }
 impl Step {
     fn eval(&self,vals:&[Vec<u128>])->Option<Vec<u128>> {
+        self.eval_arithmetic(vals,None)
+    }
+    fn eval_arithmetic(&self,vals:&[Vec<u128>],modulus:Option<u128>)->Option<Vec<u128>> {
         let s=self;
             let mut out=Vec::with_capacity(1<<s.width);
             let low_mask=(1usize<<s.axis)-1;
@@ -23,9 +34,9 @@ impl Step {
                     let mut prod=1u128;
                     for (&i,map) in s.ids.iter().zip(&s.maps) {
                         let index=map.iter().fold(0,|a,&j|2*a+((at>>j)&1));
-                        prod=prod.checked_mul(*vals[i].get(index)?)?;
+                        prod=multiply(prod,*vals[i].get(index)?,modulus)?;
                     }
-                    total=total.checked_add(prod)?;
+                    total=add(total,prod,modulus)?;
                 }
                 out.push(total);
             }
@@ -103,6 +114,9 @@ impl ConditionalPlan {
     pub fn output_cells(&self)->usize {self.cells}
     pub fn incremental(&self)->Incremental<'_> { Incremental::new(self) }
     fn initial_values(&self,a:u64)->Option<Vec<Vec<u128>>> {
+        self.initial_arithmetic(a,None)
+    }
+    fn initial_arithmetic(&self,a:u64,modulus:Option<u128>)->Option<Vec<Vec<u128>>> {
         if a>=1u64<<self.boundary.len() {return None;}
         let mut vals=vec![vec![1u128;2];self.inside.len()];
         for &(i,j,k,first) in &self.cross {
@@ -110,7 +124,7 @@ impl ConditionalPlan {
             let t=self.pairs[i].values;
             for (v,x) in vals[j].iter_mut().enumerate() {
                 let index=if first {2*v+bit} else {2*bit+v};
-                *x=x.checked_mul(t[index])?;
+                *x=multiply(*x,t[index],modulus)?;
             }
         }
         vals.extend(self.inner.iter().map(|&i|self.pairs[i].values.to_vec()));
@@ -186,14 +200,88 @@ impl ConditionalPlan {
     }
     /// The most significant assignment bit is the first sorted boundary address.
     pub fn play(&self,a:u64)->Option<u128> {
-        if a>=1u64<<self.boundary.len() {return None;}
-        let mut vals=self.initial_values(a)?;
+        self.play_arithmetic(a,None)
+    }
+    /// Exact residue in a caller-supplied bounded ring. No CRT reconstruction claim.
+    pub fn play_mod(&self,a:u64,p:u128)->Option<u128> {
+        if !valid_modulus(p) {return None;}
+        self.play_arithmetic(a,Some(p))
+    }
+    fn play_arithmetic(&self,a:u64,modulus:Option<u128>)->Option<u128> {
+        let mut vals=self.initial_arithmetic(a,modulus)?;
         for s in &self.steps {
-            let out=s.eval(&vals)?;
+            let out=s.eval_arithmetic(&vals,modulus)?;
             for &i in &s.ids {vals[i]=Vec::new();}
             vals.push(out);
         }
-        self.final_ids.iter().try_fold(1u128,|a,&i|a.checked_mul(*vals[i].first()?))
+        self.final_ids.iter().try_fold(1u128,|a,&i|multiply(a,*vals[i].first()?,modulus))
+    }
+}
+
+/// Exact cutset conditioning: retain all assignments of the cut variables.
+/// The caller supplies an order for the remaining interior vertices.
+/// Width, cut length and total output-cell work are explicitly capped.
+pub struct CutsetPlan {
+    boundary:Vec<usize>,
+    cut:Vec<usize>,
+    inner:ConditionalPlan,
+    fixed:Vec<Pair>,
+    cells:usize,
+}
+impl CutsetPlan {
+    pub fn compile(pairs:&[Pair],order:&[usize],cut:&[usize])->Option<Self> {
+        if pairs.is_empty() || pairs.len()>8192 || order.is_empty() ||
+            cut.len()>12 || order.len().checked_add(cut.len())?>48 {return None;}
+        let interior:BTreeSet<_>=order.iter().chain(cut).copied().collect();
+        if interior.len()!=order.len()+cut.len() || interior.contains(&0) {return None;}
+        let remaining:BTreeSet<_>=order.iter().copied().collect();
+        let mut boundary=BTreeSet::new();
+        let mut active=Vec::new();
+        let mut fixed=Vec::new();
+        for pair in pairs {
+            let [a,b]=pair.scope;
+            if a==0 || a>=b || (!interior.contains(&a)&&!interior.contains(&b)) {return None;}
+            boundary.extend(pair.scope.into_iter().filter(|v|!interior.contains(v)));
+            if pair.scope.iter().any(|v|remaining.contains(v)) {active.push(*pair);}
+            else {fixed.push(*pair);}
+        }
+        if boundary.len()>48 {return None;}
+        let inner=ConditionalPlan::compile(&active,order)?;
+        let cells=inner.output_cells().checked_mul(1usize<<cut.len())?;
+        if inner.width()>16 || cells>16_000_000 {return None;}
+        Some(Self{boundary:boundary.into_iter().collect(),cut:cut.to_vec(),inner,fixed,cells})
+    }
+    pub fn boundary(&self)->&[usize] {&self.boundary}
+    pub fn width(&self)->usize {self.inner.width()}
+    pub fn output_cells(&self)->usize {self.cells}
+    pub fn branches(&self)->usize {1usize<<self.cut.len()}
+    pub fn play(&self,a:u64)->Option<u128> {self.play_arithmetic(a,None)}
+    pub fn play_mod(&self,a:u64,p:u128)->Option<u128> {
+        if !valid_modulus(p) {return None;}
+        self.play_arithmetic(a,Some(p))
+    }
+    fn play_arithmetic(&self,a:u64,p:Option<u128>)->Option<u128> {
+        if a>=1u64<<self.boundary.len() {return None;}
+        let mut total=0;
+        for branch in 0..self.branches() {
+            let bit=|v:usize|->Option<usize>{
+                if let Ok(j)=self.boundary.binary_search(&v) {
+                    Some(((a>>(self.boundary.len()-1-j))&1) as usize)
+                } else {
+                    let j=self.cut.iter().position(|&q|q==v)?;
+                    Some((branch>>(self.cut.len()-1-j))&1)
+                }
+            };
+            let mut weight=1;
+            for f in &self.fixed {
+                weight=multiply(weight,f.values[2*bit(f.scope[0])?+bit(f.scope[1])?],p)?;
+            }
+            if weight==0 {continue;}
+            let inner_a=self.inner.boundary().iter().try_fold(0u64,|x,&v|Some(2*x+bit(v)? as u64))?;
+            let y=self.inner.play_arithmetic(inner_a,p)?;
+            total=add(total,multiply(weight,y,p)?,p)?;
+        }
+        Some(total)
     }
 }
 
@@ -384,6 +472,39 @@ mod tests {
         assert!(g.schedule(&[0,0]).is_none());
         assert!(g.schedule(&[8]).is_none());
         assert!(g.message_bank(&q,262145).is_none());
+    }
+
+    #[test]
+    fn cutset_exact_modular_and_refusals() {
+        let pairs=[
+            Pair{scope:[1,2],values:[2,3,5,7]},
+            Pair{scope:[1,3],values:[1,4,2,3]},
+            Pair{scope:[2,4],values:[3,2,1,5]},
+            Pair{scope:[2,5],values:[2,1,5,4]},
+        ];
+        let direct=ConditionalPlan::compile(&pairs,&[1,2]).unwrap();
+        let cut=CutsetPlan::compile(&pairs,&[1],&[2]).unwrap();
+        assert_eq!(cut.boundary(),direct.boundary());
+        assert_eq!(cut.branches(),2);
+        for a in 0..8 {
+            let expected=direct.play(a).unwrap();
+            assert_eq!(cut.play(a),Some(expected));
+            for p in [2,3,65_521,4_294_967_291] {
+                assert_eq!(cut.play_mod(a,p),Some(expected%p));
+                assert_eq!(direct.play_mod(a,p),Some(expected%p));
+            }
+        }
+        assert!(cut.play(8).is_none());
+        assert!(cut.play_mod(0,1).is_none());
+        assert!(cut.play_mod(0,u128::MAX).is_none());
+        assert!(CutsetPlan::compile(&pairs,&[1],&[1]).is_none());
+        let large=[Pair{scope:[1,2],values:[u128::MAX;4]},
+                   Pair{scope:[1,3],values:[2;4]}];
+        let c=CutsetPlan::compile(&large,&[1],&[2]).unwrap();
+        assert!(c.play(0).is_none());
+        for p in [2,3,65_521,4_294_967_291] {
+            assert_eq!(c.play_mod(0,p),Some(8*(u128::MAX%p)%p));
+        }
     }
 
     #[test]
