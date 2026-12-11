@@ -16,7 +16,7 @@ This index joins the original December 9 atlas (531 historical nodes,243 typed e
 
 ## ABC — prime-power surplus formulation
 
-[CIPC-ABC-01: Prime-Power Surplus Representation](CIPC-ABC-01-PRIME-POWER-SURPLUS.md) defines S_c(a,b)=∏_{p|c}p^{v_p(c)-1}=c/rad(c) for primitive positive-integer triples. It proves the exact identity c/rad(abc)=S_c/rad(ab), and rewrites the classical ABC inequality as a uniform surplus bound. The integer-only rational-exponent form and a finite-instance valuation certificate schema are recorded. This is an exact reformulation and verifier target, not an ABC proof; the uniform bound remains OPEN. CIPC103–105 and CIPC195–197 are listed as candidate certificate sources with explicit scope limits.
+[CIPC-ABC-01: Prime-Power Surplus Representation](CIPC-ABC-01-PRIME-POWER-SURPLUS.md) defines S_c(a,b)=∏_{p|c}p^{v_p(c)-1}=c/rad(c) for primitive positive-integer triples. It proves the exact identity c/rad(abc)=S_c/rad(ab), and rewrites the classical ABC inequality as a uniform surplus bound. The integer-only rational-exponent form, finite-instance valuation certificate schema, and local p-adic cancellation lemma are recorded. The CIPC103–105 transfer audit is complete and identifies the limits of those mechanisms. This is an exact reformulation and verifier target, not an ABC proof; the uniform bound remains OPEN. CIPC103–105 and CIPC195–197 are listed as candidate certificate sources with explicit scope limits.
 
 ## ABC, Brown and color-rule consolidation
 
