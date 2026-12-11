@@ -275,9 +275,14 @@ A measured capacity of a particular Rust struct, buffer, file format, or test fi
 | 3,200 engine roster | RIME Law 2; CIPC36 | Source meaning recovered; complete roster and wire grammar OPEN |
 | Acer catalog hint 3200 | Acer Glyph Codec v1 contract | Unit explicitly unresolved; separate from packet bytes |
 | Tuple60 / 40 operator catalog | Acer Glyph Codec v1; Omega operator catalog | Tuple60 is type-only; 40 stable operator IDs have their own test receipt; neither is the 3,200 roster |
-| Q4-3200 packet | Algorithms-of-Asolaria quant atlas | Four-channel 3,200-byte historical buffer; not an eight-channel packet |
+| Q4/Q8 3,200-byte packets | Algorithms-of-Asolaria quant atlas and measured addendum | Four serialized channels; eight computed channels; Q8v2 is 3,260 bytes and restore-capable=0 |
 | CIPC40/CIPC41 registries | P-NP archived records | New bounded 3,200-entry pilots; not the original roster |
-| Omega/Host8 room taxonomy | RIME Law 2; Addressably Addressing | Several distinct room/handle types; Omniroom mapping OPEN |
+| Host8 room/handle taxonomy | HOST8-ROOMS-ON-STORAGE, room guide and Rust source | Hash handles, 10k PID folders, 12.5B positional stub rooms and Host kernel are distinct; function dispatch is named but not implemented by room-maker |
+| Quant registry counts | Combined quant registry / lattice HBP | 28 normalized slots; 62 heterogeneous QREG entries; 8 / ~28 / 40+ counts use different units |
+| 40-operator catalog | Omega operator catalog and receipt | 40 stable software IDs; not the 3,200 RIME tuples |
+| CIPC203 stimulus binding | CIPC203 / CIPC169 | Archive hash, four CNFs, 1,179 local components and exact ordered registration; not mapped to RIME 3,200 stimulus |
+| 27-glyph vs 27-trit | RIME Law 16 vs Host8 room source | Same number, different alphabets and semantics |
+| 60D selector | OMNIEVENT47 bridge | D1–D47 grounded; D48–D60 opaque/null pending owner registry; not RIME null-space zero |
 | Null-space / translucent residual | RIME Laws 0–2; collective Book of Laws turns 0686–0688 | Distinct typed roles; executable state transition OPEN |
 | Absolute tuple/Omniroom bound | Not yet recovered | No universal maximum accepted |
 
@@ -289,6 +294,25 @@ A measured capacity of a particular Rust struct, buffer, file format, or test fi
 - Add machine-readable codebook entries and graph nodes only after source IDs and schema are stable.
 - Compare support-aware color-expression DAG reuse against the registered Boolean DAG with full cost accounting; do not repeat the small ABC example.
 - Keep general asymptotic P vs NP **OPEN**. This codebook does not change that status.
+
+## Primary source crosswalk
+
+- [Original RIME 27 Laws, pinned July 23, 2026](https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/laws/RIME-27-LAWS-operator-original-2026-07-23/0UnM.md) — Law 0 / Law 2, Omega box, null-space zero and the 3,200 tuple-engine statement.
+- [RIME Laws 15–17](https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/laws/RIME-27-LAWS-operator-original-2026-07-23/STZ9.md) — freeze/slice/play, one Omega box as a 27-glyph dimension, corpus-as-slice and translucent process-conversion steps.
+- [Addressably Addressing](https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/docs/ADDRESSABLY-ADDRESSING.md) — Brown-Hilbert, Omega, OmniHotel and Host8 room references.
+- [Host8 rooms on storage audit](https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/docs/HOST8-ROOMS-ON-STORAGE.md) — distinguishes FNV/SHA short handles, 10k PID folders, positional 8-byte stub rooms and Host kernel; records limitations.
+- [Host8 room guide](https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/docs/handoffs/acer-host8-rooms-guide-2026-10-19/HOST8-ROOMS-GUIDE.md), [Rust room-maker source](https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/docs/handoffs/acer-host8-rooms-guide-2026-10-19/host8rooms/src/main.rs), [make receipt](https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/docs/handoffs/acer-host8-rooms-guide-2026-10-19/receipts/ROOMS-MAKE.hbp), and [verify receipt](https://github.com/JesseBrown1980/Asolaria/blob/1c03dca255cd374ff7e6db19790c2317c1eb2c85/docs/handoffs/acer-host8-rooms-guide-2026-10-19/receipts/ROOMS-VERIFY.hbp) — exact 8-byte stub law, 27-trit address and 12.5B-room build.
+- [Map vertices are not Host8 processes](https://github.com/JesseBrown1980/Algorithms-of-Asolaria/blob/main/research/MAP-VERTICES-NOT-HOST8-PROCESSES-2026-06-30.md) — map nodes, room stubs and live processes are separate claims.
+- [CIPC36 original tuple recovery](https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC36-ORIGINAL-TUPLE-RECOVERY.md) — no original 3,200-entry roster, serialization grammar, native transport or original Shadow Play recovered.
+- [Acer Glyph Codec v1 contract](https://github.com/JesseBrown1980/asolaria-omega-omnibit-tournament/blob/main/contracts/ACER-GLYPH-CODEC-V1.hbp) — Tuple60 type-only, catalog hint 3,200 with unresolved unit, distinct route-tail packet.
+- [Omega operator catalog source](https://github.com/JesseBrown1980/asolaria-omega-omnibit-tournament/blob/main/reference/omega-operator-catalog-v0/omega_operator_catalog.rs) and [test receipt](https://github.com/JesseBrown1980/asolaria-omega-omnibit-tournament/blob/main/provenance/receipts/operator-catalog/OPERATOR-CATALOG.hbp) — 40 stable operator IDs and recorded inverse tests.
+- [Combined quant registry](https://github.com/JesseBrown1980/Algorithms-of-Asolaria/blob/main/ASOLARIA-COMBINED-QUANT-REGISTRY-2026-07-13.hbp) and [62-entry quant lattice](https://github.com/JesseBrown1980/Algorithms-of-Asolaria/blob/main/ASOLARIA-COMBINED-QUANT-LATTICE-2026-07-13.hbp) — 28 normalized public slots, 62 heterogeneous entries, explicit 8 / ~28 / 40+ count-unit separation.
+- [Quant measured addendum](https://github.com/JesseBrown1980/Algorithms-of-Asolaria/blob/main/ASOLARIA-COMBINED-QUANT-MEASURED-ADDENDUM-2026-07-13.hbp) — Q4 3,200 bytes, Q8v2 3,260 bytes, restore capability 0.
+- [LightDOOR source](https://github.com/JesseBrown1980/lightDOORwsMs/blob/main/README.md) — separate 3,200-byte count-sketch address; not a lossless archive or proof of 3,200 executable functions.
+- [OMNIEVENT47 bridge audit](https://github.com/JesseBrown1980/Algorithms-of-Asolaria/blob/main/OMNIEVENT47-CATALOG-STAMPING-AND-FABRIC-LEDGER-2026-07-13.md) — D1–D47 grounded; D48–D60 unresolved; selector opaque/null until owner registry exists.
+- [CIPC203 original weighted network](https://github.com/JesseBrown1980/P-NP/blob/main/docs/collective-atlas/CIPC203-ORIGINAL-COLOR-NETWORK.md) and [CIPC169 original-network DAG](https://github.com/JesseBrown1980/P-NP/blob/main/docs/collective-atlas/CIPC169-ORIGINAL-NETWORK-FUNCTION-DAG.md) — authenticated stimulus archive hash, four CNF members, exact registrations, weights and replay/native acceptance boundary.
+- [CIPC40 function discovery results](https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC40-FUNCTION-DISCOVERY-RESULTS.md) and [CIPC41 overlapping tuple results](https://github.com/JesseBrown1980/P-NP/blob/ca56e94f413321e9115cf6c33650b60c37492455/research/collective-coin/CIPC41-OVERLAPPING-TUPLES-RESULTS.md) — separate capped pilots.
+- Collective Book of Laws turns 0686–0688 — source-recorded distinction between translucent transfer/residual and null space; source concordance, not yet a native P-NP schema.
 
 ## Change control
 
