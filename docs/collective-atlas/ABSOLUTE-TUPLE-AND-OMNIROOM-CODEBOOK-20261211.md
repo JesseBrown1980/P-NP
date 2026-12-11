@@ -64,6 +64,24 @@ This is a concrete, source-identified stimulus used by the P-NP color/DAG work. 
 
 A new experiment using this stimulus must declare whether it reuses the exact archive hash, CNF member, component registration, boundary assignment, weight vector, reference/phase and replay implementation. Any difference creates a new stimulus/experiment ID. Re-running the same exact truth-table checks without a changed hypothesis or independent verifier is not a new discovery.
 
+### 2.2 Machine-readable entry template
+
+The HBP registry now declares the following record schemas. Every new tuple experiment must fill these fields before it can be compared or reused:
+
+```text
+STIMULUS|id|source_sha256|domain|ordered_coordinates|weights|phase_ref|process_id|process_step|slice_id|room_id|decoder_id|status
+FUNCTION|id|source_sha256|domain|ordered_support|variable_registration|phase_ref|weights|operation|transport_id|decoder_id|status
+TUPLE|id|stimulus_id|ordered_function_ids|length_value|length_unit|domain|registration|encoding_id|decoder_id|room_id|status
+OMNIROOM|id|room_kind|address_scheme|process_id|slice_id|capacity_value|capacity_unit|occupancy|overflow_rule|storage_ref|status
+EVIDENCE|id|claim_id|source_sha256|verifier|toolchain|positive_controls|negative_controls|status
+```
+
+Rules:
+- `length_unit` is mandatory and must say functions, symbols, glyphs, bytes, bits, fields, or addresses. A bare number such as 3,200 is invalid.
+- `room_kind` must name the actual substrate (Omega, OmniHotel, Brown-Hilbert, Host8 positional, Host8 PID-folder, tuple-range, or another source-backed type). Do not enter `OMNIROOM` as a synonym until its owner-defined mapping is supplied.
+- `process_id` and `slice_id` are both required for the proposed one-room/one-slice/one-process maximum.
+- The original RIME 3,200-engine stimulus remains `OPEN`. The CIPC203 SAT archive is a separate concrete stimulus example, not a substitute.
+- `NULLSPACE_ZERO`, `NUMERIC_ZERO`, `ABSENT`, and `OPAQUE_SELECTOR_UNBOUND` are distinct values. Translucent trime/residual is a separate channel.
 ## 3. Established reconstruction mechanisms and their boundaries
 
 ### 3.1 Brown free-center triple
