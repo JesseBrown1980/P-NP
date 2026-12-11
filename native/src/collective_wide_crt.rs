@@ -89,7 +89,7 @@ fn bundle_rem(x:&Nat,p:u128)->u128 {
     x.0.iter().rev().fold(0u128,|a,&b|((a<<32)|u128::from(b))%p)
 }
 fn bundle_inverse(a:u128,p:u128)->Option<u128> {
-    if p<2 || p>=1u128<<96 || a>=p {return None;}
+    if !(2..(1u128<<96)).contains(&p) || a>=p {return None;}
     let (mut r,mut s)=(p as i128,a as i128);
     let (mut x,mut y)=(0i128,1i128);
     while s!=0 {
