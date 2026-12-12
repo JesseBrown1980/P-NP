@@ -985,8 +985,8 @@ fn cipc204c_resident_store_exact_fill_roundtrip_and_first_overflow() {
 #[cfg(test)]
 mod cipc204c_native_four_stream_generator {
     use super::{
-        decode_cipc59_mode1, hex_digest_bytes, recompute_counts_and_witnesses,
-        resolve_bank_address, DecodedRecord, BANK_SHA256,
+        decode_cipc59_mode1, hex_digest_bytes, resolve_bank_address, DecodedRecord,
+        BANK_SHA256,
     };
     use crate::cipc204_cpython_rng::PythonRandom;
     use crate::sha256::hash_bytes;
@@ -1120,6 +1120,66 @@ mod cipc204c_native_four_stream_generator {
         matches!((previous, current), (Some(a), Some(b)) if a / 3 == b / 3 && a != b)
     }
 
+    // Independent bitset oracle for literal descriptors. This deliberately
+    // does not call the decoder's assignment_satisfies/count routine.
+    fn independent_bitset_counts_and_witnesses(
+        clauses: &[Vec<i32>],
+    ) -> ([u32; 4], [Option<u16>; 4]) {
+        let mut variable_masks = [[0_u64; 4]; 8];
+        for assignment in 0_usize..256 {
+            for variable in 0_usize..8 {
+                if (assignment >> variable) & 1 == 1 {
+                    variable_masks[variable][assignment / 64] |=
+                        1_u64 << (assignment % 64);
+                }
+            }
+        }
+
+        let mut satisfying = [u64::MAX; 4];
+        for clause in clauses {
+            let mut clause_mask = [0_u64; 4];
+            for literal in clause {
+                let variable = literal.unsigned_abs() as usize - 1;
+                for word in 0..4 {
+                    let literal_mask = if *literal > 0 {
+                        variable_masks[variable][word]
+                    } else {
+                        !variable_masks[variable][word]
+                    };
+                    clause_mask[word] |= literal_mask;
+                }
+            }
+            for word in 0..4 {
+                satisfying[word] &= clause_mask[word];
+            }
+        }
+
+        let mut counts = [0_u32; 4];
+        let mut witnesses = [None; 4];
+        for assignment in 0_usize..256 {
+            let present = satisfying[assignment / 64]
+                & (1_u64 << (assignment % 64)) != 0;
+            if present {
+                let region = 2 * (assignment & 1) + ((assignment >> 1) & 1);
+                counts[region] += 1;
+                if witnesses[region].is_none() {
+                    witnesses[region] = Some(assignment as u16);
+                }
+            }
+        }
+        (counts, witnesses)
+    }
+
+    fn independent_witness_satisfies(clauses: &[Vec<i32>], assignment: u16) -> bool {
+        clauses.iter().all(|clause| {
+            clause.iter().any(|literal| {
+                let bit = (assignment & (1_u16 << (literal.unsigned_abs() - 1))) != 0;
+                if *literal > 0 { bit } else { !bit }
+            })
+        })
+    }
+
+
     fn encode_packet(sequence: &[SourceRecord], mode: u8) -> (Vec<u8>, EncodeStats) {
         assert!(mode <= 1);
         let mut writer = BitWriter::default();
@@ -1211,7 +1271,18 @@ mod cipc204c_native_four_stream_generator {
                 if let SourceRecord::Literal(clauses) = record {
                     literal_reference
                         .entry(clauses.clone())
-                        .or_insert_with(|| recompute_counts_and_witnesses(clauses));
+                        .or_insert_with(|| independent_bitset_counts_and_witnesses(clauses));
+                }
+            }
+        }
+
+        for (clauses, (counts, witnesses)) in &literal_reference {
+            for (region, witness) in witnesses.iter().enumerate() {
+                if let Some(assignment) = witness {
+                    assert!(independent_witness_satisfies(clauses, *assignment));
+                    assert_eq!(2 * usize::from(assignment & 1) + usize::from((assignment >> 1) & 1), region);
+                } else {
+                    assert_eq!(counts[region], 0);
                 }
             }
         }
@@ -1265,5 +1336,95 @@ mod cipc204c_native_four_stream_generator {
                 }
             }
         }
+    }
+
+    fn framed_packet(bank_digest: [u8; 32], count: u32, writer: &BitWriter) -> Vec<u8> {
+        let mut packet = b"C359".to_vec();
+        packet.push(1);
+        packet.extend_from_slice(&bank_digest);
+        packet.extend_from_slice(&count.to_be_bytes());
+        packet.extend_from_slice(&(writer.bit_len as u32).to_be_bytes());
+        packet.extend_from_slice(&writer.bytes);
+        packet
+    }
+
+    #[test]
+    fn cipc204c_mode_one_decoder_rejects_structural_negative_controls() {
+        let bank = hex_digest_bytes(BANK_SHA256).expect("bank digest");
+
+        let mut move_without_state = BitWriter::default();
+        move_without_state.put(0, 2);
+        move_without_state.put(0, 8);
+        move_without_state.put(1, 1);
+        let packet = framed_packet(bank, 1, &move_without_state);
+        assert_eq!(
+            decode_cipc59_mode1(&packet, &hash_bytes(&packet)),
+            Err("move without previous address")
+        );
+
+        let mut reserved_tag = BitWriter::default();
+        reserved_tag.put(3, 2);
+        let packet = framed_packet(bank, 1, &reserved_tag);
+        assert_eq!(
+            decode_cipc59_mode1(&packet, &hash_bytes(&packet)),
+            Err("reserved packet tag")
+        );
+
+        let mut invalid_address = BitWriter::default();
+        invalid_address.put(1, 2);
+        invalid_address.put(31, 5);
+        let packet = framed_packet(bank, 1, &invalid_address);
+        assert_eq!(
+            decode_cipc59_mode1(&packet, &hash_bytes(&packet)),
+            Err("address out of range")
+        );
+
+        let mut valid_address = BitWriter::default();
+        valid_address.put(1, 2);
+        valid_address.put(0, 5);
+        let packet = framed_packet([0; 32], 1, &valid_address);
+        assert_eq!(
+            decode_cipc59_mode1(&packet, &hash_bytes(&packet)),
+            Err("bank anchor mismatch")
+        );
+
+        let packet = framed_packet(bank, 2, &valid_address);
+        assert_eq!(
+            decode_cipc59_mode1(&packet, &hash_bytes(&packet)),
+            Err("truncated tag")
+        );
+
+        let mut short_framing = framed_packet(bank, 1, &valid_address);
+        short_framing[41..45].copy_from_slice(&16_u32.to_be_bytes());
+        assert_eq!(
+            decode_cipc59_mode1(&short_framing, &hash_bytes(&short_framing)),
+            Err("invalid packet length")
+        );
+
+        let mut bad_padding = valid_address;
+        *bad_padding.bytes.last_mut().expect("payload byte") |= 1;
+        let packet = framed_packet(bank, 1, &bad_padding);
+        assert_eq!(
+            decode_cipc59_mode1(&packet, &hash_bytes(&packet)),
+            Err("nonzero padding")
+        );
+
+        let mut trailing_bits = BitWriter::default();
+        trailing_bits.put(1, 2);
+        trailing_bits.put(0, 5);
+        trailing_bits.put(1, 1);
+        let packet = framed_packet(bank, 1, &trailing_bits);
+        assert_eq!(
+            decode_cipc59_mode1(&packet, &hash_bytes(&packet)),
+            Err("trailing packet bits")
+        );
+
+        let mut truncated_literal = BitWriter::default();
+        truncated_literal.put(2, 2);
+        let packet = framed_packet(bank, 1, &truncated_literal);
+        assert_eq!(
+            decode_cipc59_mode1(&packet, &hash_bytes(&packet)),
+            Err("truncated literal clause count")
+        );
     }
 }
