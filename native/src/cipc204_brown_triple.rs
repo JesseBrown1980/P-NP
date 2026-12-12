@@ -1308,7 +1308,7 @@ mod cipc204c_native_four_stream_generator {
     };
     use crate::cipc204_cpython_rng::PythonRandom;
     use crate::sha256::hash_bytes;
-    use std::collections::BTreeMap;
+    use std::collections::{BTreeMap, BTreeSet};
 
     #[derive(Clone, Debug, PartialEq, Eq)]
     enum SourceRecord {
@@ -1375,6 +1375,15 @@ mod cipc204c_native_four_stream_generator {
                 clauses
             })
             .collect()
+    }
+
+    fn escape_descriptor_catalog() -> BTreeMap<Vec<Vec<i32>>, String> {
+        let mut catalog = BTreeMap::new();
+        for clauses in unknown_descriptors() {
+            let digest = hash_bytes(super::canonical_clauses_json(&clauses).as_bytes());
+            assert!(catalog.insert(clauses, digest).is_none());
+        }
+        catalog
     }
 
     fn generate_streams() -> Vec<(&'static str, Vec<SourceRecord>)> {
@@ -1597,16 +1606,37 @@ mod cipc204c_native_four_stream_generator {
         let fixture_rows: Vec<_> = FIXTURE.lines().skip(3).map(parse_row).collect();
         assert_eq!(fixture_rows.len(), 27);
 
+        let escape_catalog = escape_descriptor_catalog();
+        assert_eq!(escape_catalog.len(), 9);
+
+        let mut known_descriptor_digests = BTreeSet::new();
+        for address in 0_u8..27 {
+            let payload = resolve_bank_address(address).expect("known source descriptor");
+            assert!(known_descriptor_digests.insert(payload.descriptor_sha256));
+        }
+
         let mut literal_reference = BTreeMap::new();
+        let mut referenced_escape_digests = BTreeSet::new();
         for (_, sequence) in &streams {
             for record in sequence {
                 if let SourceRecord::Literal(clauses) = record {
+                    let digest = escape_catalog
+                        .get(clauses)
+                        .expect("literal must be one of nine source-derived escape descriptors");
+                    assert!(referenced_escape_digests.insert(digest.clone()));
                     literal_reference
                         .entry(clauses.clone())
                         .or_insert_with(|| independent_bitset_counts_and_witnesses(clauses));
                 }
             }
         }
+        assert_eq!(literal_reference.len(), 9);
+        assert_eq!(referenced_escape_digests.len(), 9);
+        for digest in escape_catalog.values() {
+            assert!(!known_descriptor_digests.contains(digest));
+            assert!(known_descriptor_digests.insert(digest.clone()));
+        }
+        assert_eq!(known_descriptor_digests.len(), 36);
 
         for (clauses, (counts, witnesses)) in &literal_reference {
             for (region, witness) in witnesses.iter().enumerate() {
@@ -1667,8 +1697,20 @@ mod cipc204c_native_four_stream_generator {
                                 let payload = resident.get(*address).expect("resident payload read");
                                 assert_eq!(payload.descriptor_sha256, row.descriptor_sha256);
                             }
-                            (SourceRecord::Literal(expected_clauses), DecodedRecord::Literal { clauses, .. }) => {
+                            (SourceRecord::Literal(expected_clauses), DecodedRecord::Literal { clauses, counts, witnesses }) => {
                                 assert_eq!(clauses, expected_clauses);
+                                let expected_digest = escape_catalog
+                                    .get(expected_clauses)
+                                    .expect("source-derived escaped descriptor identity");
+                                assert_eq!(
+                                    hash_bytes(super::canonical_clauses_json(clauses).as_bytes()),
+                                    *expected_digest
+                                );
+                                let (expected_counts, expected_witnesses) = literal_reference
+                                    .get(expected_clauses)
+                                    .expect("independent escape oracle");
+                                assert_eq!(counts, expected_counts);
+                                assert_eq!(witnesses, expected_witnesses);
                             }
                             _ => panic!("{name} decoded record kind changed"),
                         }
@@ -1687,6 +1729,15 @@ mod cipc204c_native_four_stream_generator {
                         expected_stats,
                         "{name} stream totals"
                     );
+                    if *name == "escape" {
+                        assert_eq!(stats.escapes, 408);
+                        assert_eq!(escape_catalog.len(), 9);
+                        assert_eq!(known_descriptor_digests.len(), 36);
+                        println!(
+                            "CIPC204C_ESCAPE_PAYLOAD_BINDING|bank_descriptors=27|escape_descriptors=9|distinct_total=36|escaped_records={}|PASS",
+                            stats.escapes
+                        );
+                    }
                 }
             }
         }
