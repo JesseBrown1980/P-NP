@@ -655,7 +655,7 @@ fn cipc204b_mode_one_literal_escape_roundtrips_unknown_descriptor() {
     let bit_len = bits.len();
     let mut payload = vec![0_u8; bit_len.div_ceil(8)];
     for (i, bit) in bits.iter().enumerate() {
-        payload[i / 8] |= bit << (7 - i % 8);
+        payload[i / 8] |= *bit << (7 - i % 8);
     }
     let mut packet = Vec::new();
     packet.extend_from_slice(b"C359");
