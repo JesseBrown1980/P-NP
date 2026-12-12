@@ -2185,6 +2185,15 @@ mod cipc204c_native_four_stream_generator {
     }
 
 
+    fn write_unfiltered_ci_stderr(line: &str) {
+        let mut output = std::fs::OpenOptions::new()
+            .write(true)
+            .open("/dev/stderr")
+            .expect("open CI stderr");
+        output.write_all(line.as_bytes()).expect("write CI stderr");
+        output.write_all(b"\n").expect("terminate CI stderr line");
+    }
+
     fn process_rss_kib(field: &str) -> Option<u64> {
         let status = std::fs::read_to_string("/proc/self/status").ok()?;
         let prefix = format!("{field}:");
@@ -2336,8 +2345,7 @@ mod cipc204c_native_four_stream_generator {
                 rss_delta(rss_before, rss_after_full),
                 rss_text(rss_high_water)
             );
-            let mut stderr = std::io::stderr().lock();
-            writeln!(stderr, "{ledger}").expect("write cost ledger to CI stderr");
+            write_unfiltered_ci_stderr(&ledger);
             return;
         }
 
@@ -2358,8 +2366,7 @@ mod cipc204c_native_four_stream_generator {
         let ledger = child_stderr.lines()
             .find(|line| line.starts_with("CIPC204C_COST_LEDGER|"))
             .expect("isolated cost-ledger result");
-        let mut stderr = std::io::stderr().lock();
-        writeln!(stderr, "{ledger}").expect("forward cost ledger to CI stderr");
+        write_unfiltered_ci_stderr(ledger);
     }
 
     fn framed_packet(bank_digest: [u8; 32], count: u32, writer: &BitWriter) -> Vec<u8> {
