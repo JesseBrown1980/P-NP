@@ -1,67 +1,49 @@
-# CIPC204C — Full packet replay and resident-store acceptance plan
+# CIPC204C — Full packet replay and resident-store acceptance
 
-Status: partial implementation. Source-authenticated 27-entry ResidentStore is implemented and its prior code commit passed CI; full native mixed/escape packet replay and measured capacity beyond 27 remain open. A follow-up constructor-boundary check is awaiting CI.
+Status: ACCEPTED for the enumerated CIPC58/CIPC59 source family as of 2026-12-12. The native implementation reproduces the eight archived packet files byte-for-byte, replays the four 4,096-record mode-one streams, validates the 27-address ResidentStore and nine-entry EscapePayloadStore, and publishes the unified source bundle. Workflow `48999160946` passed both native and independent published-evidence jobs. The full evidence and artifact digests are recorded in `CIPC204C-NATIVE-FULL-STREAM-REPLAY-ACCEPTANCE-SPEC.md`.
 
-## Verified starting point
+## Accepted source and packet scope
 
-The CIPC204B branch currently has a passing Rust 1.81 workflow for the source-derived 27-address resolver and the pinned 4,096-record orbit packet. The literal-escape fixture is a 10-record prefix containing one literal descriptor. The complete original CIPC59 archive has now been recovered from the user's Library and verified byte-for-byte; see `CIPC204C-ORIGINAL-PACKET-RECOVERY-20261212.md`. It contains all eight complete packet files, including `escape_1.bin` and `mixed_1.bin`. The archive SHA-256 and packet hashes are recorded in that recovery report. The original CIPC58 parent archive is included inside the CIPC59 archive and is checked by the reference replay. The current native Rust test fixtures still contain only the complete orbit mode-one packet and the 10-record escape prefix, so complete native mixed/escape replay remains open. Workflow run 48913283307 completed successfully: 180 native tests passed, zero-warning Clippy passed, and the locked release build passed. The ResidentStore now validates each entry against the exact source-derived payload and embeds both bank and original-archive SHA-256 anchors in its export format. A subsequent code change now rejects constructor capacities outside 1..=27 and adds boundary tests; that change still requires CI.
+The recovered CIPC59 archive is the authoritative reference. Its complete ZIP integrity and archive digest were checked outside the native Rust test; the original 3,108-byte CIPC58 bank is embedded and authenticated by the native parser. The test-only CPython-compatible generator reproduces all eight archived packet files by exact length and SHA-256. Native Rust performs the four 4,096-record mode-one replays and compares decoded records in order against independently established source-derived expectations.
 
-The reference replay now verifies the complete source archive and packet hashes. The native Rust tests must still independently authenticate and replay the complete packet bytes before that gate is accepted.
+The random stream's mode-one packet is larger than mode zero, so the original selector chooses mode zero for that stream. Both packet modes remain part of the eight-packet byte-exact reference table; this is a packet selection result, not a general compression or SAT-solving claim.
 
-## Gate A — obtain complete immutable inputs
+## Gate outcomes
 
-Before full native replay, add the complete original packet bytes (or a reproducible, independently authenticated source-fetch procedure) for:
+| Gate | Result | Evidence |
+|---|---|---|
+| A — immutable inputs | PASS | Complete archive recovered; eight packet sizes and SHA-256 anchors recorded; embedded CIPC58 bank authenticated natively. |
+| B — native packet replay | PASS | Eight packet anchors reproduced exactly; four 4,096-record mode-one streams decoded and compared record-by-record; malformed packet controls reject. |
+| C — source-bound payload stores | PASS | 27-entry ResidentStore and nine-entry EscapePayloadStore; canonical export/import, restored lookups, nested source-anchor tamper rejection, and exact inventory checks. |
+| D — bounded fill and overflow | PASS for tested bounds | 27-entry ResidentStore exact fill and capacity-26 first-overflow rejection preserve the prior store state. No claim is made beyond these tested bounds. |
+| E — independent SAT checking | PASS for the enumerated descriptors | Independent 256-assignment bitset oracle recomputes literal descriptor counts and witnesses; witness validity is checked against original clauses. |
 
-- `orbit_1.bin`
-- `escape_1.bin`
-- `mixed_1.bin`
-- the original CIPC58 source bank and CIPC59 archive
+## Exact serialized inventory
 
-Record for every input: canonical source URL or repository commit, byte length, SHA-256, acquisition method, and license/provenance note. Preserve the original bytes unchanged. A prefix fixture must remain labelled as a prefix and must never stand in for a complete packet.
+| Item | Entries / clause records | Bytes |
+|---|---:|---:|
+| Original CIPC58 bank | 9 source entries | 3,108 |
+| ResidentStore | 27 descriptors / 618 clause records | 9,085 |
+| EscapePayloadStore | 9 descriptors / 206 clause records | 3,367 |
+| Both stores | 36 descriptors / 824 clause records | 12,452 |
+| Original bank plus both stores | — | 15,560 |
+| Unified `C204BD01` bundle | 36 authenticated descriptors | 15,612 |
 
-## Gate B — full native packet replay
+The 15,612-byte bundle includes a 20-byte header and component lengths, the 3,108-byte source bank, both serialized stores, and a 32-byte SHA-256 footer. Workflow `48999160946` published `CIPC204C_SOURCE_BUNDLE.hbp`; its SHA-256 and the full archive manifest are independently recorded in the acceptance specification.
 
-Extend the existing mode-one decoder tests to consume the complete byte-exact packet files. For each packet, assert:
+## CI acceptance
 
-1. Packet SHA-256 and bank/archive anchor match independently recorded values.
-2. Header version, record count, bit length, payload length, and zero padding are valid.
-3. Every record decodes; no bits remain unconsumed.
-4. Every bank address resolves to the exact source clauses and descriptor digest.
-5. Every literal record is canonical, is not a disguised bank descriptor, and preserves its exact clause payload.
-6. Every record's four region counts are independently recomputed; every returned witness satisfies the original clauses and belongs to the reported region.
-7. Corruption controls reject altered packet bytes, wrong digest, wrong anchor, truncation at every structural boundary, invalid tags, invalid addresses, nonzero padding, and trailing bits.
+- Workflow `48999160946`: native job 67/67 steps passed; 191 native tests passed with zero failures; strict Clippy, locked release build, source replay, integer-only compiled-code checks, and repository acceptance checks passed.
+- The independent published-evidence job passed 4/4 steps.
+- Artifact `16627436069` contains the standalone source bundle. All 174 entries in `FINAL_MANIFEST.sha256` were independently checked against the downloaded ZIP: no missing files and no SHA-256 mismatches.
 
-Report separate totals for absolute-address records, move records, literal records, decoded clauses, and verified witnesses. Do not infer general SAT-solving performance from these replay counts.
+## Remaining work and limits
 
-## Gate C — resident payload store
-
-The current implementation provides a bounded store whose payload is the canonical source-derived clause representation, not merely an address or digest. The address index resolves to the payload and metadata. Remaining work is to extend and independently audit: 
-
-- deterministic canonical serialization;
-- insert, lookup, enumerate, and exact-byte export/import;
-- duplicate-key and digest-collision handling (reject inconsistent payloads);
-- restart/reload equivalence;
-- tamper detection for payload, index, metadata, and receipt;
-- no partial state after a failed insertion.
-
-Keep logical payload bytes, serialized store bytes, index bytes, receipt bytes, and measured process memory as distinct measurements. Never call logical serialized size “actual memory usage.”
-
-## Gate D — exact fill and first overflow
-
-Use a deterministic, published insertion order. For each configured capacity, record:
-
-- maximum successful item count;
-- exact serialized bytes at the last successful insertion;
-- the next rejected insertion and its required bytes;
-- whether rejection leaves the prior store byte-identical;
-- results after export/import and restart.
-
-Run at multiple capacity limits. A 27-entry pass proves only the tested 27-entry case. A 3,200-entry claim requires 3,200 distinct, authenticated payloads and the same full verification at that scale.
-
-## Gate E — independent SAT checking
-
-The verifier must be separate from the packet decoder and store implementation. For every stored descriptor, independently parse the exported payload, recompute the four region counts, and check each reported witness against the original clauses. Include known satisfiable and unsatisfiable controls. Preserve the exact source instance and verifier version in the receipt.
+1. Extend the store only with additional distinct, source-backed payloads and rerun the same identity, capacity, import/export, and independent-verification gates. Capacity beyond the tested 27 ResidentStore addresses and nine escape payloads remains OPEN.
+2. A claim of 3,200 stored payloads requires 3,200 distinct authenticated payloads and full acceptance at that scale; the current 36-descriptor inventory does not establish that claim.
+3. The CIPC59 ZIP itself was integrity-checked externally rather than embedded and revalidated byte-for-byte by native Rust. The embedded CIPC58 bank is authenticated natively.
+4. Cross-runner performance comparisons require controlled measurements on multiple runners. The current five-sample ledger is an implementation baseline for one runner, not a statistical or asymptotic result.
 
 ## Acceptance language
 
-A pass at these gates establishes correctness of the tested packet replay, payload store, and bounded capacity measurements for the enumerated input family. It does not establish a polynomial-time algorithm for arbitrary SAT instances and does not prove P=NP. Any broader complexity claim requires a separate theorem covering arbitrary input size, runtime, and certificate verification.
+The accepted work establishes exact reconstruction and native replay of the specified finite archived packet set, source-bound retrieval for the enumerated 27+9 descriptors, tested bounded store behavior, and integrity of the published evidence. It does not establish a polynomial-time algorithm for arbitrary CNF, an arbitrary-size storage bound, a general compression bound, or P=NP.
