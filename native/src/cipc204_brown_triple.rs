@@ -1581,6 +1581,9 @@ mod cipc204c_native_four_stream_generator {
 
         let bytes = export_source_bundle(&resident, &escape).expect("source bundle export");
         assert_eq!(bytes.len(), 15_612);
+        if let Some(path) = std::env::var_os("CIPC204C_BUNDLE_OUTPUT") {
+            std::fs::write(path, &bytes).expect("write CIPC204C source bundle artifact");
+        }
         let digest = hash_bytes(&bytes);
         let (source_bank, restored_resident, restored_escape) =
             import_source_bundle(&bytes).expect("source bundle import");
