@@ -167,6 +167,13 @@ jobs:
           cargo +1.81.0 test --all-targets --offline --locked
           cargo +1.81.0 clippy --all-targets --offline --locked -- -D warnings
           cargo +1.81.0 build --release --offline --locked
+      - name: CIPC205 universal extension and count envelopes across all 13 sources
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --offline --locked cipc205_universal_lifting_all_archived_dense_sources -- --nocapture | tee evidence/CIPC205_UNIVERSAL.hbp
+          test "$(grep -c '^CIPC205_LIFT|' evidence/CIPC205_UNIVERSAL.hbp)" -eq 13
+          grep -Fq 'CIPC205_UNIVERSAL|sources=13|components=2876|rows=11504|forbidden=0|lifts=734|rankone=69|variables=17610|clauses=66356|status=PASS' evidence/CIPC205_UNIVERSAL.hbp
+          ( cd evidence && sha256sum CIPC205_UNIVERSAL.hbp > CIPC205_UNIVERSAL.sha256 )
       - name: Recover and verify all 3480 w48 Boolean assignments
         run: |
           set -euo pipefail
@@ -1294,6 +1301,9 @@ jobs:
           sha256sum -c FINAL_MANIFEST.sha256 >/dev/null
           sha256sum -c CIPC203_CIPC89_W48_SLICE0.sha256 >/dev/null
           sha256sum -c CIPC203_W48_WITNESS.sha256 >/dev/null
+          sha256sum -c CIPC205_UNIVERSAL.sha256 >/dev/null
+          test "$(grep -c '^CIPC205_LIFT|' CIPC205_UNIVERSAL.hbp)" -eq 13
+          grep -Fq 'CIPC205_UNIVERSAL|sources=13|components=2876|rows=11504|forbidden=0|lifts=734|rankone=69|variables=17610|clauses=66356|status=PASS' CIPC205_UNIVERSAL.hbp
           grep -Fq '|status=SAT' CIPC203_W48_WITNESS.hbp
           grep -Fq '|status=PASS' CIPC203_W48_WITNESS_VERIFY.hbp
           grep -Fq 'CIPC203_CIPC89_W48_SLICE0|status=EXACT_SLICE|full_count=NOT_CLAIMED|witness=NOT_CLAIMED' CIPC203_CIPC89_W48_SLICE0.hbp
