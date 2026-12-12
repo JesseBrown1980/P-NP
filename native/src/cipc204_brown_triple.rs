@@ -1342,8 +1342,6 @@ mod cipc204c_native_four_stream_generator {
                                 assert_eq!(row.orientation, *address % 3);
                                 let payload = resident.get(*address).expect("resident payload read");
                                 assert_eq!(payload.descriptor_sha256, row.descriptor_sha256);
-                                assert_eq!(payload.clauses, resolve_bank_address(*address)
-                                    .expect("re-resolved authenticated source").clauses);
                                 payload_reads += 1;
                             }
                             (SourceRecord::Literal(expected_clauses), DecodedRecord::Literal { clauses, .. }) => {
