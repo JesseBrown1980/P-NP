@@ -11,12 +11,17 @@ The cumulative atlas preserves the 531 historical nodes and243 typed links, adds
 
 ### Brown sphere finite-matrix capacity — CIPC-204
 
-The Brown sphere, 27-coordinate Pascal fold, 48-chamber construction and signed-view/address machinery already exist in the Asolaria / Matrix Law implementation. CIPC204 reuses that machinery and integrates the existing SAT tuple banks into it; it does not redesign the sphere. The remaining work is end-to-end capacity, collision, overflow and witness-retrieval measurement.
+The Brown sphere, 27-coordinate Pascal fold, 48-chamber construction and signed-view/address machinery already exist in the Asolaria / Matrix Law implementation. CIPC204 reuses that machinery and integrates the existing SAT tuple banks into it; it does not redesign the sphere.
 
-CIPC56–59 already supply finite SAT relation inheritance, exact separators, automatic discovery and stateful address-stream tests. CIPC204 reuses these results and adds the missing Brown sphere state/capacity/decoder/retrieval contract; CIPC203 is the later larger weighted-network scale-up. CIPC96's matrix-free service is a separate stencil kernel, not a SAT witness store.
+CIPC56–59 supply finite SAT relation inheritance, exact separators, automatic discovery and stateful address-stream tests. CIPC204 adds the Brown sphere state/capacity/decoder/retrieval contract; CIPC203 remains the later larger weighted-network scale-up. CIPC96's matrix-free service is a separate stencil kernel, not a SAT witness store.
 
+[CIPC-204 specification](docs/collective-atlas/CIPC-204-BROWN-SPHERE-FINITE-MATRIX-CAPACITY.md) separates representational capacity (T_N <= M_N for one-state-per-record storage) from efficient witness retrieval.
 
-[CIPC-204 specification](docs/collective-atlas/CIPC-204-BROWN-SPHERE-FINITE-MATRIX-CAPACITY.md) separates representational capacity (T_N <= M_N for one-state-per-record storage) from efficient witness retrieval. The first proposed SAT stimulus is the source-pinned CIPC203 network. The existing 3,200-tuple historical statement is not a proven maximum; 3,200-byte packets and 2^60 address prefixes are different units and do not establish usable witness capacity. The CIPC-204 Brown-triple adapter now has a native 173-test replay gate; resident capacity, overflow behavior, end-to-end witness retrieval and CIPC203 scale-up remain open.
+**CIPC204C source-replay acceptance — merged.** [PR #95](https://github.com/JesseBrown1980/P-NP/pull/95) merged to `main` at `e1f5a0d3959ca50ae733b8d7c4ab871b25ba9557`. Its accepted native Rust 1.81 replay reconstructs all eight archived packets byte-for-byte, replays four complete 4,096-record mode-one streams, and validates source-bound stores containing 27 ResidentStore descriptors plus nine EscapePayloadStore descriptors. The 15,612-byte `C204BD01` source bundle is published and independently verified; the latest PR-head run passed 191 native tests, strict Clippy, integer-only compiled-code checks, and both hosted jobs. The accepted 27+9 inventory is a bounded source-family result, not a larger capacity claim.
+
+**Next: [Issue #96 — source-backed payload expansion and 3,200-tuple provenance audit](https://github.com/JesseBrown1980/P-NP/issues/96).** The Asolaria source audit found the phrase “3200 tuples” only in two duplicate RIME-law prose files, not in a machine-readable roster or payload manifest. The 60D addressing notes distinguish a tuple coordinate from full identity and warn that shortened 64-bit hashes can collide. Therefore the historical 3,200 phrase is not a verified inventory or maximum. The next gate is to locate and freeze actual source records, define canonical serialization from those records, and test uniqueness, full payload retrieval, exact fill, first overflow, tamper rejection and independent verification before reporting any expanded capacity.
+
+End-to-end retrieval and scale-up for the separate CIPC203 weighted network remain open. No CIPC204 result establishes a polynomial-time algorithm for arbitrary CNF or proves P=NP.
 
 ### ABC prime-power surplus verifier
 
