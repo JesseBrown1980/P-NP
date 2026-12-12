@@ -1421,11 +1421,11 @@ mod cipc204c_native_four_stream_generator {
             .collect()
     }
 
-    fn escape_descriptor_catalog() -> BTreeMap<Vec<Vec<i32>>, String> {
+    fn escape_descriptor_catalog() -> BTreeMap<Vec<Vec<i32>>, (u8, String)> {
         let mut catalog = BTreeMap::new();
-        for clauses in unknown_descriptors() {
+        for (source_slot, clauses) in unknown_descriptors().into_iter().enumerate() {
             let digest = hash_bytes(super::canonical_clauses_json(&clauses).as_bytes());
-            assert!(catalog.insert(clauses, digest).is_none());
+            assert!(catalog.insert(clauses, (source_slot as u8, digest)).is_none());
         }
         catalog
     }
@@ -1993,6 +1993,27 @@ mod cipc204c_native_four_stream_generator {
         let escape_catalog = escape_descriptor_catalog();
         assert_eq!(escape_catalog.len(), 9);
 
+        let mut escape_store = EscapePayloadStore::new(9)
+            .expect("nine-entry literal escape payload store");
+        for source_slot in 0_u8..9 {
+            let payload = derive_escape_payload(source_slot)
+                .expect("source-derived literal escape payload");
+            let catalog_binding = escape_catalog
+                .get(&payload.clauses)
+                .expect("escaped payload in reference catalog");
+            assert_eq!(catalog_binding.0, source_slot);
+            assert_eq!(catalog_binding.1, payload.descriptor_sha256);
+            escape_store.insert(source_slot, payload)
+                .expect("insert source-derived escaped payload");
+        }
+        assert_eq!(escape_store.len(), 9);
+        let escape_store_bytes = escape_store.export()
+            .expect("canonical literal escape store export");
+        assert_eq!(escape_store_bytes.len(), 3_367);
+        let escape_store = EscapePayloadStore::import(&escape_store_bytes)
+            .expect("source-authenticated literal escape store restoration");
+        assert_eq!(escape_store.len(), 9);
+
         let mut known_descriptor_digests = BTreeSet::new();
         for address in 0_u8..27 {
             let payload = resolve_bank_address(address).expect("known source descriptor");
@@ -2004,7 +2025,7 @@ mod cipc204c_native_four_stream_generator {
         for (_, sequence) in &streams {
             for record in sequence {
                 if let SourceRecord::Literal(clauses) = record {
-                    let digest = escape_catalog
+                    let (_, digest) = escape_catalog
                         .get(clauses)
                         .expect("literal must be one of nine source-derived escape descriptors");
                     referenced_escape_digests.insert(digest.clone());
@@ -2016,7 +2037,7 @@ mod cipc204c_native_four_stream_generator {
         }
         assert_eq!(literal_reference.len(), 9);
         assert_eq!(referenced_escape_digests.len(), 9);
-        for digest in escape_catalog.values() {
+        for (_, digest) in escape_catalog.values() {
             assert!(!known_descriptor_digests.contains(digest));
             assert!(known_descriptor_digests.insert(digest.clone()));
         }
@@ -2083,9 +2104,15 @@ mod cipc204c_native_four_stream_generator {
                             }
                             (SourceRecord::Literal(expected_clauses), DecodedRecord::Literal { clauses, counts, witnesses }) => {
                                 assert_eq!(clauses, expected_clauses);
-                                let expected_digest = escape_catalog
+                                let (source_slot, expected_digest) = escape_catalog
                                     .get(expected_clauses)
                                     .expect("source-derived escaped descriptor identity");
+                                let stored_payload = escape_store
+                                    .get(*source_slot)
+                                    .expect("restored escape payload lookup");
+                                assert_eq!(stored_payload.clauses, *expected_clauses);
+                                assert_eq!(stored_payload.descriptor_sha256, *expected_digest);
+                                assert_eq!(clauses, &stored_payload.clauses);
                                 assert_eq!(
                                     hash_bytes(super::canonical_clauses_json(clauses).as_bytes()),
                                     *expected_digest
@@ -2095,6 +2122,8 @@ mod cipc204c_native_four_stream_generator {
                                     .expect("independent escape oracle");
                                 assert_eq!(counts, expected_counts);
                                 assert_eq!(witnesses, expected_witnesses);
+                                assert_eq!(stored_payload.counts, *expected_counts);
+                                assert_eq!(stored_payload.witnesses, *expected_witnesses);
                             }
                             _ => panic!("{name} decoded record kind changed"),
                         }
@@ -2118,8 +2147,9 @@ mod cipc204c_native_four_stream_generator {
                         assert_eq!(escape_catalog.len(), 9);
                         assert_eq!(known_descriptor_digests.len(), 36);
                         println!(
-                            "CIPC204C_ESCAPE_PAYLOAD_BINDING|bank_descriptors=27|escape_descriptors=9|distinct_total=36|escaped_records={}|PASS",
-                            stats.escapes
+                            "CIPC204C_ESCAPE_PAYLOAD_BINDING|bank_descriptors=27|escape_descriptors=9|distinct_total=36|escaped_records={}|escape_store_bytes={}|PASS",
+                            stats.escapes,
+                            escape_store_bytes.len()
                         );
                     }
                 }
