@@ -180,7 +180,6 @@ fn valid_hex_digest(s: &str) -> bool {
 
 #[test]
 fn authenticated_cipc59_bank_uses_brown_triple_addresses() {
-    assert!(!FIXTURE.is_empty());
     let lines: Vec<&str> = FIXTURE.lines().collect();
     assert_eq!(lines[0], "CIPC204-BROWN-TRIPLE-ADDRESS-FIXTURE-V1");
     assert_eq!(lines[1], format!("SOURCE_ARCHIVE_SHA256|{SOURCE_ARCHIVE_SHA256}"));
