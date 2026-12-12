@@ -2,6 +2,7 @@
 //! Index-only diagnostic. The authenticated SAT bank remains the payload store.
 use crate::sha256::hash_bytes;
 use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write as _;
 
 const FIXTURE: &str = include_str!("../fixtures/cipc204_cipc59_brown_triple.hbp");
 const SOURCE_ARCHIVE_SHA256: &str =
@@ -896,7 +897,10 @@ impl ResidentStore {
                 let value = c.u16()?;
                 *witness = (value != u16::MAX).then_some(value);
             }
-            let digest = c.take(32)?.iter().map(|b| format!("{b:02x}")).collect::<String>();
+            let mut digest = String::with_capacity(64);
+            for byte in c.take(32)? {
+                write!(&mut digest, "{byte:02x}").map_err(|_| "digest formatting failed")?;
+            }
             let payload = DescriptorPayload { clauses, counts, witnesses, descriptor_sha256: digest };
             store.insert(address, payload)?;
         }
