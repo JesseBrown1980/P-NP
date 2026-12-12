@@ -1793,6 +1793,7 @@ mod cipc204c_native_four_stream_generator {
             ));
             serialized_position += 2 + clause_count * 12 + 16 + 8 + 32;
         }
+        source_slot_offsets.push(serialized_position);
         assert_eq!(serialized_position, bytes.len());
         assert_eq!(bytes[source_slot_offsets[0]], 0);
         assert_eq!(bytes[source_slot_offsets[1]], 1);
@@ -1804,8 +1805,16 @@ mod cipc204c_native_four_stream_generator {
             Err("noncanonical escape source-slot order")
         );
 
-        let mut out_of_order_source_slot = bytes.clone();
-        out_of_order_source_slot[source_slot_offsets[1]] = 2;
+        let mut out_of_order_source_slot = bytes[..source_slot_offsets[1]].to_vec();
+        out_of_order_source_slot.extend_from_slice(
+            &bytes[source_slot_offsets[2]..source_slot_offsets[3]],
+        );
+        out_of_order_source_slot.extend_from_slice(
+            &bytes[source_slot_offsets[1]..source_slot_offsets[2]],
+        );
+        out_of_order_source_slot.extend_from_slice(
+            &bytes[source_slot_offsets[3]..],
+        );
         assert_eq!(
             EscapePayloadStore::import(&out_of_order_source_slot),
             Err("noncanonical escape source-slot order")
