@@ -167,6 +167,12 @@ jobs:
           cargo +1.81.0 test --all-targets --offline --locked
           cargo +1.81.0 clippy --all-targets --offline --locked -- -D warnings
           cargo +1.81.0 build --release --offline --locked
+      - name: CIPC209 reusable large-prime source contraction pilots
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc209_source_large_prime_contraction -- --nocapture | tee evidence/CIPC209_PILOT.hbp
+          test "$(grep -c '^CIPC209_PILOT|' evidence/CIPC209_PILOT.hbp)" -eq 5
+          ( cd evidence && sha256sum CIPC209_PILOT.hbp > CIPC209_PILOT.sha256 )
       - name: CIPC208 certified prime-power divisor and CRT envelope
         run: |
           set -euo pipefail
@@ -1323,6 +1329,8 @@ jobs:
           sha256sum -c CIPC206_POSITIVE_COUNT.sha256 >/dev/null
           sha256sum -c CIPC207_MOD11_PILOT.sha256 >/dev/null
           sha256sum -c CIPC208_CRT_BOUND.sha256 >/dev/null
+          sha256sum -c CIPC209_PILOT.sha256 >/dev/null
+          test "$(grep -c '^CIPC209_PILOT|' CIPC209_PILOT.hbp)" -eq 5
           grep -Fq 'CIPC208_CRT_BOUND|width=20|v2=196|v3=88|v5=21|v7=1|divisor_bits=388|score=267145|count_upper_exp=1092|quotient_upper_exp=705|crt_primes=23|modulus_bits=713|status=PASS' CIPC208_CRT_BOUND.hbp
           test "$(grep -c '^CIPC207_PILOT|' CIPC207_MOD11_PILOT.hbp)" -eq 5
           grep -Fq 'CIPC206_POSITIVE_COUNT|graphs=33867|core_rows=2131018|raw_cnf_checks=11|local_table=2,2,2,1|carry_free=PASS|independent_set_digit=PASS|status=PASS' CIPC206_POSITIVE_COUNT.hbp
@@ -1735,3 +1743,80 @@ jobs:
             CIPC207_GLOBAL.sha256
           if-no-files-found: error
           retention-days: 90
+
+  cipc209-prime-shard:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/cipc209/prime0-run-20261212' }}
+    name: cipc209-prime-0-shard-${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31]
+    env:
+      CIPC209_PRIME_INDEX: "0"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Pin Rust and authenticate original CNF
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.81.0 --profile minimal
+          curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/16228962279/zip" --output "$RUNNER_TEMP/cipc209-source.zip"
+          echo "4e4ea7ce1c32dcf9da627f807fdf7f15992d1c34db0df0d384813f58867fbee5  $RUNNER_TEMP/cipc209-source.zip" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/cipc209-source"
+          unzip -q "$RUNNER_TEMP/cipc209-source.zip" -d "$RUNNER_TEMP/cipc209-source"
+          echo "CIPC203_REQUIRED=1" >> "$GITHUB_ENV"
+          echo "CIPC203_ARCHIVE_PATH=$RUNNER_TEMP/cipc209-source.zip" >> "$GITHUB_ENV"
+          echo "CIPC203_SOURCE_DIR=$RUNNER_TEMP/cipc209-source/inputs" >> "$GITHUB_ENV"
+      - name: Execute independent large-prime shard
+        env:
+          CIPC209_SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc209_source_large_prime_contraction -- --nocapture | tee CIPC209_SHARD.hbp
+          test "$(grep -c '^CIPC209_SLICE|' CIPC209_SHARD.hbp)" -eq 1024
+          sha256sum CIPC209_SHARD.hbp > CIPC209_SHARD.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cipc209-prime-0-shard-${{ matrix.shard }}
+          path: |
+            CIPC209_SHARD.hbp
+            CIPC209_SHARD.sha256
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 90
+  cipc209-prime-aggregate:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/cipc209/prime0-run-20261212' }}
+    needs: cipc209-prime-shard
+    runs-on: ubuntu-24.04
+    env:
+      CIPC209_PRIME_INDEX: "0"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cipc209-prime-0-shard-*
+          path: cipc209-artifacts
+      - name: Verify exact branch coverage and compare first prime residue
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.81.0 --profile minimal
+          for lane in cipc209-artifacts/cipc209-prime-0-shard-*; do ( cd "$lane" && sha256sum -c CIPC209_SHARD.sha256 ); done
+          CIPC209_AGGREGATE_DIR="$GITHUB_WORKSPACE/cipc209-artifacts" cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc209_aggregate_large_prime -- --nocapture | tee CIPC209_GLOBAL.hbp
+          grep -Fq 'CIPC209_GLOBAL|index=0|prime=2147483647|shards=32|branch_ids=32768|' CIPC209_GLOBAL.hbp
+          sha256sum CIPC209_GLOBAL.hbp > CIPC209_GLOBAL.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cipc209-prime-0-global
+          path: |
+            CIPC209_GLOBAL.hbp
+            CIPC209_GLOBAL.sha256
+          retention-days: 90
+          if-no-files-found: error

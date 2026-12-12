@@ -897,3 +897,382 @@ fn cipc208_certified_crt_envelope(){
     println!("CIPC208_CRT_BOUND|width=20|v2=196|v3=88|v5=21|v7=1|divisor_bits={divisor_bits}|score={score}|count_upper_exp={exponent}|quotient_upper_exp={quotient_exponent}|crt_primes={}|modulus_bits={product_bits}|status=PASS",crt_primes.len());
     println!("CIPC208_PRIMES|{:?}",crt_primes);
 }
+
+
+// CIPC209: shared symbolic plan and large-prime arithmetic.
+const CRT_CUT:[usize;15]=[45,25,41,5,4,32,47,7,28,44,2,17,6,30,21];
+const CRT_ORDER:[usize;33]=[43,0,42,13,9,1,23,8,34,46,40,3,39,38,37,36,35,33,31,29,27,26,24,22,20,19,18,16,15,14,12,11,10];
+
+#[derive(Clone,Copy)]
+struct PrimeField { p:u32, reciprocal:u64 }
+impl PrimeField {
+    fn new(p:u32)->Self {
+        assert!(p>2 && p<1u32<<31);
+        Self{p,reciprocal:((1u128<<64)/u128::from(p)) as u64}
+    }
+    fn mul(self,a:u32,b:u32)->u32 {
+        let x=u64::from(a)*u64::from(b);
+        let q=((u128::from(x)*u128::from(self.reciprocal))>>64) as u64;
+        let r=x-q*u64::from(self.p);
+        (if r>=u64::from(self.p){r-u64::from(self.p)}else{r}) as u32
+    }
+    fn add(self,a:u32,b:u32)->u32 {
+        let s=a+b;
+        if s>=self.p{s-self.p}else{s}
+    }
+    fn pow(self,mut a:u32,mut n:u32)->u32 {
+        let mut r=1;
+        while n!=0 {
+            if n&1!=0 {r=self.mul(r,a);}
+            a=self.mul(a,a);
+            n>>=1;
+        }
+        r
+    }
+}
+fn crt_primes()->Vec<u32>{
+    let mut result=Vec::new();
+    let mut p=2_147_483_647u32;
+    while result.len()<23 {
+        if bound_prime(p){result.push(p);}
+        p-=2;
+    }
+    result
+}
+struct PrimeInput { scope:u64, factors:Vec<BoundFactor> }
+struct PrimeOp { input:usize, lo:Vec<usize>, hi:Vec<usize>, offset:usize }
+struct PrimeStep { output:usize, size:usize, ops:Vec<PrimeOp> }
+struct PrimePlan {
+    cut:Vec<usize>, inputs:Vec<PrimeInput>, steps:Vec<PrimeStep>,
+    final_slots:Vec<usize>, slots:usize, work:u64, width:u32, operand_cells:u64,
+}
+impl PrimePlan {
+    fn compile(base:Vec<BoundFactor>,cut:&[usize],order:&[usize])->Self {
+        let fixed=cut.iter().fold(0u64,|s,&v|s|(1u64<<v));
+        let mut grouped=BTreeMap::<u64,Vec<BoundFactor>>::new();
+        for f in base {grouped.entry(f.scope&!fixed).or_default().push(f);}
+        let inputs:Vec<_>=grouped.into_iter().map(|(scope,factors)|PrimeInput{scope,factors}).collect();
+        let mut active:Vec<_>=inputs.iter().enumerate().map(|(i,f)|(i,f.scope)).collect();
+        let mut slots=inputs.len();
+        let mut steps=Vec::new();
+        let(mut work,mut width,mut operand_cells)=(0u64,0u32,0u64);
+        for &v in order {
+            let bit=1u64<<v;
+            let (bucket,rest):(Vec<_>,Vec<_>)=active.into_iter().partition(|&(_,s)|s&bit!=0);
+            active=rest;
+            let scope=bucket.iter().fold(0u64,|s,&(_,t)|s|t)&!bit;
+            let w=scope.count_ones();
+            assert!(w<=20);
+            width=width.max(w);
+            let size=1usize<<w;
+            work+=size as u64;
+            operand_cells+=(size*bucket.len()) as u64;
+            let ops=bucket.into_iter().map(|(input,s)|{
+                let projection=mod11_projection(scope,s);
+                let split=projection.len().min(10);
+                PrimeOp{input,lo:mod11_indices(&projection[..split]),
+                    hi:mod11_indices(&projection[split..]),offset:1usize<<(s&(bit-1)).count_ones()}
+            }).collect();
+            steps.push(PrimeStep{output:slots,size,ops});
+            active.push((slots,scope));
+            slots+=1;
+        }
+        assert!(active.iter().all(|&(_,s)|s==0));
+        Self{cut:cut.to_vec(),inputs,steps,final_slots:active.into_iter().map(|(i,_)|i).collect(),slots,work,width,operand_cells}
+    }
+    fn play(&self,field:PrimeField,branch:usize)->u32{
+        assert!(branch<1usize<<self.cut.len());
+        let assignment=self.cut.iter().enumerate().fold(0u64,|m,(i,&v)|m|((((branch>>i)&1) as u64)<<v));
+        let mut values:Vec<Option<Vec<u32>>>=vec![None;self.slots];
+        for (i,g) in self.inputs.iter().enumerate(){
+            let mut row=vec![1;1usize<<g.scope.count_ones()];
+            for f in &g.factors {
+                let fixed=f.scope&!g.scope&assignment;
+                let ix=mod11_projection(f.scope,f.scope);
+                let mut original=f.scope;
+                let mut base=0;
+                for bit in ix {
+                    let v=1u64<<original.trailing_zeros();
+                    if fixed&v!=0 {base|=bit;}
+                    original&=original-1;
+                }
+                for (a,index) in row.iter_mut().zip(mod11_indices(&mod11_projection(g.scope,f.scope))){
+                    *a=field.mul(*a,f.values[base|index]%field.p);
+                }
+            }
+            values[i]=Some(row);
+        }
+        for step in &self.steps {
+            let mut zero=vec![1;step.size];
+            let mut one=vec![1;step.size];
+            for op in &step.ops {
+                let table=values[op.input].take().unwrap();
+                let mask=op.lo.len()-1;
+                let shift=op.lo.len().trailing_zeros();
+                for (i,(a,b)) in zero.iter_mut().zip(one.iter_mut()).enumerate(){
+                    let index=op.lo[i&mask]|op.hi[i>>shift];
+                    *a=field.mul(*a,table[index]);
+                    *b=field.mul(*b,table[index|op.offset]);
+                }
+            }
+            for (a,b) in zero.iter_mut().zip(one){*a=field.add(*a,b);}
+            values[step.output]=Some(zero);
+        }
+        self.final_slots.iter().fold(1,|a,&i|field.mul(a,values[i].as_ref().unwrap()[0]))
+    }
+}
+fn crt_source()->Option<Vec<BoundFactor>>{
+    let ap=std::env::var("CIPC203_ARCHIVE_PATH");
+    let sp=std::env::var("CIPC203_SOURCE_DIR");
+    if ap.is_err()||sp.is_err(){
+        assert_ne!(std::env::var("CIPC203_REQUIRED").as_deref(),Ok("1"),"source required");
+        return None;
+    }
+    assert_eq!(hash_bytes(&std::fs::read(ap.unwrap()).unwrap()),ARCHIVE_SHA);
+    let bytes=std::fs::read(Path::new(&sp.unwrap()).join("net_dense_w48_unseen_r2.cnf")).unwrap();
+    assert_eq!(hash_bytes(&bytes),SOURCES[3].4);
+    let cnf=Cnf::parse(std::str::from_utf8(&bytes).unwrap()).unwrap();
+    assert_eq!((cnf.variables,cnf.clauses.len()),(3480,13543));
+    let blocks=split(&cnf);
+    assert_eq!(blocks.len(),572);
+    let core:BTreeSet<_>=blocks.iter().flat_map(|b|b.registration[..2].iter().copied()).collect();
+    let core:Vec<_>=core.into_iter().collect();
+    assert_eq!(core.len(),48);
+    let mut base=Vec::new();
+    let mut stream=Vec::new();
+    let unit=[[1u128,1u128];6];
+    for b in blocks {
+        let row=table(&b.local,&unit);
+        let first:[u8;4]=std::array::from_fn(|p|
+            (0u8..64).find(|&x|valid(&b.local,&bits(p*64+usize::from(x)))).unwrap());
+        for &v in &b.registration {stream.extend_from_slice(&(v as u32).to_be_bytes());}
+        for &v in &row {stream.push(u8::try_from(v).unwrap());}
+        stream.extend_from_slice(&first);
+        let [a,c,e,d]=row.map(|x|u32::try_from(x).unwrap());
+        let u=core.binary_search(&b.registration[0]).unwrap();
+        let v=core.binary_search(&b.registration[1]).unwrap();
+        base.push(BoundFactor{scope:(1u64<<u)|(1u64<<v),values:vec![a,e,c,d]});
+    }
+    assert_eq!(hash_bytes(&stream),"b378faf32ed1018113138a05073409564a792a4c6430eac05c728f1544925cf4");
+    Some(base)
+}
+#[test]
+fn cipc209_field_and_plan_controls(){
+    let mut state=712369u64;
+    for p in crt_primes(){
+        let f=PrimeField::new(p);
+        for _ in 0..4096{
+            state=state.wrapping_mul(6364136223846793005).wrapping_add(1);
+            let a=(state%u64::from(p)) as u32;
+            state=state.wrapping_mul(6364136223846793005).wrapping_add(1);
+            let b=(state%u64::from(p)) as u32;
+            assert_eq!(f.mul(a,b),(u64::from(a)*u64::from(b)%u64::from(p)) as u32);
+        }
+        assert_eq!(f.mul(p-1,p-1),1);
+        assert_eq!(f.mul(p-1,0),0);
+        assert_eq!(f.add(p-1,p-1),p-2);
+    }
+    let base=vec![BoundFactor{scope:3,values:vec![1,2,3,4]},
+        BoundFactor{scope:3,values:vec![2,5,3,1]},
+        BoundFactor{scope:6,values:vec![3,1,0,2]}];
+    let plan=PrimePlan::compile(base.clone(),&[1],&[2,0,3]);
+    let f=PrimeField::new(2_147_483_647);
+    for branch in 0..2{
+        let expected=(0usize..16).filter(|&s|(s>>1)&1==branch).map(|s|
+            base.iter().map(|b|{
+                let index=mod11_projection(15,b.scope).iter().enumerate()
+                    .fold(0,|a,(i,&bit)|a|(((s>>i)&1)*bit));
+                b.values[index]
+            }).product::<u32>()).sum::<u32>();
+        assert_eq!(plan.play(f,branch),expected);
+    }
+}
+#[test]
+fn cipc209_source_large_prime_contraction(){
+    let Some(base)=crt_source() else{return;};
+    assert_eq!(CRT_CUT.into_iter().chain(CRT_ORDER).collect::<BTreeSet<_>>(),(0..48).collect());
+    let plan=PrimePlan::compile(base,&CRT_CUT,&CRT_ORDER);
+    assert_eq!((plan.inputs.len(),plan.width,plan.work,plan.operand_cells),(272,20,4389919,59335166));
+    println!("CIPC209_PLAN|groups=272|width={}|branches=32768|work_per_branch={}|operand_cells={}|table_sha256=b378faf32ed1018113138a05073409564a792a4c6430eac05c728f1544925cf4",plan.width,plan.work,plan.operand_cells);
+    if let Ok(value)=std::env::var("CIPC209_SHARD"){
+        let shard:usize=value.parse().unwrap();
+        let prime_index:usize=std::env::var("CIPC209_PRIME_INDEX").unwrap().parse().unwrap();
+        assert!(shard<32 && prime_index<23);
+        let p=crt_primes()[prime_index];
+        let f=PrimeField::new(p);
+        let mut total=0;
+        for branch in (shard..32768).step_by(32){
+            let residue=plan.play(f,branch);
+            total=f.add(total,residue);
+            println!("CIPC209_SLICE|prime={p}|id={branch}|residue={residue}");
+        }
+        println!("CIPC209_SHARD|prime={p}|shard={shard}|branches=1024|residue={total}|status=PASS");
+    }else{
+        for (p,branch,expected) in [(2147483647,0,223702298),(2147483647,1,379619235),
+            (2147483647,32767,1844021260),(2147483629,0,559582628),(2147483629,32767,1186931298)]{
+            assert_eq!(plan.play(PrimeField::new(p),branch),expected);
+            println!("CIPC209_PILOT|prime={p}|id={branch}|residue={expected}|status=PASS");
+        }
+    }
+}
+
+
+// CRT reconstruction in base 2^32; no floating point or external bigint.
+fn crt_limb_mod(x:&[u32],p:u32)->u32{
+    x.iter().rev().fold(0u64,|r,&w|((r<<32)+u64::from(w))%u64::from(p)) as u32
+}
+fn crt_add_scaled(x:&mut Vec<u32>,m:&[u32],k:u32){
+    let n=x.len().max(m.len());
+    x.resize(n,0);
+    let mut carry=0u64;
+    for (i,w) in x.iter_mut().enumerate(){
+        let v=u64::from(*w)+u64::from(m.get(i).copied().unwrap_or(0))*u64::from(k)+carry;
+        *w=v as u32;
+        carry=v>>32;
+    }
+    if carry!=0 {x.push(carry as u32);}
+    while x.len()>1 && x.last()==Some(&0){x.pop();}
+}
+fn crt_divisor()->Vec<u32>{
+    let mut d=vec![1];
+    for (p,e) in [(2,196),(3,88),(5,21),(7,1)]{
+        for _ in 0..e{multiply_small(&mut d,p);}
+    }
+    d
+}
+fn crt_reconstruct(residues:&[(u32,u32)])->Result<Vec<u32>,String>{
+    let primes=crt_primes();
+    if residues.len()!=primes.len() || residues.iter().zip(&primes).any(|(&(p,r),&q)|p!=q||r>=p){
+        return Err("missing, reordered or invalid CRT residues".into());
+    }
+    let d=crt_divisor();
+    let mut x=vec![0];
+    let mut modulus=vec![1];
+    for &(p,r) in residues{
+        let field=PrimeField::new(p);
+        let dmod=crt_limb_mod(&d,p);
+        assert_ne!(dmod,0);
+        let q=field.mul(r,field.pow(dmod,p-2));
+        let current=crt_limb_mod(&x,p);
+        let delta=if q>=current{q-current}else{p-(current-q)};
+        let mm=crt_limb_mod(&modulus,p);
+        assert_ne!(mm,0);
+        let k=field.mul(delta,field.pow(mm,p-2));
+        crt_add_scaled(&mut x,&modulus,k);
+        multiply_small(&mut modulus,p);
+    }
+    assert_eq!(word_bits(&modulus),713);
+    // Q <= 2^705. The boundary has 706 bits and a single bit set.
+    let bits=word_bits(&x);
+    if bits>706 || (bits==706 && x.iter().map(|w|w.count_ones()).sum::<u32>()!=1){
+        return Err("CRT result outside certified quotient envelope".into());
+    }
+    // Restore D by repeated multiplication of its prime powers.
+    if x!=[0] {
+        for (p,e) in [(2,196),(3,88),(5,21),(7,1)]{
+            for _ in 0..e{multiply_small(&mut x,p);}
+        }
+    }
+    Ok(x)
+}
+fn crt_claim()->Vec<u32>{
+    let claim=include_str!("../../docs/collective-atlas/CIPC203-W48-EXACT-COUNT.hbp");
+    let count=claim.split_once("|count=").unwrap().1.split_once('|').unwrap().0;
+    assert_eq!(count.len(),303);
+    let mut x=vec![0];
+    for d in count.bytes(){
+        assert!(d.is_ascii_digit());
+        multiply_small(&mut x,10);
+        crt_add_scaled(&mut x,&[1],u32::from(d-b'0'));
+    }
+    assert_eq!(word_bits(&x),1005);
+    x
+}
+fn crt_read_lane(input:&str,p:u32,shard:usize,seen:&mut [bool])->Result<u32,String>{
+    let field=PrimeField::new(p);
+    let prefix=format!("CIPC209_SLICE|prime={p}|id=");
+    let mut total=0;
+    let mut count=0;
+    let mut summary=None;
+    for line in input.lines(){
+        if line.starts_with("CIPC209_SLICE|"){
+            let rest=line.strip_prefix(&prefix).ok_or("wrong prime")?;
+            let (id,r)=rest.split_once("|residue=").ok_or("missing residue")?;
+            let id:usize=id.parse().map_err(|_|"bad id")?;
+            let r:u32=r.parse().map_err(|_|"bad residue")?;
+            if id>=seen.len()||id%32!=shard||r>=p||seen[id]{return Err("invalid or duplicate branch".into());}
+            seen[id]=true;
+            total=field.add(total,r);
+            count+=1;
+        }
+        if line.starts_with("CIPC209_SHARD|")&&summary.replace(line).is_some(){return Err("duplicate summary".into());}
+    }
+    let expected=format!("CIPC209_SHARD|prime={p}|shard={shard}|branches=1024|residue={total}|status=PASS");
+    if count!=1024||summary!=Some(expected.as_str()){return Err("incomplete shard".into());}
+    Ok(total)
+}
+#[test]
+fn cipc209_crt_arithmetic_controls(){
+    let claim=crt_claim();
+    let mut rows:Vec<_>=crt_primes().into_iter().map(|p|(p,crt_limb_mod(&claim,p))).collect();
+    // Synthetic controls derived from the known count, NOT independent evidence.
+    assert_eq!(crt_reconstruct(&rows),Ok(claim.clone()));
+    assert!(crt_reconstruct(&rows[..22]).is_err());
+    rows.swap(0,1);
+    assert!(crt_reconstruct(&rows).is_err());
+    rows.swap(0,1);
+    rows[0].1=PrimeField::new(rows[0].0).add(rows[0].1,1);
+    assert_ne!(crt_reconstruct(&rows),Ok(claim));
+    let p=crt_primes()[0];
+    let mut input=String::new();
+    use std::fmt::Write;
+    for id in (0..32768).step_by(32){writeln!(input,"CIPC209_SLICE|prime={p}|id={id}|residue=1").unwrap();}
+    writeln!(input,"CIPC209_SHARD|prime={p}|shard=0|branches=1024|residue=1024|status=PASS").unwrap();
+    assert_eq!(crt_read_lane(&input,p,0,&mut vec![false;32768]),Ok(1024));
+    assert!(crt_read_lane(&input.replace("id=32|","id=0|"),p,0,&mut vec![false;32768]).is_err());
+    assert!(crt_read_lane(&input.replace("residue=1024|","residue=1023|"),p,0,&mut vec![false;32768]).is_err());
+}
+#[test]
+fn cipc209_aggregate_large_prime(){
+    let Ok(root)=std::env::var("CIPC209_AGGREGATE_DIR") else{return;};
+    let primes=crt_primes();
+    let index:usize=std::env::var("CIPC209_PRIME_INDEX").unwrap().parse().unwrap();
+    let p=primes[index];
+    let field=PrimeField::new(p);
+    let mut seen=vec![false;32768];
+    let mut total=0;
+    for shard in 0..32{
+        let path=Path::new(&root).join(format!("cipc209-prime-{index}-shard-{shard}/CIPC209_SHARD.hbp"));
+        let input=std::fs::read_to_string(path).unwrap();
+        assert!(input.lines().any(|l|l=="CIPC209_PLAN|groups=272|width=20|branches=32768|work_per_branch=4389919|operand_cells=59335166|table_sha256=b378faf32ed1018113138a05073409564a792a4c6430eac05c728f1544925cf4"));
+        total=field.add(total,crt_read_lane(&input,p,shard,&mut seen).unwrap());
+    }
+    assert!(seen.into_iter().all(|x|x));
+    let expected=crt_limb_mod(&crt_claim(),p);
+    assert_eq!(total,expected);
+    println!("CIPC209_GLOBAL|index={index}|prime={p}|shards=32|branch_ids=32768|residue={total}|expected={expected}|status=MATCH");
+}
+
+
+#[test]
+fn cipc209_full_crt_gate(){
+    let Ok(root)=std::env::var("CIPC209_CRT_DIR") else{return;};
+    let mut residues=Vec::new();
+    let claim=crt_claim();
+    for (index,p) in crt_primes().into_iter().enumerate(){
+        let path=Path::new(&root).join(format!("prime-{index}.hbp"));
+        let input=std::fs::read_to_string(path).unwrap();
+        let prefix=format!("CIPC209_GLOBAL|index={index}|prime={p}|shards=32|branch_ids=32768|residue=");
+        let lines:Vec<_>=input.lines().filter(|l|l.starts_with("CIPC209_GLOBAL|")).collect();
+        assert_eq!(lines.len(),1);
+        let (r,tail)=lines[0].strip_prefix(&prefix).unwrap().split_once("|expected=").unwrap();
+        let r:u32=r.parse().unwrap();
+        let expected:u32=tail.strip_suffix("|status=MATCH").unwrap().parse().unwrap();
+        assert!(r<p);
+        assert_eq!(expected,crt_limb_mod(&claim,p));
+        assert_eq!(r,expected);
+        residues.push((p,r));
+    }
+    assert_eq!(crt_reconstruct(&residues),Ok(claim));
+    println!("CIPC209_CRT|primes=23|branch_ids_per_prime=32768|modulus_bits=713|quotient_bound_exp=705|count_bits=1005|arithmetic_equality=PASS");
+}
