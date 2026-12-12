@@ -44,7 +44,7 @@ The test-only Rust module `native/src/cipc204_cpython_rng.rs` now implements the
 
 The frozen packet table above was also corrected against the recovered archive: the earlier draft had mismatched filenames and digests for the orbit and random mode-one rows. The corrected rows now use the original archive's byte lengths and SHA-256 values.
 
-**Verification status:** implementation committed; Rust test execution and CI confirmation are still pending. This checkpoint does not claim that the generated streams or native mixed/escape replay pass.
+**Verification status:** implementation and fixed CPython reference vectors are committed. The reference vectors were independently read from CPython 3.11: the first five `getrandbits(32)` values are `4234538378, 3955220340, 3181450985, 1355299844, 4146737491`; the bounded-index test vectors are also frozen in the Rust tests. Rust test execution and CI confirmation remain pending because no workflow run is currently visible for these branch commits. This checkpoint does not claim that the generated streams or native mixed/escape replay pass.
 
 ## Native decoder acceptance
 
