@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, cipc209/prime0-run-20261212]
   merge_group:
   workflow_dispatch:
     inputs:
