@@ -15,12 +15,15 @@ The decoder rejects truncated literals, repeated variables within a clause, nonc
 
 The Rust unit test constructs a canonical non-bank descriptor, encodes it using the recovered bit grammar, and checks that native decoding returns the exact clause payload. The pinned archived orbit packet independently exercises the reset and stateful-run paths across 4,096 records.
 
-## Limits of this checkpoint
+## Acceptance status and handoff
 
-The escape test replays an authentic prefix of `escape_1.bin`, not the complete 4,096-record escape stream. The packet decoder returns either a registered bank address or a literal clause payload; it does not yet compile literal descriptors into source-derived counts and witnesses, nor does it implement a persistent resident payload store. Full CIPC58/CIPC59 ZIP-byte authentication in native Rust also remains outstanding.
 
-Acceptance remains conditional on Rust 1.81 tests, strict Clippy, locked release build, and independent workflow replay. The test packet encoder uses an explicit byte dereference and an explicit signed 32-bit clause type so the fixture builder remains type-clear under Rust 1.81.
 
+The prefix-only limitation described in the initial decoder checkpoint has been superseded. The native test-only generator now recreates all eight complete archived packet files byte-for-byte, and native tests replay the four complete 4,096-record mode-one streams. Literal escapes are checked against the source-authenticated `EscapePayloadStore`; bank addresses are checked against the restored `ResidentStore`. Both stores and their unified source bundle passed Rust 1.81 tests, strict Clippy, locked release build, and independent published-evidence verification in workflow `48999160946`.
+
+
+
+See `CIPC204C-NATIVE-FULL-STREAM-REPLAY-ACCEPTANCE-SPEC.md` for the accepted run, artifact hashes, manifest verification, exact serialized inventory, and remaining capacity limits. Native ZIP-level authentication of the outer CIPC59 archive and any capacity beyond the tested finite payload set remain outside this acceptance.
 
 ## Address-to-payload binding
 
