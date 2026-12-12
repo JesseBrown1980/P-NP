@@ -973,6 +973,7 @@ fn cipc204c_resident_store_exact_fill_roundtrip_and_first_overflow() {
     assert_eq!(ResidentStore::import(&wrong_bank), Err("store bank anchor mismatch"));
     assert_eq!(ResidentStore::import(&bytes[..bytes.len() - 1]),
         Err("truncated store"));
+    assert_eq!(bytes.len(), 9_085);
     println!("CIPC204C_RESIDENT_STORE|entries=27|serialized_bytes={}|capacity26_overflow=REJECTED|source_binding=PASS|roundtrip=PASS",
         bytes.len());
 }
