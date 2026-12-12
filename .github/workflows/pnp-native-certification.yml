@@ -167,6 +167,12 @@ jobs:
           cargo +1.81.0 test --all-targets --offline --locked
           cargo +1.81.0 clippy --all-targets --offline --locked -- -D warnings
           cargo +1.81.0 build --release --offline --locked
+      - name: CIPC208 certified prime-power divisor and CRT envelope
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc208_certified_crt_envelope -- --nocapture | tee evidence/CIPC208_CRT_BOUND.hbp
+          grep -Fq 'CIPC208_CRT_BOUND|width=20|v2=196|v3=88|v5=21|v7=1|divisor_bits=388|score=267145|count_upper_exp=1092|quotient_upper_exp=705|crt_primes=23|modulus_bits=713|status=PASS' evidence/CIPC208_CRT_BOUND.hbp
+          ( cd evidence && sha256sum CIPC208_CRT_BOUND.hbp > CIPC208_CRT_BOUND.sha256 )
       - name: CIPC207 independent modulo-11 source pilot
         run: |
           set -euo pipefail
@@ -1316,6 +1322,8 @@ jobs:
           sha256sum -c CIPC205_UNIVERSAL.sha256 >/dev/null
           sha256sum -c CIPC206_POSITIVE_COUNT.sha256 >/dev/null
           sha256sum -c CIPC207_MOD11_PILOT.sha256 >/dev/null
+          sha256sum -c CIPC208_CRT_BOUND.sha256 >/dev/null
+          grep -Fq 'CIPC208_CRT_BOUND|width=20|v2=196|v3=88|v5=21|v7=1|divisor_bits=388|score=267145|count_upper_exp=1092|quotient_upper_exp=705|crt_primes=23|modulus_bits=713|status=PASS' CIPC208_CRT_BOUND.hbp
           test "$(grep -c '^CIPC207_PILOT|' CIPC207_MOD11_PILOT.hbp)" -eq 5
           grep -Fq 'CIPC206_POSITIVE_COUNT|graphs=33867|core_rows=2131018|raw_cnf_checks=11|local_table=2,2,2,1|carry_free=PASS|independent_set_digit=PASS|status=PASS' CIPC206_POSITIVE_COUNT.hbp
           test "$(grep -c '^CIPC205_LIFT|' CIPC205_UNIVERSAL.hbp)" -eq 13

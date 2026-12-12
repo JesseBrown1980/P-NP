@@ -717,3 +717,183 @@ fn cipc207_mod11_receipt_controls(){
     assert!(mod11_read_shard(&text.replace("residue=3|","residue=4|"),0,&mut vec![false;8192]).is_err());
     assert!(mod11_read_shard(&text,1,&mut vec![false;8192]).is_err());
 }
+
+
+// CIPC208: bounded min/max-sum elimination yields rigorous certificates
+// even when a bucket is partitioned. Each group independently minimizes
+// (or maximizes) over the eliminated variable, relaxing agreement.
+#[derive(Clone)]
+struct BoundFactor { scope:u64, values:Vec<u32> }
+const BOUND_ORDER:[usize;48]=[43,13,8,42,1,0,33,34,9,23,19,2,3,4,5,6,7,10,11,12,14,15,16,17,18,20,21,22,24,25,26,27,28,29,30,31,32,35,36,37,38,39,40,41,44,45,46,47];
+
+fn scope_ids(scope:u64)->Vec<usize>{
+    (0..64).filter(|&v|scope&(1u64<<v)!=0).collect()
+}
+fn bounded_extremum(mut factors:Vec<BoundFactor>,order:&[usize],cap:u32,maximum:bool)->u32 {
+    let mut scalar=0u32;
+    for &v in order {
+        let bit=1u64<<v;
+        let (mut bucket,rest):(Vec<_>,Vec<_>)=factors.into_iter().partition(|f|f.scope&bit!=0);
+        factors=rest;
+        bucket.sort_by_cached_key(|f|(std::cmp::Reverse(f.scope.count_ones()),scope_ids(f.scope)));
+        let mut groups:Vec<(u64,Vec<BoundFactor>)>=Vec::new();
+        for f in bucket {
+            assert!(f.scope.count_ones()<=cap);
+            let best=groups.iter().enumerate().filter_map(|(i,(s,_))|{
+                let size=(*s|f.scope).count_ones();
+                (size<=cap).then_some((size,i))
+            }).min();
+            if let Some((_,i))=best {
+                groups[i].0|=f.scope;
+                groups[i].1.push(f);
+            } else {
+                groups.push((f.scope,vec![f]));
+            }
+        }
+        for (union,group) in groups {
+            let scope=union&!bit;
+            let size=1usize<<scope.count_ones();
+            let mut zero=vec![0u32;size];
+            let mut one=vec![0u32;size];
+            for f in group {
+                let projection=mod11_projection(scope,f.scope);
+                let split=projection.len().min(10);
+                let lo=mod11_indices(&projection[..split]);
+                let hi=mod11_indices(&projection[split..]);
+                let low_mask=lo.len()-1;
+                let offset=1usize<<(f.scope&(bit-1)).count_ones();
+                for (i,(a,b)) in zero.iter_mut().zip(one.iter_mut()).enumerate(){
+                    let index=lo[i&low_mask]|hi[i>>split];
+                    *a=a.checked_add(f.values[index]).unwrap();
+                    *b=b.checked_add(f.values[index|offset]).unwrap();
+                }
+            }
+            for (a,b) in zero.iter_mut().zip(one) {
+                *a=if maximum {(*a).max(b)} else {(*a).min(b)};
+            }
+            if scope==0 {scalar=scalar.checked_add(zero[0]).unwrap();}
+            else {factors.push(BoundFactor{scope,values:zero});}
+        }
+    }
+    for f in factors {assert_eq!(f.scope,0);scalar=scalar.checked_add(f.values[0]).unwrap();}
+    scalar
+}
+fn valuation(mut x:u32,p:u32)->u32 {
+    assert!(x>0 && p>1);
+    let mut k=0;
+    while x%p==0 {x/=p;k+=1;}
+    k
+}
+fn log_upper256(x:u32)->u32 {
+    assert!(x>0);
+    let mut words=vec![1u32];
+    for _ in 0..256 {multiply_small(&mut words,x);}
+    u32::try_from(word_bits(&words)-usize::from(x.is_power_of_two())).unwrap()
+}
+fn bound_prime(p:u32)->bool {
+    if p<2 {return false;}
+    let mut d=2;
+    while d<=p/d {
+        if p%d==0 {return false;}
+        d+=1;
+    }
+    true
+}
+
+#[test]
+fn cipc208_bound_relaxation_controls(){
+    for mask in 0u32..64 {
+        let edges=[(0,1),(0,2),(0,3),(1,2),(1,3),(2,3)];
+        let fs:Vec<_>=edges.into_iter().enumerate().filter_map(|(i,(a,b))|
+            (mask&(1<<i)!=0).then_some(BoundFactor{
+                scope:(1u64<<a)|(1u64<<b),
+                values:vec![i as u32,4,1,3]
+            })).collect();
+        let exact:Vec<u32>=(0usize..16).map(|x|fs.iter().map(|f|{
+            let ids=scope_ids(f.scope);
+            f.values[((x>>ids[0])&1)|(((x>>ids[1])&1)<<1)]
+        }).sum()).collect();
+        let lo=*exact.iter().min().unwrap();
+        let hi=*exact.iter().max().unwrap();
+        assert!(bounded_extremum(fs.clone(),&[0,1,2,3],2,false)<=lo);
+        assert!(bounded_extremum(fs.clone(),&[0,1,2,3],2,true)>=hi);
+        assert_eq!(bounded_extremum(fs.clone(),&[0,1,2,3],4,false),lo);
+        assert_eq!(bounded_extremum(fs,&[0,1,2,3],4,true),hi);
+    }
+    assert_eq!((1..=9).map(log_upper256).collect::<Vec<_>>(),vec![0,256,406,512,595,662,719,768,812]);
+}
+
+#[test]
+fn cipc208_certified_crt_envelope(){
+    let ap=std::env::var("CIPC203_ARCHIVE_PATH");
+    let sp=std::env::var("CIPC203_SOURCE_DIR");
+    if ap.is_err()||sp.is_err(){
+        assert_ne!(std::env::var("CIPC203_REQUIRED").as_deref(),Ok("1"),"source required");
+        return;
+    }
+    assert_eq!(hash_bytes(&std::fs::read(ap.unwrap()).unwrap()),ARCHIVE_SHA);
+    let bytes=std::fs::read(Path::new(&sp.unwrap()).join("net_dense_w48_unseen_r2.cnf")).unwrap();
+    assert_eq!(hash_bytes(&bytes),SOURCES[3].4);
+    let cnf=Cnf::parse(std::str::from_utf8(&bytes).unwrap()).unwrap();
+    assert_eq!((cnf.variables,cnf.clauses.len()),(3480,13543));
+    let blocks=split(&cnf);
+    assert_eq!(blocks.len(),572);
+    let core:BTreeSet<_>=blocks.iter().flat_map(|b|b.registration[..2].iter().copied()).collect();
+    let core:Vec<_>=core.into_iter().collect();
+    assert_eq!(core.len(),48);
+    assert_eq!(BOUND_ORDER.into_iter().collect::<BTreeSet<_>>(),(0..48).collect());
+    let mut base=Vec::new();
+    let mut stream=Vec::new();
+    let unit=[[1u128,1u128];6];
+    for b in blocks {
+        let row=table(&b.local,&unit);
+        let first:[u8;4]=std::array::from_fn(|p|
+            (0u8..64).find(|&x|valid(&b.local,&bits(p*64+usize::from(x)))).unwrap());
+        for &v in &b.registration {stream.extend_from_slice(&(v as u32).to_be_bytes());}
+        for &v in &row {stream.push(u8::try_from(v).unwrap());}
+        stream.extend_from_slice(&first);
+        let [a,c,e,d]=row.map(|x|u32::try_from(x).unwrap());
+        assert!([a,c,e,d].iter().all(|&x|(1..=9).contains(&x)));
+        let u=core.binary_search(&b.registration[0]).unwrap();
+        let v=core.binary_search(&b.registration[1]).unwrap();
+        base.push(BoundFactor{scope:(1u64<<u)|(1u64<<v),values:vec![a,e,c,d]});
+    }
+    assert_eq!(hash_bytes(&stream),"b378faf32ed1018113138a05073409564a792a4c6430eac05c728f1544925cf4");
+    let primes=[2u32,3,5,7];
+    let mut exponents=Vec::new();
+    let mut divisor=vec![1u32];
+    for p in primes {
+        let fs=base.iter().map(|f|BoundFactor{scope:f.scope,values:f.values.iter().map(|&x|valuation(x,p)).collect()}).collect();
+        let k=bounded_extremum(fs,&BOUND_ORDER,20,false);
+        for _ in 0..k {multiply_small(&mut divisor,p);}
+        exponents.push(k);
+    }
+    assert_eq!(exponents,vec![196,88,21,1]);
+    let logs:Vec<_>=(1..=9).map(log_upper256).collect();
+    let fs=base.iter().map(|f|BoundFactor{scope:f.scope,values:f.values.iter().map(|&x|logs[x as usize-1]).collect()}).collect();
+    let score=bounded_extremum(fs,&BOUND_ORDER,20,true);
+    assert_eq!(score,267145);
+    let exponent=48+(score+255)/256;
+    assert_eq!(exponent,1092);
+    let divisor_bits=word_bits(&divisor);
+    assert_eq!(divisor_bits,388);
+    // D >= 2^(bits(D)-1), Z <= 2^exponent, hence Z/D <= 2^quotient_exponent.
+    let quotient_exponent=exponent as usize-(divisor_bits-1);
+    assert_eq!(quotient_exponent,705);
+    let mut product=vec![1u32];
+    let mut crt_primes=Vec::new();
+    let mut candidate=2_147_483_647u32;
+    while crt_primes.len()<23 {
+        if bound_prime(candidate){
+            assert!(candidate>7);
+            multiply_small(&mut product,candidate);
+            crt_primes.push(candidate);
+        }
+        candidate-=2;
+    }
+    let product_bits=word_bits(&product);
+    assert_eq!(product_bits,713);
+    assert!(product_bits>quotient_exponent+1);
+    println!("CIPC208_CRT_BOUND|width=20|v2=196|v3=88|v5=21|v7=1|divisor_bits={divisor_bits}|score={score}|count_upper_exp={exponent}|quotient_upper_exp={quotient_exponent}|crt_primes={}|modulus_bits={product_bits}|status=PASS",crt_primes.len());
+    println!("CIPC208_PRIMES|{:?}",crt_primes);
+}
