@@ -17,9 +17,10 @@ Each stream contains 4,096 records. The generator uses Python `random.Random`, `
 
 | Packet | Bytes | SHA-256 |
 |---|---:|---|
-| `orbit_1.bin` | 2,605 | `73a4f1a174976ae748d56c3d392001ed64bedaee4b6dba087ff20368d87935c6` |
-| `mixed_1.bin` | 2,195 | `441958157ff23fd061618dd9e618e1f40bb6852111966e502883e5e80949b1aa` |
+| `orbit_1.bin` | 583 | `9ba3895436f0631596e435e8f2fb0abea6e4d553adf8fb7f45fb6aa67affaa86` |
+| `mixed_1.bin` | 2,195 | `a05e7ef456c98492a1e19a85487cc9035757d3e48bbb1a6daef4b4ad5d2fa9bc` |
 | `random_0.bin` | 2,605 | `f6a2ac1be4d619abd6fe6930980e49c901ce6f7d7da55a17e1bf7a2280d0cc48` |
+| `random_1.bin` | 3,750 | `441958157ff23fd061618dd9e618e1f40bb6852111966e502883e5e80949b1aa` |
 | `escape_1.bin` | 16,205 | `5f858419bbee79f6d2d7832857ce0579d923499c1a25887da7b1926472330748` |
 
 The complete eight-packet archive remains the authoritative byte-level reference. The table lists the packets needed to exercise the native mode-one path and the mode-zero selector case.
