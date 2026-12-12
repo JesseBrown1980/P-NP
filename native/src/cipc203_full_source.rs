@@ -1446,3 +1446,216 @@ fn cipc211_source_packet_replay(){
     assert_eq!((recovered,evaluations,negative),(2288,16016,2288));
     println!("CIPC211_SOURCE_PACKET|tables=572|restored_rows={recovered}|nonzero_evaluations={evaluations}|corruption_rejected={negative}|prime=2147483647|degree=6|status=PASS");
 }
+
+
+// CIPC212: bounded scalar-ring tapered Hermite recovery. The connected
+// networks below have four Boolean wires, partitioned into L=2 or L=4 packets.
+fn hermite_mask(p:u32)->u128{assert!((1..128).contains(&p));(1u128<<p)-1}
+fn hermite_inv(x:u128,p:u32)->u128{
+    assert_eq!(x&1,1);
+    let mut y=1u128;
+    for _ in 0..7{y=y.wrapping_mul(2u128.wrapping_sub(x.wrapping_mul(y)));}
+    y&hermite_mask(p)
+}
+fn hermite_product(a:&[u128],b:&[u128],n:usize,mask:u128)->Vec<u128>{
+    let mut out=vec![0u128;n];
+    for (i,&x) in a.iter().take(n).enumerate(){
+        for (j,&y) in b.iter().take(n-i).enumerate(){
+            out[i+j]=out[i+j].wrapping_add(x.wrapping_mul(y))&mask;
+        }
+    }
+    out
+}
+fn hermite_valuation(x:i64)->u32{assert_ne!(x,0);x.unsigned_abs().trailing_zeros()}
+fn hermite_odd(x:i64)->u128{(x/(1i64<<hermite_valuation(x))) as u128}
+fn hermite_packet(l:i64,x:i64,y:i64,t:i64,n:usize,p:u32)->Vec<u128>{
+    let mask=hermite_mask(p);
+    let alpha=2*l;
+    let d=packet_denominator(l);
+    let dv=hermite_valuation(d);
+    let mut shift=0;
+    let mut poly=vec![1];
+    for q in -l..l{
+        if q==y-x{continue;}
+        let v=if q==t{alpha.trailing_zeros()}else{hermite_valuation(t-q)};
+        shift+=v;
+        let unit=1i64<<v;
+        let lin=[((t-q)/unit) as u128,(alpha/unit) as u128];
+        poly=hermite_product(&poly,&lin,n,mask);
+    }
+    assert!(shift>=dv);
+    let unit=hermite_inv(hermite_odd(d),p);
+    for c in &mut poly{*c=(c.wrapping_mul(unit)<<(shift-dv))&mask;}
+    poly
+}
+struct HermiteNode{t:i64,q:usize,valuation:i32}
+struct HermitePlan{l:i64,m:usize,nodes:Vec<HermiteNode>,loss:u32}
+impl HermitePlan{
+    fn new(l:i64,m:usize,u:u32)->Self{
+        let a=l.trailing_zeros();
+        assert!(matches!(l,2|4)&&u>0&&u<=a&&m>=u as usize);
+        let h=(3*m).div_ceil(u as usize);
+        let qs:Vec<_>=(-l..l).filter(|&t|t!=0&&hermite_valuation(t)<u)
+            .map(|t|(t,h*(u-hermite_valuation(t)) as usize)).collect();
+        assert!(qs.iter().map(|&(_,q)|q).sum::<usize>()>m*(2*l-1) as usize);
+        let nodes:Vec<_>=qs.iter().map(|&(t,q)|{
+            let valuation=qs.iter().filter(|&&(s,_)|s!=t).map(|&(s,k)|
+                k as i32*(hermite_valuation(s) as i32-hermite_valuation(t-s) as i32)).sum();
+            HermiteNode{t,q,valuation}
+        }).collect();
+        let loss=nodes.iter().map(|n|(-n.valuation+
+            (n.q as i32-1)*(a+1-hermite_valuation(n.t)) as i32).max(0) as u32).max().unwrap();
+        // Check the sharper, exact multiplier loss against the paper's
+        // conservative per-node additional precision budget.
+        for n in &nodes{
+            let d=(l as usize)>>hermite_valuation(n.t);
+            assert!(loss as usize<=8*h*d+8*m*(a+1) as usize);
+        }
+        Self{l,m,nodes,loss}
+    }
+    fn jets(&self,left:&[u128],right:&[u128],p:u32)->Vec<Vec<u128>>{
+        let size=(self.l as usize).pow(self.m as u32);
+        assert_eq!((left.len(),right.len()),(size,size));
+        let mask=hermite_mask(p);
+        self.nodes.iter().map(|n|{
+            let packets:Vec<_>=(0..self.l).flat_map(|x|(0..self.l).map(move |y|
+                hermite_packet(self.l,x,y,n.t,n.q,p))).collect();
+            // Apply one polynomial-valued packet on each axis, contracting
+            // through the shared wiring rather than materializing a dense matrix.
+            let mut state:Vec<Vec<u128>>=right.iter().map(|&v|{
+                let mut poly=vec![0;n.q];poly[0]=v&mask;poly
+            }).collect();
+            for axis in 0..self.m{
+                let stride=(self.l as usize).pow(axis as u32);
+                let mut next=vec![vec![0u128;n.q];size];
+                for (index,out) in next.iter_mut().enumerate(){
+                    let x=(index/stride)%self.l as usize;
+                    let base=index-x*stride;
+                    for y in 0..self.l as usize{
+                        let w=&packets[x*self.l as usize+y];
+                        let term=hermite_product(w,&state[base+y*stride],n.q,mask);
+                        for (a,b) in out.iter_mut().zip(term){*a=a.wrapping_add(b)&mask;}
+                    }
+                }
+                state=next;
+            }
+            let mut out=vec![0u128;n.q];
+            for (&v,poly) in left.iter().zip(state){
+                for (a,b) in out.iter_mut().zip(poly){*a=a.wrapping_add(v.wrapping_mul(b))&mask;}
+            }
+            out
+        }).collect()
+    }
+    fn recover(&self,jets:&[Vec<u128>],p:u32)->Result<u128,String>{
+        if jets.len()!=self.nodes.len(){return Err("missing node".into());}
+        let precision=p+self.loss;
+        let mask=hermite_mask(precision);
+        let mut sum=0u128;
+        for (n,jet) in self.nodes.iter().zip(jets){
+            if jet.len()!=n.q||jet.iter().any(|&v|v>mask){return Err("bad jet".into());}
+            let mut inv_e=vec![0;n.q];inv_e[0]=1;
+            let mut e_unit=1u128;
+            let mut valuation=0i32;
+            for s in self.nodes.iter().filter(|s|s.t!=n.t){
+                let delta=n.t-s.t;
+                let dv=hermite_valuation(delta);
+                let c=((2*self.l) as u128>>dv).wrapping_mul(hermite_inv(hermite_odd(delta),precision))&mask;
+                let ratio=hermite_odd(-s.t).wrapping_mul(hermite_inv(hermite_odd(delta),precision))&mask;
+                let mut geometric=vec![1u128;n.q];
+                for j in 1..n.q{geometric[j]=geometric[j-1].wrapping_mul(0u128.wrapping_sub(c))&mask;}
+                for _ in 0..s.q{
+                    inv_e=hermite_product(&inv_e,&geometric,n.q,mask);
+                    e_unit=e_unit.wrapping_mul(ratio)&mask;
+                }
+                valuation+=s.q as i32*(hermite_valuation(s.t) as i32-dv as i32);
+            }
+            assert_eq!(valuation,n.valuation);
+            let quotient=hermite_product(jet,&inv_e,n.q,mask);
+            let eval_unit=hermite_odd(-n.t);
+            let eval_v=hermite_valuation(n.t) as i32-(2*self.l).trailing_zeros() as i32;
+            let mut unit=e_unit;
+            for (j,&v) in quotient.iter().enumerate(){
+                let shift=self.loss as i32+valuation+j as i32*eval_v;
+                assert!(shift>=0);
+                if (shift as u32)<precision{
+                    let term=(v.wrapping_mul(unit)<<(shift as u32))&mask;
+                    sum=sum.wrapping_add(term)&mask;
+                }
+                unit=unit.wrapping_mul(eval_unit)&mask;
+            }
+        }
+        if sum&hermite_mask(self.loss)!=0{return Err("nonintegral recovery".into());}
+        Ok(sum>>self.loss)
+    }
+}
+#[test]
+fn cipc212_tapered_hermite_controls(){
+    for (l,m,u,loss,degree) in [(2,4,1,34,12),(4,2,2,33,14)]{
+        let plan=HermitePlan::new(l,m,u);
+        assert_eq!(plan.loss,loss);
+        // Independent direct jets of an ordinary polynomial with negative
+        // coordinates; no packet contraction used in this control.
+        for d in 0..=degree{
+            let p=32;
+            let mask=hermite_mask(p+loss);
+            let jets:Vec<_>=plan.nodes.iter().map(|n|{
+                let mut poly=vec![1];
+                for _ in 0..d{
+                    poly=hermite_product(&poly,&[n.t as u128,(2*l) as u128],n.q,mask);
+                }
+                poly.resize(n.q,0);poly
+            }).collect();
+            assert_eq!(plan.recover(&jets,p),Ok(u128::from(d==0)));
+        }
+    }
+}
+#[test]
+fn cipc212_source_network_recovery(){
+    let Some(base)=crt_source() else{return;};
+    let mut restored=0;
+    let mut corrupted=0;
+    let mut selected_factors=0;
+    let mut connected=0;
+    for center in 0..48{
+        let bit=1u64<<center;
+        let neighbors=base.iter().filter(|f|f.scope&bit!=0).fold(0u64,|s,f|s|f.scope)&!bit;
+        assert!(neighbors.count_ones()>=3);
+        let scope=scope_ids(neighbors).into_iter().take(3).fold(bit,|s,v|s|(1u64<<v));
+        assert_eq!(scope.count_ones(),4);
+        let factors:Vec<_>=base.iter().filter(|f|f.scope&scope==f.scope).collect();
+        assert!(factors.len()>=3);
+        selected_factors+=factors.len();
+        connected+=1;
+        let mut left=[1u128;16];
+        let mut right=[1u128;16];
+        let mut expected=0u128;
+        for assignment in 0..16{
+            let mut product=1u128;
+            for (i,f) in factors.iter().enumerate(){
+                let index=mod11_projection(scope,f.scope).iter().enumerate()
+                    .fold(0,|a,(j,&v)|a|(((assignment>>j)&1)*v));
+                let x=u128::from(f.values[index]);
+                product*=x;
+                if i%2==0{left[assignment]*=x;}else{right[assignment]*=x;}
+            }
+            expected+=product;
+        }
+        for (l,m,u,loss) in [(2,4,1,34),(4,2,2,33)]{
+            let plan=HermitePlan::new(l,m,u);
+            assert_eq!(plan.loss,loss);
+            for p in [8,16,32]{
+                let mut jets=plan.jets(&left,&right,p+loss);
+                let target=expected&hermite_mask(p);
+                assert_eq!(plan.recover(&jets,p),Ok(target));
+                restored+=1;
+                if p==16{
+                    jets[0][0]=jets[0][0].wrapping_add(1)&hermite_mask(p+loss);
+                    assert_ne!(plan.recover(&jets,p),Ok(target));
+                    corrupted+=1;
+                }
+            }
+        }
+    }
+    assert_eq!((connected,restored,corrupted),(48,288,96));
+    println!("CIPC212_HERMITE|centered_networks={connected}|factor_occurrences={selected_factors}|packet_lengths=2,4|loss_bits=34,33|precisions=8,16,32|restored={restored}|corruption_rejected={corrupted}|status=PASS");
+}
