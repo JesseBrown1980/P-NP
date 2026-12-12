@@ -1276,3 +1276,173 @@ fn cipc209_full_crt_gate(){
     assert_eq!(crt_reconstruct(&residues),Ok(claim));
     println!("CIPC209_CRT|primes=23|branch_ids_per_prime=32768|modulus_bits=713|quotient_bound_exp=705|count_bits=1005|arithmetic_equality=PASS");
 }
+
+
+// CIPC211: local Cauchy deformation and 2-adic crossing modes from
+// OpenAI family 378, quantitative-contraction.tex. Bounded packet tests;
+// no recursive contraction or asymptotic speed claim.
+fn dyadic_mask(p:u32)->u64{
+    assert!((1..=32).contains(&p));
+    (1u64<<p)-1
+}
+fn dyadic_inverse(odd:u64,p:u32)->u64{
+    assert_eq!(odd&1,1);
+    let mut x=1u64;
+    for _ in 0..5 {x=x.wrapping_mul(2u64.wrapping_sub(odd.wrapping_mul(x)));}
+    x&dyadic_mask(p)
+}
+fn dyadic_mul(a:u64,b:u64,p:u32)->u64{a.wrapping_mul(b)&dyadic_mask(p)}
+fn packet_denominator(l:i64)->i64{
+    (-l..l).filter(|&q|q!=0).map(|q|-q).product()
+}
+fn packet_dyadic(l:i64,x:i64,y:i64,t:i64,z:i64,p:u32)->u64{
+    assert!(matches!(l,2|4|8));
+    assert!((0..l).contains(&x)&&(0..l).contains(&y)&&(-l..l).contains(&t));
+    let alpha=2*l;
+    let denominator=packet_denominator(l);
+    let dv=denominator.unsigned_abs().trailing_zeros();
+    let mut shift=0;
+    let mut num=1u64;
+    for q in -l..l{
+        if q==y-x{continue;}
+        let (v,f)=if q==t {(alpha.trailing_zeros(),z)}else{
+            let v=(t-q).unsigned_abs().trailing_zeros();
+            (v,(t-q+alpha*z)/(1i64<<v))
+        };
+        shift+=v;
+        num=dyadic_mul(num,(f as u64)&dyadic_mask(p),p);
+    }
+    assert!(shift>=dv);
+    let odd=(denominator/(1i64<<dv)) as u64;
+    let r=dyadic_mul(num,dyadic_inverse(odd,p),p);
+    if shift-dv>=p {0}else{(r<<(shift-dv))&dyadic_mask(p)}
+}
+fn packet_mode(l:i64,x:i64,y:i64,t:i64,z:i64,p:u32)->u64{
+    assert_ne!(t,0);
+    let i=t.unsigned_abs().trailing_zeros();
+    assert!(i<l.trailing_zeros());
+    assert_eq!((x>>i)&1,(y>>i)&1);
+    let stride=1i64<<(i+1);
+    let y0=y%stride;
+    let j=y/stride;
+    let denom=t+2*l*z-y0+x;
+    assert_ne!(denom,0);
+    let v=denom.unsigned_abs().trailing_zeros();
+    assert!(v<=i);
+    let ratio=dyadic_mul(1u64<<(i+1-v),dyadic_inverse((denom/(1i64<<v)) as u64,p),p);
+    let q=dyadic_mul(ratio,j as u64,p);
+    let mut term=packet_dyadic(l,x,y0,t,z,p);
+    assert_eq!(term&1,0);
+    let mut sum=0;
+    for _ in 0..p-1 {
+        sum=(sum+term)&dyadic_mask(p);
+        term=dyadic_mul(term,q,p);
+    }
+    assert_eq!(term,0);
+    sum
+}
+#[test]
+fn cipc211_dyadic_packet_and_mode_controls(){
+    let(mut entries,mut modes,mut origin,mut precision_checks)=(0usize,0usize,0usize,0usize);
+    for l in [2i64,4,8]{
+        let d=i128::from(packet_denominator(l));
+        for x in 0..l{
+            for y in 0..l{
+                for t in -l..l{
+                    for z in 0..8{
+                        let v=i128::from(t+2*l*z);
+                        // Independent uncancelled rational numerator, checked by
+                        // cross multiplication modulo 2^(p+v2(denominator)).
+                        let n:i128=(-l..l).filter(|&q|q!=y-x).map(|q|v-i128::from(q)).product();
+                        let dv=d.unsigned_abs().trailing_zeros();
+                        for p in [8u32,16,24,32]{
+                            let w=packet_dyadic(l,x,y,t,z,p);
+                            assert_eq!((i128::from(w)*d-n).rem_euclid(1i128<<(p+dv)),0);
+                            entries+=1;
+                            if t==0&&z==0{
+                                assert_eq!(w,u64::from(x==y));
+                                origin+=1;
+                            }
+                            if p>8{
+                                assert_eq!(w&255,packet_dyadic(l,x,y,t,z,8));
+                                precision_checks+=1;
+                            }
+                            if t!=0{
+                                let i=t.unsigned_abs().trailing_zeros();
+                                if i<l.trailing_zeros()&&((x>>i)&1)==((y>>i)&1){
+                                    assert_eq!(w,packet_mode(l,x,y,t,z,p));
+                                    modes+=1;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(entries,37376);
+    assert_eq!(origin,336);
+    assert_eq!(precision_checks,28032);
+    println!("CIPC211_DYADIC|packet_sizes=2,4,8|entries={entries}|crossing_modes={modes}|origin_checks={origin}|precision_checks={precision_checks}|status=PASS");
+}
+fn field_signed(f:PrimeField,x:i64)->u32{x.rem_euclid(i64::from(f.p)) as u32}
+fn packet_field(f:PrimeField,l:i64,x:i64,y:i64,t:i64)->u32{
+    let d=field_signed(f,packet_denominator(l));
+    let n=(-l..l).filter(|&q|q!=y-x).fold(1,|a,q|f.mul(a,field_signed(f,t-q)));
+    f.mul(n,f.pow(d,f.p-2))
+}
+fn field_sub(f:PrimeField,a:u32,b:u32)->u32{if a>=b{a-b}else{f.p-(b-a)}}
+fn packet_table_eval(f:PrimeField,table:&[u32],z:[u32;2])->u32{
+    let mut sum=0;
+    for (y,&v) in table.iter().enumerate(){
+        let w=z.iter().enumerate().fold(v%f.p,|a,(i,&q)|{
+            f.mul(a,if (y>>i)&1==1 {q}else{field_sub(f,1,q)})
+        });
+        sum=f.add(sum,w);
+    }
+    sum
+}
+fn packet_table_polynomial(f:PrimeField,table:&[u32],z:[u32;2])->u32{
+    let [a,b,c,d]:[u32;4]=table.try_into().unwrap();
+    let cross=field_sub(f,f.add(a,d),f.add(b,c));
+    f.add(f.add(a,f.mul(field_sub(f,b,a),z[0])),
+        f.add(f.mul(field_sub(f,c,a),z[1]),f.mul(cross,f.mul(z[0],z[1]))))
+}
+#[test]
+fn cipc211_source_packet_replay(){
+    let Some(base)=crt_source() else{return;};
+    let field=PrimeField::new(2_147_483_647);
+    let weights=[7,21,35,35,21,7,1];
+    let(mut recovered,mut evaluations,mut negative)=(0usize,0usize,0usize);
+    for factor in &base{
+        assert_eq!(factor.scope.count_ones(),2);
+        assert_eq!(factor.values.len(),4);
+        for assignment in 0usize..4{
+            let mut samples=[0u32;7];
+            for (i,sample) in samples.iter_mut().enumerate(){
+                let t=(i+1) as i64;
+                let z=std::array::from_fn(|x|(0..2).fold(0,|a,y|{
+                    if assignment&(1usize<<y)==0{a}else{
+                        field.add(a,packet_field(field,2,x as i64,y as i64,t))
+                    }
+                }));
+                *sample=packet_table_eval(field,&factor.values,z);
+                assert_eq!(*sample,packet_table_polynomial(field,&factor.values,z));
+                evaluations+=1;
+            }
+            // The degree is at most 2*(2*2-1)=6. Lagrange at nodes 1..7
+            // gives alternating binomial weights at 0, without evaluating 0.
+            let restore=|rows:&[u32;7]| rows.iter().zip(weights).enumerate().fold(0,|a,(i,(&v,w))|{
+                let term=field.mul(v,w);
+                if i%2==0{field.add(a,term)}else{field_sub(field,a,term)}
+            });
+            assert_eq!(restore(&samples),factor.values[assignment]);
+            samples[0]=field.add(samples[0],1);
+            assert_ne!(restore(&samples),factor.values[assignment]);
+            negative+=1;
+            recovered+=1;
+        }
+    }
+    assert_eq!((recovered,evaluations,negative),(2288,16016,2288));
+    println!("CIPC211_SOURCE_PACKET|tables=572|restored_rows={recovered}|nonzero_evaluations={evaluations}|corruption_rejected={negative}|prime=2147483647|degree=6|status=PASS");
+}
