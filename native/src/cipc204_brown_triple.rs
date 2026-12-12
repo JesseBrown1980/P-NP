@@ -985,8 +985,8 @@ fn cipc204c_resident_store_exact_fill_roundtrip_and_first_overflow() {
 #[cfg(test)]
 mod cipc204c_native_four_stream_generator {
     use super::{
-        decode_cipc59_mode1, hex_digest_bytes, resolve_bank_address, DecodedRecord,
-        BANK_SHA256,
+        decode_cipc59_mode1, hex_digest_bytes, parse_row, resolve_bank_address,
+        DecodedRecord, ResidentStore, BANK_SHA256, FIXTURE,
     };
     use crate::cipc204_cpython_rng::PythonRandom;
     use crate::sha256::hash_bytes;
@@ -1265,6 +1265,17 @@ mod cipc204c_native_four_stream_generator {
         let streams = generate_streams();
         assert_eq!(streams.len(), 4);
 
+        // Populate the real bounded payload store before replay, then require
+        // each decoded address to retrieve its source-authenticated clause body.
+        let mut resident = ResidentStore::new(27).expect("27-entry resident store");
+        for address in 0_u8..27 {
+            let payload = resolve_bank_address(address).expect("source payload");
+            resident.insert(address, payload).expect("resident source insert");
+        }
+        assert_eq!(resident.len(), 27);
+        let fixture_rows: Vec<_> = FIXTURE.lines().skip(3).map(parse_row).collect();
+        assert_eq!(fixture_rows.len(), 27);
+
         let mut literal_reference = BTreeMap::new();
         for (_, sequence) in &streams {
             for record in sequence {
@@ -1320,6 +1331,28 @@ mod cipc204c_native_four_stream_generator {
                         .collect();
                     assert_eq!(decoded.len(), 4096);
                     assert_eq!(decoded, expected, "{name} record-by-record replay");
+
+                    let mut payload_reads = 0_usize;
+                    for (source_record, decoded_record) in sequence.iter().zip(&decoded) {
+                        match (source_record, decoded_record) {
+                            (SourceRecord::Known(expected_address), DecodedRecord::BankAddress(address)) => {
+                                assert_eq!(address, expected_address);
+                                let row = &fixture_rows[usize::from(*address)];
+                                assert_eq!(row.slot, *address / 3);
+                                assert_eq!(row.orientation, *address % 3);
+                                let payload = resident.get(*address).expect("resident payload read");
+                                assert_eq!(payload.descriptor_sha256, row.descriptor_sha256);
+                                assert_eq!(payload.clauses, resolve_bank_address(*address)
+                                    .expect("re-resolved authenticated source").clauses);
+                                payload_reads += 1;
+                            }
+                            (SourceRecord::Literal(expected_clauses), DecodedRecord::Literal { clauses, .. }) => {
+                                assert_eq!(clauses, expected_clauses);
+                            }
+                            _ => panic!("{name} decoded record kind changed"),
+                        }
+                    }
+                    assert_eq!(payload_reads + stats.escapes, 4096);
 
                     let expected_stats = match *name {
                         "orbit" => (4088, 16, 8, 0),
