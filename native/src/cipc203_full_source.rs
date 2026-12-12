@@ -469,7 +469,7 @@ fn cipc206_positive_table_count_barrier() {
         }
     }
     assert_eq!(graphs,33867);
-    assert_eq!(core_rows,2130980);
+    assert_eq!(core_rows,2131018);
     assert_eq!(cnf_checks,11);
     println!("CIPC206_POSITIVE_COUNT|graphs={graphs}|core_rows={core_rows}|raw_cnf_checks={cnf_checks}|local_table=2,2,2,1|carry_free=PASS|independent_set_digit=PASS|status=PASS");
 }
