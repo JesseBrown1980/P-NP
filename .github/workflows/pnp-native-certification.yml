@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, cipc210/matched-baseline-pilot-20261212]
   merge_group:
   workflow_dispatch:
     inputs:
@@ -1820,3 +1820,172 @@ jobs:
             CIPC209_GLOBAL.sha256
           retention-days: 90
           if-no-files-found: error
+
+  cipc210-matched-pilot:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/cipc210/matched-baseline-pilot-20261212' }}
+    name: matched-count-${{ matrix.case }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 160
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [net_dense_w14_bank_r0, net_dense_w40_bank_r0]
+    env:
+      CASE_ID: ${{ matrix.case }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Authenticate original archive and record runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir receipts inputs
+          curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/16228962279/zip" --output "$RUNNER_TEMP/cipc210-source.zip"
+          echo "4e4ea7ce1c32dcf9da627f807fdf7f15992d1c34db0df0d384813f58867fbee5  $RUNNER_TEMP/cipc210-source.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/cipc210-source.zip" -d "$RUNNER_TEMP/cipc210-source"
+          cp "$RUNNER_TEMP/cipc210-source/inputs/$CASE_ID.cnf" inputs/
+          case "$CASE_ID" in
+            net_dense_w14_bank_r0) sha=3dccd4960655e4d2f381ceccd2cae3bf3edd8ae5143b249215d8982f8d730d56 ;;
+            net_dense_w40_bank_r0) sha=340837cf9f49e408b39893ad3186981d14811779711450189b19b60610d0d6d8 ;;
+            *) exit 2 ;;
+          esac
+          echo "$sha  inputs/$CASE_ID.cnf" | tee receipts/INPUT.sha256 | sha256sum --check
+          uname -a > receipts/HOST.txt
+          lscpu >> receipts/HOST.txt
+          free -m >> receipts/HOST.txt
+          grep Cpus_allowed_list /proc/self/status >> receipts/HOST.txt
+          printf 'CIPC210_PROTOCOL|case=%s|timeout_s=1800|address_space_mib_per_process=6000|affinity_cores=1|same_runner_sequential=YES|build_in_solve_time=NO|external_revisions=historical_CIPC86|status=PREREGISTERED\n' "$CASE_ID" | tee receipts/PROTOCOL.hbp
+      - name: Compile authenticated exact Rust reference counter
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.81.0 --profile minimal
+          src="$RUNNER_TEMP/cipc210-source/root/cutset.rs"
+          echo "d047123abf2fe222a23d6d8bd88c6e5b2f9630ce30c6f3adf20866f7dfd1ee72  $src" | sha256sum --check
+          rustc +1.81.0 --edition=2021 --test -C opt-level=3 -C overflow-checks=yes "$src" -o "$RUNNER_TEMP/cipc210-tests"
+          "$RUNNER_TEMP/cipc210-tests" --nocapture | tee receipts/RUST_TESTS.hbp
+          /usr/bin/time -o receipts/RUST_BUILD.time -f 'elapsed_s=%e user_s=%U system_s=%S max_rss_kib=%M exit=%x' rustc +1.81.0 --edition=2021 -C opt-level=3 -C overflow-checks=yes "$src" -o "$RUNNER_TEMP/cipc210-native"
+          sha256sum "$RUNNER_TEMP/cipc210-native" > receipts/NATIVE_BINARY.sha256
+      - name: Build exact independent solvers from reviewer pinned revisions
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y libgmp-dev libmpfr-dev libboost-program-options-dev libboost-dev libflint-dev zlib1g-dev time cmake g++ git
+          mkdir solver-build
+          R="$PWD/receipts"
+          cd solver-build
+          clone() {
+            git clone -q "https://github.com/$1" "$2" &&
+            git -C "$2" checkout -q "$3" &&
+            test "$(git -C "$2" rev-parse HEAD)" = "$3"
+          }
+          if (set -e; clone crillab/d4 d4 333370cc1e843dd0749c1efe88516e72b5239174 && cd d4 && make -j2 && test -x d4) > "$R/d4-build.log" 2>&1; then
+            printf 'DENSE86_BUILD|solver=d4|status=PASS\n' | tee -a "$R/BUILD.hbp"
+            sha256sum d4/d4 >> "$R/BINARIES.sha256"
+          else
+            printf 'DENSE86_BUILD|solver=d4|status=FAIL\n' | tee -a "$R/BUILD.hbp"
+            rm -f d4/d4
+          fi
+          if (set -e; clone Laakeri/sharpsat-td sharpsat-td 0c234c11b77115bad89484e80e1d2fc95dd42317 && cd sharpsat-td && ./setupdev.sh && test -x bin/sharpSAT && test -x bin/flow_cutter_pace17) > "$R/sharpsat_td-build.log" 2>&1; then
+            printf 'DENSE86_BUILD|solver=sharpsat_td|status=PASS\n' | tee -a "$R/BUILD.hbp"
+            sha256sum sharpsat-td/bin/sharpSAT sharpsat-td/bin/flow_cutter_pace17 >> "$R/BINARIES.sha256"
+          else
+            printf 'DENSE86_BUILD|solver=sharpsat_td|status=FAIL\n' | tee -a "$R/BUILD.hbp"
+            rm -f sharpsat-td/bin/sharpSAT
+          fi
+          if (set -e; clone meelgroup/ganak ganak 52dee44282b25a52a740639cab8c0f48c8acc5ca && mkdir -p ganak/build && cd ganak/build && cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD_LIBRARIES="-lflint -lmpfr -lgmp" .. && make -j2 ganak-bin && test -x ganak && ./ganak --version > "$R/ganak-version.txt" && for dep in 'Ganak SHA1: 52dee44282b25a52a740639cab8c0f48c8acc5ca' 'Arjun SHA1: c35c25c103df2a9acf0e36f49aa99fae44116716' 'SBVA SHA1: 306d037a4f4d787312f99d2a139b66be741344d5' 'CMS SHA1: 0803333c5a9925fd28e1e7ababb3483ab81ff4bb' 'CaDiCaL SHA1: c3fa517de47e7089cd80b491397cd333b1938302' 'CadiBack SHA1: a214a0e5ef5de1274489cefae5598662160768e4' 'ApproxMC SHA1: f49ca91950128397c55104219449f6b8454b1a6e' 'TreeDecomp SHA1: 0495b40c220b0b97a0d7c8e8d86480b4060476a8'; do grep -F "$dep" "$R/ganak-version.txt" || exit 1; done) > "$R/ganak-build.log" 2>&1; then
+            printf 'DENSE86_BUILD|solver=ganak|status=PASS\n' | tee -a "$R/BUILD.hbp"
+            sha256sum ganak/build/ganak >> "$R/BINARIES.sha256"
+          else
+            printf 'DENSE86_BUILD|solver=ganak|status=FAIL\n' | tee -a "$R/BUILD.hbp"
+            rm -f ganak/build/ganak
+          fi
+          test -f "$R/BUILD.hbp"
+      - name: Sequential matched four-arm model-counting pilot
+        run: |
+          set -euo pipefail
+          root="$PWD"
+          R="$root/receipts"
+          input="$root/inputs/$CASE_ID.cnf"
+          core=$(awk '/^Cpus_allowed_list:/{print $2}' /proc/self/status | cut -d, -f1 | cut -d- -f1)
+          sha=$(sha256sum "$input" | cut -d' ' -f1)
+          expected=""
+          if [[ "$CASE_ID" == "net_dense_w40_bank_r0" ]]; then
+            expected=145875740827788564038725845200613850077474291708567390698789930051635238695373895701224424355602377969727660639368300308609815392629350186116142127497366296203887660663198428255204440381849600000000000000000000000000000000000000000000000000000000
+          fi
+          # No count output is treated as success after timeout or nonstandard exit.
+          run_arm() {
+            local name="$1" exe="$2" cwd="$3"; shift 3
+            local rc status count unique binhash
+            if [[ ! -x "$exe" ]]; then
+              printf 'CIPC210_RESULT|case=%s|arm=%s|status=BUILD_UNAVAILABLE|input_sha256=%s\n' "$CASE_ID" "$name" "$sha" | tee -a "$R/RESULTS.hbp"
+              return 0
+            fi
+            binhash=$(sha256sum "$exe" | cut -d' ' -f1)
+            printf '%q ' "$exe" "$@" "$input" > "$R/$name.command"
+            printf '\n' >> "$R/$name.command"
+            set +e
+            ( cd "$cwd" && /usr/bin/time -o "$R/$name.time" -f 'elapsed_s=%e user_s=%U system_s=%S max_rss_kib=%M exit=%x' timeout --kill-after=5s 1800s taskset -c "$core" prlimit --as=6291456000 -- "$exe" "$@" "$input" ) > "$R/$name.log" 2>&1
+            rc=$?
+            set -e
+            count=""
+            unique=$(sed -nE 's/^c s exact arb int ([0-9]+)[[:space:]]*$/\1/p;s/^s ([0-9]+)[[:space:]]*$/\1/p' "$R/$name.log" | sort -u)
+            if [[ "$rc" == 124 ]]; then status=TIMEOUT
+            elif [[ "$rc" == 137 ]]; then status=KILLED_UNCLASSIFIED
+            elif [[ "$rc" != 0 && "$rc" != 10 && "$rc" != 20 ]]; then status=ERROR
+            elif [[ "$unique" =~ ^[0-9]+$ ]]; then
+              count="$unique"
+              if [[ -n "$expected" && "$count" != "$expected" ]]; then status=DISAGREEMENT
+              elif [[ -n "$expected" ]]; then status=EXACT_REFERENCE_MATCH
+              else status=EXACT_REPORTED
+              fi
+            else status=NO_UNIQUE_EXACT_OUTPUT
+            fi
+            printf 'CIPC210_RESULT|case=%s|arm=%s|status=%s|rc=%s|count=%s|core=%s|input_sha256=%s|binary_sha256=%s|%s\n' "$CASE_ID" "$name" "$status" "$rc" "$count" "$core" "$sha" "$binhash" "$(tail -n1 "$R/$name.time" 2>/dev/null || true)" | tee -a "$R/RESULTS.hbp"
+          }
+          mkdir -p "$RUNNER_TEMP/cipc210-tmp"
+          # Native counter takes FILE before numeric options.
+          # Use a separate command for its argument order, under identical limits.
+          set +e
+          /usr/bin/time -o "$R/native.time" -f 'elapsed_s=%e user_s=%U system_s=%S max_rss_kib=%M exit=%x' timeout --kill-after=5s 1800s taskset -c "$core" prlimit --as=6291456000 -- "$RUNNER_TEMP/cipc210-native" "$input" 0 1 22 > "$R/native.log" 2>&1
+          rc=$?
+          set -e
+          unique=$(sed -nE 's/^c s exact arb int ([0-9]+)[[:space:]]*$/\1/p' "$R/native.log" | sort -u)
+          count=""
+          if [[ "$rc" == 124 ]]; then status=TIMEOUT
+          elif [[ "$rc" == 137 ]]; then status=KILLED_UNCLASSIFIED
+          elif [[ "$rc" != 0 ]]; then status=ERROR
+          elif [[ "$unique" =~ ^[0-9]+$ ]]; then
+            count="$unique"
+            if [[ -n "$expected" && "$count" != "$expected" ]]; then status=DISAGREEMENT
+            elif [[ -n "$expected" ]]; then status=EXACT_REFERENCE_MATCH
+            else status=EXACT_REPORTED
+            fi
+          else status=NO_UNIQUE_EXACT_OUTPUT
+          fi
+          printf 'CIPC210_RESULT|case=%s|arm=rust_cipc89|status=%s|rc=%s|count=%s|core=%s|input_sha256=%s|binary_sha256=%s|%s\n' "$CASE_ID" "$status" "$rc" "$count" "$core" "$sha" "$(cut -d' ' -f1 "$R/NATIVE_BINARY.sha256")" "$(tail -n1 "$R/native.time" 2>/dev/null || true)" | tee -a "$R/RESULTS.hbp"
+          run_arm d4 "$root/solver-build/d4/d4" "$RUNNER_TEMP/cipc210-tmp" -mc
+          run_arm sharpsat_td "$root/solver-build/sharpsat-td/bin/sharpSAT" "$root/solver-build/sharpsat-td/bin" -decot 60 -decow 100 -tmpdir "$RUNNER_TEMP/cipc210-tmp" -cs 2500
+          run_arm ganak "$root/solver-build/ganak/build/ganak" "$RUNNER_TEMP/cipc210-tmp" --mode 0 --prob 0 --appmct -1 --threads 1
+          test "$(grep -c '^CIPC210_RESULT|' "$R/RESULTS.hbp")" -eq 4
+          # Check all reported exact counts agree; absence of counts is not a win.
+          count_kinds=$(sed -nE 's/.*\|count=([0-9]+)\|.*/\1/p' "$R/RESULTS.hbp" | sort -u | wc -l)
+          if [[ "$count_kinds" -gt 1 ]] || grep -Fq '|status=DISAGREEMENT|' "$R/RESULTS.hbp"; then
+            echo 'CIPC210_RECONCILE|status=DISAGREEMENT' | tee "$R/RECONCILE.hbp"
+            exit 1
+          fi
+          printf 'CIPC210_RECONCILE|distinct_exact_counts=%s|status=NO_OBSERVED_DISAGREEMENT|scope=pilot_not_ranking\n' "$count_kinds" | tee "$R/RECONCILE.hbp"
+      - name: Preserve all outcomes and metering
+        if: always()
+        run: |
+          if [[ -d receipts ]]; then
+            ( cd receipts && find . -type f ! -name MANIFEST.sha256 -print0 | sort -z | xargs -0 -r sha256sum > MANIFEST.sha256 )
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cipc210-matched-${{ matrix.case }}
+          path: receipts/
+          if-no-files-found: error
+          retention-days: 90
