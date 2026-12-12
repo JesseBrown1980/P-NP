@@ -103,9 +103,10 @@ These are exact format sizes. They are not process RSS or a scaling claim.
 - Run `48990520452`: raw CIPC58 source resolution, escape store implementation, native tests, Clippy, locked release build, and repository drift gate passed.
 - Run `48990750366`: exact 36-descriptor serialized inventory assertions passed the same native and drift gates.
 - Run `48991019060`: initial isolated integer timing/RSS subprocess test passed native, Clippy, locked release, and drift gates; the first implementation's output was hidden by libtest capture.
-- Run `48991660579`: direct-file-descriptor output and separate post-store/full-workload RSS snapshots passed the complete 67-step workflow.
+- Run `48991660579`: direct-file-descriptor output and separate post-store/full-workload RSS snapshots passed the complete 67-step workflow and established the single-sample baseline.
 - Run `48992567370`: the immutable authenticated-bank cache and canonical escape-store record-order controls passed the complete 67-step workflow, including 190 native tests.
-- The before/after timing and process RSS records are in [CIPC204C timing and memory ledger](CIPC204C-TIMING-AND-MEMORY-LEDGER-20261212.md). The sample shows substantially lower resident/escape store insert/export/import and restored lookup times after caching the parsed CIPC58 bank. Other stage times varied; these are individual CI samples, not a statistical benchmark.
+- Run `48993462384`: five-sample integer min/median/max timing ledger passed all 67 workflow checks, including 190 native tests, zero-warning Clippy, locked release build, and drift controls.
+- The before/after timing and process RSS records are in [CIPC204C timing and memory ledger](CIPC204C-TIMING-AND-MEMORY-LEDGER-20261212.md). Resident/escape store validation and restored lookups improved substantially after caching the parsed CIPC58 bank. Other stages were similar or variable; the comparison is a baseline single sample versus a five-sample cached median, not a controlled statistical benchmark.
 
 The full outer CIPC59 ZIP itself is not embedded as a Rust byte fixture. It was recovered and its archive SHA/ZIP integrity were checked independently. The original CIPC58 bank bytes inside it are embedded and authenticated natively.
 
