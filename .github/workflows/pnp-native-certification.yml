@@ -167,6 +167,13 @@ jobs:
           cargo +1.81.0 test --all-targets --offline --locked
           cargo +1.81.0 clippy --all-targets --offline --locked -- -D warnings
           cargo +1.81.0 build --release --offline --locked
+      - name: CIPC211 published ETH local Cauchy packet and two-adic controls
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc211_ -- --nocapture | tee evidence/CIPC211_ETH_PACKET.hbp
+          grep -Fq 'CIPC211_DYADIC|packet_sizes=2,4,8|entries=37376|crossing_modes=16000|origin_checks=336|precision_checks=28032|status=PASS' evidence/CIPC211_ETH_PACKET.hbp
+          grep -Fq 'CIPC211_SOURCE_PACKET|tables=572|restored_rows=2288|nonzero_evaluations=16016|corruption_rejected=2288|prime=2147483647|degree=6|status=PASS' evidence/CIPC211_ETH_PACKET.hbp
+          ( cd evidence && sha256sum CIPC211_ETH_PACKET.hbp > CIPC211_ETH_PACKET.sha256 )
       - name: CIPC209 reusable large-prime source contraction pilots
         run: |
           set -euo pipefail
@@ -1330,6 +1337,8 @@ jobs:
           sha256sum -c CIPC207_MOD11_PILOT.sha256 >/dev/null
           sha256sum -c CIPC208_CRT_BOUND.sha256 >/dev/null
           sha256sum -c CIPC209_PILOT.sha256 >/dev/null
+          sha256sum -c CIPC211_ETH_PACKET.sha256 >/dev/null
+          grep -Fq 'CIPC211_SOURCE_PACKET|tables=572|restored_rows=2288|nonzero_evaluations=16016|corruption_rejected=2288|prime=2147483647|degree=6|status=PASS' CIPC211_ETH_PACKET.hbp
           test "$(grep -c '^CIPC209_PILOT|' CIPC209_PILOT.hbp)" -eq 5
           grep -Fq 'CIPC208_CRT_BOUND|width=20|v2=196|v3=88|v5=21|v7=1|divisor_bits=388|score=267145|count_upper_exp=1092|quotient_upper_exp=705|crt_primes=23|modulus_bits=713|status=PASS' CIPC208_CRT_BOUND.hbp
           test "$(grep -c '^CIPC207_PILOT|' CIPC207_MOD11_PILOT.hbp)" -eq 5
