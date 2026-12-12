@@ -977,3 +977,292 @@ fn cipc204c_resident_store_exact_fill_roundtrip_and_first_overflow() {
     println!("CIPC204C_RESIDENT_STORE|entries=27|serialized_bytes={}|capacity26_overflow=REJECTED|source_binding=PASS|roundtrip=PASS",
         bytes.len());
 }
+
+
+// CIPC204C_NATIVE_FOUR_STREAM_GENERATOR
+// Rebuild the four historical CPython streams and both packet formats from
+// the authenticated source manifest. This is test-only acceptance code.
+#[cfg(test)]
+mod cipc204c_native_four_stream_generator {
+    use super::{
+        decode_cipc59_mode1, hex_digest_bytes, recompute_counts_and_witnesses,
+        resolve_bank_address, DecodedRecord, BANK_SHA256,
+    };
+    use crate::cipc204_cpython_rng::PythonRandom;
+    use crate::sha256::hash_bytes;
+    use std::collections::BTreeMap;
+
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    enum SourceRecord {
+        Known(u8),
+        Literal(Vec<Vec<i32>>),
+    }
+
+    #[derive(Default)]
+    struct BitWriter {
+        bytes: Vec<u8>,
+        bit_len: usize,
+    }
+
+    impl BitWriter {
+        fn put(&mut self, value: u32, width: usize) {
+            assert!(width <= 32);
+            assert!(width == 32 || value < (1_u32 << width));
+            for shift in (0..width).rev() {
+                if self.bit_len % 8 == 0 {
+                    self.bytes.push(0);
+                }
+                let bit = ((value >> shift) & 1) as u8;
+                let offset = self.bit_len % 8;
+                let last = self.bytes.last_mut().expect("writer byte");
+                *last |= bit << (7 - offset);
+                self.bit_len += 1;
+            }
+        }
+    }
+
+    #[derive(Default, Debug, PartialEq, Eq)]
+    struct EncodeStats {
+        moves: usize,
+        runs: usize,
+        resets: usize,
+        escapes: usize,
+    }
+
+    fn unknown_descriptors() -> Vec<Vec<Vec<i32>>> {
+        (0_u8..9)
+            .map(|slot| {
+                let base = resolve_bank_address(slot * 3)
+                    .expect("authenticated base descriptor")
+                    .clauses;
+                let mut clauses: Vec<Vec<i32>> = base
+                    .iter()
+                    .map(|clause| {
+                        let mut transformed: Vec<i32> = clause
+                            .iter()
+                            .map(|literal| {
+                                if literal.unsigned_abs() == 3 {
+                                    -*literal
+                                } else {
+                                    *literal
+                                }
+                            })
+                            .collect();
+                        transformed.sort_by_key(|literal| literal.unsigned_abs());
+                        transformed
+                    })
+                    .collect();
+                clauses.sort();
+                clauses.dedup();
+                clauses
+            })
+            .collect()
+    }
+
+    fn generate_streams() -> Vec<(&'static str, Vec<SourceRecord>)> {
+        let mut known = BTreeMap::<Vec<Vec<i32>>, u8>::new();
+        for address in 0_u8..27 {
+            let payload = resolve_bank_address(address)
+                .expect("authenticated source descriptor");
+            assert!(known.insert(payload.clauses, address).is_none());
+        }
+        let unknown = unknown_descriptors();
+        assert_eq!(unknown.len(), 9);
+        assert!(unknown.iter().all(|clauses| !known.contains_key(clauses)));
+
+        let mut rng = PythonRandom::from_u64(590_043_046_721);
+        let mut streams = Vec::with_capacity(4);
+        for name in ["orbit", "mixed", "random", "escape"] {
+            let mut sequence = Vec::with_capacity(4096);
+            let mut address = rng.randbelow(27) as u8;
+            for index in 0..4096 {
+                // Preserve the original Python short-circuit call order.
+                if name == "escape" && rng.randbelow(10) == 0 {
+                    let selected = rng.choice_index(9) as usize;
+                    sequence.push(SourceRecord::Literal(unknown[selected].clone()));
+                    continue;
+                }
+
+                let reset = name == "random"
+                    || (name == "mixed" && rng.randbelow(4) == 0)
+                    || (name == "escape" && rng.randbelow(8) == 0)
+                    || (name == "orbit" && index % 512 == 0);
+
+                if reset {
+                    address = rng.randbelow(27) as u8;
+                } else {
+                    // Python choice((1, 2)): choose an index with _randbelow(2).
+                    let step = rng.choice_index(2) as u8 + 1;
+                    address = 3 * (address / 3) + (address % 3 + step) % 3;
+                }
+                sequence.push(SourceRecord::Known(address));
+            }
+            assert_eq!(sequence.len(), 4096);
+            streams.push((name, sequence));
+        }
+        streams
+    }
+
+    fn write_literal(writer: &mut BitWriter, clauses: &[Vec<i32>]) {
+        assert!(clauses.len() < 64);
+        writer.put(clauses.len() as u32, 6);
+        for clause in clauses {
+            assert_eq!(clause.len(), 3);
+            for literal in clause {
+                let value = literal.unsigned_abs() - 1
+                    + if *literal < 0 { 8 } else { 0 };
+                writer.put(value, 4);
+            }
+        }
+    }
+
+    fn is_move(previous: Option<u8>, current: Option<u8>) -> bool {
+        matches!((previous, current), (Some(a), Some(b)) if a / 3 == b / 3 && a != b)
+    }
+
+    fn encode_packet(sequence: &[SourceRecord], mode: u8) -> (Vec<u8>, EncodeStats) {
+        assert!(mode <= 1);
+        let mut writer = BitWriter::default();
+        let mut stats = EncodeStats::default();
+        let mut previous = None;
+        let mut index = 0_usize;
+
+        while index < sequence.len() {
+            match &sequence[index] {
+                SourceRecord::Literal(clauses) => {
+                    if mode == 0 {
+                        writer.put(27, 5);
+                    } else {
+                        writer.put(2, 2);
+                    }
+                    write_literal(&mut writer, clauses);
+                    stats.escapes += 1;
+                    previous = None;
+                    index += 1;
+                }
+                SourceRecord::Known(address) => {
+                    if mode == 1 && is_move(previous, Some(*address)) {
+                        let mut directions = Vec::with_capacity(256);
+                        while index < sequence.len()
+                            && directions.len() < 256
+                            && matches!(&sequence[index], SourceRecord::Known(_))
+                        {
+                            let SourceRecord::Known(next) = sequence[index] else {
+                                unreachable!()
+                            };
+                            if !is_move(previous, Some(next)) {
+                                break;
+                            }
+                            let before = previous.expect("move predecessor");
+                            directions.push(u32::from((next + 3 - before) % 3 == 1));
+                            previous = Some(next);
+                            index += 1;
+                        }
+                        assert!(!directions.is_empty());
+                        writer.put(0, 2);
+                        writer.put((directions.len() - 1) as u32, 8);
+                        for direction in &directions {
+                            writer.put(*direction, 1);
+                        }
+                        stats.moves += directions.len();
+                        stats.runs += 1;
+                    } else {
+                        if mode == 1 {
+                            writer.put(1, 2);
+                        }
+                        writer.put(u32::from(*address), 5);
+                        previous = Some(*address);
+                        stats.resets += 1;
+                        index += 1;
+                    }
+                }
+            }
+        }
+
+        let mut packet = b"C359".to_vec();
+        packet.push(mode);
+        packet.extend_from_slice(&hex_digest_bytes(BANK_SHA256).expect("bank digest"));
+        packet.extend_from_slice(&(sequence.len() as u32).to_be_bytes());
+        packet.extend_from_slice(&(writer.bit_len as u32).to_be_bytes());
+        packet.extend_from_slice(&writer.bytes);
+        (packet, stats)
+    }
+
+    const PACKET_ANCHORS: [(&str, u8, usize, &str); 8] = [
+        ("orbit", 0, 2605, "73a4f1a174976ae748d56c3d392001ed64bedaee4b6dba087ff20368d87935c6"),
+        ("orbit", 1, 583, "9ba3895436f0631596e435e8f2fb0abea6e4d553adf8fb7f45fb6aa67affaa86"),
+        ("mixed", 0, 2605, "7c54419bafe16b73cb5213fe3f78446cdc20081160c19e7ae81da7058169fd0b"),
+        ("mixed", 1, 2195, "a05e7ef456c98492a1e19a85487cc9035757d3e48bbb1a6daef4b4ad5d2fa9bc"),
+        ("random", 0, 2605, "f6a2ac1be4d619abd6fe6930980e49c901ce6f7d7da55a17e1bf7a2280d0cc48"),
+        ("random", 1, 3750, "441958157ff23fd061618dd9e618e1f40bb6852111966e502883e5e80949b1aa"),
+        ("escape", 0, 16909, "069297a74b20d10fcdae8638bbb72404fcb956e0a9af418da0449a2b59bf6485"),
+        ("escape", 1, 16205, "5f858419bbee79f6d2d7832857ce0579d923499c1a25887da7b1926472330748"),
+    ];
+
+    #[test]
+    fn cipc204c_regenerates_all_eight_packets_and_replays_each_mode_one_record() {
+        let streams = generate_streams();
+        assert_eq!(streams.len(), 4);
+
+        let mut literal_reference = BTreeMap::new();
+        for (_, sequence) in &streams {
+            for record in sequence {
+                if let SourceRecord::Literal(clauses) = record {
+                    literal_reference
+                        .entry(clauses.clone())
+                        .or_insert_with(|| recompute_counts_and_witnesses(clauses));
+                }
+            }
+        }
+
+        for (name, sequence) in &streams {
+            for &(anchor_name, mode, expected_len, expected_hash) in &PACKET_ANCHORS {
+                if anchor_name != *name {
+                    continue;
+                }
+                let (packet, stats) = encode_packet(sequence, mode);
+                assert_eq!(packet.len(), expected_len, "{name} mode {mode} length");
+                let digest = hash_bytes(&packet);
+                assert_eq!(digest, expected_hash, "{name} mode {mode} SHA-256");
+
+                if mode == 1 {
+                    let decoded = decode_cipc59_mode1(&packet, expected_hash)
+                        .expect("native mode-one decoder");
+                    let expected: Vec<DecodedRecord> = sequence
+                        .iter()
+                        .map(|record| match record {
+                            SourceRecord::Known(address) => {
+                                DecodedRecord::BankAddress(*address)
+                            }
+                            SourceRecord::Literal(clauses) => {
+                                let (counts, witnesses) = literal_reference
+                                    .get(clauses)
+                                    .expect("independent literal reference");
+                                DecodedRecord::Literal {
+                                    clauses: clauses.clone(),
+                                    counts: *counts,
+                                    witnesses: *witnesses,
+                                }
+                            }
+                        })
+                        .collect();
+                    assert_eq!(decoded.len(), 4096);
+                    assert_eq!(decoded, expected, "{name} record-by-record replay");
+
+                    let expected_stats = match *name {
+                        "orbit" => (4088, 16, 8, 0),
+                        "mixed" => (3134, 733, 962, 0),
+                        "random" => (308, 281, 3788, 0),
+                        "escape" => (2953, 593, 735, 408),
+                        _ => unreachable!(),
+                    };
+                    assert_eq!(
+                        (stats.moves, stats.runs, stats.resets, stats.escapes),
+                        expected_stats,
+                        "{name} stream totals"
+                    );
+                }
+            }
+        }
+    }
+}
