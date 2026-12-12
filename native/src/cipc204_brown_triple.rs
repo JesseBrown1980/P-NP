@@ -2043,6 +2043,30 @@ mod cipc204c_native_four_stream_generator {
         }
         assert_eq!(known_descriptor_digests.len(), 36);
 
+        let bank_clause_records: usize = (0_u8..27)
+            .map(|address| resident.get(address).expect("resident bank body").clauses.len())
+            .sum();
+        let escape_clause_records: usize = (0_u8..9)
+            .map(|source_slot| {
+                escape_store.get(source_slot)
+                    .expect("restored escape body").clauses.len()
+            })
+            .sum();
+        assert_eq!(bank_clause_records, 618);
+        assert_eq!(escape_clause_records, 206);
+        assert_eq!(bank_clause_records + escape_clause_records, 824);
+        let combined_store_bytes = resident_bytes.len() + escape_store_bytes.len();
+        assert_eq!(resident_bytes.len(), 9_085);
+        assert_eq!(escape_store_bytes.len(), 3_367);
+        assert_eq!(combined_store_bytes, 12_452);
+        assert_eq!(super::ORIGINAL_BANK_JSON.len(), 3_108);
+        println!(
+            "CIPC204C_SERIALIZED_INVENTORY|bank_descriptors=27|bank_clauses={bank_clause_records}|escape_descriptors=9|escape_clauses={escape_clause_records}|distinct_descriptors=36|stored_clause_records=824|resident_store_bytes={}|escape_store_bytes={}|combined_store_bytes={combined_store_bytes}|source_bank_bytes=3108|source_plus_stores_bytes={}",
+            resident_bytes.len(),
+            escape_store_bytes.len(),
+            combined_store_bytes + super::ORIGINAL_BANK_JSON.len()
+        );
+
         for (clauses, (counts, witnesses)) in &literal_reference {
             for (region, witness) in witnesses.iter().enumerate() {
                 if let Some(assignment) = witness {
