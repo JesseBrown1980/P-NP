@@ -145,5 +145,23 @@ Passing this gate establishes exact native reproduction and decoding of these fo
 - [x] Counts and witnesses are independently verified for every distinct literal descriptor, and every stream occurrence is compared record-by-record.
 - [x] Structural malformed-packet negative controls pass in CI runs `48986122214` and `48986174825`.
 - [x] Full 27-entry `ResidentStore` export→import restoration and decoded-address lookups pass in CI run `48986281139`.
-- [ ] Rust 1.81, offline locked build, strict Clippy, and full repository CI pass.
-- [ ] PR description and collective atlas updated with the actual run IDs and evidence.
+- [x] Rust 1.81, offline locked build, strict Clippy, and full repository CI pass in run `48994062634` (191 native tests; independent published-evidence job also passed).
+- [x] PR description updated with run IDs and bundle inventory; follow-up component-anchor negatives remain pending CI.
+
+
+## Unified source bundle — CIPC204C
+
+The deterministic `C204BD01` source bundle combines the authenticated raw CIPC58 bank and both restored source-bound stores:
+
+| Component | Bytes |
+|---|---:|
+| Header and three component lengths | 20 |
+| Original CIPC58 bank | 3,108 |
+| ResidentStore | 9,085 |
+| EscapePayloadStore | 3,367 |
+| SHA-256 footer | 32 |
+| **Total** | **15,612** |
+
+The bundle round-trip test validates all 36 authenticated descriptors (27 resident addresses plus 9 literal escape payloads), checks byte-identical export after import, and rejects a bad outer checksum, truncation, bad magic, and a modified raw bank even after recomputing the outer checksum. This test passed in workflow `48994062634`; the run reported 191 native tests passing, zero failing.
+
+A subsequent commit adds two further checks: change the embedded ResidentStore bank anchor or EscapePayloadStore bank anchor, recompute the outer bundle checksum, and require the relevant nested importer to reject. These two latest controls are not included in run `48994062634` and remain pending a workflow run. Do not mark the bundle's full tamper suite complete until that run passes.
