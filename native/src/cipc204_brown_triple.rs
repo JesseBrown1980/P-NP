@@ -1697,6 +1697,15 @@ mod cipc204c_native_four_stream_generator {
     fn cipc204c_escape_payload_store_roundtrips_nine_source_derived_literals() {
         assert_eq!(EscapePayloadStore::new(0), Err("invalid escape store capacity"));
         assert_eq!(EscapePayloadStore::new(10), Err("invalid escape store capacity"));
+        let empty = EscapePayloadStore::new(9).expect("empty escape store");
+        assert_eq!(empty.len(), 0);
+        for source_slot in 0_u8..9 {
+            assert_eq!(empty.get(source_slot), None);
+        }
+        assert_eq!(
+            empty.insert(9, derive_escape_payload(0).expect("valid payload")),
+            Err("escape source slot out of range")
+        );
 
         let mut store = EscapePayloadStore::new(9).expect("nine-entry escape store");
         let mut total_clauses = 0_usize;
@@ -1762,6 +1771,29 @@ mod cipc204c_native_four_stream_generator {
             EscapePayloadStore::import(&bad_payload),
             Err("escape payload is not source-derived")
         );
+        let mut duplicate_source_slot = bytes.clone();
+        let first_payload = derive_escape_payload(0).expect("first source escape");
+        let second_entry_offset = 76 + 91 + first_payload.clauses.len() * 12;
+        duplicate_source_slot[second_entry_offset] = 0;
+        assert_eq!(
+            EscapePayloadStore::import(&duplicate_source_slot),
+            Err("noncanonical escape source-slot order")
+        );
+
+        let mut out_of_order_source_slot = bytes.clone();
+        out_of_order_source_slot[second_entry_offset] = 2;
+        assert_eq!(
+            EscapePayloadStore::import(&out_of_order_source_slot),
+            Err("noncanonical escape source-slot order")
+        );
+
+        let mut incorrect_dimensions = bytes.clone();
+        incorrect_dimensions[74..76].copy_from_slice(&8_u16.to_be_bytes());
+        assert_eq!(
+            EscapePayloadStore::import(&incorrect_dimensions),
+            Err("trailing escape store bytes")
+        );
+
         assert_eq!(
             EscapePayloadStore::import(&bytes[..bytes.len() - 1]),
             Err("truncated escape store")
