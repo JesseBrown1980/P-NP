@@ -483,7 +483,51 @@ impl<'a> BitReader<'a> {
     }
 }
 
-fn decode_cipc59_mode1(packet: &[u8], expected_sha256: &str) -> Result<Vec<u8>, &'static str> {
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum DecodedRecord {
+    BankAddress(u8),
+    Literal(Vec<Vec<i32>>),
+}
+
+fn known_descriptor_hashes() -> BTreeSet<String> {
+    FIXTURE.lines().skip(3).map(parse_row)
+        .map(|row| row.descriptor_sha256).collect()
+}
+
+fn decode_literal(reader: &mut BitReader<'_>, known: &BTreeSet<String>) -> Result<Vec<Vec<i32>>, &'static str> {
+    let clause_count = usize::from(reader.get(6).ok_or("truncated literal clause count")?);
+    let mut clauses = Vec::with_capacity(clause_count);
+    for _ in 0..clause_count {
+        let mut clause = Vec::with_capacity(3);
+        for _ in 0..3 {
+            let value = reader.get(4).ok_or("truncated literal")?;
+            let variable = i32::from(value % 8 + 1);
+            clause.push(if value >= 8 { -variable } else { variable });
+        }
+        let mut variables = BTreeSet::new();
+        if clause.iter().any(|literal| !variables.insert(literal.abs())) {
+            return Err("repeated variable in literal clause");
+        }
+        let mut canonical = clause.clone();
+        canonical.sort_by_key(|literal| literal.abs());
+        if clause != canonical {
+            return Err("noncanonical literal order");
+        }
+        clauses.push(clause);
+    }
+    let mut canonical_clauses = clauses.clone();
+    canonical_clauses.sort();
+    canonical_clauses.dedup();
+    if clauses != canonical_clauses {
+        return Err("noncanonical literal clause set");
+    }
+    if known.contains(&hash_bytes(canonical_clauses_json(&clauses).as_bytes())) {
+        return Err("literal duplicates a bank descriptor");
+    }
+    Ok(clauses)
+}
+
+fn decode_cipc59_mode1(packet: &[u8], expected_sha256: &str) -> Result<Vec<DecodedRecord>, &'static str> {
     if hash_bytes(packet) != expected_sha256 {
         return Err("packet digest mismatch");
     }
@@ -503,6 +547,7 @@ fn decode_cipc59_mode1(packet: &[u8], expected_sha256: &str) -> Result<Vec<u8>, 
         return Err("nonzero padding");
     }
 
+    let known = known_descriptor_hashes();
     let mut reader = BitReader::new(payload, bit_len);
     let mut output = Vec::with_capacity(count);
     let mut previous: Option<u8> = None;
@@ -516,10 +561,10 @@ fn decode_cipc59_mode1(packet: &[u8], expected_sha256: &str) -> Result<Vec<u8>, 
                 }
                 for _ in 0..run {
                     let direction = reader.get(1).ok_or("truncated move bit")?;
-                    let within = usize::from(address % 3);
                     let step = if direction == 1 { 1 } else { 2 };
+                    let within = usize::from(address % 3);
                     address = (3 * (usize::from(address) / 3) + (within + step) % 3) as u8;
-                    output.push(address);
+                    output.push(DecodedRecord::BankAddress(address));
                 }
                 previous = Some(address);
             }
@@ -529,10 +574,14 @@ fn decode_cipc59_mode1(packet: &[u8], expected_sha256: &str) -> Result<Vec<u8>, 
                     return Err("address out of range");
                 }
                 let address = address as u8;
-                output.push(address);
+                output.push(DecodedRecord::BankAddress(address));
                 previous = Some(address);
             }
-            2 => return Err("literal escape not present in this pinned orbit packet"),
+            2 => {
+                let clauses = decode_literal(&mut reader, &known)?;
+                output.push(DecodedRecord::Literal(clauses));
+                previous = None;
+            }
             _ => return Err("reserved packet tag"),
         }
     }
@@ -554,13 +603,16 @@ fn hex_digest_bytes(raw: &str) -> Option<[u8; 32]> {
 #[test]
 fn cipc204b_replays_authenticated_cipc59_packet_to_source_payload_addresses() {
     let packet = decode_hex(ORBIT_PACKET_HEX);
-    let addresses = decode_cipc59_mode1(&packet, ORBIT_PACKET_SHA256).expect("CIPC59 mode-one decode");
-    assert_eq!(addresses.len(), 4096);
+    let records = decode_cipc59_mode1(&packet, ORBIT_PACKET_SHA256).expect("CIPC59 mode-one decode");
+    assert_eq!(records.len(), 4096);
 
     let fixture_rows: Vec<Row> = FIXTURE.lines().skip(3).map(parse_row).collect();
     assert_eq!(fixture_rows.len(), 27);
     let mut seen = BTreeSet::new();
-    for address in addresses {
+    for record in records {
+        let DecodedRecord::BankAddress(address) = record else {
+            panic!("orbit stream unexpectedly contains a literal descriptor");
+        };
         assert!(address < 27);
         let row = &fixture_rows[usize::from(address)];
         assert_eq!(row.slot, address / 3);
@@ -580,5 +632,41 @@ fn cipc204b_replays_authenticated_cipc59_packet_to_source_payload_addresses() {
     assert_eq!(
         decode_cipc59_mode1(&packet, &"0".repeat(64)),
         Err("packet digest mismatch")
+    );
+}
+
+#[test]
+fn cipc204b_mode_one_literal_escape_roundtrips_unknown_descriptor() {
+    let clauses = vec![vec![1, -3, 8], vec![-2, 4, 7]];
+    let mut bits: Vec<u8> = Vec::new();
+    let push = |bits: &mut Vec<u8>, value: u16, width: usize| {
+        for shift in (0..width).rev() {
+            bits.push(((value >> shift) & 1) as u8);
+        }
+    };
+    push(&mut bits, 2, 2);
+    push(&mut bits, clauses.len() as u16, 6);
+    for clause in &clauses {
+        for literal in clause {
+            let value = (literal.abs() - 1) as u16 + if *literal < 0 { 8 } else { 0 };
+            push(&mut bits, value, 4);
+        }
+    }
+    let bit_len = bits.len();
+    let mut payload = vec![0_u8; bit_len.div_ceil(8)];
+    for (i, bit) in bits.iter().enumerate() {
+        payload[i / 8] |= bit << (7 - i % 8);
+    }
+    let mut packet = Vec::new();
+    packet.extend_from_slice(b"C359");
+    packet.push(1);
+    packet.extend_from_slice(&hex_digest_bytes(BANK_SHA256).expect("bank digest"));
+    packet.extend_from_slice(&1_u32.to_be_bytes());
+    packet.extend_from_slice(&(bit_len as u32).to_be_bytes());
+    packet.extend_from_slice(&payload);
+    let digest = hash_bytes(&packet);
+    assert_eq!(
+        decode_cipc59_mode1(&packet, &digest),
+        Ok(vec![DecodedRecord::Literal(clauses)])
     );
 }
