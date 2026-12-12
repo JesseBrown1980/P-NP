@@ -118,6 +118,21 @@ mod tests {
     use super::PythonRandom;
 
     #[test]
+    fn getrandbits_matches_cpython_word_order_and_tempering() {
+        let mut rng = PythonRandom::from_u64(590_043_046_721);
+        let expected = [
+            4_234_538_378,
+            3_955_220_340,
+            3_181_450_985,
+            1_355_298_844,
+            4_146_737_491,
+        ];
+        for value in expected {
+            assert_eq!(rng.getrandbits(32), value);
+        }
+    }
+
+    #[test]
     fn integer_seed_and_randbelow_match_cpython_reference() {
         let mut rng = PythonRandom::from_u64(590_043_046_721);
         let bounds = [27, 27, 27, 10, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27];
