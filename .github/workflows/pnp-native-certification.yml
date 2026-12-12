@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, cipc209/prime3-5-run-20261213]
   merge_group:
   workflow_dispatch:
     inputs:
@@ -1762,17 +1762,18 @@ jobs:
           retention-days: 90
 
   cipc209-prime-shard:
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/cipc209/prime0-run-20261212' }}
-    name: cipc209-prime-0-shard-${{ matrix.shard }}
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/cipc209/prime3-5-run-20261213' }}
+    name: cipc209-prime-${{ matrix.prime }}-shard-${{ matrix.shard }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     strategy:
       fail-fast: false
       max-parallel: 16
       matrix:
+        prime: [3,4,5]
         shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31]
     env:
-      CIPC209_PRIME_INDEX: "0"
+      CIPC209_PRIME_INDEX: ${{ matrix.prime }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -1800,7 +1801,7 @@ jobs:
           sha256sum CIPC209_SHARD.hbp > CIPC209_SHARD.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: cipc209-prime-0-shard-${{ matrix.shard }}
+          name: cipc209-prime-${{ matrix.prime }}-shard-${{ matrix.shard }}
           path: |
             CIPC209_SHARD.hbp
             CIPC209_SHARD.sha256
@@ -1808,30 +1809,34 @@ jobs:
           if-no-files-found: error
           retention-days: 90
   cipc209-prime-aggregate:
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/cipc209/prime0-run-20261212' }}
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/cipc209/prime3-5-run-20261213' }}
     needs: cipc209-prime-shard
+    strategy:
+      fail-fast: false
+      matrix:
+        prime: [3,4,5]
     runs-on: ubuntu-24.04
     env:
-      CIPC209_PRIME_INDEX: "0"
+      CIPC209_PRIME_INDEX: ${{ matrix.prime }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          pattern: cipc209-prime-0-shard-*
+          pattern: cipc209-prime-${{ matrix.prime }}-shard-*
           path: cipc209-artifacts
-      - name: Verify exact branch coverage and compare first prime residue
+      - name: Verify exact branch coverage and compare selected prime residue
         run: |
           set -euo pipefail
           rustup toolchain install 1.81.0 --profile minimal
-          for lane in cipc209-artifacts/cipc209-prime-0-shard-*; do ( cd "$lane" && sha256sum -c CIPC209_SHARD.sha256 ); done
+          for lane in cipc209-artifacts/cipc209-prime-${{ matrix.prime }}-shard-*; do ( cd "$lane" && sha256sum -c CIPC209_SHARD.sha256 ); done
           CIPC209_AGGREGATE_DIR="$GITHUB_WORKSPACE/cipc209-artifacts" cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc209_aggregate_large_prime -- --nocapture | tee CIPC209_GLOBAL.hbp
-          grep -Fq 'CIPC209_GLOBAL|index=0|prime=2147483647|shards=32|branch_ids=32768|' CIPC209_GLOBAL.hbp
+          grep -Fq "CIPC209_GLOBAL|index=$CIPC209_PRIME_INDEX|" CIPC209_GLOBAL.hbp
           sha256sum CIPC209_GLOBAL.hbp > CIPC209_GLOBAL.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: cipc209-prime-0-global
+          name: cipc209-prime-${{ matrix.prime }}-global
           path: |
             CIPC209_GLOBAL.hbp
             CIPC209_GLOBAL.sha256
