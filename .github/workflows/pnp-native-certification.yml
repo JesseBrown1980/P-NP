@@ -7,15 +7,21 @@ on:
   merge_group:
   workflow_dispatch:
     inputs:
+      mode:
+        description: Run one lane or the complete 32-lane target-width-20 computation
+        required: true
+        default: "single"
+        type: choice
+        options: ["single", "full32"]
       shard:
-        description: Zero-based shard index
+        description: Zero-based shard index (single mode only)
         required: true
         default: "0"
         type: string
       shards:
-        description: Number of interleaved lanes (32 to 32768)
+        description: Number of interleaved lanes (single mode only; 32 to 32768)
         required: true
-        default: "32768"
+        default: "32"
         type: string
       target_width:
         description: Residual elimination width
@@ -1429,9 +1435,14 @@ jobs:
 
   cipc203-w48-manual-shard:
     if: ${{ github.event_name == 'workflow_dispatch' }}
-    name: source-pinned-cipc89-w48-manual-exact-shard
+    name: source-pinned-cipc89-w48-exact-shard-${{ matrix.shard }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    strategy:
+      fail-fast: true
+      max-parallel: 16
+      matrix:
+        shard: ${{ fromJSON(inputs.mode == 'full32' && '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31]' || format('[{0}]', inputs.shard)) }}
     steps:
       - name: Checkout exact repository revision
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -1484,9 +1495,10 @@ jobs:
 
       - name: Execute and verify the assigned exact w48 cutset shard
         env:
-          SHARD_INPUT: ${{ github.event.inputs.shard || '0' }}
-          SHARDS_INPUT: ${{ github.event.inputs.shards || '32768' }}
-          WIDTH_INPUT: ${{ github.event.inputs.target_width || '20' }}
+          MODE_INPUT: ${{ inputs.mode || 'single' }}
+          SHARD_INPUT: ${{ matrix.shard }}
+          SHARDS_INPUT: ${{ inputs.mode == 'full32' && '32' || inputs.shards }}
+          WIDTH_INPUT: ${{ inputs.mode == 'full32' && '20' || inputs.target_width }}
         run: |
           set -euo pipefail
           SHARD="$SHARD_INPUT"
@@ -1497,6 +1509,12 @@ jobs:
           [[ "$WIDTH" =~ ^(20|21|22)$ ]]
           (( SHARDS >= 32 && SHARDS <= 32768 ))
           (( SHARD < SHARDS ))
+          if [[ "$MODE_INPUT" == "full32" ]]; then
+            [[ "$SHARDS" == "32" && "$WIDTH" == "20" ]]
+          elif [[ "$MODE_INPUT" != "single" ]]; then
+            echo "invalid_mode=$MODE_INPUT" >&2
+            exit 2
+          fi
 
           case "$WIDTH" in
             20) CUT=15; ASSIGNMENTS=32768; WORK=4389919 ;;
@@ -1534,7 +1552,7 @@ jobs:
       - name: Preserve the exact w48 shard result and source receipt
         uses: actions/upload-artifact@v4
         with:
-          name: cipc203-w48-cipc89-shard-${{ github.run_id }}-${{ github.run_attempt }}
+          name: cipc203-w48-cipc89-shard-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}
           path: |
             CIPC89_RUST_PIN.hbp
             CIPC89_REFERENCE_TESTS.hbp
@@ -1542,5 +1560,53 @@ jobs:
             CIPC89_W48_SHARD_RUN.hbp
             CIPC203_W48_CIPC89_RECEIPT.hbp
             CIPC203_W48_CIPC89_RECEIPT.sha256
+          retention-days: 90
+          if-no-files-found: error
+
+  cipc203-w48-aggregate:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'full32' }}
+    name: verify-all-32768-w48-branches-and-sum-exact-count
+    needs: cipc203-w48-manual-shard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact repository revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Install Rust 1.81.0 and Clippy
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.81.0 --profile minimal --component clippy
+          rustc +1.81.0 --version
+
+      - name: Download all 32 unique shard artifacts from this workflow run
+        uses: actions/download-artifact@v4
+        with:
+          pattern: cipc203-w48-cipc89-shard-${{ github.run_id }}-*
+          path: shard-artifacts
+          merge-multiple: false
+
+      - name: Test, lint, and run the exact integer shard aggregator
+        working-directory: native
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --bin cipc203-w48-aggregate --offline --locked
+          cargo +1.81.0 clippy --bin cipc203-w48-aggregate --offline --locked -- -D warnings
+          cd ..
+          cargo +1.81.0 run --manifest-path native/Cargo.toml --bin cipc203-w48-aggregate --offline --locked -- shard-artifacts \
+            | tee CIPC203_W48_CIPC89_GLOBAL.hbp
+          grep -Fq 'CIPC203_W48_CIPC89_GLOBAL|status=EXACT_COUNT|' CIPC203_W48_CIPC89_GLOBAL.hbp
+          grep -Fq '|shards=32|branch_ids=32768|target_width=20|' CIPC203_W48_CIPC89_GLOBAL.hbp
+          sha256sum CIPC203_W48_CIPC89_GLOBAL.hbp > CIPC203_W48_CIPC89_GLOBAL.sha256
+
+      - name: Preserve global exact count and aggregation receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: cipc203-w48-cipc89-global-count-${{ github.run_id }}
+          path: |
+            CIPC203_W48_CIPC89_GLOBAL.hbp
+            CIPC203_W48_CIPC89_GLOBAL.sha256
           retention-days: 90
           if-no-files-found: error
