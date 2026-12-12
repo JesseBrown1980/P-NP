@@ -1115,3 +1115,140 @@ fn cipc209_source_large_prime_contraction(){
         }
     }
 }
+
+
+// CRT reconstruction in base 2^32; no floating point or external bigint.
+fn crt_limb_mod(x:&[u32],p:u32)->u32{
+    x.iter().rev().fold(0u64,|r,&w|((r<<32)+u64::from(w))%u64::from(p)) as u32
+}
+fn crt_add_scaled(x:&mut Vec<u32>,m:&[u32],k:u32){
+    let n=x.len().max(m.len());
+    x.resize(n,0);
+    let mut carry=0u64;
+    for (i,w) in x.iter_mut().enumerate(){
+        let v=u64::from(*w)+u64::from(m.get(i).copied().unwrap_or(0))*u64::from(k)+carry;
+        *w=v as u32;
+        carry=v>>32;
+    }
+    if carry!=0 {x.push(carry as u32);}
+    while x.len()>1 && x.last()==Some(&0){x.pop();}
+}
+fn crt_divisor()->Vec<u32>{
+    let mut d=vec![1];
+    for (p,e) in [(2,196),(3,88),(5,21),(7,1)]{
+        for _ in 0..e{multiply_small(&mut d,p);}
+    }
+    d
+}
+fn crt_reconstruct(residues:&[(u32,u32)])->Result<Vec<u32>,String>{
+    let primes=crt_primes();
+    if residues.len()!=primes.len() || residues.iter().zip(&primes).any(|(&(p,r),&q)|p!=q||r>=p){
+        return Err("missing, reordered or invalid CRT residues".into());
+    }
+    let d=crt_divisor();
+    let mut x=vec![0];
+    let mut modulus=vec![1];
+    for &(p,r) in residues{
+        let field=PrimeField::new(p);
+        let dmod=crt_limb_mod(&d,p);
+        assert_ne!(dmod,0);
+        let q=field.mul(r,field.pow(dmod,p-2));
+        let current=crt_limb_mod(&x,p);
+        let delta=if q>=current{q-current}else{p-(current-q)};
+        let mm=crt_limb_mod(&modulus,p);
+        assert_ne!(mm,0);
+        let k=field.mul(delta,field.pow(mm,p-2));
+        crt_add_scaled(&mut x,&modulus,k);
+        multiply_small(&mut modulus,p);
+    }
+    assert_eq!(word_bits(&modulus),713);
+    // Q <= 2^705. The boundary has 706 bits and a single bit set.
+    let bits=word_bits(&x);
+    if bits>706 || (bits==706 && x.iter().map(|w|w.count_ones()).sum::<u32>()!=1){
+        return Err("CRT result outside certified quotient envelope".into());
+    }
+    // Restore D by repeated multiplication of its prime powers.
+    if x!=[0] {
+        for (p,e) in [(2,196),(3,88),(5,21),(7,1)]{
+            for _ in 0..e{multiply_small(&mut x,p);}
+        }
+    }
+    Ok(x)
+}
+fn crt_claim()->Vec<u32>{
+    let claim=include_str!("../../docs/collective-atlas/CIPC203-W48-EXACT-COUNT.hbp");
+    let count=claim.split_once("|count=").unwrap().1.split_once('|').unwrap().0;
+    assert_eq!(count.len(),303);
+    let mut x=vec![0];
+    for d in count.bytes(){
+        assert!(d.is_ascii_digit());
+        multiply_small(&mut x,10);
+        crt_add_scaled(&mut x,&[1],u32::from(d-b'0'));
+    }
+    assert_eq!(word_bits(&x),1005);
+    x
+}
+fn crt_read_lane(input:&str,p:u32,shard:usize,seen:&mut [bool])->Result<u32,String>{
+    let field=PrimeField::new(p);
+    let prefix=format!("CIPC209_SLICE|prime={p}|id=");
+    let mut total=0;
+    let mut count=0;
+    let mut summary=None;
+    for line in input.lines(){
+        if line.starts_with("CIPC209_SLICE|"){
+            let rest=line.strip_prefix(&prefix).ok_or("wrong prime")?;
+            let (id,r)=rest.split_once("|residue=").ok_or("missing residue")?;
+            let id:usize=id.parse().map_err(|_|"bad id")?;
+            let r:u32=r.parse().map_err(|_|"bad residue")?;
+            if id>=seen.len()||id%32!=shard||r>=p||seen[id]{return Err("invalid or duplicate branch".into());}
+            seen[id]=true;
+            total=field.add(total,r);
+            count+=1;
+        }
+        if line.starts_with("CIPC209_SHARD|")&&summary.replace(line).is_some(){return Err("duplicate summary".into());}
+    }
+    let expected=format!("CIPC209_SHARD|prime={p}|shard={shard}|branches=1024|residue={total}|status=PASS");
+    if count!=1024||summary!=Some(expected.as_str()){return Err("incomplete shard".into());}
+    Ok(total)
+}
+#[test]
+fn cipc209_crt_arithmetic_controls(){
+    let claim=crt_claim();
+    let mut rows:Vec<_>=crt_primes().into_iter().map(|p|(p,crt_limb_mod(&claim,p))).collect();
+    // Synthetic controls derived from the known count, NOT independent evidence.
+    assert_eq!(crt_reconstruct(&rows),Ok(claim.clone()));
+    assert!(crt_reconstruct(&rows[..22]).is_err());
+    rows.swap(0,1);
+    assert!(crt_reconstruct(&rows).is_err());
+    rows.swap(0,1);
+    rows[0].1=PrimeField::new(rows[0].0).add(rows[0].1,1);
+    assert_ne!(crt_reconstruct(&rows),Ok(claim));
+    let p=crt_primes()[0];
+    let mut input=String::new();
+    use std::fmt::Write;
+    for id in (0..32768).step_by(32){writeln!(input,"CIPC209_SLICE|prime={p}|id={id}|residue=1").unwrap();}
+    writeln!(input,"CIPC209_SHARD|prime={p}|shard=0|branches=1024|residue=1024|status=PASS").unwrap();
+    assert_eq!(crt_read_lane(&input,p,0,&mut vec![false;32768]),Ok(1024));
+    assert!(crt_read_lane(&input.replace("id=32|","id=0|"),p,0,&mut vec![false;32768]).is_err());
+    assert!(crt_read_lane(&input.replace("residue=1024|","residue=1023|"),p,0,&mut vec![false;32768]).is_err());
+}
+#[test]
+fn cipc209_aggregate_large_prime(){
+    let Ok(root)=std::env::var("CIPC209_AGGREGATE_DIR") else{return;};
+    let primes=crt_primes();
+    let index:usize=std::env::var("CIPC209_PRIME_INDEX").unwrap().parse().unwrap();
+    let p=primes[index];
+    let field=PrimeField::new(p);
+    let mut seen=vec![false;32768];
+    let mut total=0;
+    for shard in 0..32{
+        let path=Path::new(&root).join(format!("cipc209-prime-{index}-shard-{shard}/CIPC209_SHARD.hbp"));
+        let input=std::fs::read_to_string(path).unwrap();
+        assert!(input.lines().any(|l|l=="CIPC209_PLAN|groups=272|width=20|branches=32768|work_per_branch=4389919|operand_cells=59335166|table_sha256=b378faf32ed1018113138a05073409564a792a4c6430eac05c728f1544925cf4"));
+        total=field.add(total,crt_read_lane(&input,p,shard,&mut seen).unwrap());
+    }
+    assert!(seen.into_iter().all(|x|x));
+    let expected=crt_limb_mod(&crt_claim(),p);
+    assert_eq!(total,expected);
+    println!("CIPC209_GLOBAL|index={index}|prime={p}|shards=32|branch_ids=32768|residue={total}|expected={expected}|status=MATCH");
+}
