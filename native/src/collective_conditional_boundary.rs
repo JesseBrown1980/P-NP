@@ -221,15 +221,64 @@ impl ConditionalPlan {
 /// Exact cutset conditioning: retain all assignments of the cut variables.
 /// The caller supplies an order for the remaining interior vertices.
 /// Width, cut length and total output-cell work are explicitly capped.
+const DEFAULT_CUTSET_CELL_CAP:usize=16_000_000;
+const MAX_STREAMED_CUTSET_CELL_CAP:usize=1_000_000_000;
+const MAX_BRANCH_LEDGER_BRANCHES:usize=4096;
+const BRANCH_LEDGER_MAGIC:&[u8]=b"CIPC203-CUTSET-LEDGER-V1\\0";
+
+fn digest32(data:&[u8])->[u8;32] {
+    let hex=crate::sha256::hash_bytes(data);
+    std::array::from_fn(|i|u8::from_str_radix(&hex[2*i..2*i+2],16).expect("SHA-256 hex"))
+}
+
+fn cutset_fingerprint(pairs:&[Pair],order:&[usize],cut:&[usize])->[u8;32] {
+    let mut bytes=Vec::new();
+    bytes.extend_from_slice(b"CIPC203-CUTSET-PLAN-V1\\0");
+    bytes.extend_from_slice(&(pairs.len() as u64).to_le_bytes());
+    for pair in pairs {
+        for address in pair.scope {bytes.extend_from_slice(&(address as u64).to_le_bytes());}
+        for value in pair.values {bytes.extend_from_slice(&value.to_le_bytes());}
+    }
+    for addresses in [order,cut] {
+        bytes.extend_from_slice(&(addresses.len() as u64).to_le_bytes());
+        for &address in addresses {bytes.extend_from_slice(&(address as u64).to_le_bytes());}
+    }
+    digest32(&bytes)
+}
+
+/// A compiled cutset plan. Streamed plans never allocate all branch outputs.
 pub struct CutsetPlan {
     boundary:Vec<usize>,
     cut:Vec<usize>,
     inner:ConditionalPlan,
     fixed:Vec<Pair>,
     cells:usize,
+    fingerprint:[u8;32],
 }
 impl CutsetPlan {
+    /// Compatibility path: retain the original 16-million-cell aggregate cap.
     pub fn compile(pairs:&[Pair],order:&[usize],cut:&[usize])->Option<Self> {
+        Self::compile_with_limits(pairs,order,cut,4_194_304,DEFAULT_CUTSET_CELL_CAP)
+    }
+
+    /// Compile a plan whose branches will be executed and checkpointed separately.
+    /// The inner elimination width remains at most 16. max_branch_cells limits
+    /// each PLAY; max_total_cells limits branch work without allocating that total.
+    pub fn compile_streamed(
+        pairs:&[Pair],order:&[usize],cut:&[usize],
+        max_branch_cells:usize,max_total_cells:usize
+    )->Option<Self> {
+        if max_branch_cells==0 || max_branch_cells>4_194_304 ||
+            max_total_cells==0 || max_total_cells>MAX_STREAMED_CUTSET_CELL_CAP {
+            return None;
+        }
+        Self::compile_with_limits(pairs,order,cut,max_branch_cells,max_total_cells)
+    }
+
+    fn compile_with_limits(
+        pairs:&[Pair],order:&[usize],cut:&[usize],
+        max_branch_cells:usize,max_total_cells:usize
+    )->Option<Self> {
         if pairs.is_empty() || pairs.len()>8192 || order.is_empty() ||
             cut.len()>12 || order.len().checked_add(cut.len())?>48 {return None;}
         let interior:BTreeSet<_>=order.iter().chain(cut).copied().collect();
@@ -247,41 +296,188 @@ impl CutsetPlan {
         }
         if boundary.len()>48 {return None;}
         let inner=ConditionalPlan::compile(&active,order)?;
-        let cells=inner.output_cells().checked_mul(1usize<<cut.len())?;
-        if inner.width()>16 || cells>16_000_000 {return None;}
-        Some(Self{boundary:boundary.into_iter().collect(),cut:cut.to_vec(),inner,fixed,cells})
+        let branch_cells=inner.output_cells();
+        let cells=branch_cells.checked_mul(1usize<<cut.len())?;
+        if inner.width()>16 || branch_cells>max_branch_cells || cells>max_total_cells {return None;}
+        let fingerprint=cutset_fingerprint(pairs,order,cut);
+        Some(Self{boundary:boundary.into_iter().collect(),cut:cut.to_vec(),inner,fixed,cells,fingerprint})
     }
+
     pub fn boundary(&self)->&[usize] {&self.boundary}
     pub fn width(&self)->usize {self.inner.width()}
     pub fn output_cells(&self)->usize {self.cells}
+    pub fn branch_output_cells(&self)->usize {self.inner.output_cells()}
     pub fn branches(&self)->usize {1usize<<self.cut.len()}
     pub fn play(&self,a:u64)->Option<u128> {self.play_arithmetic(a,None)}
     pub fn play_mod(&self,a:u64,p:u128)->Option<u128> {
         if !valid_modulus(p) {return None;}
         self.play_arithmetic(a,Some(p))
     }
+    /// Evaluate exactly one cut assignment. Branch IDs follow the supplied cut order,
+    /// with the first cut variable as the most significant branch bit.
+    pub fn play_branch(&self,a:u64,branch:usize)->Option<u128> {
+        self.play_branch_arithmetic(a,branch,None)
+    }
+    /// Evaluate one branch in a bounded modular ring.
+    pub fn play_mod_branch(&self,a:u64,branch:usize,p:u128)->Option<u128> {
+        if !valid_modulus(p) {return None;}
+        self.play_branch_arithmetic(a,branch,Some(p))
+    }
+    fn play_branch_arithmetic(&self,a:u64,branch:usize,p:Option<u128>)->Option<u128> {
+        if a>=1u64<<self.boundary.len() || branch>=self.branches() {return None;}
+        let bit=|v:usize|->Option<usize>{
+            if let Ok(j)=self.boundary.binary_search(&v) {
+                Some(((a>>(self.boundary.len()-1-j))&1) as usize)
+            } else {
+                let j=self.cut.iter().position(|&q|q==v)?;
+                Some((branch>>(self.cut.len()-1-j))&1)
+            }
+        };
+        let mut weight=1;
+        for f in &self.fixed {
+            weight=multiply(weight,f.values[2*bit(f.scope[0])?+bit(f.scope[1])?],p)?;
+        }
+        if weight==0 {return Some(0);}
+        let inner_a=self.inner.boundary().iter().try_fold(
+            0u64,|x,&v|Some(2*x+bit(v)? as u64)
+        )?;
+        let y=self.inner.play_arithmetic(inner_a,p)?;
+        multiply(weight,y,p)
+    }
     fn play_arithmetic(&self,a:u64,p:Option<u128>)->Option<u128> {
-        if a>=1u64<<self.boundary.len() {return None;}
+        if self.cells>DEFAULT_CUTSET_CELL_CAP || a>=1u64<<self.boundary.len() {return None;}
         let mut total=0;
         for branch in 0..self.branches() {
-            let bit=|v:usize|->Option<usize>{
-                if let Ok(j)=self.boundary.binary_search(&v) {
-                    Some(((a>>(self.boundary.len()-1-j))&1) as usize)
-                } else {
-                    let j=self.cut.iter().position(|&q|q==v)?;
-                    Some((branch>>(self.cut.len()-1-j))&1)
-                }
-            };
-            let mut weight=1;
-            for f in &self.fixed {
-                weight=multiply(weight,f.values[2*bit(f.scope[0])?+bit(f.scope[1])?],p)?;
-            }
-            if weight==0 {continue;}
-            let inner_a=self.inner.boundary().iter().try_fold(0u64,|x,&v|Some(2*x+bit(v)? as u64))?;
-            let y=self.inner.play_arithmetic(inner_a,p)?;
-            total=add(total,multiply(weight,y,p)?,p)?;
+            total=add(total,self.play_branch_arithmetic(a,branch,p)?,p)?;
         }
         Some(total)
+    }
+    /// Compute the next missing branch and store its exact result in the ledger.
+    pub fn run_next_branch(&self,ledger:&mut BranchLedger)->Option<usize> {
+        if ledger.fingerprint!=self.fingerprint ||
+            ledger.values.len()!=self.branches() ||
+            ledger.assignment>=1u64<<self.boundary.len() {
+            return None;
+        }
+        let branch=ledger.next_pending()?;
+        let value=match ledger.modulus {
+            Some(p)=>self.play_mod_branch(ledger.assignment,branch,u128::from(p))?,
+            None=>self.play_branch(ledger.assignment,branch)?,
+        };
+        ledger.record(branch,value)?;
+        Some(branch)
+    }
+}
+
+
+/// Restartable, branch-addressed results for one immutable cutset query.
+#[derive(Clone,Debug,Eq,PartialEq)]
+pub struct BranchLedger {
+    fingerprint:[u8;32],
+    assignment:u64,
+    modulus:Option<u32>,
+    values:Vec<Option<u128>>,
+}
+impl BranchLedger {
+    pub fn new(plan:&CutsetPlan,assignment:u64,modulus:Option<u32>)->Option<Self> {
+        if assignment>=1u64<<plan.boundary.len() ||
+            modulus.is_some_and(|p|!valid_modulus(u128::from(p))) {
+            return None;
+        }
+        Some(Self{
+            fingerprint:plan.fingerprint,
+            assignment,
+            modulus,
+            values:vec![None;plan.branches()],
+        })
+    }
+    pub fn branch_count(&self)->usize {self.values.len()}
+    pub fn completed(&self)->usize {self.values.iter().filter(|v|v.is_some()).count()}
+    pub fn next_pending(&self)->Option<usize> {self.values.iter().position(Option::is_none)}
+    pub fn record(&mut self,branch:usize,value:u128)->Option<()> {
+        let slot=self.values.get_mut(branch)?;
+        if slot.is_some() || self.modulus.is_some_and(|p|value>=u128::from(p)) {return None;}
+        *slot=Some(value);
+        Some(())
+    }
+    /// Returns a total only after every branch has been recorded exactly once.
+    pub fn total(&self)->Option<u128> {
+        let mut total=0u128;
+        for value in &self.values {
+            let value=(*value)?;
+            total=if let Some(p)=self.modulus {
+                (total+value)%u128::from(p)
+            } else {
+                total.checked_add(value)?
+            };
+        }
+        Some(total)
+    }
+    /// Binary checkpoint with a trailing SHA-256 digest; no JSON or float encoding.
+    pub fn checkpoint_bytes(&self)->Vec<u8> {
+        let mut out=Vec::new();
+        out.extend_from_slice(BRANCH_LEDGER_MAGIC);
+        out.extend_from_slice(&self.fingerprint);
+        out.extend_from_slice(&self.assignment.to_le_bytes());
+        out.extend_from_slice(&self.modulus.unwrap_or(0).to_le_bytes());
+        let count=u32::try_from(self.values.len()).expect("bounded branch count");
+        out.extend_from_slice(&count.to_le_bytes());
+        for value in &self.values {
+            match value {
+                Some(value)=>{
+                    out.push(1);
+                    out.extend_from_slice(&value.to_le_bytes());
+                }
+                None=>{
+                    out.push(0);
+                    out.extend_from_slice(&0u128.to_le_bytes());
+                }
+            }
+        }
+        let digest=crate::sha256::hash_bytes(&out);
+        out.extend_from_slice(digest.as_bytes());
+        out
+    }
+    /// Restore only if the payload digest, plan fingerprint, and branch shape match.
+    pub fn restore(plan:&CutsetPlan,bytes:&[u8])->Option<Self> {
+        const DIGEST_LEN:usize=64;
+        if bytes.len()<BRANCH_LEDGER_MAGIC.len()+32+8+4+4+DIGEST_LEN {return None;}
+        let payload_len=bytes.len().checked_sub(DIGEST_LEN)?;
+        let (payload,digest)=bytes.split_at(payload_len);
+        if crate::sha256::hash_bytes(payload).as_bytes()!=digest {return None;}
+        if !payload.starts_with(BRANCH_LEDGER_MAGIC) {return None;}
+        let mut at=BRANCH_LEDGER_MAGIC.len();
+        let fingerprint:[u8;32]=payload.get(at..at+32)?.try_into().ok()?;
+        at+=32;
+        let assignment=u64::from_le_bytes(payload.get(at..at+8)?.try_into().ok()?);
+        at+=8;
+        let raw_modulus=u32::from_le_bytes(payload.get(at..at+4)?.try_into().ok()?);
+        at+=4;
+        let modulus=if raw_modulus==0 {None} else {
+            if !valid_modulus(u128::from(raw_modulus)) {return None;}
+            Some(raw_modulus)
+        };
+        let raw_count=u32::from_le_bytes(payload.get(at..at+4)?.try_into().ok()?);
+        at+=4;
+        let count=usize::try_from(raw_count).ok()?;
+        if count==0 || count>MAX_BRANCH_LEDGER_BRANCHES || count.count_ones()!=1 ||
+            count!=plan.branches() || fingerprint!=plan.fingerprint ||
+            assignment>=1u64<<plan.boundary.len() {
+            return None;
+        }
+        if payload.len()!=at.checked_add(count.checked_mul(17)?)? {return None;}
+        let mut values=Vec::with_capacity(count);
+        for _ in 0..count {
+            let state=*payload.get(at)?;
+            let value=u128::from_le_bytes(payload.get(at+1..at+17)?.try_into().ok()?);
+            at+=17;
+            match state {
+                0 if value==0=>values.push(None),
+                1 if modulus.map_or(true,|p|value<u128::from(p))=>values.push(Some(value)),
+                _=>return None,
+            }
+        }
+        Some(Self{fingerprint,assignment,modulus,values})
     }
 }
 
@@ -489,9 +685,15 @@ mod tests {
         for a in 0..8 {
             let expected=direct.play(a).unwrap();
             assert_eq!(cut.play(a),Some(expected));
-            for p in [2,3,65_521,4_294_967_291] {
-                assert_eq!(cut.play_mod(a,p),Some(expected%p));
-                assert_eq!(direct.play_mod(a,p),Some(expected%p));
+            let mut exact=BranchLedger::new(&cut,a,None).unwrap();
+            while cut.run_next_branch(&mut exact).is_some() {}
+            assert_eq!(exact.total(),Some(expected));
+            for p in [2u32,3,65_521,4_294_967_291] {
+                assert_eq!(cut.play_mod(a,u128::from(p)),Some(expected%u128::from(p)));
+                assert_eq!(direct.play_mod(a,u128::from(p)),Some(expected%u128::from(p)));
+                let mut modular=BranchLedger::new(&cut,a,Some(p)).unwrap();
+                while cut.run_next_branch(&mut modular).is_some() {}
+                assert_eq!(modular.total(),Some(expected%u128::from(p)));
             }
         }
         assert!(cut.play(8).is_none());
@@ -505,6 +707,60 @@ mod tests {
         for p in [2,3,65_521,4_294_967_291] {
             assert_eq!(c.play_mod(0,p),Some(8*(u128::MAX%p)%p));
         }
+    }
+
+    #[test]
+    fn streamed_256_branch_cutset_is_resumable_and_source_bound() {
+        let mut pairs=Vec::new();
+        for base in [1usize,18] {
+            for a in base..base+17 {
+                for b in a+1..base+17 {
+                    pairs.push(Pair{scope:[a,b],values:[1;4]});
+                }
+            }
+        }
+        // Eight cut variables meet the first clique only at its final vertex.
+        for cut in 35..=42 {
+            pairs.push(Pair{scope:[17,cut],values:[1;4]});
+        }
+        let order:Vec<_>=(1..=34).collect();
+        let cut:Vec<_>=(35..=42).collect();
+        assert!(CutsetPlan::compile(&pairs,&order,&cut).is_none());
+        let plan=CutsetPlan::compile_streamed(
+            &pairs,&order,&cut,300_000,70_000_000
+        ).unwrap();
+        assert_eq!(plan.branches(),256);
+        assert_eq!(plan.width(),16);
+        assert!(plan.branch_output_cells()<=300_000);
+        assert!(plan.output_cells()>DEFAULT_CUTSET_CELL_CAP);
+        assert!(plan.play(0).is_none());
+        assert_eq!(plan.play_branch(0,0),Some(1u128<<34));
+        assert_eq!(plan.play_branch(0,255),Some(1u128<<34));
+        assert!(plan.play_branch(0,256).is_none());
+
+        let mut ledger=BranchLedger::new(&plan,0,None).unwrap();
+        assert_eq!(ledger.branch_count(),256);
+        assert_eq!(plan.run_next_branch(&mut ledger),Some(0));
+        assert_eq!(ledger.completed(),1);
+        assert_eq!(ledger.total(),None);
+        let checkpoint=ledger.checkpoint_bytes();
+        let mut resumed=BranchLedger::restore(&plan,&checkpoint).unwrap();
+        assert_eq!(resumed.completed(),1);
+        assert_eq!(plan.run_next_branch(&mut resumed),Some(1));
+        assert_eq!(resumed.completed(),2);
+        assert_eq!(resumed.total(),None);
+        let mut corrupted=checkpoint.clone();
+        let changed=corrupted.len()/2;
+        corrupted[changed]^=1;
+        assert!(BranchLedger::restore(&plan,&corrupted).is_none());
+
+        let mut altered=pairs.clone();
+        altered[0].values=[1,2,1,2];
+        let other=CutsetPlan::compile_streamed(
+            &altered,&order,&cut,300_000,70_000_000
+        ).unwrap();
+        assert!(BranchLedger::restore(&other,&checkpoint).is_none());
+        assert_eq!(plan.run_next_branch(&mut resumed),Some(2));
     }
 
     #[test]
