@@ -4,9 +4,9 @@ Status: specification only; implementation and acceptance are pending.
 
 ## Verified starting point
 
-The CIPC204B branch currently has a passing Rust 1.81 workflow for the source-derived 27-address resolver and the pinned 4,096-record orbit packet. The literal-escape fixture is a 10-record prefix containing one literal descriptor. The current repository tree does not contain the complete original `escape_1.bin`, `mixed_1.bin`, or the original CIPC58/CIPC59 archive bytes.
+The CIPC204B branch currently has a passing Rust 1.81 workflow for the source-derived 27-address resolver and the pinned 4,096-record orbit packet. The literal-escape fixture is a 10-record prefix containing one literal descriptor. The complete original CIPC59 archive has now been recovered from the user's Library and verified byte-for-byte; see `CIPC204C-ORIGINAL-PACKET-RECOVERY-20261212.md`. It contains all eight complete packet files, including `escape_1.bin` and `mixed_1.bin`. The archive SHA-256 and packet hashes are recorded in that recovery report. The original CIPC58 parent archive is included inside the CIPC59 archive and is checked by the reference replay. The current native Rust test fixtures still contain only the complete orbit mode-one packet and the 10-record escape prefix, so complete native mixed/escape replay remains open.
 
-The source manifest is a clause-level extract. Its embedded bank and archive digest strings are identifiers, not proof that the complete original archive bytes were fetched and hashed in this Rust test. Do not describe this stage as complete archive authentication.
+The reference replay now verifies the complete source archive and packet hashes. The native Rust tests must still independently authenticate and replay the complete packet bytes before that gate is accepted.
 
 ## Gate A — obtain complete immutable inputs
 
