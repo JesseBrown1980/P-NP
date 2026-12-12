@@ -108,6 +108,7 @@ jobs:
           CIPC204C_BUNDLE_OUTPUT: ${{ github.workspace }}/evidence/CIPC204C_SOURCE_BUNDLE.hbp
         run: |
           set -euo pipefail
+          mkdir -p "${GITHUB_WORKSPACE}/evidence"
           cargo +1.81.0 test --all-targets --offline --locked
           cargo +1.81.0 clippy --all-targets --offline --locked -- -D warnings
           cargo +1.81.0 build --release --offline --locked
