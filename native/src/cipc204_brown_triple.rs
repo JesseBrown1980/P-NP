@@ -1627,6 +1627,32 @@ mod cipc204c_native_four_stream_generator {
             import_source_bundle(&bad_bank),
             Err("original CIPC58 bank SHA-256 mismatch")
         );
+
+        let resident_start = 20 + 3_108;
+        let mut bad_resident_anchor = bytes.clone();
+        bad_resident_anchor[resident_start + 8] ^= 1;
+        let checksum_start = bad_resident_anchor.len() - 32;
+        let checksum = hex_digest_bytes(
+            &hash_bytes(&bad_resident_anchor[..checksum_start]),
+        ).unwrap();
+        bad_resident_anchor[checksum_start..].copy_from_slice(&checksum);
+        assert_eq!(
+            import_source_bundle(&bad_resident_anchor),
+            Err("store bank anchor mismatch")
+        );
+
+        let escape_start = resident_start + 9_085;
+        let mut bad_escape_anchor = bytes.clone();
+        bad_escape_anchor[escape_start + 8] ^= 1;
+        let checksum_start = bad_escape_anchor.len() - 32;
+        let checksum = hex_digest_bytes(
+            &hash_bytes(&bad_escape_anchor[..checksum_start]),
+        ).unwrap();
+        bad_escape_anchor[checksum_start..].copy_from_slice(&checksum);
+        assert_eq!(
+            import_source_bundle(&bad_escape_anchor),
+            Err("escape store bank anchor mismatch")
+        );
     }
 
     fn escape_descriptor_catalog() -> BTreeMap<Vec<Vec<i32>>, (u8, String)> {
