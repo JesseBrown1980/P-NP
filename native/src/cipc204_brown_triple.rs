@@ -1147,9 +1147,10 @@ mod cipc204c_native_four_stream_generator {
                             && directions.len() < 256
                             && matches!(&sequence[index], SourceRecord::Known(_))
                         {
-                            let SourceRecord::Known(next) = sequence[index] else {
+                            let SourceRecord::Known(next) = &sequence[index] else {
                                 unreachable!()
                             };
+                            let next = *next;
                             if !is_move(previous, Some(next)) {
                                 break;
                             }
