@@ -473,3 +473,247 @@ fn cipc206_positive_table_count_barrier() {
     assert_eq!(cnf_checks,11);
     println!("CIPC206_POSITIVE_COUNT|graphs={graphs}|core_rows={core_rows}|raw_cnf_checks={cnf_checks}|local_table=2,2,2,1|carry_free=PASS|independent_set_digit=PASS|status=PASS");
 }
+
+
+// CIPC207: independent mod-11 source-factor contraction.
+#[derive(Clone)]
+struct Mod11Factor { scope:u64, values:Vec<u8> }
+const MOD11_CUT:[usize;13]=[2,12,20,22,6,28,24,30,41,7,44,37,45];
+const MOD11_ORDER:[usize;35]=[8,43,33,42,31,1,15,0,39,38,46,23,36,47,9,3,4,5,10,11,13,14,16,17,18,19,21,25,26,27,29,32,34,35,40];
+fn mod11_mul(a:u8,b:u8)->u8 { ((u16::from(a)*u16::from(b))%11) as u8 }
+fn mod11_add(a:u8,b:u8)->u8 { (a+b)%11 }
+fn mod11_projection(outer:u64,inner:u64)->Vec<usize> {
+    (0..64).filter(|&i|outer&(1u64<<i)!=0).map(|i|{
+        let bit=1u64<<i;
+        if inner&bit==0 {0} else {1usize<<(inner&(bit-1)).count_ones()}
+    }).collect()
+}
+fn mod11_indices(bits:&[usize])->Vec<usize> {
+    let mut out=vec![0];
+    for &bit in bits {
+        let len=out.len();
+        for i in 0..len {out.push(out[i]|bit);}
+    }
+    out
+}
+fn mod11_restrict(f:&Mod11Factor,cut:u64,assignment:u64)->Mod11Factor {
+    let scope=f.scope&!cut;
+    let mut fixed=0;
+    let mut original=f.scope;
+    let mut i=0;
+    while original!=0 {
+        let bit=1u64<<original.trailing_zeros();
+        if cut&assignment&bit!=0 {fixed|=1usize<<i;}
+        original&=original-1;
+        i+=1;
+    }
+    let values=mod11_indices(&mod11_projection(scope,f.scope)).into_iter()
+        .map(|index|f.values[index|fixed]).collect();
+    Mod11Factor{scope,values}
+}
+fn mod11_contract(factors:&[Mod11Factor],cut:&[usize],order:&[usize],branch:usize)->(u8,u64,u32) {
+    assert!(branch < 1usize<<cut.len());
+    let fixed=cut.iter().fold(0u64,|m,&v|m|(1u64<<v));
+    let assignment=cut.iter().enumerate().fold(0u64,|m,(i,&v)|m|((((branch>>i)&1) as u64)<<v));
+    let mut factors:Vec<_>=factors.iter().map(|f|mod11_restrict(f,fixed,assignment)).collect();
+    let mut scale=1u8;
+    let mut work=0u64;
+    let mut width=0u32;
+    for &v in order {
+        let bit=1u64<<v;
+        let (bucket,rest):(Vec<_>,Vec<_>)=factors.into_iter().partition(|f|f.scope&bit!=0);
+        factors=rest;
+        if bucket.is_empty(){scale=mod11_mul(scale,2);work+=1;continue;}
+        let scope=bucket.iter().fold(0u64,|m,f|m|f.scope)&!bit;
+        let w=scope.count_ones();
+        assert!(w<=19,"mod11 memory bound");
+        width=width.max(w);
+        let size=1usize<<w;
+        work+=size as u64;
+        let mut zero=vec![1u8;size];
+        let mut one=vec![1u8;size];
+        for f in bucket {
+            let projection=mod11_projection(scope,f.scope);
+            let split=projection.len().min(10);
+            let lo=mod11_indices(&projection[..split]);
+            let hi=mod11_indices(&projection[split..]);
+            let low_mask=lo.len()-1;
+            let offset=1usize<<(f.scope&(bit-1)).count_ones();
+            for (i,(a,b)) in zero.iter_mut().zip(one.iter_mut()).enumerate(){
+                let index=lo[i&low_mask]|hi[i>>split];
+                *a=mod11_mul(*a,f.values[index]);
+                *b=mod11_mul(*b,f.values[index|offset]);
+            }
+        }
+        for (a,b) in zero.iter_mut().zip(one) {*a=mod11_add(*a,b);}
+        factors.push(Mod11Factor{scope,values:zero});
+    }
+    for f in factors {assert_eq!(f.scope,0);scale=mod11_mul(scale,f.values[0]);}
+    (scale,work,width)
+}
+fn mod11_source()->Option<Vec<Mod11Factor>> {
+    let ap=std::env::var("CIPC203_ARCHIVE_PATH");
+    let sp=std::env::var("CIPC203_SOURCE_DIR");
+    if ap.is_err()||sp.is_err(){
+        assert_ne!(std::env::var("CIPC203_REQUIRED").as_deref(),Ok("1"),"source required");
+        return None;
+    }
+    assert_eq!(hash_bytes(&std::fs::read(ap.unwrap()).unwrap()),ARCHIVE_SHA);
+    let bytes=std::fs::read(Path::new(&sp.unwrap()).join("net_dense_w48_unseen_r2.cnf")).unwrap();
+    assert_eq!(hash_bytes(&bytes),SOURCES[3].4);
+    let cnf=Cnf::parse(std::str::from_utf8(&bytes).unwrap()).unwrap();
+    assert_eq!((cnf.variables,cnf.clauses.len()),(3480,13543));
+    let blocks=split(&cnf);
+    assert_eq!(blocks.len(),572);
+    let core:BTreeSet<_>=blocks.iter().flat_map(|b|b.registration[..2].iter().copied()).collect();
+    let core:Vec<_>=core.into_iter().collect();
+    assert_eq!(core.len(),48);
+    let mut unary=[[1u8;2];48];
+    let mut factors=Vec::new();
+    let mut rankone=0;
+    let mut stream=Vec::new();
+    let unit=[[1u128,1u128];6];
+    for block in &blocks {
+        let row=table(&block.local,&unit);
+        let first:[u8;4]=std::array::from_fn(|p|
+            (0u8..64).find(|&x|valid(&block.local,&bits(p*64+usize::from(x)))).unwrap());
+        for &v in &block.registration {stream.extend_from_slice(&(v as u32).to_be_bytes());}
+        for &v in &row {stream.push(u8::try_from(v).unwrap());}
+        stream.extend_from_slice(&first);
+        let [a,b,c,d]=row.map(|x|(x%11) as u8);
+        assert!([a,b,c,d].iter().all(|&x|x!=0));
+        let u=core.binary_search(&block.registration[0]).unwrap();
+        let v=core.binary_search(&block.registration[1]).unwrap();
+        if mod11_mul(a,d)==mod11_mul(b,c){
+            let inv=(1u8..11).find(|&x|mod11_mul(a,x)==1).unwrap();
+            let ratio=mod11_mul(b,inv);
+            assert_eq!(mod11_mul(c,ratio),d);
+            unary[u][0]=mod11_mul(unary[u][0],a);
+            unary[u][1]=mod11_mul(unary[u][1],c);
+            unary[v][1]=mod11_mul(unary[v][1],ratio);
+            rankone+=1;
+        }else{
+            factors.push(Mod11Factor{scope:(1u64<<u)|(1u64<<v),values:vec![a,c,b,d]});
+        }
+    }
+    assert_eq!(hash_bytes(&stream),"b378faf32ed1018113138a05073409564a792a4c6430eac05c728f1544925cf4");
+    assert_eq!((rankone,factors.len()),(147,425));
+    for (v,values) in unary.into_iter().enumerate(){
+        factors.push(Mod11Factor{scope:1u64<<v,values:values.to_vec()});
+    }
+    let plan:BTreeSet<_>=MOD11_CUT.into_iter().chain(MOD11_ORDER).collect();
+    assert_eq!(plan,(0..48).collect());
+    println!("CIPC207_PLAN|prime=11|core=48|rankone=147|pair_edges=425|cut=13|branches=8192|width=19|work_per_branch=2264991|source_table_sha256=b378faf32ed1018113138a05073409564a792a4c6430eac05c728f1544925cf4");
+    Some(factors)
+}
+#[test]
+fn cipc207_mod11_small_network_controls(){
+    for mask in 0u8..8 {
+        let mut fs=vec![Mod11Factor{scope:1,values:vec![3,7]}];
+        for (i,(u,v)) in [(0,1),(0,2),(1,2)].into_iter().enumerate(){
+            if mask&(1<<i)!=0 {
+                fs.push(Mod11Factor{scope:(1<<u)|(1<<v),values:vec![2,5,0,9]});
+            }
+        }
+        for branch in 0..2 {
+            let mut expected=0;
+            for s in 0usize..8 {
+                if (s>>1)&1!=branch {continue;}
+                let mut product=1;
+                for f in &fs {
+                    let index=mod11_projection(7,f.scope).iter().enumerate()
+                        .fold(0,|a,(i,&b)|a|(((s>>i)&1)*b));
+                    product=mod11_mul(product,f.values[index]);
+                }
+                expected=mod11_add(expected,product);
+            }
+            assert_eq!(mod11_contract(&fs,&[1],&[2,0],branch).0,expected);
+        }
+    }
+}
+#[test]
+fn cipc207_mod11_source_contraction(){
+    let Some(factors)=mod11_source() else {return;};
+    if let Ok(value)=std::env::var("CIPC207_SHARD") {
+        let shard:usize=value.parse().unwrap();
+        assert!(shard<32);
+        let mut total=0;
+        for branch in (shard..8192).step_by(32) {
+            let (residue,work,width)=mod11_contract(&factors,&MOD11_CUT,&MOD11_ORDER,branch);
+            assert_eq!((work,width),(2264991,19));
+            total=mod11_add(total,residue);
+            println!("CIPC207_SLICE|id={branch}|residue={residue}|prime=11");
+        }
+        println!("CIPC207_SHARD|shard={shard}|branches=256|residue={total}|prime=11|status=PASS");
+    } else {
+        for (branch,expected) in [(0,2),(1,5),(2,3),(3,1),(8191,2)] {
+            let (residue,work,width)=mod11_contract(&factors,&MOD11_CUT,&MOD11_ORDER,branch);
+            assert_eq!((residue,work,width),(expected,2264991,19));
+            println!("CIPC207_PILOT|id={branch}|residue={residue}|prime=11|status=PASS");
+        }
+    }
+}
+
+
+fn mod11_read_shard(input:&str,shard:usize,seen:&mut [bool])->Result<u8,String>{
+    let mut total=0;
+    let mut count=0;
+    let mut summary=None;
+    for line in input.lines(){
+        if let Some(rest)=line.strip_prefix("CIPC207_SLICE|id="){
+            let (id,rest)=rest.split_once("|residue=").ok_or("missing residue")?;
+            let residue=rest.strip_suffix("|prime=11").ok_or("wrong prime")?;
+            let id:usize=id.parse().map_err(|_|"bad id")?;
+            let residue:u8=residue.parse().map_err(|_|"bad residue")?;
+            if id>=seen.len()||id%32!=shard||residue>=11||seen[id]{
+                return Err("invalid or duplicate slice".into());
+            }
+            seen[id]=true;
+            count+=1;
+            total=mod11_add(total,residue);
+        }
+        if line.starts_with("CIPC207_SHARD|") && summary.replace(line).is_some(){
+            return Err("duplicate summary".into());
+        }
+    }
+    let expected=format!("CIPC207_SHARD|shard={shard}|branches=256|residue={total}|prime=11|status=PASS");
+    if count!=256||summary!=Some(expected.as_str()){
+        return Err("incomplete or inconsistent shard".into());
+    }
+    Ok(total)
+}
+#[test]
+fn cipc207_mod11_aggregate(){
+    let Ok(root)=std::env::var("CIPC207_AGGREGATE_DIR") else{return;};
+    let mut seen=vec![false;8192];
+    let mut residue=0;
+    for shard in 0..32{
+        let path=Path::new(&root).join(format!("cipc207-mod11-shard-{shard}/CIPC207_MOD11.hbp"));
+        let text=std::fs::read_to_string(path).unwrap();
+        assert!(text.lines().any(|l|l=="CIPC207_PLAN|prime=11|core=48|rankone=147|pair_edges=425|cut=13|branches=8192|width=19|work_per_branch=2264991|source_table_sha256=b378faf32ed1018113138a05073409564a792a4c6430eac05c728f1544925cf4"));
+        residue=mod11_add(residue,mod11_read_shard(&text,shard,&mut seen).unwrap());
+    }
+    assert!(seen.into_iter().all(|x|x));
+    let claim=include_str!("../../docs/collective-atlas/CIPC203-W48-EXACT-COUNT.hbp");
+    let count=claim.split_once("|count=").unwrap().1.split_once('|').unwrap().0;
+    assert_eq!(count.len(),303);
+    let expected=count.bytes().fold(0u8,|r,d|{
+        assert!(d.is_ascii_digit());
+        ((u16::from(r)*10+u16::from(d-b'0'))%11) as u8
+    });
+    assert_eq!((residue,expected),(2,2));
+    println!("CIPC207_GLOBAL|prime=11|shards=32|branch_ids=8192|residue={residue}|expected={expected}|status=MATCH");
+}
+#[test]
+fn cipc207_mod11_receipt_controls(){
+    let mut text=String::new();
+    use std::fmt::Write;
+    for id in (0..8192).step_by(32){
+        writeln!(text,"CIPC207_SLICE|id={id}|residue=1|prime=11").unwrap();
+    }
+    text.push_str("CIPC207_SHARD|shard=0|branches=256|residue=3|prime=11|status=PASS\n");
+    assert_eq!(mod11_read_shard(&text,0,&mut vec![false;8192]),Ok(3));
+    assert!(mod11_read_shard(&text.replace("id=32|","id=0|"),0,&mut vec![false;8192]).is_err());
+    assert!(mod11_read_shard(&text.replace("residue=3|","residue=4|"),0,&mut vec![false;8192]).is_err());
+    assert!(mod11_read_shard(&text,1,&mut vec![false;8192]).is_err());
+}
