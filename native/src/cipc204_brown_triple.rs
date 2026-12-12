@@ -1331,7 +1331,10 @@ mod cipc204c_native_four_stream_generator {
                     assert_eq!(decoded.len(), 4096);
                     assert_eq!(decoded, expected, "{name} record-by-record replay");
 
-                    let mut payload_reads = 0_usize;
+                    let payload_reads = decoded
+                        .iter()
+                        .filter(|record| matches!(record, DecodedRecord::BankAddress(_)))
+                        .count();
                     for (source_record, decoded_record) in sequence.iter().zip(&decoded) {
                         match (source_record, decoded_record) {
                             (SourceRecord::Known(expected_address), DecodedRecord::BankAddress(address)) => {
@@ -1341,7 +1344,6 @@ mod cipc204c_native_four_stream_generator {
                                 assert_eq!(row.orientation, *address % 3);
                                 let payload = resident.get(*address).expect("resident payload read");
                                 assert_eq!(payload.descriptor_sha256, row.descriptor_sha256);
-                                payload_reads += 1;
                             }
                             (SourceRecord::Literal(expected_clauses), DecodedRecord::Literal { clauses, .. }) => {
                                 assert_eq!(clauses, expected_clauses);
