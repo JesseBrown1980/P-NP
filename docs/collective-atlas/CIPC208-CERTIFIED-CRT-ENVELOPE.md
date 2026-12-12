@@ -1,0 +1,9 @@
+# CIPC208 — common divisor and bounded CRT envelope
+
+For each core assignment x write P(x) as the product of its positive local multiplicities. For a prime p the valuation of P(x) is the sum of the local valuations. Bounded min-sum elimination partitions oversized buckets into groups: min_x sum_i f_i(x,y) >= sum_i min_x f_i(x,y). Repeating the inequality gives a rigorous global lower bound. The analogous max-sum relaxation gives an upper bound. No floating point or probabilistic estimates are needed.
+
+For each local count t, compute k(t)=ceil(log2(t^256)) using integer powers and bit lengths. Thus P(x)^256 <= 2^(sum k(t)). The width-20 relaxation gives a sum upper bound 267145, so Z=sum P(x) <= 2^(48+ceil(267145/256)) = 2^1092. The same width-20 plan supplies lower valuation bounds 196,88,21,1 at 2,3,5,7. Consequently D=2^196*3^88*5^21*7 divides every P(x) and Z, and D has 388 bits. Q=Z/D is a nonnegative integer <= 2^705. These results were independently computed from authenticated local tables; Rust gate must reproduce the exact values before acceptance.
+
+23 distinct descending 31-bit primes are checked by trial division and their product has 713 bits. Each is coprime to D. Independent source contraction residues Z mod p can be normalized by multiplying by inverse(D mod p), then CRT reconstructs Q uniquely in its certified range. Verify the claimed Z is divisible by D and its quotient satisfies the same bound. Merely calculating residues from the existing count does not independently certify it. The 23 full source contractions and normalized reconstruction remain future execution objectives; this certificate reduces their required number, not their measured runtime.
+
+The method supplies an exact instance-specific bound, not an asymptotic complexity breakthrough. The bounded elimination plan is a relaxation, not the exact minimum valuation or maximum multiplicity.
