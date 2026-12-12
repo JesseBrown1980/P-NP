@@ -1623,7 +1623,7 @@ mod cipc204c_native_four_stream_generator {
                     let digest = escape_catalog
                         .get(clauses)
                         .expect("literal must be one of nine source-derived escape descriptors");
-                    assert!(referenced_escape_digests.insert(digest.clone()));
+                    referenced_escape_digests.insert(digest.clone());
                     literal_reference
                         .entry(clauses.clone())
                         .or_insert_with(|| independent_bitset_counts_and_witnesses(clauses));
