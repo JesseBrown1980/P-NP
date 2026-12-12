@@ -471,8 +471,11 @@ impl<'a> JsonCursor<'a> {
 
 /// Parse and authenticate the original 3,108-byte CIPC58 final_bank.json.
 /// This is the source bank itself, not the derived HBP text manifest.
-fn parse_cipc58_bank_bytes(raw: &str) -> Result<Vec<SourceBankEntry>, &'static str> {
-    if hash_bytes(raw.as_bytes()) != BANK_SHA256 {
+fn parse_cipc58_bank_bytes_with_anchor(
+    raw: &str,
+    expected_sha256: &str,
+) -> Result<Vec<SourceBankEntry>, &'static str> {
+    if hash_bytes(raw.as_bytes()) != expected_sha256 {
         return Err("original CIPC58 bank SHA-256 mismatch");
     }
     let mut cursor = JsonCursor::new(raw);
@@ -515,6 +518,10 @@ fn parse_cipc58_bank_bytes(raw: &str) -> Result<Vec<SourceBankEntry>, &'static s
         return Err("unexpected CIPC58 source bank size");
     }
     Ok(entries)
+}
+
+fn parse_cipc58_bank_bytes(raw: &str) -> Result<Vec<SourceBankEntry>, &'static str> {
+    parse_cipc58_bank_bytes_with_anchor(raw, BANK_SHA256)
 }
 
 fn parse_original_cipc58_bank() -> Result<Vec<SourceBankEntry>, &'static str> {
@@ -940,6 +947,24 @@ fn cipc204b_original_cipc58_bank_rejects_raw_source_tampering() {
     assert_eq!(
         parse_cipc58_bank_bytes(changed_field),
         Err("original CIPC58 bank SHA-256 mismatch")
+    );
+
+    let duplicate_key = ORIGINAL_BANK_JSON.replacen(
+        "\"231e003618b95b81b2eceb101ecee45f3db9db6df86808f843f8ae7d5691a2e8\"",
+        "\"0d440c305e2fb541b4bffb35abb0a1ac6c3129aeab3068d9f01675f6b7d06dc1\"",
+        1,
+    );
+    let duplicate_anchor = hash_bytes(duplicate_key.as_bytes());
+    assert_eq!(
+        parse_cipc58_bank_bytes_with_anchor(&duplicate_key, &duplicate_anchor),
+        Err("CIPC58 bank keys are not canonical")
+    );
+
+    let changed_clause = ORIGINAL_BANK_JSON.replacen("[-6,7,8]", "[-6,7,7]", 1);
+    let changed_clause_anchor = hash_bytes(changed_clause.as_bytes());
+    assert_eq!(
+        parse_cipc58_bank_bytes_with_anchor(&changed_clause, &changed_clause_anchor),
+        Err("CIPC58 descriptor digest mismatch")
     );
 }
 
