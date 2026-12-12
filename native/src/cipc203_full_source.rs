@@ -396,3 +396,80 @@ fn cipc205_universal_lifting_all_archived_dense_sources() {
         (2876,11504,734,69,17610,66356));
     println!("CIPC205_UNIVERSAL|sources=13|components={total_blocks}|rows={total_rows}|forbidden=0|lifts={total_lifts}|rankone={total_rankone}|variables={total_variables}|clauses={total_clauses}|status=PASS");
 }
+
+
+// CIPC206: positive local tables do not imply easy exact counting.
+// Each edge (u,v) has n+1 independent copies of the clause
+// (!u || !v || z). Five additional private variables equal z, so
+// each copy has exactly six connected private variables and table [2,2,2,1].
+// If B=2^(n+1), the count is sum_S B^(m-bad(S)). Its highest base-B
+// digit is the number of independent sets; no carries are possible.
+#[test]
+fn cipc206_positive_table_count_barrier() {
+    let mut clauses=vec![vec![-1,-2,3]];
+    for v in 4i32..=8 {
+        clauses.push(vec![-3,v]);
+        clauses.push(vec![3,-v]);
+    }
+    let unit=[[1u128,1u128];6];
+    assert_eq!(table(&clauses,&unit),[2,2,2,1]);
+    let mut bank=FunctionBank::default();
+    let reg=bank.compile_registered(&clauses,[1,2,3,4,5,6,7,8]).unwrap();
+    assert_eq!(bank.play_registered(reg,&unit),Some([2,2,2,1]));
+    let mut graphs=0usize;
+    let mut core_rows=0usize;
+    let mut cnf_checks=0usize;
+    for n in 1usize..=6 {
+        let edges:Vec<_>=(0..n).flat_map(|u| ((u+1)..n).map(move |v|(u,v))).collect();
+        let repeat=n+1;
+        for graph in 0usize..(1usize<<edges.len()) {
+            let active:Vec<_>=edges.iter().enumerate().filter_map(|(i,&e)|
+                ((graph>>i)&1!=0).then_some(e)).collect();
+            let m=active.len();
+            let masks:Vec<_>=active.iter().map(|&(u,v)|(1usize<<u)|(1usize<<v)).collect();
+            let mut adj=vec![0usize;n];
+            for &(u,v) in &active {
+                adj[u]|=1usize<<v;
+                adj[v]|=1usize<<u;
+            }
+            let mut expected=0u128;
+            let mut count=0u128;
+            let mut digits=vec![0u128;m+1];
+            for s in 0usize..(1usize<<n) {
+                // Independent verifier: no selected vertex has a selected neighbor.
+                let independent=adj.iter().enumerate().all(|(u,&neighbors)|
+                    ((s>>u)&1==0) || (neighbors&s==0));
+                expected+=u128::from(independent);
+                let bad=masks.iter().filter(|&&e| s&e==e).count();
+                digits[m-bad]+=1;
+                count=count.checked_add(1u128<<(repeat*(m-bad))).unwrap();
+                core_rows+=1;
+            }
+            assert!(digits.iter().all(|&d| d<(1u128<<repeat)));
+            assert_eq!(count>>(repeat*m),expected);
+            let mut rebuilt=0u128;
+            for &d in digits.iter().rev() {
+                rebuilt=(rebuilt<<repeat)+d;
+            }
+            assert_eq!(rebuilt,count);
+
+            // Direct raw-clause enumeration on all graphs of at most three
+            // vertices, before introducing the five uniquely forced copies.
+            if n<=3 {
+                let raw:Vec<_>=active.iter().flat_map(|&(u,v)|
+                    std::iter::repeat((u,v)).take(repeat)).enumerate().map(|(i,(u,v))|
+                    (u,v,n+i)).collect();
+                let raw_count=(0usize..(1usize<<(n+raw.len()))).filter(|&s|
+                    raw.iter().all(|&(u,v,z)| (s>>u)&1==0 || (s>>v)&1==0 || (s>>z)&1==1)
+                ).count();
+                assert_eq!(raw_count as u128,count);
+                cnf_checks+=1;
+            }
+            graphs+=1;
+        }
+    }
+    assert_eq!(graphs,33867);
+    assert_eq!(core_rows,2130980);
+    assert_eq!(cnf_checks,11);
+    println!("CIPC206_POSITIVE_COUNT|graphs={graphs}|core_rows={core_rows}|raw_cnf_checks={cnf_checks}|local_table=2,2,2,1|carry_free=PASS|independent_set_digit=PASS|status=PASS");
+}
