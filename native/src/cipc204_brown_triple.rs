@@ -1272,6 +1272,10 @@ mod cipc204c_native_four_stream_generator {
             resident.insert(address, payload).expect("resident source insert");
         }
         assert_eq!(resident.len(), 27);
+        let resident_bytes = resident.export().expect("canonical resident-store export");
+        let resident = ResidentStore::import(&resident_bytes)
+            .expect("source-authenticated resident-store restoration");
+        assert_eq!(resident.len(), 27);
         let fixture_rows: Vec<_> = FIXTURE.lines().skip(3).map(parse_row).collect();
         assert_eq!(fixture_rows.len(), 27);
 
