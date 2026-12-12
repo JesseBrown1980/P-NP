@@ -1280,7 +1280,7 @@ mod cipc204c_native_four_stream_generator {
             for (region, witness) in witnesses.iter().enumerate() {
                 if let Some(assignment) = witness {
                     assert!(independent_witness_satisfies(clauses, *assignment));
-                    assert_eq!(2 * usize::from(assignment & 1) + usize::from((assignment >> 1) & 1), region);
+                    assert_eq!(2 * usize::from(*assignment & 1) + usize::from((*assignment >> 1) & 1), region);
                 } else {
                     assert_eq!(counts[region], 0);
                 }
