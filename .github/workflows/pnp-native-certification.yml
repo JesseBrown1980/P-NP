@@ -102,6 +102,37 @@ jobs:
           echo "CIPC203_REQUIRED=1" >> "$GITHUB_ENV"
           echo "CIPC203_ARCHIVE_PATH=$RUNNER_TEMP/original-w28-production.zip" >> "$GITHUB_ENV"
           echo "CIPC203_SOURCE_DIR=$RUNNER_TEMP/cipc203-source/inputs" >> "$GITHUB_ENV"
+      - name: CIPC203 source-authenticated exact w48 #SAT slice zero
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/cipc203-source"
+          (
+            cd "$src/root"
+            sha256sum -c SHA256SUMS
+          )
+          echo "d047123abf2fe222a23d6d8bd88c6e5b2f9630ce30c6f3adf20866f7dfd1ee72  $src/root/cutset.rs" | sha256sum --check
+          echo "7c72557c114e273d9a834b53c9079751bcc786695921900773d02cc4c3fd53d9  $src/inputs/net_dense_w48_unseen_r2.cnf" | sha256sum --check
+          rustc +1.81.0 --edition=2021 --test -C opt-level=3 -C overflow-checks=yes \
+            "$src/root/cutset.rs" -o "$RUNNER_TEMP/cipc89-cutset-tests"
+          "$RUNNER_TEMP/cipc89-cutset-tests" --nocapture | tee CIPC89_REFERENCE_TESTS.hbp
+          rustc +1.81.0 --edition=2021 -C opt-level=3 -C overflow-checks=yes \
+            "$src/root/cutset.rs" -o "$RUNNER_TEMP/cipc89-cutset"
+          "$RUNNER_TEMP/cipc89-cutset" "$src/inputs/net_dense_w48_unseen_r2.cnf" 0 32768 20 \
+            | tee CIPC89_W48_SLICE0.hbp
+          grep -Fq 'n=3480|prefix=3432|core=48|factors=572|original_width=36|slice_width=20|cut=15|assignments=32768|work_per_slice=4389919|' CIPC89_W48_SLICE0.hbp
+          grep -Fq 'CIPC89_SLICE|id=0|count=11883987916370467184449635897356386180511565892915483038352497973997076659050403451684620045832023665671895224982590259041897648380859248548467942148902849082104430954455158067446186020319474558929580287468104953521309923914469001209129293820519776256000000000000000000000000000000000000000000|peak_factor_bytes=58720256|' CIPC89_W48_SLICE0.hbp
+          grep -Fq 'CIPC89_SHARD|shard=0|shards=32768|assignments=32768|completed=1|' CIPC89_W48_SLICE0.hbp
+          mkdir -p evidence
+          {
+            echo 'CIPC203_CIPC89_W48_SLICE0|status=EXACT_SLICE|full_count=NOT_CLAIMED|witness=NOT_CLAIMED'
+            echo 'SOURCE_ARCHIVE_SHA256=4e4ea7ce1c32dcf9da627f807fdf7f15992d1c34db0df0d384813f58867fbee5'
+            echo 'SOURCE_RUST_SHA256=d047123abf2fe222a23d6d8bd88c6e5b2f9630ce30c6f3adf20866f7dfd1ee72'
+            echo 'W48_CNF_SHA256=7c72557c114e273d9a834b53c9079751bcc786695921900773d02cc4c3fd53d9'
+            cat CIPC89_REFERENCE_TESTS.hbp CIPC89_W48_SLICE0.hbp
+          } > evidence/CIPC203_CIPC89_W48_SLICE0.hbp
+          ( cd evidence && sha256sum CIPC203_CIPC89_W48_SLICE0.hbp > CIPC203_CIPC89_W48_SLICE0.sha256 )
+          cat evidence/CIPC203_CIPC89_W48_SLICE0.hbp
+
       - name: All native tests, zero-warning Clippy, and locked release build
         working-directory: native
         env:
@@ -1221,6 +1252,9 @@ jobs:
           set -euo pipefail
           cd accepted
           sha256sum -c FINAL_MANIFEST.sha256 >/dev/null
+          sha256sum -c CIPC203_CIPC89_W48_SLICE0.sha256 >/dev/null
+          grep -Fq 'CIPC203_CIPC89_W48_SLICE0|status=EXACT_SLICE|full_count=NOT_CLAIMED|witness=NOT_CLAIMED' CIPC203_CIPC89_W48_SLICE0.hbp
+          grep -Fq 'CIPC89_SHARD|shard=0|shards=32768|assignments=32768|completed=1|' CIPC203_CIPC89_W48_SLICE0.hbp
           sha256sum -c PNP_SOURCE_DIGESTS.sha256 >/dev/null
           sha256sum -c PNP_SCORE_DIGESTS.sha256 >/dev/null
           sha256sum -c PNP_MULTIGNN_DIGESTS.sha256 >/dev/null
