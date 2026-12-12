@@ -1654,6 +1654,15 @@ mod cipc204c_native_four_stream_generator {
     }
 
     #[test]
+    fn cipc204c_empty_resident_store_rejects_missing_payload_lookups() {
+        let store = ResidentStore::new(27).expect("valid empty resident store");
+        assert_eq!(store.len(), 0);
+        for address in 0_u8..27 {
+            assert_eq!(store.get(address), None);
+        }
+    }
+
+    #[test]
     fn cipc204c_mode_one_decoder_rejects_structural_negative_controls() {
         let bank = hex_digest_bytes(BANK_SHA256).expect("bank digest");
 
@@ -1687,6 +1696,14 @@ mod cipc204c_native_four_stream_generator {
         let mut valid_address = BitWriter::default();
         valid_address.put(1, 2);
         valid_address.put(0, 5);
+
+        let mut unknown_decoder = framed_packet(bank, 1, &valid_address);
+        unknown_decoder[4] = 2;
+        assert_eq!(
+            decode_cipc59_mode1(&unknown_decoder, &hash_bytes(&unknown_decoder)),
+            Err("invalid packet header")
+        );
+
         let packet = framed_packet([0; 32], 1, &valid_address);
         assert_eq!(
             decode_cipc59_mode1(&packet, &hash_bytes(&packet)),
