@@ -545,13 +545,19 @@ struct DescriptorPayload {
     descriptor_sha256: String,
 }
 
-fn resolve_bank_address(address: u8) -> Result<DescriptorPayload, &'static str> {
+fn resolve_bank_address_from_source(
+    address: u8,
+    source_bank: &[SourceBankEntry],
+    row: &Row,
+) -> Result<DescriptorPayload, &'static str> {
     if address >= 27 {
         return Err("bank address out of range");
     }
     let slot = usize::from(address / 3);
     let orientation = usize::from(address % 3);
-    let source_bank = parse_original_cipc58_bank()?;
+    if usize::from(row.slot) != slot || usize::from(row.orientation) != orientation {
+        return Err("descriptor address metadata mismatch");
+    }
     let source_entry = source_bank.get(slot).ok_or("source bank slot missing")?;
     let source_clauses = source_entry.clauses.clone();
     let source_counts = source_entry.counts;
@@ -582,16 +588,21 @@ fn resolve_bank_address(address: u8) -> Result<DescriptorPayload, &'static str> 
         }
     }
 
-    let rows: Vec<Row> = FIXTURE.lines().skip(3).map(parse_row).collect();
-    let row = rows.get(usize::from(address)).ok_or("descriptor fixture row missing")?;
-    if usize::from(row.slot) != slot || usize::from(row.orientation) != orientation {
-        return Err("descriptor address metadata mismatch");
-    }
     let descriptor_sha256 = hash_bytes(canonical_clauses_json(&clauses).as_bytes());
     if descriptor_sha256 != row.descriptor_sha256 {
         return Err("descriptor digest mismatch");
     }
     Ok(DescriptorPayload { clauses, counts, witnesses: mapped_witnesses, descriptor_sha256 })
+}
+
+fn resolve_bank_address(address: u8) -> Result<DescriptorPayload, &'static str> {
+    if address >= 27 {
+        return Err("bank address out of range");
+    }
+    let source_bank = parse_original_cipc58_bank()?;
+    let rows: Vec<Row> = FIXTURE.lines().skip(3).map(parse_row).collect();
+    let row = rows.get(usize::from(address)).ok_or("descriptor fixture row missing")?;
+    resolve_bank_address_from_source(address, &source_bank, row)
 }
 
 fn canonical_clauses_json(clauses: &[Vec<i32>]) -> String {
@@ -944,6 +955,37 @@ fn hex_digest_bytes(raw: &str) -> Option<[u8; 32]> {
     Some(output)
 }
 
+
+#[test]
+fn cipc204b_rejects_source_slot_and_c3_orientation_swaps() {
+    let source_bank = parse_original_cipc58_bank().expect("authenticated source bank");
+    let rows: Vec<Row> = FIXTURE.lines().skip(3).map(parse_row).collect();
+    assert_eq!(rows.len(), 27);
+
+    let mut swapped_slots = source_bank.clone();
+    swapped_slots.swap(0, 1);
+    assert_eq!(
+        resolve_bank_address_from_source(0, &swapped_slots, &rows[0]),
+        Err("descriptor digest mismatch")
+    );
+
+    assert_eq!(
+        resolve_bank_address_from_source(0, &source_bank, &rows[3]),
+        Err("descriptor address metadata mismatch")
+    );
+
+    let mut swapped_orientation = rows[0].clone();
+    swapped_orientation.orientation = 1;
+    assert_eq!(
+        resolve_bank_address_from_source(0, &source_bank, &swapped_orientation),
+        Err("descriptor address metadata mismatch")
+    );
+
+    assert_eq!(
+        resolve_bank_address_from_source(1, &source_bank, &rows[0]),
+        Err("descriptor address metadata mismatch")
+    );
+}
 
 #[test]
 fn cipc204b_original_cipc58_bank_rejects_raw_source_tampering() {
