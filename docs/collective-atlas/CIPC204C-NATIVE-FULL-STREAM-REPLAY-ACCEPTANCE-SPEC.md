@@ -1,6 +1,6 @@
 # CIPC204C Native Full-Stream Replay Acceptance Specification
 
-Status: the test-only four-stream generator, all eight byte-exact packet checks, and all four native mode-one replays have passed. The independent bitset/witness oracle, malformed-packet controls, and 27-entry resident-payload lookup also passed the Rust test/Clippy/release-build gate in CI runs `48986122214` and `48986174825`. The store export→import replay check added in commit `c7055942` is pending run `48986281139`; the full later workflow checks are still running.
+Status: the test-only four-stream generator, all eight byte-exact packet checks, and all four native mode-one replays have passed. The independent bitset/witness oracle, malformed-packet controls, and 27-entry resident-payload lookup also passed the Rust test/Clippy/release-build gate in CI runs `48986122214` and `48986174825`. The store export→import replay check added in commit `c7055942` passed in run `48986281139`. That run's later full-workflow source/evidence checks are still running.
 
 ## Frozen reference inputs
 
@@ -73,7 +73,7 @@ The native mode-one decoder also has structural negative controls for: a move wi
 
 Before replay, the test fills a 27-entry `ResidentStore` using source-derived SAT payload bodies. For every decoded bank-address record across the four mode-one streams, it checks the slot and orientation metadata and retrieves the matching source-authenticated descriptor digest from the resident store. The latest follow-up additionally exports and restores that store before reading it, so replay uses the restored payload store rather than only the in-memory pre-export instance.
 
-**Verification:** CI runs `48986122214` and `48986174825` both passed the Rust 1.81 native tests, zero-warning Clippy, locked release build, and legacy/non-Rust drift check. These runs include the bitset oracle, decoder negatives, and source-authenticated resident lookup. The additional serialized-store restore path from commit `c7055942` is pending run `48986281139`.
+**Verification:** CI runs `48986122214` and `48986174825` both passed the Rust 1.81 native tests, zero-warning Clippy, locked release build, and legacy/non-Rust drift check. These runs include the bitset oracle, decoder negatives, and source-authenticated resident lookup. The additional serialized-store restore path from commit `c7055942` passed the native test, Clippy, and locked release-build gate in CI run `48986281139`; the later workflow checks are still running.
 
 ## Native decoder acceptance
 
@@ -109,5 +109,6 @@ Passing this gate establishes exact native reproduction and decoding of these fo
 - [x] Record-by-record native comparison passes for all four streams.
 - [x] Counts and witnesses are independently verified for every distinct literal descriptor, and every stream occurrence is compared record-by-record.
 - [x] Structural malformed-packet negative controls pass in CI runs `48986122214` and `48986174825`.
+- [x] Full 27-entry `ResidentStore` export→import restoration and decoded-address lookups pass in CI run `48986281139`.
 - [ ] Rust 1.81, offline locked build, strict Clippy, and full repository CI pass.
 - [ ] PR description and collective atlas updated with the actual run IDs and evidence.
