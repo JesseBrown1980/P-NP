@@ -2259,6 +2259,11 @@ mod cipc204c_native_four_stream_generator {
         output.write_all(b"\n").expect("terminate CI stderr line");
     }
 
+    fn summarize_five_samples(samples: &mut [u128; 5]) -> (u128, u128, u128) {
+        samples.sort_unstable();
+        (samples[0], samples[2], samples[4])
+    }
+
     fn process_rss_kib(field: &str) -> Option<u64> {
         let status = std::fs::read_to_string("/proc/self/status").ok()?;
         let prefix = format!("{field}:");
@@ -2276,114 +2281,176 @@ mod cipc204c_native_four_stream_generator {
         const CHILD_ENV: &str = "CIPC204C_STORE_COST_LEDGER_CHILD";
         if std::env::var_os(CHILD_ENV).is_some() {
             let rss_before = process_rss_kib("VmRSS");
-            let source_parse_start = Instant::now();
-            let source_bank = super::parse_original_cipc58_bank()
-                .expect("authenticate original CIPC58 bank");
-            let source_parse_ns = source_parse_start.elapsed().as_nanos();
-
+            let mut source_parse_samples = [0_u128; 5];
+            let mut source_bank = None;
+            for sample in &mut source_parse_samples {
+                let started = Instant::now();
+                source_bank = Some(
+                    super::parse_original_cipc58_bank()
+                        .expect("authenticate original CIPC58 bank"),
+                );
+                *sample = started.elapsed().as_nanos();
+            }
+            let source_bank = source_bank.expect("five source bank parses");
             let fixture_rows: Vec<super::Row> =
                 super::FIXTURE.lines().skip(3).map(super::parse_row).collect();
-            let address_start = Instant::now();
+            let mut address_generation_samples = [0_u128; 5];
             let mut address_payloads = Vec::with_capacity(27);
-            for address in 0_u8..27 {
-                let row = fixture_rows.get(usize::from(address))
-                    .expect("frozen address row");
-                address_payloads.push(super::resolve_bank_address_from_source(
-                    address, &source_bank, row,
-                ).expect("source-derived address payload"));
+            for sample in &mut address_generation_samples {
+                let started = Instant::now();
+                let mut generated = Vec::with_capacity(27);
+                for address in 0_u8..27 {
+                    let row = fixture_rows.get(usize::from(address))
+                        .expect("frozen address row");
+                    generated.push(super::resolve_bank_address_from_source(
+                        address, &source_bank, row,
+                    ).expect("source-derived address payload"));
+                }
+                *sample = started.elapsed().as_nanos();
+                address_payloads = generated;
             }
-            let address_generation_ns = address_start.elapsed().as_nanos();
 
-            let resident_insert_start = Instant::now();
-            let mut resident = ResidentStore::new(27).expect("27-entry store");
-            for (address, payload) in address_payloads.iter().enumerate() {
-                resident.insert(address as u8, payload.clone())
-                    .expect("resident payload insertion");
+            let mut resident_insert_samples = [0_u128; 5];
+            let mut resident = None;
+            for sample in &mut resident_insert_samples {
+                let started = Instant::now();
+                let mut candidate = ResidentStore::new(27).expect("27-entry store");
+                for (address, payload) in address_payloads.iter().enumerate() {
+                    candidate.insert(address as u8, payload.clone())
+                        .expect("resident payload insertion");
+                }
+                *sample = started.elapsed().as_nanos();
+                resident = Some(candidate);
             }
-            let resident_insert_ns = resident_insert_start.elapsed().as_nanos();
+            let resident = resident.expect("five resident-store insertions");
 
-            let resident_export_start = Instant::now();
-            let resident_bytes = resident.export().expect("resident export");
-            let resident_export_ns = resident_export_start.elapsed().as_nanos();
-
-            let resident_import_start = Instant::now();
-            let resident = ResidentStore::import(&resident_bytes)
-                .expect("resident restore");
-            let resident_import_ns = resident_import_start.elapsed().as_nanos();
-
-            let escape_build_start = Instant::now();
-            let mut escape_store = EscapePayloadStore::new(9).expect("nine-entry escape store");
-            for source_slot in 0_u8..9 {
-                let payload = derive_escape_payload(source_slot)
-                    .expect("derive escape payload from source");
-                escape_store.insert(source_slot, payload)
-                    .expect("escape payload insertion");
+            let mut resident_export_samples = [0_u128; 5];
+            let mut resident_bytes = Vec::new();
+            for sample in &mut resident_export_samples {
+                let started = Instant::now();
+                resident_bytes = resident.export().expect("resident export");
+                *sample = started.elapsed().as_nanos();
             }
-            let escape_build_ns = escape_build_start.elapsed().as_nanos();
 
-            let escape_export_start = Instant::now();
-            let escape_bytes = escape_store.export().expect("escape export");
-            let escape_export_ns = escape_export_start.elapsed().as_nanos();
+            let mut resident_import_samples = [0_u128; 5];
+            let mut restored_resident = None;
+            for sample in &mut resident_import_samples {
+                let started = Instant::now();
+                restored_resident = Some(
+                    ResidentStore::import(&resident_bytes).expect("resident restore"),
+                );
+                *sample = started.elapsed().as_nanos();
+            }
+            let resident = restored_resident.expect("five resident-store restorations");
 
-            let escape_import_start = Instant::now();
-            let escape_store = EscapePayloadStore::import(&escape_bytes)
-                .expect("escape restore");
-            let escape_import_ns = escape_import_start.elapsed().as_nanos();
+            let mut escape_build_samples = [0_u128; 5];
+            let mut escape_store = None;
+            for sample in &mut escape_build_samples {
+                let started = Instant::now();
+                let mut candidate = EscapePayloadStore::new(9)
+                    .expect("nine-entry escape store");
+                for source_slot in 0_u8..9 {
+                    let payload = derive_escape_payload(source_slot)
+                        .expect("derive escape payload from source");
+                    candidate.insert(source_slot, payload)
+                        .expect("escape payload insertion");
+                }
+                *sample = started.elapsed().as_nanos();
+                escape_store = Some(candidate);
+            }
+            let escape_store = escape_store.expect("five escape-store builds");
+
+            let mut escape_export_samples = [0_u128; 5];
+            let mut escape_bytes = Vec::new();
+            for sample in &mut escape_export_samples {
+                let started = Instant::now();
+                escape_bytes = escape_store.export().expect("escape export");
+                *sample = started.elapsed().as_nanos();
+            }
+
+            let mut escape_import_samples = [0_u128; 5];
+            let mut restored_escape_store = None;
+            for sample in &mut escape_import_samples {
+                let started = Instant::now();
+                restored_escape_store = Some(
+                    EscapePayloadStore::import(&escape_bytes).expect("escape restore"),
+                );
+                *sample = started.elapsed().as_nanos();
+            }
+            let escape_store = restored_escape_store.expect("five escape-store restorations");
             let rss_after_stores = process_rss_kib("VmRSS");
 
-            let stream_generation_start = Instant::now();
-            let streams = generate_streams();
-            let stream_generation_ns = stream_generation_start.elapsed().as_nanos();
-
-            let packet_replay_start = Instant::now();
-            let mut decoded_records = 0_usize;
-            for (_, sequence) in &streams {
-                let (packet, _) = encode_packet(sequence, 1);
-                let digest = hash_bytes(&packet);
-                let decoded = decode_cipc59_mode1(&packet, &digest)
-                    .expect("native mode-one replay");
-                assert_eq!(decoded.len(), 4096);
-                decoded_records += decoded.len();
+            let mut stream_generation_samples = [0_u128; 5];
+            let mut streams = Vec::new();
+            for sample in &mut stream_generation_samples {
+                let started = Instant::now();
+                streams = generate_streams();
+                *sample = started.elapsed().as_nanos();
             }
-            let packet_replay_ns = packet_replay_start.elapsed().as_nanos();
+
+            let mut packet_replay_samples = [0_u128; 5];
+            let mut decoded_records = 0_usize;
+            for sample in &mut packet_replay_samples {
+                let started = Instant::now();
+                let mut decoded_count = 0_usize;
+                for (_, sequence) in &streams {
+                    let (packet, _) = encode_packet(sequence, 1);
+                    let digest = hash_bytes(&packet);
+                    let decoded = decode_cipc59_mode1(&packet, &digest)
+                        .expect("native mode-one replay");
+                    assert_eq!(decoded.len(), 4096);
+                    decoded_count += decoded.len();
+                }
+                *sample = started.elapsed().as_nanos();
+                decoded_records = decoded_count;
+            }
             assert_eq!(decoded_records, 16_384);
 
-            let witness_verify_start = Instant::now();
-            for (entry, source_slot) in source_bank.iter().zip(0_u8..9) {
-                let (counts, witnesses) =
-                    super::recompute_counts_and_witnesses(&entry.clauses);
-                assert_eq!(counts, entry.counts);
-                assert_eq!(witnesses, entry.witnesses);
-                let escape = escape_store.get(source_slot).expect("escape witness payload");
-                let (bitset_counts, bitset_witnesses) =
-                    independent_bitset_counts_and_witnesses(&escape.clauses);
-                assert_eq!(bitset_counts, escape.counts);
-                assert_eq!(bitset_witnesses, escape.witnesses);
+            let mut witness_verify_samples = [0_u128; 5];
+            for sample in &mut witness_verify_samples {
+                let started = Instant::now();
+                for (entry, source_slot) in source_bank.iter().zip(0_u8..9) {
+                    let (counts, witnesses) =
+                        super::recompute_counts_and_witnesses(&entry.clauses);
+                    assert_eq!(counts, entry.counts);
+                    assert_eq!(witnesses, entry.witnesses);
+                    let escape = escape_store.get(source_slot).expect("escape witness payload");
+                    let (bitset_counts, bitset_witnesses) =
+                        independent_bitset_counts_and_witnesses(&escape.clauses);
+                    assert_eq!(bitset_counts, escape.counts);
+                    assert_eq!(bitset_witnesses, escape.witnesses);
+                }
+                *sample = started.elapsed().as_nanos();
             }
-            let witness_verify_ns = witness_verify_start.elapsed().as_nanos();
 
-            let lookup_start = Instant::now();
             let catalog = escape_descriptor_catalog();
             let mut lookup_clause_records = 0_usize;
-            for (_, sequence) in &streams {
-                for record in sequence {
-                    match record {
-                        SourceRecord::Known(address) => {
-                            let payload = resident.get(*address).expect("resident address lookup");
-                            lookup_clause_records += payload.clauses.len();
-                        }
-                        SourceRecord::Literal(clauses) => {
-                            let (source_slot, digest) =
-                                catalog.get(clauses).expect("literal source binding");
-                            let payload = escape_store.get(*source_slot)
-                                .expect("literal escape lookup");
-                            assert_eq!(payload.descriptor_sha256, *digest);
-                            lookup_clause_records += payload.clauses.len();
+            let mut restored_lookup_samples = [0_u128; 5];
+            for sample in &mut restored_lookup_samples {
+                let started = Instant::now();
+                let mut clause_records = 0_usize;
+                for (_, sequence) in &streams {
+                    for record in sequence {
+                        match record {
+                            SourceRecord::Known(address) => {
+                                let payload = resident.get(*address)
+                                    .expect("resident address lookup");
+                                clause_records += payload.clauses.len();
+                            }
+                            SourceRecord::Literal(clauses) => {
+                                let (source_slot, digest) =
+                                    catalog.get(clauses).expect("literal source binding");
+                                let payload = escape_store.get(*source_slot)
+                                    .expect("literal escape lookup");
+                                assert_eq!(payload.descriptor_sha256, *digest);
+                                clause_records += payload.clauses.len();
+                            }
                         }
                     }
                 }
+                *sample = started.elapsed().as_nanos();
+                lookup_clause_records = clause_records;
             }
-            let restored_lookup_ns = lookup_start.elapsed().as_nanos();
             assert!(lookup_clause_records > 0);
 
             let rss_after_full = process_rss_kib("VmRSS");
@@ -2399,8 +2466,32 @@ mod cipc204c_native_four_stream_generator {
             let rss_text = |value: Option<u64>| {
                 value.map_or_else(|| "unavailable".to_owned(), |number| number.to_string())
             };
+            let (source_parse_min, source_parse_median, source_parse_max) =
+                summarize_five_samples(&mut source_parse_samples);
+            let (address_generation_min, address_generation_median, address_generation_max) =
+                summarize_five_samples(&mut address_generation_samples);
+            let (resident_insert_min, resident_insert_median, resident_insert_max) =
+                summarize_five_samples(&mut resident_insert_samples);
+            let (resident_export_min, resident_export_median, resident_export_max) =
+                summarize_five_samples(&mut resident_export_samples);
+            let (resident_import_min, resident_import_median, resident_import_max) =
+                summarize_five_samples(&mut resident_import_samples);
+            let (escape_build_min, escape_build_median, escape_build_max) =
+                summarize_five_samples(&mut escape_build_samples);
+            let (escape_export_min, escape_export_median, escape_export_max) =
+                summarize_five_samples(&mut escape_export_samples);
+            let (escape_import_min, escape_import_median, escape_import_max) =
+                summarize_five_samples(&mut escape_import_samples);
+            let (stream_generation_min, stream_generation_median, stream_generation_max) =
+                summarize_five_samples(&mut stream_generation_samples);
+            let (packet_replay_min, packet_replay_median, packet_replay_max) =
+                summarize_five_samples(&mut packet_replay_samples);
+            let (witness_verify_min, witness_verify_median, witness_verify_max) =
+                summarize_five_samples(&mut witness_verify_samples);
+            let (restored_lookup_min, restored_lookup_median, restored_lookup_max) =
+                summarize_five_samples(&mut restored_lookup_samples);
             let ledger = format!(
-                "CIPC204C_COST_LEDGER|source_parse_ns={source_parse_ns}|address_generation_ns={address_generation_ns}|resident_insert_ns={resident_insert_ns}|resident_export_ns={resident_export_ns}|resident_import_ns={resident_import_ns}|escape_build_ns={escape_build_ns}|escape_export_ns={escape_export_ns}|escape_import_ns={escape_import_ns}|stream_generation_ns={stream_generation_ns}|four_stream_encode_decode_ns={packet_replay_ns}|independent_witness_verify_ns={witness_verify_ns}|restored_lookup_ns={restored_lookup_ns}|resident_serialized_bytes={}|escape_serialized_bytes={}|source_bank_bytes=3108|decoded_records={decoded_records}|lookup_clause_records={lookup_clause_records}|rss_before_kib={}|rss_after_stores_kib={}|rss_store_delta_kib={}|rss_after_full_kib={}|rss_full_delta_kib={}|rss_high_water_kib={}",
+                "CIPC204C_COST_LEDGER|samples=5|source_parse_ns_min={source_parse_min}|source_parse_ns_median={source_parse_median}|source_parse_ns_max={source_parse_max}|address_generation_ns_min={address_generation_min}|address_generation_ns_median={address_generation_median}|address_generation_ns_max={address_generation_max}|resident_insert_ns_min={resident_insert_min}|resident_insert_ns_median={resident_insert_median}|resident_insert_ns_max={resident_insert_max}|resident_export_ns_min={resident_export_min}|resident_export_ns_median={resident_export_median}|resident_export_ns_max={resident_export_max}|resident_import_ns_min={resident_import_min}|resident_import_ns_median={resident_import_median}|resident_import_ns_max={resident_import_max}|escape_build_ns_min={escape_build_min}|escape_build_ns_median={escape_build_median}|escape_build_ns_max={escape_build_max}|escape_export_ns_min={escape_export_min}|escape_export_ns_median={escape_export_median}|escape_export_ns_max={escape_export_max}|escape_import_ns_min={escape_import_min}|escape_import_ns_median={escape_import_median}|escape_import_ns_max={escape_import_max}|stream_generation_ns_min={stream_generation_min}|stream_generation_ns_median={stream_generation_median}|stream_generation_ns_max={stream_generation_max}|four_stream_encode_decode_ns_min={packet_replay_min}|four_stream_encode_decode_ns_median={packet_replay_median}|four_stream_encode_decode_ns_max={packet_replay_max}|independent_witness_verify_ns_min={witness_verify_min}|independent_witness_verify_ns_median={witness_verify_median}|independent_witness_verify_ns_max={witness_verify_max}|restored_lookup_ns_min={restored_lookup_min}|restored_lookup_ns_median={restored_lookup_median}|restored_lookup_ns_max={restored_lookup_max}|resident_serialized_bytes={}|escape_serialized_bytes={}|source_bank_bytes=3108|decoded_records={decoded_records}|lookup_clause_records={lookup_clause_records}|rss_before_kib={}|rss_after_stores_kib={}|rss_store_delta_kib={}|rss_after_full_kib={}|rss_full_delta_kib={}|rss_high_water_kib={}",
                 resident_bytes.len(),
                 escape_bytes.len(),
                 rss_text(rss_before),
