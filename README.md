@@ -1,5 +1,135 @@
 # P-NP — exact complexity research laboratory
 
+**Current research checkpoint: December 12, 2026 | CIPC203–209**
+
+A source-authenticated, integer-only research program for constructive SAT, exact model counting (#SAT), structural reductions, reusable mathematical functions and independently reproducible computation. The finite-universe hypothesis motivates the research; general asymptotic P versus NP and ETH remain open.
+
+## Current results at a glance
+
+| Accepted result | Coverage |
+|---|---:|
+| Original dense CNFs (widths 14, 20, 28, 40, 48) | 13 |
+| Original variables across the family | 17,610 |
+| Original clauses across the family | 66,356 |
+| Disjoint local components reconstructed | 2,876 |
+| Feasible local boundary rows | 11,504 / 11,504 |
+| Complete witness-lifting controls | 734 / 734 |
+| w48 ordinary #SAT count | 303 decimal digits / 1,005 bits |
+| Full native-source exact-count replay | 32,768 / 32,768 branches |
+| Independent modulo-11 contraction | 8,192 / 8,192 branches; residue 2 = 2 |
+| Positive-table counting-barrier controls | 33,867 graphs; 2,131,018 assignments; 11 raw CNF checks |
+| Certified normalized CRT requirement | 23 large primes instead of 46 |
+
+**Flagship result:** the original w48 CNF has 3,480 variables and 13,543 clauses. Its 572 disjoint six-private-variable components leave only 48 core variables, a 98.62% reduction in variables remaining after local elimination. Every one of the 2^48 core assignments admits a satisfying extension. A complete 3,480-variable witness was recovered and checked against every original clause. The exact ordinary count is archived in [CIPC203-W48-EXACT-COUNT.hbp](docs/collective-atlas/CIPC203-W48-EXACT-COUNT.hbp).
+
+**Continuity, not a new first count:** the December 9 hosted provisional w48 result already reported a 303-digit integer. The December 12 source-recompiled full run reproduces that same integer (decimal ASCII SHA-256 `7f913a20da4153b3ea77a95c519665c58491727e41508de90a7d8ca81ab6365b`, matching the historical receipt). The new achievements are complete native-source replay, authenticated branch aggregation, constructive witness recovery, family-wide universal lifting, an independent modular match and a smaller certified CRT envelope. The original counter replay is not a second independent counting algorithm.
+
+[Full exact run](https://github.com/JesseBrown1980/P-NP/actions/runs/49009159181) · [Witness](https://github.com/JesseBrown1980/P-NP/actions/runs/49009494149) · [13-source lifting](https://github.com/JesseBrown1980/P-NP/actions/runs/49014762954) · [Independent mod-11 run](https://github.com/JesseBrown1980/P-NP/actions/runs/49021412326) · [Current research tracker #97](https://github.com/JesseBrown1980/P-NP/issues/97).
+
+## What the mathematics does
+
+For the supplied or efficiently recognizable decomposition, each component has a bounded private interior and at most two shared Boolean boundary variables. Enumerating the bounded local tables gives two different results:
+
+- **SAT decision and constructive lifting:** an impossible boundary row becomes a binary clause. The resulting 2-SAT problem is polynomial-time solvable, and a core assignment lifts through stored local witnesses. In the 13 tested formulas all rows are feasible, so every core assignment lifts directly.
+- **Exact counting:** the number of extensions depends on the boundary assignment. With w core variables, the ordinary count is
+
+  ```text
+  Z = sum_{x in {0,1}^w} product_j T_j(x[a_j], x[b_j])
+  ```
+
+  where each T_j is an exact local multiplicity table. Positivity does not imply efficient exact counting. [CIPC206](docs/collective-atlas/CIPC206-POSITIVE-COUNT-BARRIER.md) gives a carry-free reduction from #IndependentSet using the positive table (2,2,2,1) with six private variables; this establishes #P-hardness under a polynomial-time single-query counting reduction for the supplied-decomposition class, not a lower bound on the specific w48 instance.
+
+The Brown sphere, registered Boolean DAG, color/trit, function inheritance and finite-matrix capacity research provide a broader representation and retrieval framework. Their contribution must be measured against direct Boolean methods, including recognition, storage, decoding and verification costs. A finite representational capacity is not by itself a polynomial-time retrieval theorem.
+
+## Performance: before and after on the same w48 source
+
+| Metric | Exact integer replay | Independent mod-11 contraction |
+|---|---:|---:|
+| Pair factors before contraction | 572 | 425 |
+| Separable local pair factors removed | 0 | 147 |
+| Cutset variables | 15 | 13 |
+| Residual elimination width | 20 | 19 |
+| Branches | 32,768 | 8,192 |
+| Planned output cells | 143,848,865,792 | 18,554,806,272 |
+| Successful execution lanes | 32/32 | 32/32 |
+| Contraction-step elapsed window | 4,900 s | 130 s |
+| Sum of contraction-step durations | 64,004 s | 1,573 s |
+
+Modulo 11 removes 25.7% of the pair dependencies and reduces planned output cells by 87.1% (7.75x fewer). The measured elapsed-window ratio is 37.7x and aggregate step-duration ratio is 40.7x. These are GitHub runner timestamps spanning the actual contraction steps, not total end-to-end workflow times or controlled CPU benchmarks. They compare **different outputs**: a full integer and a single residue. No full-integer 40x speedup is claimed. The modulo-11 run uses a different arithmetic implementation and plan. Peak whole-process memory and matched-hardware external performance remain to be measured.
+
+The core scaling from w40 to w48 increases the raw core assignment space by 256x; the largest recorded exact count grows from 246 decimal digits (815 bits) to 303 digits (1,005 bits). This is a scale comparison, not a claim of identical problem difficulty.
+
+### Certified CRT verification reduction
+
+[CIPC208](docs/collective-atlas/CIPC208-CERTIFIED-CRT-ENVELOPE.md) applies bounded integer min/max-sum elimination to local prime valuations and integer magnitude bounds.
+
+```text
+D = 2^196 * 3^88 * 5^21 * 7
+D divides every local-multiplicity product and therefore Z.
+bit_length(D) = 388
+Z <= 2^1092
+Q = Z / D <= 2^705
+```
+
+| Verification requirement | Previous envelope | Certified current envelope |
+|---|---:|---:|
+| Count bound exponent | 1,409 (strict upper bound) | 1,092 (inclusive) |
+| Guaranteed common divisor used | None | 388 bits |
+| Normalized quotient bound exponent | 1,409 | 705 |
+| Selected approximately 31-bit primes needed | 46 | 23 |
+| Product of selected 23 primes | — | 713 bits |
+
+The 23-prime product exceeds the certified quotient range; correct independent residues at all selected primes uniquely determine the normalized integer. CIPC209 groups equal-scope factors into 272 restricted input groups and compiles a reusable symbolic schedule. Planned operand-cell visits per branch fall from 85,233,350 to 59,335,166 (30.4%). Its [native acceptance run](https://github.com/JesseBrown1980/P-NP/actions/runs/49024821239) passed 74 native workflow steps and four evidence integrity checks. This includes pilot residues, modular arithmetic controls and synthetic CRT reconstruction; it is not independent equality of the full 303-digit count. Full large-prime runs and measured end-to-end performance are outstanding.
+
+## Relation to existing research and novelty
+
+| Existing foundation | Current project contribution |
+|---|---|
+| 2-SAT, component decomposition and witness lifting | Source-authenticated reconstruction and universal extendability of this specific 13-formula family |
+| Bucket elimination, conditioning and mini-bucket bounds | Prime-dependent factor separation and certified valuation/magnitude envelopes for the original dense network |
+| Weighted Boolean #CSP complexity | An explicit six-private-variable positive-table counting reduction and exhaustive finite regression controls |
+| Modular arithmetic and CRT | A certified normalized reconstruction plan with a reduced modulus requirement |
+| Knowledge compilation and certified counting | Registered collective function-bank/DAG replay and SHA-bound receipts; not yet a formally verified proof checker |
+
+These established methods are not claimed as inventions of this repository. The potentially distinctive research contribution is their combined, source-backed implementation: arithmetic-dependent graph simplification, exact common-divisor bounds, and reusable contraction/registration machinery. Priority and generality of the combined method still require a systematic literature review.
+
+For external comparison, [Ganak2 (CAV 2025)](https://link.springer.com/chapter/10.1007/978-3-031-98682-6_5) reported solving 1,121 of 1,600 competition instances within one hour versus 1,032 for its strongest reported baseline. Our 13-source results do not constitute that same benchmark or a competition ranking. Established reference points include [bucket elimination (1999)](https://doi.org/10.1016/S0004-3702(99)00059-4), [mini-bucket inference (1997)](https://ijcai.org/proceedings/1997/187), [weighted Boolean #CSP (Dyer, Goldberg, Jerrum)](https://doi.org/10.1137/070690201) and [certified knowledge compilation / Lean 4 model counting (2025)](https://doi.org/10.1613/JAIR.1.15958). Native reproducibility and independent evidence integrity are distinct from formal verification.
+
+## Active roadmap and acceptance state
+
+| Research objective | Status | Evidence |
+|---|---|---|
+| Resumable weighted branch ledger | Merged; synthetic controls only | [#98](https://github.com/JesseBrown1980/P-NP/pull/98) |
+| Complete w48 ordinary #SAT replay | Merged; complete | [#99](https://github.com/JesseBrown1980/P-NP/pull/99) |
+| Constructive SAT and universal lifting | Merged; accepted | [#100](https://github.com/JesseBrown1980/P-NP/pull/100), [#101](https://github.com/JesseBrown1980/P-NP/pull/101) |
+| Positive-table counting barrier | Merged; accepted | [#102](https://github.com/JesseBrown1980/P-NP/pull/102) |
+| Independent full mod-11 match | Merged; complete | [#103](https://github.com/JesseBrown1980/P-NP/pull/103) |
+| Common divisor and CRT envelope | Merged; accepted | [#104](https://github.com/JesseBrown1980/P-NP/pull/104) |
+| Reusable large-prime engine and CRT gate | Native acceptance PASS; PR awaiting integration | [#105](https://github.com/JesseBrown1980/P-NP/pull/105) |
+| Independent 23-prime full CRT equality | Open; full large-prime contractions outstanding | [#97](https://github.com/JesseBrown1980/P-NP/issues/97) |
+| Separate production weighted contraction | Open | [#97](https://github.com/JesseBrown1980/P-NP/issues/97) |
+| Matched external counting benchmark | Open | [Benchmark tracking #3](https://github.com/JesseBrown1980/P-NP/issues/3) |
+| General P vs NP, ETH, universal tuple capacity | Open | [Complexity obligations #4](https://github.com/JesseBrown1980/P-NP/issues/4) |
+
+Next execution priorities: finish independently computed large-prime residues and restore the certified normalized count; complete the separate weighted production objective; compare Ganak2, d4, SharpSAT-TD and GPMC on identical authenticated inputs and hardware budgets; evaluate held-out competition inputs using the native engine; publish cold-start and preprocessing cost, elapsed and aggregate execution time, peak RSS, proof/receipt sizes, correctness and scaling. Preserve timeouts and negative results. General novelty and complexity claims require mathematical review, not only benchmark improvements.
+
+## Reproduction and evidence standards
+
+The binding [native acceptance policy](policy/NATIVE_ACCEPTANCE.md) requires Rust 1.81.0, integer/trit-only executable arithmetic, locked offline builds, Clippy with zero warnings, original-source SHA pins, HBI/HBP receipts and independent evidence checks; no new non-Rust executable implementation, Node/V8 or unsafe Rust. Historical exploratory software remains in the record without being promoted to native acceptance.
+
+```bash
+cd native
+cargo +1.81.0 test --all-targets --offline --locked
+cargo +1.81.0 clippy --all-targets --offline --locked -- -D warnings
+cargo +1.81.0 build --release --offline --locked
+```
+
+These commands run the local native suite; source-backed production tests require the pinned archive and the source environment provided by the [mandatory certification workflow](.github/workflows/pnp-native-certification.yml). Source-dependent tests without required fixtures must not be described as production replays. The full independent runs are separate hosted executions. See their linked receipts and original artifacts for exact scope.
+
+## Collective atlas, codebook and historical record
+
+The following links and dated checkpoints preserve the original research program. Dated statements about pending gates, early w48 coverage or older software status describe their own checkpoints, not the current status above. The cumulative atlas is a historical snapshot; this README is the current navigation and execution-status entrypoint.
+
 ## Start here — cumulative collective research
 
 **[CURRENT CERTIFICATE ATLAS — projected 3D graph](https://raw.githack.com/JesseBrown1980/P-NP/main/docs/collective-atlas/atlas-current-20261211.html)** · [Atlas HTML source](docs/collective-atlas/atlas-current-20261211.html) · [Cumulative certificate index and identity crosswalk](docs/collective-atlas/CUMULATIVE-INDEX-20261211.md) · [Graph registry (text)](docs/collective-atlas/atlas-current-20261211.hbp) · [Repository consolidation ledger](docs/REPOSITORY_CONSOLIDATION_20261211.md). [Absolute tuple and omniroom codebook — working specification](docs/collective-atlas/ABSOLUTE-TUPLE-AND-OMNIROOM-CODEBOOK-20261211.md) · [Tuple/room source overlay graph](https://raw.githack.com/JesseBrown1980/P-NP/main/docs/collective-atlas/tuple-room-source-overlay-20261211.html) · [Machine-readable tuple/room registry](docs/collective-atlas/TUPLE-ROOM-SOURCE-REGISTRY-20261211.hbp). [Brown sphere finite-matrix capacity criterion — CIPC-204](docs/collective-atlas/CIPC-204-BROWN-SPHERE-FINITE-MATRIX-CAPACITY.md).
@@ -20,7 +150,7 @@ The cumulative atlas preserves the 531 historical nodes and243 typed links, adds
 
 **Merged [PR #104 — CIPC208](https://github.com/JesseBrown1980/P-NP/pull/104):** certified source-derived common divisor D=2^196*3^88*5^21*7, bounded count <=2^1092, normalized quotient <=2^705, 23-prime CRT product of 713 bits. [Acceptance #49021727643](https://github.com/JesseBrown1980/P-NP/actions/runs/49021727643) passed 73 native and 4 evidence integrity checks.
 
-**[PR #105 — CIPC209](https://github.com/JesseBrown1980/P-NP/pull/105), pending:** reusable large-prime contraction schedule and equal-scope grouping reduce planned operand-cell visits per branch from 85,233,350 to 59,335,166. Five locally computed reference slices, reciprocal multiplication controls and normalized CRT reconstruction with branch receipt coverage. Full first large-prime execution awaits native gate; full 23-prime equality remains open.
+**[PR #105 — CIPC209](https://github.com/JesseBrown1980/P-NP/pull/105), native gate PASS; awaiting integration:** reusable large-prime contraction schedule and equal-scope grouping reduce planned operand-cell visits per branch from 85,233,350 to 59,335,166. Five locally computed reference slices, reciprocal multiplication controls and normalized CRT reconstruction with branch receipt coverage. [Native acceptance #49024821239](https://github.com/JesseBrown1980/P-NP/actions/runs/49024821239) passed 74 native steps and 4 integrity checks. Full first large-prime execution awaits launch; full 23-prime equality remains open.
 
 For a supplied or efficiently recognizable decomposition into disjoint interiors of at most a fixed number of variables, each touching at most two core variables, enumerate local satisfying extensions and encode each impossible boundary row as a binary clause. The projected decision problem is 2-SAT, and a satisfying assignment lifts through the stored local extensions. When every row is feasible, every core assignment lifts directly. The ordinary count is instead a sum over core assignments of products of positive local multiplicities. It need not factor and the exact-count problem remains separate. Neither this structural theorem nor its finite benchmarks establish general P=NP.
 
@@ -54,7 +184,7 @@ End-to-end retrieval and scale-up for the separate CIPC203 weighted network rema
 
 [**CIPC-ABC-01 — exact identity, source audit and certificate schema**](docs/collective-atlas/CIPC-ABC-01-PRIME-POWER-SURPLUS.md): for primitive triples $a+b=c$, define $S_c=c/\operatorname{rad}(c)=\prod_{p\mid c}p^{v_p(c)-1}$. Pairwise coprimality gives $c/\operatorname{rad}(abc)=S_c/\operatorname{rad}(ab)$, an exact identity equivalent to rewriting the classical ABC inequality as a uniform bound on $S_c$. The pinned CIPC103–105 audit finds useful local valuation/cancellation and residual-bookkeeping mechanisms, but no all-prime uniform bound. The dependency-free Rust verifier [abc_surplus.rs](native/src/abc_surplus.rs) accepts $u64$ triples and supplied prime factors, uses trial factorization as its reference path, stores $\operatorname{rad}(ab)$/surplus in $u128$ and $\operatorname{rad}(abc)$ in three-limb $U_{192}$, and now uses bounded arbitrary-precision $BigNat$ comparisons (1,024 64-bit limbs per intermediate) for rational-exponent and quality checks beyond $u128$. It verifies supplied factorizations with deterministic u64 primality, retains witnesses for replay without repeated trial factorization, and checks all-prime p-adic cancellation. The suite covers 3,931 primitive pairs with every exact cancellation valuation, adversarial false factorization/valuation witnesses, and ten published high-quality triples from the Leiden list. Larger triple inputs and primality certificates remain outside the current u64 interface. Exact-head Rust 1.81 tests, zero-warning Clippy and locked release build PASS on [PR #90](https://github.com/JesseBrown1980/P-NP/pull/90), [workflow run 48843425238](https://github.com/JesseBrown1980/P-NP/actions/runs/48843425238); PR #90 merged as `01fe9c7957104db41b06ba143dec58577901fa77`. **Identity and local lemma proved; finite-instance verifier implemented; uniform ABC bound OPEN.**
 
-## Current acceptance and research scope — December 11, 2026
+## Historical acceptance and research scope — December 11, 2026
 
 **General asymptotic P vs NP: OPEN.** The primary project target is exact decision and witness discovery within a declared finite domain and predeclared resource budget. See the [external complexity source ledger and EXT01–07 gates](docs/EXTERNAL_COMPLEXITY_20261130.md); external claims retain their reported status, with independent replay pending.
 
@@ -249,7 +379,7 @@ December 9, 2026 snapshot: **531 graph nodes, 243 typed links, 749 original 4D e
 | Production source and obstructions | [CIPC110](https://github.com/JesseBrown1980/P-NP/blob/3011e11197bfeb55761536e81142b4644acd17cc/research/collective-coin/CIPC110-SOURCE-COALESCENCE.md): all three original w28 counts reproduced; independent local checks cover 301,824 assignments and 4,716 factor entries. Removing separable edges cut estimated unseen1 work 75.58%. [CIPC111](https://github.com/JesseBrown1980/P-NP/blob/3011e11197bfeb55761536e81142b4644acd17cc/research/collective-coin/CIPC111-PRIME-SIGNATURES-AND-FRONTIER-RANK.md)–[CIPC113](https://github.com/JesseBrown1980/P-NP/blob/3011e11197bfeb55761536e81142b4644acd17cc/research/collective-coin/CIPC113-CUTSET-FREEZE-AND-PLAY.md): four-prime weights, 18 w48 interaction types, full rank on sampled frontier signatures, no nontrivial global signed-coordinate symmetry, limited structural cache benefit. Negative controls retained. |
 | Adaptive production CRT | [CIPC114](https://github.com/JesseBrown1980/P-NP/blob/3011e11197bfeb55761536e81142b4644acd17cc/research/collective-coin/CIPC114-BATCHED-MODULAR-ARITHMETIC.md)–[CIPC116](https://github.com/JesseBrown1980/P-NP/blob/3011e11197bfeb55761536e81142b4644acd17cc/research/collective-coin/CIPC116-ADAPTIVE-BOUNDS-AND-FANIN.md): same-scope/axis normalization, independent modular lanes, exact mini-bucket upper bounds, adaptive bound selection, restartable shard pilot and fail-closed fan-in. Matched first sub-slice needs 17 primes rather than 36 with cap12; repeated cap12/4-lane median 0.659 s vs 0.869 s for basic/4-lane. No general speed guarantee. |
 
-### w48 production status — primary complete; independent full verification outstanding
+### Historical w48 production status — December 9 checkpoint (superseded by current native replay and mod-11 match)
 
 [Original hosted run 48185277801](https://github.com/JesseBrown1980/P-NP/actions/runs/48185277801) · [production protocol](https://github.com/JesseBrown1980/P-NP/blob/3011e11197bfeb55761536e81142b4644acd17cc/research/collective-coin/CIPC98-100-PRODUCTION-AND-DISCOVERY.md).
 
@@ -570,9 +700,9 @@ See [docs/RESEARCH_PROTOCOL.md](docs/RESEARCH_PROTOCOL.md) for the acceptance co
 **Research direction:** aggressively test the possibility of new structural reductions while keeping all mathematical conclusions open to evidence.
 
 
-## Run the exact research pilots
+## Historical exact research pilots (legacy software; not native acceptance)
 
-The core scripts use Python 3 and exact integer arithmetic; the archived GitHub Actions workflows run the pinned external SAT tools and re-download their evidence. The local commands for the original 11-case regression are:
+The original exploratory scripts use Python 3 and exact integer arithmetic; the archived GitHub Actions workflows run the pinned external SAT tools and re-download their evidence. The local commands for the original 11-case regression are:
 
 ```bash
 python3 -I -B sat/engine.py > integrated.hbp
