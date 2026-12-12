@@ -346,17 +346,24 @@ fn permute_witness(witness: u16, shift: usize) -> u16 {
     transformed
 }
 
+fn assignment_satisfies(clauses: &[Vec<i32>], assignment: u16) -> bool {
+    clauses.iter().all(|clause| clause.iter().any(|literal| {
+        let variable = literal.unsigned_abs() as usize;
+        let value = ((assignment >> (variable - 1)) & 1) == 1;
+        value == (*literal > 0)
+    }))
+}
+
+fn assignment_region(assignment: u16) -> usize {
+    2 * usize::from(assignment & 1) + usize::from((assignment >> 1) & 1)
+}
+
 fn recompute_counts_and_witnesses(clauses: &[Vec<i32>]) -> ([u32; 4], [Option<u16>; 4]) {
     let mut counts = [0_u32; 4];
     let mut witnesses = [None; 4];
     for assignment in 0_u16..256 {
-        let satisfies = clauses.iter().all(|clause| clause.iter().any(|literal| {
-            let variable = literal.unsigned_abs() as usize;
-            let value = ((assignment >> (variable - 1)) & 1) == 1;
-            value == (*literal > 0)
-        }));
-        if satisfies {
-            let region = 2 * usize::from(assignment & 1) + usize::from((assignment >> 1) & 1);
+        if assignment_satisfies(clauses, assignment) {
+            let region = assignment_region(assignment);
             counts[region] += 1;
             if witnesses[region].is_none() {
                 witnesses[region] = Some(assignment);
@@ -406,11 +413,22 @@ fn cipc204b_rebuilds_all_descriptor_digests_and_payloads_from_source() {
 
             let (actual_counts, actual_witnesses) =
                 recompute_counts_and_witnesses(&transformed);
-            let expected_witnesses: [Option<u16>; 4] = std::array::from_fn(|i| {
-                source_witnesses[i].map(|w| permute_witness(w, orientation))
-            });
             assert_eq!(actual_counts, source_counts);
-            assert_eq!(actual_witnesses, expected_witnesses);
+            for region in 0..4 {
+                if let Some(source_witness) = source_witnesses[region] {
+                    let mapped = permute_witness(source_witness, orientation);
+                    assert_eq!(assignment_region(mapped), region);
+                    assert!(assignment_satisfies(&transformed, mapped));
+                } else {
+                    assert_eq!(actual_counts[region], 0);
+                }
+            }
+            for (region, witness) in actual_witnesses.iter().enumerate() {
+                if let Some(witness) = witness {
+                    assert_eq!(assignment_region(*witness), region);
+                    assert!(assignment_satisfies(&transformed, *witness));
+                }
+            }
 
             let swapped_orientation = (orientation + 1) % 3;
             assert_ne!(
