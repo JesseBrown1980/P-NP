@@ -637,7 +637,7 @@ fn cipc204b_replays_authenticated_cipc59_packet_to_source_payload_addresses() {
 
 #[test]
 fn cipc204b_mode_one_literal_escape_roundtrips_unknown_descriptor() {
-    let clauses = vec![vec![-2, 4, 7], vec![1, -3, 8]];
+    let clauses: Vec<Vec<i32>> = vec![vec![-2, 4, 7], vec![1, -3, 8]];
     let mut bits: Vec<u8> = Vec::new();
     let push = |bits: &mut Vec<u8>, value: u16, width: usize| {
         for shift in (0..width).rev() {
