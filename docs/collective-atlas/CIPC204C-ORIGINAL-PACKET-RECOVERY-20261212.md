@@ -1,7 +1,7 @@
 # CIPC204C — Original CIPC59 packet recovery and complete reference replay
 
 Date: 2026-12-12  
-Status: ORIGINAL ARCHIVE RECOVERED; COMPLETE PYTHON REFERENCE REPLAY PASS; NATIVE FULL-PACKET REPLAY PENDING
+Status: ORIGINAL ARCHIVE RECOVERED; COMPLETE PYTHON REFERENCE REPLAY PASS; NATIVE EIGHT-PACKET REGENERATION AND FOUR FULL MODE-ONE STREAM REPLAYS ACCEPTED
 
 ## 1. Original archive recovered
 
@@ -15,11 +15,9 @@ The complete source archive was located in the user's Library as `cipc59_statefu
 - Results receipt: `results.json`, SHA-256 `144659332c467d339fba499a13eb6380713dcb668a3a2d68d571f45bc15e6707`
 - Authenticated SAT bank: 3,108 bytes, SHA-256 `53696c2f357df9e6a24c72b6a0ce01ed60e5ac7ce412bc03ee146953bd7c2e87`
 
-This corrects the earlier statement that the complete escape and mixed packets had not been located. They are present in the recovered original archive.
+This closes the original-source recovery gap. The eight archived packet files are present and their byte lengths and SHA-256 digests are reproduced below.
 
 ## 2. Complete original packet inventory
-
-All eight packet files are present. Each file's byte length and SHA-256 are recorded in the archive's `SHA256SUMS` and reproduced here.
 
 | Stream | Mode | Bytes | SHA-256 |
 |---|---:|---:|---|
@@ -32,11 +30,11 @@ All eight packet files are present. Each file's byte length and SHA-256 are reco
 | escape | 0 | 16,909 | `069297a74b20d10fcdae8638bbb72404fcb956e0a9af418da0449a2b59bf6485` |
 | escape | 1 | 16,205 | `5f858419bbee79f6d2d7832857ce0579d923499c1a25887da7b1926472330748` |
 
-The earlier 10-record escape-prefix fixture is retained as a small diagnostic, not as a substitute for the complete 4,096-record escape stream.
+The earlier 10-record escape-prefix fixture is retained as a small diagnostic only; it is not used as a substitute for the complete 4,096-record stream.
 
 ## 3. Fresh complete reference replay
 
-Extracted the recovered archive and ran its original `experiment.py` with Python 3.11 standard library. The script authenticates both included parent archives, rebuilds the bank/index, regenerates all eight complete packets, verifies each regenerated packet against the archived SHA-256, replays all four 4,096-record streams in both modes, checks scalar assignments/counts/witnesses, and exercises malformed controls.
+The recovered archive's original `experiment.py` was executed with Python 3.11 standard library. The script authenticates both included parent archives, rebuilds the bank/index, regenerates all eight complete packets, verifies each regenerated packet against the archived SHA-256, replays all four 4,096-record streams in both modes, checks scalar assignments/counts/witnesses, and exercises malformed controls.
 
 Fresh replay result:
 
@@ -49,7 +47,7 @@ Fresh replay result:
 - Malformed/negative controls rejected: 9
 - All eight packet digests reproduced exactly: PASS
 
-The regenerated mode-one packets decode to the original record sequences. The mixed stream uses 3,134 moves, 733 runs, and 962 resets. The escape stream uses 408 literal escapes. The random stream demonstrates why the stateful mode cannot be assumed to win: its mode-one packet is 3,750 bytes versus 2,605 bytes for mode zero, so the selector chooses mode zero.
+The regenerated mode-one packets decode to the original record sequences. The mixed stream uses 3,134 moves, 733 runs, and 962 resets. The escape stream uses 408 literal escapes. The random stream's mode-one packet is larger than mode zero, so the original selector chooses mode zero for that stream.
 
 ## 4. Cost accounting retained
 
@@ -62,32 +60,22 @@ The regenerated mode-one packets decode to the original record sequences. The mi
 | **Total** | **24,852** | **22,861** | **21,716** |
 
 Paid bytes include the 32-byte trusted external packet digest for each packet. The shared 3,108-byte bank and decoder/interpreter are additional costs. Aggregate selected-mode savings are 12.62% relative to the fixed mode-0 packets for these four deterministic streams, excluding shared bank/interpreter costs. This is a bounded packet-address compression result, not a SAT solving speedup or a general CNF compression guarantee.
+## 5. Native Rust acceptance and source-bound stores
 
-## 5. Native Rust follow-up and resident store
+The earlier pending statement in this section is superseded by the completed acceptance recorded in workflow `48999160946` and the detailed specification `CIPC204C-NATIVE-FULL-STREAM-REPLAY-ACCEPTANCE-SPEC.md`.
 
-The native Rust decoder has passed:
-- the complete 4,096-record orbit mode-one packet;
-- the archived 10-record escape-prefix packet;
-- all 27 source-bank address-to-payload rebindings.
+Native Rust now regenerates all eight archived packets byte-for-byte using the test-only CPython-compatible integer-seeded MT19937 path and continuous four-stream RNG order. The eight packet lengths and SHA-256 anchors match the recovered archive. The native decoder replays all four 4,096-record mode-one streams, compares records in order, and independently validates literal payload counts and witnesses.
 
-The complete original escape and mixed packet bytes are recovered and independently reference-replayed, but byte-exact full mixed/escape fixtures have not yet been added to the Rust tests. Therefore **full native replay of all eight packets remains open**.
+The source-bound stores are:
 
-A bounded `ResidentStore` is now implemented in `native/src/cipc204_brown_triple.rs`. It:
-- validates payload shape, canonical digest, all four assignment-region counts, and witnesses;
-- checks each inserted payload against the exact source-derived payload for that address;
-- embeds and checks both the bank SHA-256 and source archive SHA-256 in the serialized store header;
-- supports canonical export/import, deterministic address order, and idempotent reinsertion;
-- tests 27-entry exact fill, capacity-26 first overflow with byte-identical prior state, roundtrip/restart equivalence, tampering, wrong-bank anchors, truncation, and a forged-but-self-consistent payload.
+- `ResidentStore`: 27 descriptors, 618 clause records, 9,085 serialized bytes.
+- `EscapePayloadStore`: 9 descriptors, 206 clause records, 3,367 serialized bytes.
+- Combined: 36 descriptors, 824 clause records, 12,452 serialized bytes.
 
-The first CI attempt reported 180/180 native tests passing but strict Clippy rejected one digest-string construction. That Clippy issue was corrected. The subsequent run passed the Rust 1.81 test/Clippy/locked-release step. A new CI run is now queued for the added source-payload binding and explicit store bank/archive anchors; do not treat that newest change as accepted until its full workflow completes.
+Both stores pass canonical export/import and restored lookup checks. Nested bank-anchor tamper cases reject even when the outer unified bundle checksum is recomputed. The unified `C204BD01` source bundle is 15,612 bytes and contains the source bank, both stores, and its SHA-256 footer.
 
-Next gates:
-1. Add byte-exact full mixed and escape fixtures to the native test environment.
-2. Add Rust tests for complete mode-one mixed and escape streams and both mode-zero controls.
-3. Compare decoded record sequences with the original reference packet sequences, not only record counts.
-4. Keep the independent literal count/witness checks and source-address payload resolution.
-5. After CI acceptance, measure serialized store bytes and separately measure actual process memory before making any memory-capacity claim.
+Workflow `48999160946` completed successfully: the native job passed 67/67 steps and 191 native tests with zero failures; strict Clippy, the locked release build, and repository acceptance checks passed. The independent published-evidence job passed 4/4 steps. Its artifact contains `CIPC204C_SOURCE_BUNDLE.hbp`; all 174 manifest entries were independently checked with zero missing files and zero hash mismatches.
 
-## 6. Claim boundary
+## 6. Claim boundary and remaining extensions
 
-This closes the original-source recovery gap and reproduces the archived CIPC59 packet experiment in its reference implementation. It does not close the native full-packet gate, resident SAT payload storage, capacity/overflow acceptance, arbitrary-CNF recognition, or any standard P=NP proof.
+This closes the native replay and bounded ResidentStore/EscapePayloadStore acceptance for the enumerated CIPC58/CIPC59 source family. It does not establish capacity beyond the tested 27 ResidentStore addresses and nine escape payloads, and it does not establish a 3,200-payload or 2^60-entry store. The outer CIPC59 ZIP was integrity-checked externally rather than embedded for native ZIP-level authentication. These finite replay and storage results do not establish a polynomial-time algorithm for arbitrary CNF or prove P=NP.
