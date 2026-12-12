@@ -75,6 +75,8 @@ Before replay, the test fills a 27-entry `ResidentStore` using source-derived SA
 
 **Verification:** CI runs `48986122214` and `48986174825` both passed the Rust 1.81 native tests, zero-warning Clippy, locked release build, and legacy/non-Rust drift check. These runs include the bitset oracle, decoder negatives, and source-authenticated resident lookup. The additional serialized-store restore path from commit `c7055942` passed the native test, Clippy, and locked release-build gate in CI run `48986281139`; the later workflow checks are still running.
 
+A separate fresh execution of the archived Python `experiment.py` from the recovered original CIPC59 archive also reproduced all eight packet files exactly. It passed 15 parent-manifest checks, verified the 3,108-byte bank and 36 distinct descriptors, completed 9,216 scalar assignment checks, 131,072 region-count checks, 95,608 witness checks, and rejected all 9 archived malformed/corrupt controls.
+
 ## Native decoder acceptance
 
 For each regenerated packet:
