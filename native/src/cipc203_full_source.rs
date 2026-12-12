@@ -266,3 +266,133 @@ fn source_backed_1179_component_replay(){
         packets.len(),base_points.len(),rotated_points.len(),orbit_counts.len(),packet_stream.len(),c3_roundtrips,c3_tamper);
     println!("CIPC203_NATIVE_SOURCE|components={blocks}|truth={truth_cells}|color={colors}|ordinary={ordinary}|weighted={weighted}|partial={partials}|bank_nodes={}|registered_nodes={}|PASS",bank.len(),registered.len());
 }
+
+
+// CIPC205: source-wide universal extension and exact integer count envelopes.
+// The local witness table is sufficient to lift ANY assignment of the core.
+type LiftCase = (&'static str, usize, usize, usize, usize, &'static str, usize, usize, usize, &'static str);
+const LIFT_CASES: [LiftCase;13] = [
+("net_dense_w14_bank_r0",326,1144,14,52,"3dccd4960655e4d2f381ceccd2cae3bf3edd8ae5143b249215d8982f8d730d56",0,37,169,"a930719e4521bd87cc4b6440c7312282ffc9b59882151827352e552294f2b53d"),
+("net_dense_w14_unseen_r1",332,1273,14,53,"1393b3fb0e9d195c0f3a32ce71ee4796ea784c1f6ef25740f8c62ed053f5e72f",0,38,140,"5e419ca957977a09f65362c35b7f57c30d48b0ba34f0b3f17ed7f45bcd94a724"),
+("net_dense_w14_unseen_r2",314,1186,14,50,"a7c8742ae65669c021b037e8343e1f1a1fa8bdc6d0e417b789fbe1cea32764de",3,28,124,"0a767ee74427c9e8a6df8ca537444e41f99d38b24998bec678862c2d40870b79"),
+("net_dense_w20_bank_r0",536,1892,20,86,"ff3b3da65d2213ae35cf80d06dce6d521bb2ad7a653d078ffa428dc7ca0c1945",0,52,271,"90486ba4024f8c715e7cf260fa6bbdda139e84ccd8e581ff3681b6048408cdcd"),
+("net_dense_w20_unseen_r1",662,2435,20,107,"e46620556abff62031b2991361f81b5cd424fc6e1e5ce8e27ae5d955183b832d",10,79,270,"290a2992ae7184300822fd94a6ff5c95962793e2d5cf78fd7016cfd82196c3db"),
+("net_dense_w20_unseen_r2",728,2838,20,118,"bb3c9b4ed1be4aef14a03a79ddb1760c8ef43c0f6c8dfba3e2ec7e8614e1fe9b",0,79,320,"6c171cee7a8741b14def543b6f8347b53b57928f8524d0d0071904345f75754c"),
+("net_dense_w28_bank_r0",1216,4356,28,198,"82a0e1ae8a00ef5c4c4edeb83291fe7386d2fd9877adcc83cb8da69003527f89",0,91,610,"f87e773ceaade5012b809cdca4ce5803ccfe1bd87b756184e14a8ac5d046c99e"),
+("net_dense_w28_unseen_r1",1252,4789,28,204,"71e9763fc234d221e771f0127e40c8f800775ef8af93416006a9d855e2e60d1e",40,154,494,"fd5aaccdc505ef7bdab6b18b5ffdaab44f8d832d67501f45fc594a7db5b21770"),
+("net_dense_w28_unseen_r2",1258,4776,28,205,"0552a26b43b19577cbe1e2bdedaf66c06ef7d206199c10957770754caf67f0de",16,93,503,"45a58ab9c37b3f7b9c140cffabefa31e80ff836c28bfa614b0ac1dee57cce51e"),
+("net_dense_w40_bank_r0",2548,9196,40,418,"340837cf9f49e408b39893ad3186981d14811779711450189b19b60610d0d6d8",0,174,1254,"97c219618b70433b09af111562fc8138cb4d0edb7eb01a0dc4539190ba872b1c"),
+("net_dense_w40_unseen_r1",2500,9420,40,410,"99ad6132a91277515fb9cbb47fd968f22c07063f5c852adac18c16fab93dd841",0,223,1041,"ccb6e2821412dd725f28051afd739f6e46b32ea86d0a528aa498c89d8327b394"),
+("net_dense_w40_unseen_r2",2458,9508,40,403,"42cf83bf0246c7b095bbc9bad3e58e6a9c849a4376d15f0af454c8f9fceeddd0",0,533,1047,"cc467b713bf5af2b647a75476392bd94b8212e03b52b555b525b7e07a8d67ba8"),
+("net_dense_w48_unseen_r2",3480,13543,48,572,"7c72557c114e273d9a834b53c9079751bcc786695921900773d02cc4c3fd53d9",0,363,1409,"b378faf32ed1018113138a05073409564a792a4c6430eac05c728f1544925cf4"),
+];
+
+fn multiply_small(words: &mut Vec<u32>, factor: u32) {
+    assert!(factor>0);
+    let mut carry=0u64;
+    for word in words.iter_mut() {
+        let v=u64::from(*word)*u64::from(factor)+carry;
+        *word=v as u32;
+        carry=v>>32;
+    }
+    if carry>0 { words.push(u32::try_from(carry).unwrap()); }
+}
+
+fn word_bits(words: &[u32]) -> usize {
+    32*(words.len()-1)+32-words.last().unwrap().leading_zeros() as usize
+}
+
+fn lift_core(cnf: &Cnf, core: &[usize], blocks: &[Block], first: &[[u8;4]], choice: u64) {
+    let mut model=vec![None;cnf.variables+1];
+    for (i,&v) in core.iter().enumerate() {
+        model[v]=Some((choice>>i)&1 != 0);
+    }
+    for (block,rows) in blocks.iter().zip(first) {
+        let p=2*usize::from(model[block.registration[0]].unwrap())+
+            usize::from(model[block.registration[1]].unwrap());
+        let witness=rows[p];
+        assert!(witness<64);
+        for (i,&v) in block.registration[2..].iter().enumerate() {
+            assert!(model[v].replace((witness>>(5-i))&1!=0).is_none());
+        }
+    }
+    assert!(model[1..].iter().all(Option::is_some));
+    assert!(cnf.clauses.iter().all(|cl|cl.iter().any(|&lit|
+        model[lit.unsigned_abs() as usize]==Some(lit>0))));
+}
+
+#[test]
+fn cipc205_universal_lifting_all_archived_dense_sources() {
+    let ap=std::env::var("CIPC203_ARCHIVE_PATH");
+    let sp=std::env::var("CIPC203_SOURCE_DIR");
+    if ap.is_err()||sp.is_err(){
+        if std::env::var("CIPC203_REQUIRED").as_deref()==Ok("1"){panic!("CIPC205 source paths required");}
+        return;
+    }
+    assert_eq!(hash_bytes(&std::fs::read(ap.unwrap()).unwrap()),ARCHIVE_SHA);
+    let root=sp.unwrap();
+    let mut total_blocks=0;
+    let mut total_rows=0;
+    let mut total_lifts=0;
+    let mut total_rankone=0;
+    let mut total_variables=0;
+    let mut total_clauses=0;
+    let mut bank=FunctionBank::default();
+    let unit=[[1u128,1u128];6];
+    for (name,n,m,w,count,sha,rankone_expected,lo_bits,hi_bits,bank_sha) in LIFT_CASES {
+        let bytes=std::fs::read(Path::new(&root).join(format!("{name}.cnf"))).unwrap();
+        assert_eq!(hash_bytes(&bytes),sha);
+        let cnf=Cnf::parse(std::str::from_utf8(&bytes).unwrap()).unwrap();
+        assert_eq!((cnf.variables,cnf.clauses.len()),(n,m));
+        let blocks=split(&cnf);
+        assert_eq!(blocks.len(),count);
+        let mut covered=BTreeSet::new();
+        let mut core=BTreeSet::new();
+        let mut stream=Vec::new();
+        let mut first=Vec::new();
+        let mut lower=vec![1u32];
+        let mut upper=vec![1u32];
+        let mut rankone=0;
+        for block in &blocks {
+            for &v in &block.registration[..2] {core.insert(v);}
+            for &v in &block.registration[2..] {assert!(covered.insert(v));}
+            let rows=table(&block.local,&unit);
+            let registered=bank.compile_registered(&block.clauses,block.registration).unwrap();
+            assert_eq!(bank.play_registered(registered,&unit),Some(rows));
+            assert!(rows.iter().all(|&x|x>0));
+            let witnesses:[u8;4]=std::array::from_fn(|p|
+                (0u8..64).find(|&x|valid(&block.local,&bits(p*64+usize::from(x)))).unwrap());
+            if rows[0]*rows[3]==rows[1]*rows[2] {rankone+=1;}
+            multiply_small(&mut lower,u32::try_from(*rows.iter().min().unwrap()).unwrap());
+            multiply_small(&mut upper,u32::try_from(*rows.iter().max().unwrap()).unwrap());
+            for &v in &block.registration {
+                stream.extend_from_slice(&u32::try_from(v).unwrap().to_be_bytes());
+            }
+            for &c in &rows {stream.push(u8::try_from(c).unwrap());}
+            stream.extend_from_slice(&witnesses);
+            first.push(witnesses);
+        }
+        assert!(core.is_disjoint(&covered));
+        assert_eq!(core.len(),w);
+        assert_eq!(core.len()+covered.len(),n);
+        assert_eq!(hash_bytes(&stream),bank_sha);
+        assert_eq!(rankone,rankone_expected);
+        for _ in 0..w {multiply_small(&mut lower,2);multiply_small(&mut upper,2);}
+        assert_eq!((word_bits(&lower),word_bits(&upper)),(lo_bits,hi_bits));
+        let core:Vec<_>=core.into_iter().collect();
+        let all=(1u64<<w)-1;
+        lift_core(&cnf,&core,&blocks,&first,0);
+        lift_core(&cnf,&core,&blocks,&first,all);
+        for i in 0..w {
+            lift_core(&cnf,&core,&blocks,&first,1u64<<i);
+            lift_core(&cnf,&core,&blocks,&first,all^(1u64<<i));
+        }
+        let lifts=2+2*w;
+        println!("CIPC205_LIFT|source={name}|variables={n}|clauses={m}|core={w}|components={count}|rows={}|forbidden=0|rankone={rankone}|lower_bits={lo_bits}|upper_bits={hi_bits}|lifts={lifts}|table_sha256={bank_sha}|status=PASS",4*count);
+        total_blocks+=count;total_rows+=4*count;total_lifts+=lifts;
+        total_rankone+=rankone;total_variables+=n;total_clauses+=m;
+    }
+    assert_eq!((total_blocks,total_rows,total_lifts,total_rankone,total_variables,total_clauses),
+        (2876,11504,734,69,17610,66356));
+    println!("CIPC205_UNIVERSAL|sources=13|components={total_blocks}|rows={total_rows}|forbidden=0|lifts={total_lifts}|rankone={total_rankone}|variables={total_variables}|clauses={total_clauses}|status=PASS");
+}
