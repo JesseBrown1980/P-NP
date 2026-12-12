@@ -1,6 +1,6 @@
 # CIPC204C Native Full-Stream Replay Acceptance Specification
 
-Status: implementation pending. This document defines the next native acceptance gate; it does not mark the gate passed.
+Status: the test-only four-stream generator is implemented. Its byte-exact packet and native mode-one replay test passed in CI run `48985619167`; follow-up CI and the remaining independent-evidence checks are still in progress.
 
 ## Frozen reference inputs
 
@@ -17,13 +17,16 @@ Each stream contains 4,096 records. The generator uses Python `random.Random`, `
 
 | Packet | Bytes | SHA-256 |
 |---|---:|---|
+| `orbit_0.bin` | 2,605 | `73a4f1a174976ae748d56c3d392001ed64bedaee4b6dba087ff20368d87935c6` |
 | `orbit_1.bin` | 583 | `9ba3895436f0631596e435e8f2fb0abea6e4d553adf8fb7f45fb6aa67affaa86` |
+| `mixed_0.bin` | 2,605 | `7c54419bafe16b73cb5213fe3f78446cdc20081160c19e7ae81da7058169fd0b` |
 | `mixed_1.bin` | 2,195 | `a05e7ef456c98492a1e19a85487cc9035757d3e48bbb1a6daef4b4ad5d2fa9bc` |
 | `random_0.bin` | 2,605 | `f6a2ac1be4d619abd6fe6930980e49c901ce6f7d7da55a17e1bf7a2280d0cc48` |
 | `random_1.bin` | 3,750 | `441958157ff23fd061618dd9e618e1f40bb6852111966e502883e5e80949b1aa` |
+| `escape_0.bin` | 16,909 | `069297a74b20d10fcdae8638bbb72404fcb956e0a9af418da0449a2b59bf6485` |
 | `escape_1.bin` | 16,205 | `5f858419bbee79f6d2d7832857ce0579d923499c1a25887da7b1926472330748` |
 
-The complete eight-packet archive remains the authoritative byte-level reference. The table lists the packets needed to exercise the native mode-one path and the mode-zero selector case.
+The original archive remains the authority. All eight rows are now checked by the native packet-regeneration test.
 
 ## Generator compatibility requirements
 
@@ -45,6 +48,21 @@ The test-only Rust module `native/src/cipc204_cpython_rng.rs` now implements the
 The frozen packet table above was also corrected against the recovered archive: the earlier draft had mismatched filenames and digests for the orbit and random mode-one rows. The corrected rows now use the original archive's byte lengths and SHA-256 values.
 
 **Verification status:** implementation and fixed CPython reference vectors are committed. The reference vectors were independently read from CPython 3.11: the first five `getrandbits(32)` values are `4234538378, 3955220340, 3181450985, 1355299844, 4146737491`; the bounded-index test vectors are also frozen in the Rust tests. Rust test execution and CI confirmation remain pending because no workflow run is currently visible for these branch commits. This checkpoint does not claim that the generated streams or native mixed/escape replay pass.
+
+
+## Implementation checkpoint — native full-stream generator (2026-12-12)
+
+The test-only module `cipc204c_native_four_stream_generator` in `native/src/cipc204_brown_triple.rs` now:
+
+- Resolves all 27 known descriptors from the source-authenticated manifest.
+- Reconstructs the nine unknown descriptors by applying the original sign flip to variable 3 in each of the nine base-bank rows.
+- Uses one `PythonRandom` instance continuously across `orbit`, `mixed`, `random`, and `escape`, preserving the original conditional short-circuit order.
+- Encodes both historical packet modes with the original 45-byte header and bit grammar.
+- Checks the exact byte length and SHA-256 of all eight archived packets.
+- Feeds each generated mode-one packet to the native decoder, requires 4,096 records, and compares the decoded record sequence exactly, including literal clauses, four-region counts, and witnesses.
+- Checks the archived move, run, reset, and escape totals for each mode-one stream.
+
+**Verification:** CI run `48985619167` completed the Rust 1.81 native test, zero-warning Clippy, and locked release-build step successfully with the generator. That step includes the eight packet-anchor assertions and all four native mode-one record comparisons. A follow-up run for commit `26b4a1c9` is in progress. The overall workflow's later source/evidence checks have not yet all completed. This checkpoint does not claim a general SAT speedup or a P=NP proof.
 
 ## Native decoder acceptance
 
@@ -74,10 +92,10 @@ Passing this gate establishes exact native reproduction and decoding of these fo
 
 ## Completion checklist
 
-- [ ] CPython-compatible deterministic generator implemented in test-only Rust.
-- [ ] Generated packet hashes match all required frozen anchors.
-- [ ] Mixed and escape native mode-one replay each produce 4,096 records.
-- [ ] Record-by-record reference comparison passes for all four streams.
+- [x] CPython-compatible deterministic generator implemented in test-only Rust.
+- [x] Generated packet hashes match all eight frozen archive anchors in CI run `48985619167`.
+- [x] Mixed and escape native mode-one replay each produce 4,096 records.
+- [x] Record-by-record native comparison passes for all four streams.
 - [ ] Counts and witnesses are independently verified for every literal record.
 - [ ] Negative controls pass.
 - [ ] Rust 1.81, offline locked build, strict Clippy, and full repository CI pass.
