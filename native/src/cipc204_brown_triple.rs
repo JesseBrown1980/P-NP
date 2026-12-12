@@ -289,6 +289,68 @@ fn parse_source_clauses(raw: &str) -> Vec<Vec<i32>> {
         .collect()
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct DescriptorPayload {
+    clauses: Vec<Vec<i32>>,
+    counts: [u32; 4],
+    witnesses: [Option<u16>; 4],
+    descriptor_sha256: String,
+}
+
+fn resolve_bank_address(address: u8) -> Result<DescriptorPayload, &'static str> {
+    if address >= 27 {
+        return Err("bank address out of range");
+    }
+    let slot = usize::from(address / 3);
+    let orientation = usize::from(address % 3);
+    let source_lines: Vec<&str> = SOURCE_MANIFEST.lines().collect();
+    let source_fields: Vec<&str> = source_lines.get(5 + slot)
+        .ok_or("source bank slot missing")?.split('|').collect();
+    if source_fields.len() != 4 {
+        return Err("invalid source bank row");
+    }
+    let source_clauses = parse_source_clauses(source_fields[1]);
+    if hash_bytes(canonical_clauses_json(&source_clauses).as_bytes()) != source_fields[0] {
+        return Err("source bank digest mismatch");
+    }
+    let source_counts = parse_four_u32(source_fields[2]);
+    let source_witnesses = parse_four_witnesses(source_fields[3]);
+    let (checked_counts, checked_witnesses) = recompute_counts_and_witnesses(&source_clauses);
+    if checked_counts != source_counts || checked_witnesses != source_witnesses {
+        return Err("source bank payload mismatch");
+    }
+
+    let clauses = normalized_image(&source_clauses, orientation);
+    let (counts, witnesses) = recompute_counts_and_witnesses(&clauses);
+    if counts != source_counts {
+        return Err("transformed region counts changed");
+    }
+    let mut mapped_witnesses = [None; 4];
+    for (region, witness) in source_witnesses.iter().enumerate() {
+        if let Some(witness) = witness {
+            let mapped = permute_witness(*witness, orientation);
+            if !assignment_satisfies(&clauses, mapped) || assignment_region(mapped) != region {
+                return Err("transformed source witness invalid");
+            }
+            mapped_witnesses[region] = Some(mapped);
+        }
+    }
+    if witnesses != mapped_witnesses {
+        return Err("transformed witness payload mismatch");
+    }
+
+    let rows: Vec<Row> = FIXTURE.lines().skip(3).map(parse_row).collect();
+    let row = rows.get(usize::from(address)).ok_or("descriptor fixture row missing")?;
+    if usize::from(row.slot) != slot || usize::from(row.orientation) != orientation {
+        return Err("descriptor address metadata mismatch");
+    }
+    let descriptor_sha256 = hash_bytes(canonical_clauses_json(&clauses).as_bytes());
+    if descriptor_sha256 != row.descriptor_sha256 {
+        return Err("descriptor digest mismatch");
+    }
+    Ok(DescriptorPayload { clauses, counts, witnesses, descriptor_sha256 })
+}
+
 fn canonical_clauses_json(clauses: &[Vec<i32>]) -> String {
     let mut out = String::from("[");
     for (i, clause) in clauses.iter().enumerate() {
@@ -606,6 +668,24 @@ fn hex_digest_bytes(raw: &str) -> Option<[u8; 32]> {
 }
 
 #[test]
+fn cipc204b_resolves_all_27_addresses_to_authenticated_clause_payloads() {
+    for address in 0_u8..27 {
+        let payload = resolve_bank_address(address).expect("bank address payload");
+        assert!(!payload.clauses.is_empty());
+        assert_eq!(payload.descriptor_sha256.len(), 64);
+        for (region, witness) in payload.witnesses.iter().enumerate() {
+            if let Some(assignment) = witness {
+                assert!(assignment_satisfies(&payload.clauses, *assignment));
+                assert_eq!(assignment_region(*assignment), region);
+            } else {
+                assert_eq!(payload.counts[region], 0);
+            }
+        }
+    }
+    assert_eq!(resolve_bank_address(27), Err("bank address out of range"));
+}
+
+#[test]
 fn cipc204b_replays_authenticated_cipc59_packet_to_source_payload_addresses() {
     let packet = decode_hex(ORBIT_PACKET_HEX);
     let records = decode_cipc59_mode1(&packet, ORBIT_PACKET_SHA256).expect("CIPC59 mode-one decode");
@@ -623,6 +703,8 @@ fn cipc204b_replays_authenticated_cipc59_packet_to_source_payload_addresses() {
         assert_eq!(row.slot, address / 3);
         assert_eq!(row.orientation, address % 3);
         assert!(valid_hex_digest(&row.descriptor_sha256));
+        let payload = resolve_bank_address(address).expect("source-derived payload");
+        assert_eq!(payload.descriptor_sha256, row.descriptor_sha256);
         seen.insert(address);
     }
     assert_eq!(seen.len(), 21);
