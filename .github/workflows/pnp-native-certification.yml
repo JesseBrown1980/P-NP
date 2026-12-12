@@ -167,6 +167,21 @@ jobs:
           cargo +1.81.0 test --all-targets --offline --locked
           cargo +1.81.0 clippy --all-targets --offline --locked -- -D warnings
           cargo +1.81.0 build --release --offline --locked
+      - name: Recover and verify all 3480 w48 Boolean assignments
+        run: |
+          set -euo pipefail
+          cnf="$CIPC203_SOURCE_DIR/net_dense_w48_unseen_r2.cnf"
+          exe=native/target/release/cipc203-w48-witness
+          "$exe" solve "$cnf" evidence/CIPC203_W48_MODEL.bits | tee evidence/CIPC203_W48_WITNESS.hbp
+          "$exe" verify "$cnf" evidence/CIPC203_W48_MODEL.bits | tee evidence/CIPC203_W48_WITNESS_VERIFY.hbp
+          grep -Fq '|status=SAT' evidence/CIPC203_W48_WITNESS.hbp
+          grep -Fq '|status=PASS' evidence/CIPC203_W48_WITNESS_VERIFY.hbp
+          printf 'invalid\n' > "$RUNNER_TEMP/cipc203-invalid-model.bits"
+          if "$exe" verify "$cnf" "$RUNNER_TEMP/cipc203-invalid-model.bits"; then
+            echo 'malformed witness accepted' >&2
+            exit 1
+          fi
+          ( cd evidence && sha256sum CIPC203_W48_MODEL.bits CIPC203_W48_WITNESS.hbp CIPC203_W48_WITNESS_VERIFY.hbp > CIPC203_W48_WITNESS.sha256 )
       - name: Reject drift in legacy implementations and any new non-Rust code
         run: |
           set -euo pipefail
@@ -1278,6 +1293,9 @@ jobs:
           cd accepted
           sha256sum -c FINAL_MANIFEST.sha256 >/dev/null
           sha256sum -c CIPC203_CIPC89_W48_SLICE0.sha256 >/dev/null
+          sha256sum -c CIPC203_W48_WITNESS.sha256 >/dev/null
+          grep -Fq '|status=SAT' CIPC203_W48_WITNESS.hbp
+          grep -Fq '|status=PASS' CIPC203_W48_WITNESS_VERIFY.hbp
           grep -Fq 'CIPC203_CIPC89_W48_SLICE0|status=EXACT_SLICE|full_count=NOT_CLAIMED|witness=NOT_CLAIMED' CIPC203_CIPC89_W48_SLICE0.hbp
           grep -Fq 'CIPC89_SHARD|shard=0|shards=32768|assignments=32768|completed=1|' CIPC203_CIPC89_W48_SLICE0.hbp
           sha256sum -c PNP_SOURCE_DIGESTS.sha256 >/dev/null
