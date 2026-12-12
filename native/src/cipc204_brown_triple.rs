@@ -1346,7 +1346,8 @@ fn cipc204c_resident_store_exact_fill_roundtrip_and_first_overflow() {
 mod cipc204c_native_four_stream_generator {
     use super::{
         decode_cipc59_mode1, hex_digest_bytes, parse_row, resolve_bank_address,
-        DecodedRecord, ResidentStore, BANK_SHA256, FIXTURE,
+        DescriptorPayload, DecodedRecord, ResidentStore, BANK_SHA256, FIXTURE,
+        SOURCE_ARCHIVE_SHA256,
     };
     use crate::cipc204_cpython_rng::PythonRandom;
     use crate::sha256::hash_bytes;
@@ -1426,6 +1427,265 @@ mod cipc204c_native_four_stream_generator {
             assert!(catalog.insert(clauses, digest).is_none());
         }
         catalog
+    }
+
+
+    fn derive_escape_payload(source_slot: u8) -> Result<DescriptorPayload, &'static str> {
+        if source_slot >= 9 {
+            return Err("escape source slot out of range");
+        }
+        let base = resolve_bank_address(source_slot * 3)?;
+        let mut clauses: Vec<Vec<i32>> = base
+            .clauses
+            .iter()
+            .map(|clause| {
+                let mut transformed: Vec<i32> = clause
+                    .iter()
+                    .map(|literal| {
+                        if literal.unsigned_abs() == 3 {
+                            -*literal
+                        } else {
+                            *literal
+                        }
+                    })
+                    .collect();
+                transformed.sort_by_key(|literal| literal.unsigned_abs());
+                transformed
+            })
+            .collect();
+        clauses.sort();
+        clauses.dedup();
+        let (counts, witnesses) = super::recompute_counts_and_witnesses(&clauses);
+        let descriptor_sha256 =
+            hash_bytes(super::canonical_clauses_json(&clauses).as_bytes());
+        Ok(DescriptorPayload {
+            clauses,
+            counts,
+            witnesses,
+            descriptor_sha256,
+        })
+    }
+
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    struct EscapePayloadStore {
+        capacity: usize,
+        entries: Vec<Option<DescriptorPayload>>,
+    }
+
+    impl EscapePayloadStore {
+        fn new(capacity: usize) -> Result<Self, &'static str> {
+            if !(1..=9).contains(&capacity) {
+                return Err("invalid escape store capacity");
+            }
+            Ok(Self {
+                capacity,
+                entries: vec![None; capacity],
+            })
+        }
+
+        fn insert(
+            &mut self,
+            source_slot: u8,
+            payload: DescriptorPayload,
+        ) -> Result<(), &'static str> {
+            if source_slot >= 9 {
+                return Err("escape source slot out of range");
+            }
+            let index = usize::from(source_slot);
+            if index >= self.capacity {
+                return Err("escape store capacity exceeded");
+            }
+            if derive_escape_payload(source_slot)? != payload {
+                return Err("escape payload is not source-derived");
+            }
+            match &self.entries[index] {
+                Some(existing) if existing == &payload => Ok(()),
+                Some(_) => Err("escape source slot collision"),
+                None => {
+                    self.entries[index] = Some(payload);
+                    Ok(())
+                }
+            }
+        }
+
+        fn get(&self, source_slot: u8) -> Option<&DescriptorPayload> {
+            self.entries.get(usize::from(source_slot))?.as_ref()
+        }
+
+        fn len(&self) -> usize {
+            self.entries.iter().filter(|entry| entry.is_some()).count()
+        }
+
+        fn export(&self) -> Result<Vec<u8>, &'static str> {
+            let mut out = b"C204ES01".to_vec();
+            out.extend_from_slice(
+                &hex_digest_bytes(BANK_SHA256).ok_or("invalid bank digest")?,
+            );
+            out.extend_from_slice(
+                &hex_digest_bytes(SOURCE_ARCHIVE_SHA256)
+                    .ok_or("invalid source archive digest")?,
+            );
+            out.extend_from_slice(&(self.capacity as u16).to_be_bytes());
+            out.extend_from_slice(&(self.len() as u16).to_be_bytes());
+            for (source_slot, entry) in self.entries.iter().enumerate() {
+                let Some(payload) = entry else { continue };
+                let base = resolve_bank_address((source_slot as u8) * 3)?;
+                if derive_escape_payload(source_slot as u8)? != *payload {
+                    return Err("escape payload is not source-derived");
+                }
+                out.push(source_slot as u8);
+                out.extend_from_slice(
+                    &hex_digest_bytes(&base.descriptor_sha256)
+                        .ok_or("invalid base descriptor digest")?,
+                );
+                out.extend_from_slice(&(payload.clauses.len() as u16).to_be_bytes());
+                for clause in &payload.clauses {
+                    if clause.len() != 3 {
+                        return Err("invalid escape clause shape");
+                    }
+                    for literal in clause {
+                        out.extend_from_slice(&literal.to_be_bytes());
+                    }
+                }
+                for count in payload.counts {
+                    out.extend_from_slice(&count.to_be_bytes());
+                }
+                for witness in payload.witnesses {
+                    out.extend_from_slice(&witness.unwrap_or(u16::MAX).to_be_bytes());
+                }
+                out.extend_from_slice(
+                    &hex_digest_bytes(&payload.descriptor_sha256)
+                        .ok_or("invalid escape descriptor digest")?,
+                );
+            }
+            Ok(out)
+        }
+
+        fn import(bytes: &[u8]) -> Result<Self, &'static str> {
+            struct Cursor<'a> {
+                bytes: &'a [u8],
+                position: usize,
+            }
+            impl<'a> Cursor<'a> {
+                fn take(&mut self, size: usize) -> Result<&'a [u8], &'static str> {
+                    let end = self.position.checked_add(size)
+                        .ok_or("escape store offset overflow")?;
+                    let value = self.bytes.get(self.position..end)
+                        .ok_or("truncated escape store")?;
+                    self.position = end;
+                    Ok(value)
+                }
+
+                fn u8(&mut self) -> Result<u8, &'static str> {
+                    Ok(self.take(1)?[0])
+                }
+
+                fn u16(&mut self) -> Result<u16, &'static str> {
+                    Ok(u16::from_be_bytes(
+                        self.take(2)?.try_into().map_err(|_| "escape store u16")?,
+                    ))
+                }
+
+                fn u32(&mut self) -> Result<u32, &'static str> {
+                    Ok(u32::from_be_bytes(
+                        self.take(4)?.try_into().map_err(|_| "escape store u32")?,
+                    ))
+                }
+
+                fn i32(&mut self) -> Result<i32, &'static str> {
+                    Ok(i32::from_be_bytes(
+                        self.take(4)?.try_into().map_err(|_| "escape store i32")?,
+                    ))
+                }
+            }
+
+            fn digest_hex(raw: &[u8]) -> Result<String, &'static str> {
+                if raw.len() != 32 {
+                    return Err("invalid escape digest length");
+                }
+                let mut digest = String::with_capacity(64);
+                for byte in raw {
+                    write!(&mut digest, "{byte:02x}")
+                        .map_err(|_| "escape digest formatting failed")?;
+                }
+                Ok(digest)
+            }
+
+            let mut cursor = Cursor {
+                bytes,
+                position: 0,
+            };
+            if cursor.take(8)? != b"C204ES01" {
+                return Err("invalid escape store header");
+            }
+            if cursor.take(32)?
+                != hex_digest_bytes(BANK_SHA256).ok_or("invalid bank digest")?
+            {
+                return Err("escape store bank anchor mismatch");
+            }
+            if cursor.take(32)?
+                != hex_digest_bytes(SOURCE_ARCHIVE_SHA256)
+                    .ok_or("invalid source archive digest")?
+            {
+                return Err("escape store source archive anchor mismatch");
+            }
+            let capacity = usize::from(cursor.u16()?);
+            let count = usize::from(cursor.u16()?);
+            if capacity == 0 || capacity > 9 || count > capacity {
+                return Err("invalid escape store dimensions");
+            }
+            let mut store = Self::new(capacity)?;
+            let mut previous_slot = None;
+            for _ in 0..count {
+                let source_slot = cursor.u8()?;
+                if previous_slot.is_some_and(|previous| source_slot <= previous) {
+                    return Err("noncanonical escape source-slot order");
+                }
+                previous_slot = Some(source_slot);
+                if source_slot >= 9 || usize::from(source_slot) >= capacity {
+                    return Err("escape source slot out of capacity");
+                }
+                let base_digest = digest_hex(cursor.take(32)?)?;
+                let base = resolve_bank_address(source_slot * 3)?;
+                if base_digest != base.descriptor_sha256 {
+                    return Err("escape store base descriptor mismatch");
+                }
+                let clause_count = usize::from(cursor.u16()?);
+                if clause_count == 0 || clause_count > u16::MAX as usize {
+                    return Err("invalid escape clause count");
+                }
+                let mut clauses = Vec::with_capacity(clause_count);
+                for _ in 0..clause_count {
+                    clauses.push(vec![cursor.i32()?, cursor.i32()?, cursor.i32()?]);
+                }
+                let mut counts = [0_u32; 4];
+                for count in &mut counts {
+                    *count = cursor.u32()?;
+                }
+                let mut witnesses = [None; 4];
+                for witness in &mut witnesses {
+                    let value = cursor.u16()?;
+                    *witness = (value != u16::MAX).then_some(value);
+                }
+                let descriptor_sha256 = digest_hex(cursor.take(32)?)?;
+                store.insert(
+                    source_slot,
+                    DescriptorPayload {
+                        clauses,
+                        counts,
+                        witnesses,
+                        descriptor_sha256,
+                    },
+                )?;
+            }
+            if cursor.position != bytes.len() {
+                return Err("trailing escape store bytes");
+            }
+            if store.len() != count {
+                return Err("escape store entry count mismatch");
+            }
+            Ok(store)
+        }
     }
 
     fn generate_streams() -> Vec<(&'static str, Vec<SourceRecord>)> {
