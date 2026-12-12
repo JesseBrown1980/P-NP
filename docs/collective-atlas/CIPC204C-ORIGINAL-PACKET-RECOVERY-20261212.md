@@ -63,22 +63,30 @@ The regenerated mode-one packets decode to the original record sequences. The mi
 
 Paid bytes include the 32-byte trusted external packet digest for each packet. The shared 3,108-byte bank and decoder/interpreter are additional costs. Aggregate selected-mode savings are 12.62% relative to the fixed mode-0 packets for these four deterministic streams, excluding shared bank/interpreter costs. This is a bounded packet-address compression result, not a SAT solving speedup or a general CNF compression guarantee.
 
-## 5. Native Rust follow-up
+## 5. Native Rust follow-up and resident store
 
-The repository's current native Rust decoder has already passed:
+The native Rust decoder has passed:
 - the complete 4,096-record orbit mode-one packet;
 - the archived 10-record escape-prefix packet;
 - all 27 source-bank address-to-payload rebindings.
 
-The complete original escape and mixed packet bytes are now recovered and independently reference-replayed, but the current Rust fixture set does not yet include the complete packets. Therefore **full native replay of all eight packets is still pending**.
+The complete original escape and mixed packet bytes are recovered and independently reference-replayed, but byte-exact full mixed/escape fixtures have not yet been added to the Rust tests. Therefore **full native replay of all eight packets remains open**.
 
-Next implementation:
-1. Add byte-exact full mixed and escape fixtures (or a reproducible artifact-fetch path) to the native test environment.
+A bounded `ResidentStore` is now implemented in `native/src/cipc204_brown_triple.rs`. It:
+- validates payload shape, canonical digest, all four assignment-region counts, and witnesses;
+- checks each inserted payload against the exact source-derived payload for that address;
+- embeds and checks both the bank SHA-256 and source archive SHA-256 in the serialized store header;
+- supports canonical export/import, deterministic address order, and idempotent reinsertion;
+- tests 27-entry exact fill, capacity-26 first overflow with byte-identical prior state, roundtrip/restart equivalence, tampering, wrong-bank anchors, truncation, and a forged-but-self-consistent payload.
+
+The first CI attempt reported 180/180 native tests passing but strict Clippy rejected one digest-string construction. That Clippy issue was corrected. The subsequent run passed the Rust 1.81 test/Clippy/locked-release step. A new CI run is now queued for the added source-payload binding and explicit store bank/archive anchors; do not treat that newest change as accepted until its full workflow completes.
+
+Next gates:
+1. Add byte-exact full mixed and escape fixtures to the native test environment.
 2. Add Rust tests for complete mode-one mixed and escape streams and both mode-zero controls.
-3. Compare all decoded record sequences with the reference packet source, not only record counts.
-4. Independently recompute every literal descriptor's counts and witnesses and resolve every known address to the authenticated source payload.
-5. Run Rust 1.81 tests, strict Clippy, and locked release build.
-6. Only then begin the resident payload store, exact-fill and first-overflow gates.
+3. Compare decoded record sequences with the original reference packet sequences, not only record counts.
+4. Keep the independent literal count/witness checks and source-address payload resolution.
+5. After CI acceptance, measure serialized store bytes and separately measure actual process memory before making any memory-capacity claim.
 
 ## 6. Claim boundary
 
