@@ -321,8 +321,53 @@ fn normalized_image(source: &[Vec<i32>], shift: usize) -> Vec<Vec<i32>> {
     clauses
 }
 
+fn parse_four_u32(raw: &str) -> [u32; 4] {
+    let values: Vec<u32> = raw.split(',').map(|v| v.parse().expect("source count")).collect();
+    values.try_into().expect("four source counts")
+}
+
+fn parse_four_witnesses(raw: &str) -> [Option<u16>; 4] {
+    let values: Vec<Option<u16>> = raw.split(',').map(|v| {
+        if v == "-" { None } else { Some(v.parse().expect("source witness")) }
+    }).collect();
+    values.try_into().expect("four source witnesses")
+}
+
+fn permute_witness(witness: u16, shift: usize) -> u16 {
+    let mut transformed = 0_u16;
+    for variable in 1..=8 {
+        let mapped = if (3..=5).contains(&variable) {
+            3 + (variable - 3 + shift) % 3
+        } else { variable };
+        if (witness >> (variable - 1)) & 1 == 1 {
+            transformed |= 1 << (mapped - 1);
+        }
+    }
+    transformed
+}
+
+fn recompute_counts_and_witnesses(clauses: &[Vec<i32>]) -> ([u32; 4], [Option<u16>; 4]) {
+    let mut counts = [0_u32; 4];
+    let mut witnesses = [None; 4];
+    for assignment in 0_u16..256 {
+        let satisfies = clauses.iter().all(|clause| clause.iter().any(|literal| {
+            let variable = literal.unsigned_abs() as usize;
+            let value = ((assignment >> (variable - 1)) & 1) == 1;
+            value == (*literal > 0)
+        }));
+        if satisfies {
+            let region = 2 * usize::from(assignment & 1) + usize::from((assignment >> 1) & 1);
+            counts[region] += 1;
+            if witnesses[region].is_none() {
+                witnesses[region] = Some(assignment);
+            }
+        }
+    }
+    (counts, witnesses)
+}
+
 #[test]
-fn cipc204b_rebuilds_all_descriptor_digests_from_source_clauses() {
+fn cipc204b_rebuilds_all_descriptor_digests_and_payloads_from_source() {
     let lines: Vec<&str> = SOURCE_MANIFEST.lines().collect();
     assert_eq!(lines[0], "CIPC204-SOURCE-BANK-MANIFEST-V1");
     assert_eq!(lines[1], format!("BANK_SHA256|{BANK_SHA256}"));
@@ -334,17 +379,44 @@ fn cipc204b_rebuilds_all_descriptor_digests_from_source_clauses() {
     assert_eq!(fixture_rows.len(), 27);
     let mut manifest_rows = 0_usize;
     for (slot, line) in lines[5..].iter().enumerate() {
-        let (bank_key, clause_text) = line.split_once('|').expect("source row");
-        let source = parse_source_clauses(clause_text);
+        let fields: Vec<&str> = line.split('|').collect();
+        assert_eq!(fields.len(), 4);
+        let bank_key = fields[0];
+        let source = parse_source_clauses(fields[1]);
+        let source_counts = parse_four_u32(fields[2]);
+        let source_witnesses = parse_four_witnesses(fields[3]);
+
         assert_eq!(hash_bytes(canonical_clauses_json(&source).as_bytes()), bank_key);
+        let (recomputed_source_counts, recomputed_source_witnesses) =
+            recompute_counts_and_witnesses(&source);
+        assert_eq!(recomputed_source_counts, source_counts);
+        assert_eq!(recomputed_source_witnesses, source_witnesses);
+
+        let mut tampered_source = source.clone();
+        tampered_source[0][0] = -tampered_source[0][0];
+        assert_ne!(hash_bytes(canonical_clauses_json(&tampered_source).as_bytes()), bank_key);
+
         for orientation in 0..3 {
-            let expected = hash_bytes(
-                canonical_clauses_json(&normalized_image(&source, orientation)).as_bytes()
-            );
+            let transformed = normalized_image(&source, orientation);
+            let expected = hash_bytes(canonical_clauses_json(&transformed).as_bytes());
             let row = &fixture_rows[slot * 3 + orientation];
             assert_eq!(usize::from(row.slot), slot);
             assert_eq!(usize::from(row.orientation), orientation);
             assert_eq!(row.descriptor_sha256, expected);
+
+            let (actual_counts, actual_witnesses) =
+                recompute_counts_and_witnesses(&transformed);
+            let expected_witnesses: [Option<u16>; 4] = std::array::from_fn(|i| {
+                source_witnesses[i].map(|w| permute_witness(w, orientation))
+            });
+            assert_eq!(actual_counts, source_counts);
+            assert_eq!(actual_witnesses, expected_witnesses);
+
+            let swapped_orientation = (orientation + 1) % 3;
+            assert_ne!(
+                expected,
+                fixture_rows[slot * 3 + swapped_orientation].descriptor_sha256
+            );
             manifest_rows += 1;
         }
     }
