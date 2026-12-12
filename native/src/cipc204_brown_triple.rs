@@ -1708,7 +1708,7 @@ mod cipc204c_native_four_stream_generator {
     fn cipc204c_escape_payload_store_roundtrips_nine_source_derived_literals() {
         assert_eq!(EscapePayloadStore::new(0), Err("invalid escape store capacity"));
         assert_eq!(EscapePayloadStore::new(10), Err("invalid escape store capacity"));
-        let empty = EscapePayloadStore::new(9).expect("empty escape store");
+        let mut empty = EscapePayloadStore::new(9).expect("empty escape store");
         assert_eq!(empty.len(), 0);
         for source_slot in 0_u8..9 {
             assert_eq!(empty.get(source_slot), None);
