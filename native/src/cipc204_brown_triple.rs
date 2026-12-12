@@ -1353,6 +1353,8 @@ mod cipc204c_native_four_stream_generator {
     use crate::sha256::hash_bytes;
     use std::collections::{BTreeMap, BTreeSet};
     use std::fmt::Write as _;
+    use std::process::Command;
+    use std::time::Instant;
 
     #[derive(Clone, Debug, PartialEq, Eq)]
     enum SourceRecord {
@@ -2179,6 +2181,172 @@ mod cipc204c_native_four_stream_generator {
                 }
             }
         }
+    }
+
+
+    fn process_rss_kib(field: &str) -> Option<u64> {
+        let status = std::fs::read_to_string("/proc/self/status").ok()?;
+        let prefix = format!("{field}:");
+        status.lines().find_map(|line| {
+            line.strip_prefix(&prefix)?
+                .split_whitespace()
+                .next()?
+                .parse::<u64>()
+                .ok()
+        })
+    }
+
+    #[test]
+    fn cipc204c_store_cost_ledger_in_isolated_subprocess() {
+        const CHILD_ENV: &str = "CIPC204C_STORE_COST_LEDGER_CHILD";
+        if std::env::var_os(CHILD_ENV).is_some() {
+            let rss_before = process_rss_kib("VmRSS");
+            let source_parse_start = Instant::now();
+            let source_bank = super::parse_original_cipc58_bank()
+                .expect("authenticate original CIPC58 bank");
+            let source_parse_ns = source_parse_start.elapsed().as_nanos();
+
+            let fixture_rows: Vec<super::Row> =
+                super::FIXTURE.lines().skip(3).map(super::parse_row).collect();
+            let address_start = Instant::now();
+            let mut address_payloads = Vec::with_capacity(27);
+            for address in 0_u8..27 {
+                let row = fixture_rows.get(usize::from(address))
+                    .expect("frozen address row");
+                address_payloads.push(super::resolve_bank_address_from_source(
+                    address, &source_bank, row,
+                ).expect("source-derived address payload"));
+            }
+            let address_generation_ns = address_start.elapsed().as_nanos();
+
+            let resident_insert_start = Instant::now();
+            let mut resident = ResidentStore::new(27).expect("27-entry store");
+            for (address, payload) in address_payloads.iter().enumerate() {
+                resident.insert(address as u8, payload.clone())
+                    .expect("resident payload insertion");
+            }
+            let resident_insert_ns = resident_insert_start.elapsed().as_nanos();
+
+            let resident_export_start = Instant::now();
+            let resident_bytes = resident.export().expect("resident export");
+            let resident_export_ns = resident_export_start.elapsed().as_nanos();
+
+            let resident_import_start = Instant::now();
+            let resident = ResidentStore::import(&resident_bytes)
+                .expect("resident restore");
+            let resident_import_ns = resident_import_start.elapsed().as_nanos();
+
+            let escape_build_start = Instant::now();
+            let mut escape_store = EscapePayloadStore::new(9).expect("nine-entry escape store");
+            for source_slot in 0_u8..9 {
+                let payload = derive_escape_payload(source_slot)
+                    .expect("derive escape payload from source");
+                escape_store.insert(source_slot, payload)
+                    .expect("escape payload insertion");
+            }
+            let escape_build_ns = escape_build_start.elapsed().as_nanos();
+
+            let escape_export_start = Instant::now();
+            let escape_bytes = escape_store.export().expect("escape export");
+            let escape_export_ns = escape_export_start.elapsed().as_nanos();
+
+            let escape_import_start = Instant::now();
+            let escape_store = EscapePayloadStore::import(&escape_bytes)
+                .expect("escape restore");
+            let escape_import_ns = escape_import_start.elapsed().as_nanos();
+
+            let stream_generation_start = Instant::now();
+            let streams = generate_streams();
+            let stream_generation_ns = stream_generation_start.elapsed().as_nanos();
+
+            let packet_replay_start = Instant::now();
+            let mut decoded_records = 0_usize;
+            for (_, sequence) in &streams {
+                let (packet, _) = encode_packet(sequence, 1);
+                let digest = hash_bytes(&packet);
+                let decoded = decode_cipc59_mode1(&packet, &digest)
+                    .expect("native mode-one replay");
+                assert_eq!(decoded.len(), 4096);
+                decoded_records += decoded.len();
+            }
+            let packet_replay_ns = packet_replay_start.elapsed().as_nanos();
+            assert_eq!(decoded_records, 16_384);
+
+            let witness_verify_start = Instant::now();
+            for (entry, source_slot) in source_bank.iter().zip(0_u8..9) {
+                let (counts, witnesses) =
+                    super::recompute_counts_and_witnesses(&entry.clauses);
+                assert_eq!(counts, entry.counts);
+                assert_eq!(witnesses, entry.witnesses);
+                let escape = escape_store.get(source_slot).expect("escape witness payload");
+                let (bitset_counts, bitset_witnesses) =
+                    independent_bitset_counts_and_witnesses(&escape.clauses);
+                assert_eq!(bitset_counts, escape.counts);
+                assert_eq!(bitset_witnesses, escape.witnesses);
+            }
+            let witness_verify_ns = witness_verify_start.elapsed().as_nanos();
+
+            let lookup_start = Instant::now();
+            let catalog = escape_descriptor_catalog();
+            let mut lookup_clause_records = 0_usize;
+            for (_, sequence) in &streams {
+                for record in sequence {
+                    match record {
+                        SourceRecord::Known(address) => {
+                            let payload = resident.get(*address).expect("resident address lookup");
+                            lookup_clause_records += payload.clauses.len();
+                        }
+                        SourceRecord::Literal(clauses) => {
+                            let (source_slot, digest) =
+                                catalog.get(clauses).expect("literal source binding");
+                            let payload = escape_store.get(*source_slot)
+                                .expect("literal escape lookup");
+                            assert_eq!(payload.descriptor_sha256, *digest);
+                            lookup_clause_records += payload.clauses.len();
+                        }
+                    }
+                }
+            }
+            let restored_lookup_ns = lookup_start.elapsed().as_nanos();
+            assert!(lookup_clause_records > 0);
+
+            let rss_after = process_rss_kib("VmRSS");
+            let rss_delta = match (rss_before, rss_after) {
+                (Some(before), Some(after)) => (i128::from(after) - i128::from(before)).to_string(),
+                _ => "unavailable".to_owned(),
+            };
+            let rss_before_text = rss_before.map_or_else(
+                || "unavailable".to_owned(), |value| value.to_string()
+            );
+            let rss_after_text = rss_after.map_or_else(
+                || "unavailable".to_owned(), |value| value.to_string()
+            );
+            println!(
+                "CIPC204C_COST_LEDGER|source_parse_ns={source_parse_ns}|address_generation_ns={address_generation_ns}|resident_insert_ns={resident_insert_ns}|resident_export_ns={resident_export_ns}|resident_import_ns={resident_import_ns}|escape_build_ns={escape_build_ns}|escape_export_ns={escape_export_ns}|escape_import_ns={escape_import_ns}|stream_generation_ns={stream_generation_ns}|four_stream_encode_decode_ns={packet_replay_ns}|independent_witness_verify_ns={witness_verify_ns}|restored_lookup_ns={restored_lookup_ns}|resident_serialized_bytes={}|escape_serialized_bytes={}|source_bank_bytes=3108|decoded_records={decoded_records}|lookup_clause_records={lookup_clause_records}|rss_before_kib={rss_before_text}|rss_after_kib={rss_after_text}|rss_delta_kib={rss_delta}",
+                resident_bytes.len(),
+                escape_bytes.len()
+            );
+            return;
+        }
+
+        let executable = std::env::current_exe().expect("current Rust test executable");
+        let output = Command::new(executable)
+            .arg("--exact")
+            .arg("cipc204_brown_triple::cipc204c_native_four_stream_generator::cipc204c_store_cost_ledger_in_isolated_subprocess")
+            .arg("--nocapture")
+            .env(CHILD_ENV, "1")
+            .output()
+            .expect("run isolated Rust cost-ledger subprocess");
+        assert!(
+            output.status.success(),
+            "cost-ledger subprocess failed: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        let ledger = stdout.lines()
+            .find(|line| line.starts_with("CIPC204C_COST_LEDGER|"))
+            .expect("isolated cost-ledger result");
+        println!("{ledger}");
     }
 
     fn framed_packet(bank_digest: [u8; 32], count: u32, writer: &BitWriter) -> Vec<u8> {
