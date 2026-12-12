@@ -2,7 +2,7 @@
 
 **Current research checkpoint: December 12, 2026 | CIPC203–209**
 
-A source-authenticated, integer-only research program for constructive SAT, exact model counting (#SAT), structural reductions, reusable mathematical functions and independently reproducible computation. The finite-universe hypothesis motivates the research; general asymptotic P versus NP and ETH remain open.
+A source-authenticated, integer-only research program for constructive SAT, exact model counting (#SAT), structural reductions, reusable mathematical functions and independently reproducible computation. The finite-universe hypothesis motivates the research; general asymptotic P versus NP remains open. The October 2026 published ETH refutations and subsequent independent work change the external complexity baseline; ETH is no longer treated here as an open conjecture or a standing lower-bound assumption.
 
 ## Current results at a glance
 
@@ -83,6 +83,15 @@ The 23-prime product exceeds the certified quotient range; correct independent r
 
 ## Relation to existing research and novelty
 
+### Post-ETH complexity baseline (December 12, 2026)
+
+On October 26, 2026, OpenAI publicly announced a refutation of ETH ([paper, revised October 25](https://github.com/openai/math/tree/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026); [Lean scope](https://github.com/openai/math/blob/main/lean/docs/378.md)). Anthropic independently published [A 2^o(n) Time Algorithm for 3-SAT and its Lean development](https://github.com/anthropics/formal-math/tree/main/eth) on October 26–27. On November 25, Noam Mazor and Rafael Pass published [Counting from Geographic Information Retrieval: An Elementary Refutation of ETH, ECCC TR26-347](https://eccc.weizmann.ac.il/report/2026/347/), a further proof of subexponential counting in clause size. Community review and replication are documented at [ETH Community Examination and Discussion](https://ethdiscussion.blog/). We distinguish published mathematical results, formalization scope, external review, and our own still-pending algorithm replay.
+
+The OpenAI manuscript reports deterministic exact counting for fixed-width k-CNF in polynomial space, with time (n+m)^O_k(1) * 2^O_k(n log log n / sqrt(log n)), improving the exponent to O(n / sqrt(log n)) at bounded clause density (constants depend on k and density). Its reported consequences include ETH, SETH, #ETH, Gap-ETH and NSETH refutations. The Lean scope is a weaker but still subexponential bound, not a formalization of every sharper paper estimate. General P vs NP remains open; subexponential is not polynomial. The published refutations do not invalidate unconditional #P-completeness or imply practical acceleration at our benchmark sizes.
+
+**Research implication:** audit any historical ETH-dependent lower-bound language, distinguish Weak ETH/SH and unrestricted-width CNF assumptions, and compare the new fixed-width exact-counting methods (sparse parity tests, interpolation and tensor contraction) with our registered multiplicity and CRT machinery. Do not treat old ETH-based exponential lower bounds as unconditional restrictions. The existing finite-source certificates remain valid within their original scope; the new external algorithms have not yet been reproduced by our native engine.
+
+
 | Existing foundation | Current project contribution |
 |---|---|
 | 2-SAT, component decomposition and witness lifting | Source-authenticated reconstruction and universal extendability of this specific 13-formula family |
@@ -109,7 +118,8 @@ For external comparison, [Ganak2 (CAV 2025)](https://link.springer.com/chapter/1
 | Independent 23-prime full CRT equality | First large-prime run launched; full equality open | [#97](https://github.com/JesseBrown1980/P-NP/issues/97) |
 | Separate production weighted contraction | Open | [#97](https://github.com/JesseBrown1980/P-NP/issues/97) |
 | Matched external counting benchmark | Two-input, four-arm pilot launched | [Benchmark tracking #3](https://github.com/JesseBrown1980/P-NP/issues/3) |
-| General P vs NP, ETH, universal tuple capacity | Open | [Complexity obligations #4](https://github.com/JesseBrown1980/P-NP/issues/4) |
+| General P vs NP and universal tuple capacity | Open | [Complexity obligations #4](https://github.com/JesseBrown1980/P-NP/issues/4) |
+| ETH and #ETH | Published refutations; subsequent independent proof; local proof/algorithm replay open | [External complexity ledger](docs/EXTERNAL_COMPLEXITY_20261130.md) |
 
 **Live executions:** [CIPC209 first large-prime contraction #49027051808](https://github.com/JesseBrown1980/P-NP/actions/runs/49027051808), 32 lanes, prime 2,147,483,647; [CIPC210 matched baseline pilot #49027270252](https://github.com/JesseBrown1980/P-NP/actions/runs/49027270252), w14 and w40 bank inputs, same-runner sequential comparison of pinned CIPC89 Rust, d4, SharpSAT-TD and Ganak, one pinned CPU, 1,800-second solve budget, 6,000 MiB per-process address-space cap, full solve metering and count reconciliation. Historical competitor builds are reference tools, not native accepted research kernels. The pilot is not a current competition ranking or evidence of a solver win; build failures and timeouts remain explicit. Separate execution branches prevent large experiments from running on ordinary main pushes.
 
