@@ -19,4 +19,4 @@ The Rust unit test constructs a canonical non-bank descriptor, encodes it using 
 
 The synthetic literal test exercises the escape grammar but is not a full replay of the archived `escape_1.bin` stream. The packet decoder returns either a registered bank address or a literal clause payload; it does not yet compile literal descriptors into source-derived counts and witnesses, nor does it implement a persistent resident payload store. Full CIPC58/CIPC59 ZIP-byte authentication in native Rust also remains outstanding.
 
-Acceptance remains conditional on Rust 1.81 tests, strict Clippy, locked release build, and independent workflow replay. The test packet encoder uses an explicit byte dereference so the fixture builder remains type-clear under Rust 1.81.
+Acceptance remains conditional on Rust 1.81 tests, strict Clippy, locked release build, and independent workflow replay. The test packet encoder uses an explicit byte dereference and an explicit signed 32-bit clause type so the fixture builder remains type-clear under Rust 1.81.
