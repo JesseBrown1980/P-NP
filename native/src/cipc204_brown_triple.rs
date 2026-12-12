@@ -321,9 +321,18 @@ fn resolve_bank_address(address: u8) -> Result<DescriptorPayload, &'static str> 
     }
 
     let clauses = normalized_image(&source_clauses, orientation);
-    let (counts, witnesses) = recompute_counts_and_witnesses(&clauses);
+    let (counts, first_witnesses) = recompute_counts_and_witnesses(&clauses);
     if counts != source_counts {
         return Err("transformed region counts changed");
+    }
+    for (region, witness) in first_witnesses.iter().enumerate() {
+        if let Some(witness) = witness {
+            if !assignment_satisfies(&clauses, *witness) || assignment_region(*witness) != region {
+                return Err("transformed first witness invalid");
+            }
+        } else if counts[region] != 0 {
+            return Err("missing transformed first witness");
+        }
     }
     let mut mapped_witnesses = [None; 4];
     for (region, witness) in source_witnesses.iter().enumerate() {
@@ -334,9 +343,6 @@ fn resolve_bank_address(address: u8) -> Result<DescriptorPayload, &'static str> 
             }
             mapped_witnesses[region] = Some(mapped);
         }
-    }
-    if witnesses != mapped_witnesses {
-        return Err("transformed witness payload mismatch");
     }
 
     let rows: Vec<Row> = FIXTURE.lines().skip(3).map(parse_row).collect();
