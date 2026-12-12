@@ -1155,7 +1155,7 @@ mod cipc204c_native_four_stream_generator {
                                 break;
                             }
                             let before = previous.expect("move predecessor");
-                            directions.push(u32::from((next + 3 - before) % 3 == 1));
+                            directions.push(if (next + 3 - before) % 3 == 1 { 1 } else { 0 });
                             previous = Some(next);
                             index += 1;
                         }
