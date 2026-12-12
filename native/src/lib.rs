@@ -35,6 +35,8 @@ mod list_distinctness;
 #[cfg(test)]
 mod cipc147_pascal;
 #[cfg(test)]
+mod cipc204_cpython_rng;
+#[cfg(test)]
 mod cipc204_brown_triple;
 #[cfg(test)]
 mod cipc203_full_source;
