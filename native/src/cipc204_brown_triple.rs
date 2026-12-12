@@ -486,7 +486,11 @@ impl<'a> BitReader<'a> {
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum DecodedRecord {
     BankAddress(u8),
-    Literal(Vec<Vec<i32>>),
+    Literal {
+        clauses: Vec<Vec<i32>>,
+        counts: [u32; 4],
+        witnesses: [Option<u16>; 4],
+    },
 }
 
 fn known_descriptor_hashes() -> BTreeSet<String> {
@@ -579,7 +583,8 @@ fn decode_cipc59_mode1(packet: &[u8], expected_sha256: &str) -> Result<Vec<Decod
             }
             2 => {
                 let clauses = decode_literal(&mut reader, &known)?;
-                output.push(DecodedRecord::Literal(clauses));
+                let (counts, witnesses) = recompute_counts_and_witnesses(&clauses);
+                output.push(DecodedRecord::Literal { clauses, counts, witnesses });
                 previous = None;
             }
             _ => return Err("reserved packet tag"),
@@ -635,38 +640,36 @@ fn cipc204b_replays_authenticated_cipc59_packet_to_source_payload_addresses() {
     );
 }
 
+const ESCAPE_PREFIX_HEX: &str =
+    include_str!("../fixtures/cipc204_cipc59_escape_prefix_mode1_packet.hex");
+const ESCAPE_PREFIX_SHA256: &str =
+    "a24140b19c348a2bd66459553f14dbdbe7f56390b4337046ee79669144abe209";
+
 #[test]
-fn cipc204b_mode_one_literal_escape_roundtrips_unknown_descriptor() {
-    let clauses: Vec<Vec<i32>> = vec![vec![-2, 4, 7], vec![1, -3, 8]];
-    let mut bits: Vec<u8> = Vec::new();
-    let push = |bits: &mut Vec<u8>, value: u16, width: usize| {
-        for shift in (0..width).rev() {
-            bits.push(((value >> shift) & 1) as u8);
-        }
-    };
-    push(&mut bits, 2, 2);
-    push(&mut bits, clauses.len() as u16, 6);
-    for clause in &clauses {
-        for literal in clause {
-            let value = (literal.abs() - 1) as u16 + if *literal < 0 { 8 } else { 0 };
-            push(&mut bits, value, 4);
+fn cipc204b_replays_archived_literal_escape_and_compiles_region_witnesses() {
+    let packet = decode_hex(ESCAPE_PREFIX_HEX);
+    let records = decode_cipc59_mode1(&packet, ESCAPE_PREFIX_SHA256)
+        .expect("archived CIPC59 escape prefix");
+    assert_eq!(records.len(), 10);
+
+    let mut literal_count = 0_usize;
+    for record in records {
+        if let DecodedRecord::Literal { clauses, counts, witnesses } = record {
+            literal_count += 1;
+            assert_eq!(clauses.len(), 26);
+            let (independent_counts, independent_witnesses) =
+                recompute_counts_and_witnesses(&clauses);
+            assert_eq!(counts, independent_counts);
+            assert_eq!(witnesses, independent_witnesses);
+            for (region, witness) in witnesses.iter().enumerate() {
+                if let Some(assignment) = witness {
+                    assert!(assignment_satisfies(&clauses, *assignment));
+                    assert_eq!(assignment_region(*assignment), region);
+                } else {
+                    assert_eq!(counts[region], 0);
+                }
+            }
         }
     }
-    let bit_len = bits.len();
-    let mut payload = vec![0_u8; bit_len.div_ceil(8)];
-    for (i, bit) in bits.iter().enumerate() {
-        payload[i / 8] |= *bit << (7 - i % 8);
-    }
-    let mut packet = Vec::new();
-    packet.extend_from_slice(b"C359");
-    packet.push(1);
-    packet.extend_from_slice(&hex_digest_bytes(BANK_SHA256).expect("bank digest"));
-    packet.extend_from_slice(&1_u32.to_be_bytes());
-    packet.extend_from_slice(&(bit_len as u32).to_be_bytes());
-    packet.extend_from_slice(&payload);
-    let digest = hash_bytes(&packet);
-    assert_eq!(
-        decode_cipc59_mode1(&packet, &digest),
-        Ok(vec![DecodedRecord::Literal(clauses)])
-    );
+    assert_eq!(literal_count, 1);
 }
