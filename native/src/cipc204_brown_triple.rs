@@ -773,8 +773,11 @@ struct ResidentStore {
 }
 
 impl ResidentStore {
-    fn new(capacity: usize) -> Self {
-        Self { capacity, entries: vec![None; capacity] }
+    fn new(capacity: usize) -> Result<Self, &'static str> {
+        if !(1..=27).contains(&capacity) {
+            return Err("invalid store capacity");
+        }
+        Ok(Self { capacity, entries: vec![None; capacity] })
     }
 
     fn validate_payload(address: u8, payload: &DescriptorPayload) -> Result<(), &'static str> {
@@ -888,7 +891,7 @@ impl ResidentStore {
         if capacity == 0 || capacity > 27 || count > capacity {
             return Err("invalid store dimensions");
         }
-        let mut store = Self::new(capacity);
+        let mut store = Self::new(capacity)?;
         let mut previous = None;
         for _ in 0..count {
             let address = c.u8()?;
@@ -924,7 +927,9 @@ impl ResidentStore {
 
 #[test]
 fn cipc204c_resident_store_exact_fill_roundtrip_and_first_overflow() {
-    let mut store = ResidentStore::new(27);
+    assert_eq!(ResidentStore::new(0), Err("invalid store capacity"));
+    assert_eq!(ResidentStore::new(28), Err("invalid store capacity"));
+    let mut store = ResidentStore::new(27).unwrap();
     let mut forged = resolve_bank_address(0).unwrap();
     forged.clauses[0][0] = -forged.clauses[0][0];
     let (forged_counts, forged_witnesses) = recompute_counts_and_witnesses(&forged.clauses);
@@ -948,9 +953,9 @@ fn cipc204c_resident_store_exact_fill_roundtrip_and_first_overflow() {
     let restored = ResidentStore::import(&bytes).expect("import exported store");
     assert_eq!(restored, store);
     assert_eq!(restored.export().unwrap(), bytes);
-    assert_eq!(ResidentStore::new(27).len(), 0);
+    assert_eq!(ResidentStore::new(27).unwrap().len(), 0);
 
-    let mut overflow = ResidentStore::new(26);
+    let mut overflow = ResidentStore::new(26).unwrap();
     for address in 0_u8..26 {
         overflow.insert(address, resolve_bank_address(address).unwrap()).unwrap();
     }
