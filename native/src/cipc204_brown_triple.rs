@@ -285,7 +285,7 @@ const SOURCE_MANIFEST: &str =
     include_str!("../fixtures/cipc204_cipc59_source_bank_v1.hbp");
 
 const ORIGINAL_BANK_JSON: &str =
-    include_str!("../fixtures/cipc204_cipc58_final_bank.json");
+    include_str!("../fixtures/cipc204_cipc58_final_bank.hbp");
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct SourceBankEntry {
