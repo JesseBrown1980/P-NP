@@ -1,6 +1,6 @@
 # CIPC204C Native Full-Stream Replay Acceptance Specification
 
-Status: the test-only four-stream generator, all eight byte-exact packet checks, and all four native mode-one replays have passed. The independent bitset/witness oracle, malformed-packet controls, and 27-entry resident-payload lookup also passed the Rust test/Clippy/release-build gate in CI runs `48986122214` and `48986174825`. The store export→import replay check added in commit `c7055942` passed in run `48986281139`. That run's later full-workflow source/evidence checks are still running.
+Status: the finite CIPC204C replay, native raw CIPC58 bank parser, source-slot/orientation tamper controls, two source-bound payload stores, and exact serialized inventory have passed the Rust 1.81 test/Clippy/locked-build and drift gates. Full repository workflows `48990520452`, `48990750366`, and `48991019060` have passed those gates; later unrelated project-wide checks for those runs were or are still running. A process timing/RSS ledger is implemented, and its direct CI-log output is being validated in run `48991660579`.
 
 ## Frozen reference inputs
 
@@ -76,6 +76,36 @@ Before replay, the test fills a 27-entry `ResidentStore` using source-derived SA
 **Verification:** CI runs `48986122214` and `48986174825` both passed the Rust 1.81 native tests, zero-warning Clippy, locked release build, and legacy/non-Rust drift check. These runs include the bitset oracle, decoder negatives, and source-authenticated resident lookup. The additional serialized-store restore path from commit `c7055942` passed the native test, Clippy, and locked release-build gate in CI run `48986281139`; the later workflow checks are still running.
 
 A separate fresh execution of the archived Python `experiment.py` from the recovered original CIPC59 archive also reproduced all eight packet files exactly. It passed 15 parent-manifest checks, verified the 3,108-byte bank and 36 distinct descriptors, completed 9,216 scalar assignment checks, 131,072 region-count checks, 95,608 witness checks, and rejected all 9 archived malformed/corrupt controls.
+
+
+## Native raw CIPC58 source and payload-store acceptance (2026-12-12)
+
+The original CIPC58 `final_bank.json` is embedded byte-for-byte as `native/fixtures/cipc204_cipc58_final_bank.hbp`. Its exact length is 3,108 bytes and its SHA-256 is `53696c2f357df9e6a24c72b6a0ce01ed60e5ac7ce412bc03ee146953bd7c2e87`.
+
+Native Rust includes a dependency-free parser which authenticates the raw bytes, enforces canonical sorted keys and field order, recomputes each clause descriptor digest, and independently recomputes all four region counts and witnesses. The address resolver reconstructs the 27 C3 orientations from these raw source clauses. Negative controls reject raw source mutation, duplicate keys, a clause mutation under a recomputed outer test hash, swapped source slots, swapped fixture slots, and swapped C3 orientation metadata.
+
+The 27 addressable payloads are held in a separate source-authenticated `ResidentStore`. The nine literal escapes are held in a separate source-authenticated `EscapePayloadStore`, keyed by the original bank source slot and reconstructed by flipping the sign of variable 3. The complete native stream replay reads bank records from the restored 27-entry store and literal records from the restored 9-entry escape store.
+
+### Exact serialized inventory
+
+| Item | Entries / clause records | Serialized bytes |
+|---|---:|---:|
+| Original CIPC58 bank | 9 source entries | 3,108 |
+| Resident bank store | 27 descriptors / 618 clause records | 9,085 |
+| Literal escape store | 9 descriptors / 206 clause records | 3,367 |
+| Both stores | 36 distinct descriptors / 824 clause records | 12,452 |
+| Original bank plus both stores | — | 15,560 |
+
+These are exact format sizes. They are not process RSS or a scaling claim.
+
+### CI checkpoints
+
+- Run `48990520452`: raw CIPC58 source resolution, escape store implementation, native tests, Clippy, locked release build, and repository drift gate passed.
+- Run `48990750366`: exact 36-descriptor serialized inventory assertions passed the same native and drift gates.
+- Run `48991019060`: isolated integer timing/RSS subprocess test passed native, Clippy, locked release, and drift gates; the first implementation's output was hidden by libtest capture.
+- Run `48991660579`: updated direct-file-descriptor output and distinct post-store RSS snapshot are pending.
+
+The full outer CIPC59 ZIP itself is not embedded as a Rust byte fixture. It was recovered and its archive SHA/ZIP integrity were checked independently. The original CIPC58 bank bytes inside it are embedded and authenticated natively.
 
 ## Native decoder acceptance
 
