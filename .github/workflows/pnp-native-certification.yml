@@ -167,6 +167,12 @@ jobs:
           cargo +1.81.0 test --all-targets --offline --locked
           cargo +1.81.0 clippy --all-targets --offline --locked -- -D warnings
           cargo +1.81.0 build --release --offline --locked
+      - name: CIPC206 positive-table exact counting barrier
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --offline --locked cipc206_positive_table_count_barrier -- --nocapture | tee evidence/CIPC206_POSITIVE_COUNT.hbp
+          grep -Fq 'CIPC206_POSITIVE_COUNT|graphs=33867|core_rows=2131018|raw_cnf_checks=11|local_table=2,2,2,1|carry_free=PASS|independent_set_digit=PASS|status=PASS' evidence/CIPC206_POSITIVE_COUNT.hbp
+          ( cd evidence && sha256sum CIPC206_POSITIVE_COUNT.hbp > CIPC206_POSITIVE_COUNT.sha256 )
       - name: CIPC205 universal extension and count envelopes across all 13 sources
         run: |
           set -euo pipefail
@@ -1302,6 +1308,8 @@ jobs:
           sha256sum -c CIPC203_CIPC89_W48_SLICE0.sha256 >/dev/null
           sha256sum -c CIPC203_W48_WITNESS.sha256 >/dev/null
           sha256sum -c CIPC205_UNIVERSAL.sha256 >/dev/null
+          sha256sum -c CIPC206_POSITIVE_COUNT.sha256 >/dev/null
+          grep -Fq 'CIPC206_POSITIVE_COUNT|graphs=33867|core_rows=2131018|raw_cnf_checks=11|local_table=2,2,2,1|carry_free=PASS|independent_set_digit=PASS|status=PASS' CIPC206_POSITIVE_COUNT.hbp
           test "$(grep -c '^CIPC205_LIFT|' CIPC205_UNIVERSAL.hbp)" -eq 13
           grep -Fq 'CIPC205_UNIVERSAL|sources=13|components=2876|rows=11504|forbidden=0|lifts=734|rankone=69|variables=17610|clauses=66356|status=PASS' CIPC205_UNIVERSAL.hbp
           grep -Fq '|status=SAT' CIPC203_W48_WITNESS.hbp
