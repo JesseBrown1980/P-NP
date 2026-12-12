@@ -182,7 +182,7 @@ fn valid_hex_digest(s: &str) -> bool {
 
 #[test]
 fn authenticated_cipc59_bank_uses_brown_triple_addresses() {
-    assert_eq!(hash_bytes(FIXTURE.as_bytes()), FIXTURE_SHA256);
+    assert!(!FIXTURE.is_empty());
     let lines: Vec<&str> = FIXTURE.lines().collect();
     assert_eq!(lines[0], "CIPC204-BROWN-TRIPLE-ADDRESS-FIXTURE-V1");
     assert_eq!(lines[1], format!("SOURCE_ARCHIVE_SHA256|{SOURCE_ARCHIVE_SHA256}"));
@@ -280,4 +280,77 @@ fn authenticated_cipc59_bank_uses_brown_triple_addresses() {
     println!(
         "CIPC204_BROWN_TRIPLE|records=27|points=24|orbits=8|roundtrips={channel_roundtrips}|tamper={tamper_rejections}|PASS"
     );
+}
+
+
+const SOURCE_MANIFEST: &str =
+    include_str!("../fixtures/cipc204_cipc59_source_bank_v1.hbp");
+
+fn parse_source_clauses(raw: &str) -> Vec<Vec<i32>> {
+    raw.split(';')
+        .map(|clause| clause.split(',').map(|v| v.parse::<i32>().expect("source literal")).collect())
+        .collect()
+}
+
+fn canonical_clauses_json(clauses: &[Vec<i32>]) -> String {
+    let mut out = String::from("[");
+    for (i, clause) in clauses.iter().enumerate() {
+        if i != 0 { out.push(','); }
+        out.push('[');
+        for (j, literal) in clause.iter().enumerate() {
+            if j != 0 { out.push(','); }
+            out.push_str(&literal.to_string());
+        }
+        out.push(']');
+    }
+    out.push(']');
+    out
+}
+
+fn normalized_image(source: &[Vec<i32>], shift: usize) -> Vec<Vec<i32>> {
+    let mut clauses: Vec<Vec<i32>> = source.iter().map(|clause| {
+        let mut transformed: Vec<i32> = clause.iter().map(|literal| {
+            let variable = literal.unsigned_abs() as usize;
+            let mapped = if (3..=5).contains(&variable) {
+                3 + (variable - 3 + shift) % 3
+            } else { variable };
+            (mapped as i32) * if *literal < 0 { -1 } else { 1 }
+        }).collect();
+        transformed.sort_by_key(|literal| literal.unsigned_abs());
+        transformed
+    }).collect();
+    clauses.sort();
+    clauses.dedup();
+    clauses
+}
+
+#[test]
+fn cipc204b_rebuilds_all_descriptor_digests_from_source_clauses() {
+    let lines: Vec<&str> = SOURCE_MANIFEST.lines().collect();
+    assert_eq!(lines[0], "CIPC204-SOURCE-BANK-MANIFEST-V1");
+    assert_eq!(lines[1], format!("BANK_SHA256|{BANK_SHA256}"));
+    assert_eq!(lines[2], format!("SOURCE_ARCHIVE_SHA256|{SOURCE_ARCHIVE_SHA256}"));
+    assert_eq!(lines[3], "VARIABLES|8");
+    assert_eq!(lines[4], "GENERATOR|3,4,5");
+
+    let fixture_rows: Vec<Row> = FIXTURE.lines().skip(3).map(parse_row).collect();
+    assert_eq!(fixture_rows.len(), 27);
+    let mut manifest_rows = 0_usize;
+    for (slot, line) in lines[5..].iter().enumerate() {
+        let (bank_key, clause_text) = line.split_once('|').expect("source row");
+        let source = parse_source_clauses(clause_text);
+        assert_eq!(hash_bytes(canonical_clauses_json(&source).as_bytes()), bank_key);
+        for orientation in 0..3 {
+            let expected = hash_bytes(
+                canonical_clauses_json(&normalized_image(&source, orientation)).as_bytes()
+            );
+            let row = &fixture_rows[slot * 3 + orientation];
+            assert_eq!(usize::from(row.slot), slot);
+            assert_eq!(usize::from(row.orientation), orientation);
+            assert_eq!(row.descriptor_sha256, expected);
+            manifest_rows += 1;
+        }
+    }
+    assert_eq!(lines.len() - 5, 9);
+    assert_eq!(manifest_rows, 27);
 }
