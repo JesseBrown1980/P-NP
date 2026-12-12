@@ -3,6 +3,7 @@
 use crate::sha256::hash_bytes;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
+use std::sync::OnceLock;
 
 const FIXTURE: &str = include_str!("../fixtures/cipc204_cipc59_brown_triple.hbp");
 const SOURCE_ARCHIVE_SHA256: &str =
@@ -531,6 +532,16 @@ fn parse_original_cipc58_bank() -> Result<Vec<SourceBankEntry>, &'static str> {
     parse_cipc58_bank_bytes(ORIGINAL_BANK_JSON)
 }
 
+static ORIGINAL_CIPC58_BANK_CACHE: OnceLock<Result<Vec<SourceBankEntry>, &'static str>> =
+    OnceLock::new();
+
+fn authenticated_original_cipc58_bank() -> Result<&'static [SourceBankEntry], &'static str> {
+    match ORIGINAL_CIPC58_BANK_CACHE.get_or_init(parse_original_cipc58_bank) {
+        Ok(entries) => Ok(entries.as_slice()),
+        Err(error) => Err(*error),
+    }
+}
+
 fn parse_source_clauses(raw: &str) -> Vec<Vec<i32>> {
     raw.split(';')
         .map(|clause| clause.split(',').map(|v| v.parse::<i32>().expect("source literal")).collect())
@@ -599,10 +610,10 @@ fn resolve_bank_address(address: u8) -> Result<DescriptorPayload, &'static str> 
     if address >= 27 {
         return Err("bank address out of range");
     }
-    let source_bank = parse_original_cipc58_bank()?;
+    let source_bank = authenticated_original_cipc58_bank()?;
     let rows: Vec<Row> = FIXTURE.lines().skip(3).map(parse_row).collect();
     let row = rows.get(usize::from(address)).ok_or("descriptor fixture row missing")?;
-    resolve_bank_address_from_source(address, &source_bank, row)
+    resolve_bank_address_from_source(address, source_bank, row)
 }
 
 fn canonical_clauses_json(clauses: &[Vec<i32>]) -> String {
