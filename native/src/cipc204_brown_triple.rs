@@ -755,6 +755,30 @@ fn cipc204b_rebuilds_all_descriptor_digests_and_payloads_from_source() {
     }
     assert_eq!(lines.len() - 5, 9);
     assert_eq!(manifest_rows, 27);
+
+    let source_clause_count: usize =
+        original_bank.iter().map(|entry| entry.clauses.len()).sum();
+    let mut positive_regions = 0_usize;
+    let mut zero_regions = 0_usize;
+    for entry in &original_bank {
+        for region in 0..4 {
+            if entry.counts[region] == 0 {
+                assert_eq!(entry.witnesses[region], None);
+                zero_regions += 1;
+            } else {
+                let witness = entry.witnesses[region].expect("source SAT witness");
+                assert!(assignment_satisfies(&entry.clauses, witness));
+                assert_eq!(assignment_region(witness), region);
+                positive_regions += 1;
+            }
+        }
+    }
+    assert_eq!(source_clause_count, 206);
+    assert_eq!((positive_regions, zero_regions), (26, 10));
+    println!(
+        "CIPC204B_ORIGINAL_BANK|raw_bytes=3108|entries=9|source_clauses={source_clause_count}|expanded_descriptors=27|expanded_clause_records={}|positive_regions={positive_regions}|zero_regions={zero_regions}|sha256={BANK_SHA256}|PASS",
+        source_clause_count * 3
+    );
 }
 
 
