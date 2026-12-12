@@ -672,8 +672,8 @@ fn mod11_read_shard(input:&str,shard:usize,seen:&mut [bool])->Result<u8,String>{
             count+=1;
             total=mod11_add(total,residue);
         }
-        if line.starts_with("CIPC207_SHARD|"){
-            if summary.replace(line).is_some(){return Err("duplicate summary".into());}
+        if line.starts_with("CIPC207_SHARD|") && summary.replace(line).is_some(){
+            return Err("duplicate summary".into());
         }
     }
     let expected=format!("CIPC207_SHARD|shard={shard}|branches=256|residue={total}|prime=11|status=PASS");
