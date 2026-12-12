@@ -148,6 +148,8 @@ Passing this gate establishes exact native reproduction and decoding of these fo
 - [x] Rust 1.81, offline locked build, strict Clippy, and full repository CI pass in run `48994062634` (191 native tests; independent published-evidence job also passed).
 - [x] Both nested component-anchor tamper negatives pass in workflow `48996701432`.
 - [x] Full workflow `48996701432` completed successfully: native Rust 1.81/integer-only/Clippy/source-replay job passed and independent published-evidence check passed.
+- [x] Full workflow `48999160946` completed successfully: 191 native tests passed, strict Clippy and repository checks passed, and the independent published-evidence job passed.
+- [x] Standalone 15,612-byte `CIPC204C_SOURCE_BUNDLE.hbp` is present in artifact `16627436069`, appears in `FINAL_MANIFEST.sha256`, and matches its manifest SHA-256; all 174 manifest entries were independently checked with zero missing files or mismatches.
 
 
 ## Unified source bundle — CIPC204C
@@ -166,3 +168,34 @@ The deterministic `C204BD01` source bundle combines the authenticated raw CIPC58
 The bundle round-trip test validates all 36 authenticated descriptors (27 resident addresses plus 9 literal escape payloads), checks byte-identical export after import, and rejects a bad outer checksum, truncation, bad magic, and a modified raw bank even after recomputing the outer checksum. This test passed in workflow `48994062634`; the run reported 191 native tests passing, zero failing.
 
 A subsequent commit adds two further checks: change the embedded ResidentStore bank anchor or EscapePayloadStore bank anchor, recompute the outer bundle checksum, and require the relevant nested importer to reject. Both controls passed in workflow `48996701432` as part of the native test suite. The run completed successfully with both the native Rust 1.81 acceptance job and the independent published-evidence verification job passing.
+
+
+## Standalone artifact export — accepted (2026-12-12)
+
+The exact `C204BD01` source bundle is now exported by the native bundle-roundtrip test into the workflow evidence directory and included in the uploaded evidence archive.
+
+**Accepted workflow:** [`48999160946`](https://github.com/JesseBrown1980/P-NP/actions/runs/48999160946) completed with conclusion `success`. Both jobs passed:
+- `native-rust181-int-only-clippy-sources-replay`: 67/67 steps completed; 191 native tests passed with zero failures; strict Clippy, locked release build, source replay, compiled-code integer-only checks, and repository acceptance checks passed.
+- `published-evidence-independent-check`: 4/4 steps completed; the published evidence archive and its manifests/digests were independently checked.
+
+**Uploaded evidence artifact:** `pnp-native-rust181-software-acceptance-evidence` (artifact ID `16627436069`).
+
+| Evidence | Verified result |
+|---|---|
+| Artifact ZIP | 6,423,785 bytes |
+| Artifact ZIP SHA-256 | `d7b0c11744b1adfad13d5eec5c6858dafee77cddaa0911fc07e42962ef04bef0` |
+| `CIPC204C_SOURCE_BUNDLE.hbp` | 15,612 bytes |
+| Bundle SHA-256 | `d5c4a1b630302e11b13cbff4055509fb6f828d6668611fadde609567b7008e8d` |
+| Bundle format magic | `C204BD01` |
+| Bundle internal SHA-256 footer | `fc30a83e9f6b7529753acf164a8a9737621ae312a008b7314607f3420573b84c` |
+| Footer check | `SHA256(bundle_without_footer) == footer` |
+| Manifest entry | `d5c4a1b630302e11b13cbff4055509fb6f828d6668611fadde609567b7008e8d  ./CIPC204C_SOURCE_BUNDLE.hbp` |
+| Full manifest verification | 174 entries checked; 0 missing; 0 SHA-256 mismatches |
+
+The bundle is now an actual member of the published ZIP, not merely a passing in-memory round-trip test. The archive digest reported by GitHub matches the downloaded ZIP bytes. The bundle footer, bundle manifest entry, and all other manifest entries were independently recomputed against the extracted archive.
+
+### Artifact-export correction history
+
+The earlier attempt (`48998355240`) exposed a workflow setup error: the bundle test attempted to write into `evidence/` before that directory existed. The source-bundle test itself had 190 passing tests and failed only at the file write. Commit `d71ccbc4c5310cd169cd93c1596033c8ae1f2752` added the directory creation before the native test suite. Replacement run `48999160946` then passed both workflow jobs and produced the verified artifact described above.
+
+**Scope:** this completes the standalone source-bundle export and evidence-publication gate for the finite CIPC204C payload set. It is not a general SAT runtime result or a proof of P=NP. PR #95 remains draft.
