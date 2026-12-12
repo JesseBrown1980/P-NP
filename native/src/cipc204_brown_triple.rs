@@ -1435,6 +1435,200 @@ mod cipc204c_native_four_stream_generator {
             .collect()
     }
 
+
+    const SOURCE_BUNDLE_MAGIC: &[u8; 8] = b"C204BD01";
+
+    fn export_source_bundle(
+        resident: &ResidentStore,
+        escape: &EscapePayloadStore,
+    ) -> Result<Vec<u8>, &'static str> {
+        let bank_bytes = super::ORIGINAL_BANK_JSON.as_bytes();
+        let resident_bytes = resident.export()?;
+        let escape_bytes = escape.export()?;
+        let bank_len = u32::try_from(bank_bytes.len())
+            .map_err(|_| "source bundle bank too large")?;
+        let resident_len = u32::try_from(resident_bytes.len())
+            .map_err(|_| "source bundle resident store too large")?;
+        let escape_len = u32::try_from(escape_bytes.len())
+            .map_err(|_| "source bundle escape store too large")?;
+
+        let mut out = SOURCE_BUNDLE_MAGIC.to_vec();
+        out.extend_from_slice(&bank_len.to_be_bytes());
+        out.extend_from_slice(&resident_len.to_be_bytes());
+        out.extend_from_slice(&escape_len.to_be_bytes());
+        out.extend_from_slice(bank_bytes);
+        out.extend_from_slice(&resident_bytes);
+        out.extend_from_slice(&escape_bytes);
+        let checksum = hex_digest_bytes(&hash_bytes(&out))
+            .ok_or("invalid source bundle checksum")?;
+        out.extend_from_slice(&checksum);
+        Ok(out)
+    }
+
+    fn import_source_bundle(
+        bytes: &[u8],
+    ) -> Result<
+        (Vec<super::SourceBankEntry>, ResidentStore, EscapePayloadStore),
+        &'static str,
+    > {
+        if bytes.len() < 52 {
+            return Err("truncated source bundle");
+        }
+        if bytes.get(..8) != Some(SOURCE_BUNDLE_MAGIC.as_slice()) {
+            return Err("invalid source bundle header");
+        }
+        let read_len = |offset: usize| -> Result<usize, &'static str> {
+            let raw = bytes.get(offset..offset + 4)
+                .ok_or("truncated source bundle lengths")?;
+            Ok(u32::from_be_bytes(
+                raw.try_into().map_err(|_| "source bundle u32 length")?,
+            ) as usize)
+        };
+        let bank_len = read_len(8)?;
+        let resident_len = read_len(12)?;
+        let escape_len = read_len(16)?;
+        let bank_start = 20_usize;
+        let resident_start = bank_start.checked_add(bank_len)
+            .ok_or("source bundle offset overflow")?;
+        let escape_start = resident_start.checked_add(resident_len)
+            .ok_or("source bundle offset overflow")?;
+        let checksum_start = escape_start.checked_add(escape_len)
+            .ok_or("source bundle offset overflow")?;
+        let expected_total = checksum_start.checked_add(32)
+            .ok_or("source bundle offset overflow")?;
+        if expected_total != bytes.len() {
+            return Err("source bundle length mismatch");
+        }
+
+        let mut checksum_hex = String::with_capacity(64);
+        for byte in bytes.get(checksum_start..)
+            .ok_or("truncated source bundle checksum")?
+        {
+            write!(&mut checksum_hex, "{byte:02x}")
+                .map_err(|_| "source bundle checksum formatting failed")?;
+        }
+        if hash_bytes(&bytes[..checksum_start]) != checksum_hex {
+            return Err("source bundle checksum mismatch");
+        }
+
+        let bank_raw = std::str::from_utf8(
+            bytes.get(bank_start..resident_start)
+                .ok_or("source bundle bank range")?,
+        ).map_err(|_| "source bundle bank is not UTF-8")?;
+        if bank_raw.len() != 3_108 {
+            return Err("source bundle bank byte length mismatch");
+        }
+        let source_bank = super::parse_cipc58_bank_bytes_with_anchor(
+            bank_raw,
+            super::BANK_SHA256,
+        )?;
+        let resident = ResidentStore::import(
+            bytes.get(resident_start..escape_start)
+                .ok_or("source bundle resident range")?,
+        )?;
+        let escape = EscapePayloadStore::import(
+            bytes.get(escape_start..checksum_start)
+                .ok_or("source bundle escape range")?,
+        )?;
+        if resident.capacity != 27 || resident.len() != 27 {
+            return Err("source bundle resident inventory mismatch");
+        }
+        if escape.capacity != 9 || escape.len() != 9 {
+            return Err("source bundle escape inventory mismatch");
+        }
+
+        let rows: Vec<super::Row> = super::FIXTURE.lines()
+            .skip(3).map(super::parse_row).collect();
+        if rows.len() != 27 {
+            return Err("source bundle address fixture mismatch");
+        }
+        for address in 0_u8..27 {
+            let expected = super::resolve_bank_address_from_source(
+                address,
+                &source_bank,
+                &rows[usize::from(address)],
+            )?;
+            if resident.get(address) != Some(&expected) {
+                return Err("source bundle resident payload mismatch");
+            }
+        }
+        for source_slot in 0_u8..9 {
+            let expected = derive_escape_payload(source_slot)?;
+            if escape.get(source_slot) != Some(&expected) {
+                return Err("source bundle escape payload mismatch");
+            }
+        }
+        Ok((source_bank, resident, escape))
+    }
+
+    #[test]
+    fn cipc204c_source_bundle_roundtrips_all_36_authenticated_payloads() {
+        let mut resident = ResidentStore::new(27).expect("27-entry resident store");
+        for address in 0_u8..27 {
+            resident.insert(
+                address,
+                super::resolve_bank_address(address).expect("source bank payload"),
+            ).expect("resident insert");
+        }
+
+        let mut escape = EscapePayloadStore::new(9).expect("nine-entry escape store");
+        for source_slot in 0_u8..9 {
+            escape.insert(
+                source_slot,
+                derive_escape_payload(source_slot).expect("source escape payload"),
+            ).expect("escape insert");
+        }
+
+        let bytes = export_source_bundle(&resident, &escape).expect("source bundle export");
+        assert_eq!(bytes.len(), 15_612);
+        let digest = hash_bytes(&bytes);
+        let (source_bank, restored_resident, restored_escape) =
+            import_source_bundle(&bytes).expect("source bundle import");
+        assert_eq!(source_bank.len(), 9);
+        assert_eq!(restored_resident, resident);
+        assert_eq!(restored_escape, escape);
+        assert_eq!(
+            export_source_bundle(&restored_resident, &restored_escape).unwrap(),
+            bytes
+        );
+        println!(
+            "CIPC204C_SOURCE_BUNDLE|bank_bytes=3108|resident_bytes=9085|escape_bytes=3367|descriptors=36|clause_records=824|bundle_bytes={}|sha256={digest}|roundtrip=PASS",
+            bytes.len()
+        );
+
+        let mut bad_checksum = bytes.clone();
+        let last = bad_checksum.len() - 1;
+        bad_checksum[last] ^= 1;
+        assert_eq!(
+            import_source_bundle(&bad_checksum),
+            Err("source bundle checksum mismatch")
+        );
+        assert_eq!(
+            import_source_bundle(&bytes[..bytes.len() - 1]),
+            Err("source bundle length mismatch")
+        );
+
+        let mut bad_magic = bytes.clone();
+        bad_magic[0] ^= 1;
+        assert_eq!(
+            import_source_bundle(&bad_magic),
+            Err("invalid source bundle header")
+        );
+
+        let mut bad_bank = bytes.clone();
+        bad_bank[20 + 1] ^= 1;
+        let bank_end = 20 + 3_108;
+        let bad_bank_checksum = hex_digest_bytes(
+            &hash_bytes(&bad_bank[..bank_end + 9_085 + 3_367]),
+        ).unwrap();
+        let checksum_start = bad_bank.len() - 32;
+        bad_bank[checksum_start..].copy_from_slice(&bad_bank_checksum);
+        assert_eq!(
+            import_source_bundle(&bad_bank),
+            Err("original CIPC58 bank SHA-256 mismatch")
+        );
+    }
+
     fn escape_descriptor_catalog() -> BTreeMap<Vec<Vec<i32>>, (u8, String)> {
         let mut catalog = BTreeMap::new();
         for (source_slot, clauses) in unknown_descriptors().into_iter().enumerate() {
