@@ -471,11 +471,11 @@ impl<'a> JsonCursor<'a> {
 
 /// Parse and authenticate the original 3,108-byte CIPC58 final_bank.json.
 /// This is the source bank itself, not the derived HBP text manifest.
-fn parse_original_cipc58_bank() -> Result<Vec<SourceBankEntry>, &'static str> {
-    if hash_bytes(ORIGINAL_BANK_JSON.as_bytes()) != BANK_SHA256 {
+fn parse_cipc58_bank_bytes(raw: &str) -> Result<Vec<SourceBankEntry>, &'static str> {
+    if hash_bytes(raw.as_bytes()) != BANK_SHA256 {
         return Err("original CIPC58 bank SHA-256 mismatch");
     }
-    let mut cursor = JsonCursor::new(ORIGINAL_BANK_JSON);
+    let mut cursor = JsonCursor::new(raw);
     cursor.expect(b'{')?;
     let mut entries = Vec::with_capacity(9);
     let mut previous_key: Option<String> = None;
@@ -515,6 +515,13 @@ fn parse_original_cipc58_bank() -> Result<Vec<SourceBankEntry>, &'static str> {
         return Err("unexpected CIPC58 source bank size");
     }
     Ok(entries)
+}
+
+fn parse_original_cipc58_bank() -> Result<Vec<SourceBankEntry>, &'static str> {
+    if ORIGINAL_BANK_JSON.len() != 3_108 {
+        return Err("original CIPC58 bank byte length mismatch");
+    }
+    parse_cipc58_bank_bytes(ORIGINAL_BANK_JSON)
 }
 
 fn parse_source_clauses(raw: &str) -> Vec<Vec<i32>> {
@@ -666,6 +673,11 @@ fn recompute_counts_and_witnesses(clauses: &[Vec<i32>]) -> ([u32; 4], [Option<u1
 
 #[test]
 fn cipc204b_rebuilds_all_descriptor_digests_and_payloads_from_source() {
+    let original_bank = parse_original_cipc58_bank().expect("authenticated original CIPC58 bank");
+    assert_eq!(ORIGINAL_BANK_JSON.len(), 3_108);
+    assert_eq!(hash_bytes(ORIGINAL_BANK_JSON.as_bytes()), BANK_SHA256);
+    assert_eq!(original_bank.len(), 9);
+
     let lines: Vec<&str> = SOURCE_MANIFEST.lines().collect();
     assert_eq!(lines[0], "CIPC204-SOURCE-BANK-MANIFEST-V1");
     assert_eq!(lines[1], format!("BANK_SHA256|{BANK_SHA256}"));
@@ -684,6 +696,11 @@ fn cipc204b_rebuilds_all_descriptor_digests_and_payloads_from_source() {
         let source_counts = parse_four_u32(fields[2]);
         let source_witnesses = parse_four_witnesses(fields[3]);
 
+        let original_entry = original_bank.get(slot).expect("original bank slot");
+        assert_eq!(original_entry.key, bank_key);
+        assert_eq!(original_entry.clauses, source);
+        assert_eq!(original_entry.counts, source_counts);
+        assert_eq!(original_entry.witnesses, source_witnesses);
         assert_eq!(hash_bytes(canonical_clauses_json(&source).as_bytes()), bank_key);
         let (recomputed_source_counts, recomputed_source_witnesses) =
             recompute_counts_and_witnesses(&source);
@@ -894,6 +911,36 @@ fn hex_digest_bytes(raw: &str) -> Option<[u8; 32]> {
         *byte = u8::from_str_radix(&raw[i * 2..i * 2 + 2], 16).ok()?;
     }
     Some(output)
+}
+
+
+#[test]
+fn cipc204b_original_cipc58_bank_rejects_raw_source_tampering() {
+    assert_eq!(
+        parse_cipc58_bank_bytes(" "),
+        Err("original CIPC58 bank SHA-256 mismatch")
+    );
+
+    let mut changed = ORIGINAL_BANK_JSON.as_bytes().to_vec();
+    changed[1] ^= 1;
+    let changed = std::str::from_utf8(&changed).expect("ASCII bank mutation");
+    assert_eq!(
+        parse_cipc58_bank_bytes(changed),
+        Err("original CIPC58 bank SHA-256 mismatch")
+    );
+
+    let mut changed_field = ORIGINAL_BANK_JSON.as_bytes().to_vec();
+    let needle = b"\"clauses\"";
+    let position = changed_field
+        .windows(needle.len())
+        .position(|window| window == needle)
+        .expect("clauses field");
+    changed_field[position + 2] = b'X';
+    let changed_field = std::str::from_utf8(&changed_field).expect("ASCII field mutation");
+    assert_eq!(
+        parse_cipc58_bank_bytes(changed_field),
+        Err("original CIPC58 bank SHA-256 mismatch")
+    );
 }
 
 #[test]
