@@ -167,8 +167,10 @@ fn aggregate(root: &Path) -> Result<String, String> {
             || !body.contains(&format!("SOURCE_RUST_SHA256={SOURCE_RUST}"))
             || !body.contains(&format!("W48_CNF_SHA256={W48_CNF}"))
             || !body.contains("TARGET_WIDTH=20")
+            || !body.contains("rustc 1.81.0 ")
+            || !body.contains("test result: ok. 3 passed; 0 failed;")
         {
-            return Err(fail("source_or_width_mismatch"));
+            return Err(fail("source_toolchain_tests_or_width_mismatch"));
         }
 
         let plan_line = lines.iter().find(|line| line.starts_with("CIPC89_PLAN|"))
