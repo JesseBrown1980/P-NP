@@ -1,0 +1,14 @@
+# CIPC212 — bounded scalar-ring tapered Hermite recovery
+
+Source: [OpenAI family 378, quantitative-contraction.tex](https://github.com/openai/math/blob/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-contraction.tex), blob 51ba54efc29f51bbc0426f848003030da484f354, tapered Hermite recovery lemma. This is a bounded port of that lemma, not a new proof of the published theorem.
+
+For packet length L=2^a, M packets, 1<=u<=a and M>=u, set h=ceil(3M/u), q(t)=h max(0,u-v2(t)) for nonzero t in [-L,L). Use E_t(T)=product over other active nodes s of ((T-s)/(t-s))^q(s). The recovery identity is F(0)=sum_t E_t(0)*[F(t+2Lz)/E_t(t+2Lz)]_{<q(t)} evaluated at z=-t/(2L). The reciprocal series has integral dyadic coefficients and constant term one. For each term, compute the exact valuation of E_t(0) from the node differences, and the additional valuation j*(v2(t)-a-1) for degree j. Let K be the maximum nonnegative loss across all terms. Work at precision p+K, multiply the final rational combination by 2^K, check exact divisibility by 2^K, and shift to recover F(0) mod 2^p. Odd denominators are inverted by integer Newton iteration. The common shift gives a sufficient precision for this bounded computation, not a general replacement for the paper's per-child precision bounds.
+
+| L | M | u | degree bound | active nodes | total jet coefficients | certified multiplier loss K |
+|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 4 | 1 | 12 | 2 | 24 | 34 |
+| 4 | 2 | 2 | 14 | 6 | 30 | 33 |
+
+Controls: every monomial through each degree bound (28 controls total), using direct binomial jets. Original w48 source: 48 center-indexed connected four-variable subnetworks selected by the center and its first three adjacent core variables, including all original factors contained within the selected vertex set; these subnetworks can overlap. Split the factors into two alternating groups, form the left and right weight vectors, and contract along four Boolean wires (either four length-2 packets or two length-4 packets). At T=0 equality wiring recovers the original direct product-sum. At nonzero t compute truncated jets by sequential polynomial-valued packet applications. Independently check against direct enumeration of the 16 assignments. Three target precisions (8,16,32) and both packet layouts give 288 restores; perturb one jet per layout at p=16 (96 corruption controls). Rust acceptance pending.
+
+Scope: scalar dyadic ring with bounded u128 precision; no extension-field interpolation, recursive collision packing, child mode-budget aggregation or large-network speedup yet. A single perturbation control is not a general error-detecting code guarantee. Next implement extension-ring arithmetic and interpolation of local jets from unit-separated residue lifts before recursive network splitting. Source graph recognition, planning, interpolation, storage and recovery costs must be charged end-to-end.
