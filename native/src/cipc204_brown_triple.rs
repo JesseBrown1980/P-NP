@@ -803,6 +803,10 @@ impl ResidentStore {
                 return Err("missing payload witness");
             }
         }
+        let source_payload = resolve_bank_address(address)?;
+        if source_payload != *payload {
+            return Err("payload is not source-authenticated for address");
+        }
         Ok(())
     }
 
@@ -829,6 +833,8 @@ impl ResidentStore {
     fn export(&self) -> Result<Vec<u8>, &'static str> {
         if self.capacity > u16::MAX as usize { return Err("capacity too large"); }
         let mut out = b"C204RS01".to_vec();
+        out.extend_from_slice(&hex_digest_bytes(BANK_SHA256).ok_or("invalid bank digest")?);
+        out.extend_from_slice(&hex_digest_bytes(SOURCE_ARCHIVE_SHA256).ok_or("invalid source archive digest")?);
         out.extend_from_slice(&(self.capacity as u16).to_be_bytes());
         out.extend_from_slice(&(self.len() as u16).to_be_bytes());
         for (address, entry) in self.entries.iter().enumerate() {
@@ -871,6 +877,12 @@ impl ResidentStore {
         }
         let mut c = Cursor { bytes, pos: 0 };
         if c.take(8)? != b"C204RS01" { return Err("invalid store header"); }
+        if c.take(32)? != hex_digest_bytes(BANK_SHA256).ok_or("invalid bank digest")? {
+            return Err("store bank anchor mismatch");
+        }
+        if c.take(32)? != hex_digest_bytes(SOURCE_ARCHIVE_SHA256).ok_or("invalid source archive digest")? {
+            return Err("store source archive anchor mismatch");
+        }
         let capacity = usize::from(c.u16()?);
         let count = usize::from(c.u16()?);
         if capacity == 0 || capacity > 27 || count > capacity {
@@ -913,6 +925,15 @@ impl ResidentStore {
 #[test]
 fn cipc204c_resident_store_exact_fill_roundtrip_and_first_overflow() {
     let mut store = ResidentStore::new(27);
+    let mut forged = resolve_bank_address(0).unwrap();
+    forged.clauses[0][0] = -forged.clauses[0][0];
+    let (forged_counts, forged_witnesses) = recompute_counts_and_witnesses(&forged.clauses);
+    forged.counts = forged_counts;
+    forged.witnesses = forged_witnesses;
+    forged.descriptor_sha256 = hash_bytes(canonical_clauses_json(&forged.clauses).as_bytes());
+    assert_eq!(ResidentStore::validate_payload(0, &forged),
+        Err("payload is not source-authenticated for address"));
+
     for address in 0_u8..27 {
         let payload = resolve_bank_address(address).expect("source payload");
         store.insert(address, payload.clone()).expect("insert source payload");
@@ -942,6 +963,11 @@ fn cipc204c_resident_store_exact_fill_roundtrip_and_first_overflow() {
     let last = tampered.len() - 1;
     tampered[last] ^= 1;
     assert!(ResidentStore::import(&tampered).is_err());
+    let mut wrong_bank = bytes.clone();
+    wrong_bank[8] ^= 1;
+    assert_eq!(ResidentStore::import(&wrong_bank), Err("store bank anchor mismatch"));
     assert_eq!(ResidentStore::import(&bytes[..bytes.len() - 1]),
         Err("truncated store"));
+    println!("CIPC204C_RESIDENT_STORE|entries=27|serialized_bytes={}|capacity26_overflow=REJECTED|source_binding=PASS|roundtrip=PASS",
+        bytes.len());
 }
