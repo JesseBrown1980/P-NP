@@ -163,9 +163,9 @@ fn aggregate(root: &Path) -> Result<String, String> {
         {
             return Err(fail("wrong_receipt_status"));
         }
-        if !body.contains(&format!("SOURCE_ARCHIVE_SHA256={SOURCE_ARCHIVE}"))
-            || !body.contains(&format!("SOURCE_RUST_SHA256={SOURCE_RUST}"))
-            || !body.contains(&format!("W48_CNF_SHA256={W48_CNF}"))
+        if !body.contains(format!("SOURCE_ARCHIVE_SHA256={SOURCE_ARCHIVE}").as_str())
+            || !body.contains(format!("SOURCE_RUST_SHA256={SOURCE_RUST}").as_str())
+            || !body.contains(format!("W48_CNF_SHA256={W48_CNF}").as_str())
             || !body.contains("TARGET_WIDTH=20")
             || !body.contains("rustc 1.81.0 ")
             || !body.contains("test result: ok. 3 passed; 0 failed;")
