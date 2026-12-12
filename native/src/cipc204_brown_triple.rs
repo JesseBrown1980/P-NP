@@ -1353,6 +1353,7 @@ mod cipc204c_native_four_stream_generator {
     use crate::sha256::hash_bytes;
     use std::collections::{BTreeMap, BTreeSet};
     use std::fmt::Write as _;
+    use std::io::Write as _;
     use std::process::Command;
     use std::time::Instant;
 
@@ -2254,6 +2255,7 @@ mod cipc204c_native_four_stream_generator {
             let escape_store = EscapePayloadStore::import(&escape_bytes)
                 .expect("escape restore");
             let escape_import_ns = escape_import_start.elapsed().as_nanos();
+            let rss_after_stores = process_rss_kib("VmRSS");
 
             let stream_generation_start = Instant::now();
             let streams = generate_streams();
@@ -2310,22 +2312,32 @@ mod cipc204c_native_four_stream_generator {
             let restored_lookup_ns = lookup_start.elapsed().as_nanos();
             assert!(lookup_clause_records > 0);
 
-            let rss_after = process_rss_kib("VmRSS");
-            let rss_delta = match (rss_before, rss_after) {
-                (Some(before), Some(after)) => (i128::from(after) - i128::from(before)).to_string(),
-                _ => "unavailable".to_owned(),
+            let rss_after_full = process_rss_kib("VmRSS");
+            let rss_high_water = process_rss_kib("VmHWM");
+            let rss_delta = |before: Option<u64>, after: Option<u64>| {
+                match (before, after) {
+                    (Some(before), Some(after)) => {
+                        (i128::from(after) - i128::from(before)).to_string()
+                    }
+                    _ => "unavailable".to_owned(),
+                }
             };
-            let rss_before_text = rss_before.map_or_else(
-                || "unavailable".to_owned(), |value| value.to_string()
-            );
-            let rss_after_text = rss_after.map_or_else(
-                || "unavailable".to_owned(), |value| value.to_string()
-            );
-            println!(
-                "CIPC204C_COST_LEDGER|source_parse_ns={source_parse_ns}|address_generation_ns={address_generation_ns}|resident_insert_ns={resident_insert_ns}|resident_export_ns={resident_export_ns}|resident_import_ns={resident_import_ns}|escape_build_ns={escape_build_ns}|escape_export_ns={escape_export_ns}|escape_import_ns={escape_import_ns}|stream_generation_ns={stream_generation_ns}|four_stream_encode_decode_ns={packet_replay_ns}|independent_witness_verify_ns={witness_verify_ns}|restored_lookup_ns={restored_lookup_ns}|resident_serialized_bytes={}|escape_serialized_bytes={}|source_bank_bytes=3108|decoded_records={decoded_records}|lookup_clause_records={lookup_clause_records}|rss_before_kib={rss_before_text}|rss_after_kib={rss_after_text}|rss_delta_kib={rss_delta}",
+            let rss_text = |value: Option<u64>| {
+                value.map_or_else(|| "unavailable".to_owned(), |number| number.to_string())
+            };
+            let ledger = format!(
+                "CIPC204C_COST_LEDGER|source_parse_ns={source_parse_ns}|address_generation_ns={address_generation_ns}|resident_insert_ns={resident_insert_ns}|resident_export_ns={resident_export_ns}|resident_import_ns={resident_import_ns}|escape_build_ns={escape_build_ns}|escape_export_ns={escape_export_ns}|escape_import_ns={escape_import_ns}|stream_generation_ns={stream_generation_ns}|four_stream_encode_decode_ns={packet_replay_ns}|independent_witness_verify_ns={witness_verify_ns}|restored_lookup_ns={restored_lookup_ns}|resident_serialized_bytes={}|escape_serialized_bytes={}|source_bank_bytes=3108|decoded_records={decoded_records}|lookup_clause_records={lookup_clause_records}|rss_before_kib={}|rss_after_stores_kib={}|rss_store_delta_kib={}|rss_after_full_kib={}|rss_full_delta_kib={}|rss_high_water_kib={}",
                 resident_bytes.len(),
-                escape_bytes.len()
+                escape_bytes.len(),
+                rss_text(rss_before),
+                rss_text(rss_after_stores),
+                rss_delta(rss_before, rss_after_stores),
+                rss_text(rss_after_full),
+                rss_delta(rss_before, rss_after_full),
+                rss_text(rss_high_water)
             );
+            let mut stderr = std::io::stderr().lock();
+            writeln!(stderr, "{ledger}").expect("write cost ledger to CI stderr");
             return;
         }
 
@@ -2342,11 +2354,12 @@ mod cipc204c_native_four_stream_generator {
             "cost-ledger subprocess failed: {}",
             String::from_utf8_lossy(&output.stderr)
         );
-        let stdout = String::from_utf8_lossy(&output.stdout);
-        let ledger = stdout.lines()
+        let child_stderr = String::from_utf8_lossy(&output.stderr);
+        let ledger = child_stderr.lines()
             .find(|line| line.starts_with("CIPC204C_COST_LEDGER|"))
             .expect("isolated cost-ledger result");
-        println!("{ledger}");
+        let mut stderr = std::io::stderr().lock();
+        writeln!(stderr, "{ledger}").expect("forward cost ledger to CI stderr");
     }
 
     fn framed_packet(bank_digest: [u8; 32], count: u32, writer: &BitWriter) -> Vec<u8> {
