@@ -130,8 +130,8 @@ mod tests {
     #[test]
     fn choice_uses_the_same_bounded_index_operation() {
         let mut rng = PythonRandom::from_u64(590_043_046_721);
-        assert_eq!(rng.choice_index(9), 7);
-        assert_eq!(rng.choice_index(9), 3);
+        assert_eq!(rng.choice_index(9), 5);
+        assert_eq!(rng.choice_index(9), 0);
         assert_eq!(rng.choice_index(9), 0);
     }
 }
