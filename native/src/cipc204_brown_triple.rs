@@ -1352,6 +1352,7 @@ mod cipc204c_native_four_stream_generator {
     use crate::cipc204_cpython_rng::PythonRandom;
     use crate::sha256::hash_bytes;
     use std::collections::{BTreeMap, BTreeSet};
+    use std::fmt::Write as _;
 
     #[derive(Clone, Debug, PartialEq, Eq)]
     enum SourceRecord {
@@ -1686,6 +1687,87 @@ mod cipc204c_native_four_stream_generator {
             }
             Ok(store)
         }
+    }
+
+
+    #[test]
+    fn cipc204c_escape_payload_store_roundtrips_nine_source_derived_literals() {
+        assert_eq!(EscapePayloadStore::new(0), Err("invalid escape store capacity"));
+        assert_eq!(EscapePayloadStore::new(10), Err("invalid escape store capacity"));
+
+        let mut store = EscapePayloadStore::new(9).expect("nine-entry escape store");
+        let mut total_clauses = 0_usize;
+        for source_slot in 0_u8..9 {
+            let payload = derive_escape_payload(source_slot).expect("source-derived escape");
+            total_clauses += payload.clauses.len();
+            store.insert(source_slot, payload.clone()).expect("insert escape payload");
+            assert_eq!(store.get(source_slot), Some(&payload));
+            store.insert(source_slot, payload).expect("idempotent escape insertion");
+        }
+        assert_eq!(store.len(), 9);
+        assert_eq!(total_clauses, 206);
+
+        let bytes = store.export().expect("canonical escape store export");
+        assert_eq!(bytes.len(), 3_367);
+        let restored = EscapePayloadStore::import(&bytes)
+            .expect("source-authenticated escape store restore");
+        assert_eq!(restored, store);
+        assert_eq!(restored.export().expect("restored export"), bytes);
+
+        for source_slot in 0_u8..9 {
+            let payload = restored.get(source_slot).expect("restored escape payload");
+            assert_eq!(
+                payload,
+                &derive_escape_payload(source_slot).expect("independent source re-derive")
+            );
+        }
+
+        let mut overflow = EscapePayloadStore::new(8).expect("eight-entry escape store");
+        for source_slot in 0_u8..8 {
+            let payload = derive_escape_payload(source_slot).unwrap();
+            overflow.insert(source_slot, payload).unwrap();
+        }
+        let before = overflow.export().unwrap();
+        assert_eq!(
+            overflow.insert(8, derive_escape_payload(8).unwrap()),
+            Err("escape store capacity exceeded")
+        );
+        assert_eq!(overflow.export().unwrap(), before);
+
+        let mut wrong_bank = bytes.clone();
+        wrong_bank[8] ^= 1;
+        assert_eq!(
+            EscapePayloadStore::import(&wrong_bank),
+            Err("escape store bank anchor mismatch")
+        );
+        let mut wrong_archive = bytes.clone();
+        wrong_archive[40] ^= 1;
+        assert_eq!(
+            EscapePayloadStore::import(&wrong_archive),
+            Err("escape store source archive anchor mismatch")
+        );
+        let mut wrong_base_descriptor = bytes.clone();
+        wrong_base_descriptor[77] ^= 1;
+        assert_eq!(
+            EscapePayloadStore::import(&wrong_base_descriptor),
+            Err("escape store base descriptor mismatch")
+        );
+        let mut bad_payload = bytes.clone();
+        let last = bad_payload.len() - 1;
+        bad_payload[last] ^= 1;
+        assert_eq!(
+            EscapePayloadStore::import(&bad_payload),
+            Err("escape payload is not source-derived")
+        );
+        assert_eq!(
+            EscapePayloadStore::import(&bytes[..bytes.len() - 1]),
+            Err("truncated escape store")
+        );
+
+        println!(
+            "CIPC204C_ESCAPE_STORE|entries=9|source_clauses={total_clauses}|serialized_bytes={}|capacity8_overflow=REJECTED|source_binding=PASS|roundtrip=PASS",
+            bytes.len()
+        );
     }
 
     fn generate_streams() -> Vec<(&'static str, Vec<SourceRecord>)> {
