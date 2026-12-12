@@ -441,3 +441,144 @@ fn cipc204b_rebuilds_all_descriptor_digests_and_payloads_from_source() {
     assert_eq!(lines.len() - 5, 9);
     assert_eq!(manifest_rows, 27);
 }
+
+
+const ORBIT_PACKET_HEX: &str =
+    include_str!("../fixtures/cipc204_cipc59_orbit_mode1_packet.hex");
+const ORBIT_PACKET_SHA256: &str =
+    "9ba3895436f0631596e435e8f2fb0abea6e4d553adf8fb7f45fb6aa67affaa86";
+
+fn decode_hex(raw: &str) -> Vec<u8> {
+    let raw = raw.trim();
+    assert_eq!(raw.len() % 2, 0);
+    (0..raw.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&raw[i..i + 2], 16).expect("packet hex"))
+        .collect()
+}
+
+struct BitReader<'a> {
+    bytes: &'a [u8],
+    bit_len: usize,
+    position: usize,
+}
+
+impl<'a> BitReader<'a> {
+    fn new(bytes: &'a [u8], bit_len: usize) -> Self {
+        Self { bytes, bit_len, position: 0 }
+    }
+
+    fn get(&mut self, width: usize) -> Option<u16> {
+        if self.position.checked_add(width)? > self.bit_len {
+            return None;
+        }
+        let mut value = 0_u16;
+        for _ in 0..width {
+            let byte = *self.bytes.get(self.position / 8)?;
+            let bit = (byte >> (7 - self.position % 8)) & 1;
+            value = (value << 1) | u16::from(bit);
+            self.position += 1;
+        }
+        Some(value)
+    }
+}
+
+fn decode_cipc59_mode1(packet: &[u8], expected_sha256: &str) -> Result<Vec<u8>, &'static str> {
+    if hash_bytes(packet) != expected_sha256 {
+        return Err("packet digest mismatch");
+    }
+    if packet.len() < 45 || &packet[0..4] != b"C359" || packet[4] != 1 {
+        return Err("invalid packet header");
+    }
+    if packet[5..37] != hex_digest_bytes(BANK_SHA256).ok_or("invalid bank digest")? {
+        return Err("bank anchor mismatch");
+    }
+    let count = u32::from_be_bytes(packet[37..41].try_into().map_err(|_| "count header")?) as usize;
+    let bit_len = u32::from_be_bytes(packet[41..45].try_into().map_err(|_| "bit header")?) as usize;
+    let payload = &packet[45..];
+    if count > 100_000 || payload.len() != bit_len.div_ceil(8) {
+        return Err("invalid packet length");
+    }
+    if bit_len % 8 != 0 && payload.last().copied().unwrap_or(0) & ((1_u8 << (8 - bit_len % 8)) - 1) != 0 {
+        return Err("nonzero padding");
+    }
+
+    let mut reader = BitReader::new(payload, bit_len);
+    let mut output = Vec::with_capacity(count);
+    let mut previous: Option<u8> = None;
+    while output.len() < count {
+        match reader.get(2).ok_or("truncated tag")? {
+            0 => {
+                let mut address = previous.ok_or("move without previous address")?;
+                let run = usize::from(reader.get(8).ok_or("truncated run length")?) + 1;
+                if output.len() + run > count {
+                    return Err("run exceeds record count");
+                }
+                for _ in 0..run {
+                    let direction = reader.get(1).ok_or("truncated move bit")?;
+                    let within = usize::from(address % 3);
+                    let step = if direction == 1 { 1 } else { 2 };
+                    address = (3 * (usize::from(address) / 3) + (within + step) % 3) as u8;
+                    output.push(address);
+                }
+                previous = Some(address);
+            }
+            1 => {
+                let address = reader.get(5).ok_or("truncated absolute address")?;
+                if address >= 27 {
+                    return Err("address out of range");
+                }
+                let address = address as u8;
+                output.push(address);
+                previous = Some(address);
+            }
+            2 => return Err("literal escape not present in this pinned orbit packet"),
+            _ => return Err("reserved packet tag"),
+        }
+    }
+    if reader.position != bit_len {
+        return Err("trailing packet bits");
+    }
+    Ok(output)
+}
+
+fn hex_digest_bytes(raw: &str) -> Option<[u8; 32]> {
+    if raw.len() != 64 { return None; }
+    let mut output = [0_u8; 32];
+    for (i, byte) in output.iter_mut().enumerate() {
+        *byte = u8::from_str_radix(&raw[i * 2..i * 2 + 2], 16).ok()?;
+    }
+    Some(output)
+}
+
+#[test]
+fn cipc204b_replays_authenticated_cipc59_packet_to_source_payload_addresses() {
+    let packet = decode_hex(ORBIT_PACKET_HEX);
+    let addresses = decode_cipc59_mode1(&packet, ORBIT_PACKET_SHA256).expect("CIPC59 mode-one decode");
+    assert_eq!(addresses.len(), 4096);
+
+    let fixture_rows: Vec<Row> = FIXTURE.lines().skip(3).map(parse_row).collect();
+    assert_eq!(fixture_rows.len(), 27);
+    let mut seen = BTreeSet::new();
+    for address in addresses {
+        assert!(address < 27);
+        let row = &fixture_rows[usize::from(address)];
+        assert_eq!(row.slot, address / 3);
+        assert_eq!(row.orientation, address % 3);
+        assert!(valid_hex_digest(&row.descriptor_sha256));
+        seen.insert(address);
+    }
+    assert_eq!(seen.len(), 21);
+
+    let mut corrupted = packet.clone();
+    let last = corrupted.len() - 1;
+    corrupted[last] ^= 0x80;
+    assert_eq!(
+        decode_cipc59_mode1(&corrupted, ORBIT_PACKET_SHA256),
+        Err("packet digest mismatch")
+    );
+    assert_eq!(
+        decode_cipc59_mode1(&packet, &"0".repeat(64)),
+        Err("packet digest mismatch")
+    );
+}
