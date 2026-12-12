@@ -1,6 +1,6 @@
 # CIPC204C Native Full-Stream Replay Acceptance Specification
 
-Status: the test-only four-stream generator is implemented. Its byte-exact packet and native mode-one replay test passed in CI run `48985619167`; follow-up CI and the remaining independent-evidence checks are still in progress.
+Status: the test-only four-stream generator, all eight byte-exact packet checks, and all four native mode-one replays have passed. The independent bitset/witness oracle, malformed-packet controls, and 27-entry resident-payload lookup also passed the Rust test/Clippy/release-build gate in CI runs `48986122214` and `48986174825`. The store export→import replay check added in commit `c7055942` is pending run `48986281139`; the full later workflow checks are still running.
 
 ## Frozen reference inputs
 
@@ -64,6 +64,17 @@ The test-only module `cipc204c_native_four_stream_generator` in `native/src/cipc
 
 **Verification:** CI run `48985619167` completed the Rust 1.81 native test, zero-warning Clippy, and locked release-build step successfully with the generator. That step includes the eight packet-anchor assertions and all four native mode-one record comparisons. A follow-up run for commit `26b4a1c9` is in progress. The overall workflow's later source/evidence checks have not yet all completed. This checkpoint does not claim a general SAT speedup or a P=NP proof.
 
+
+## Independent literal oracle, decoder negatives, and resident payload binding (2026-12-12)
+
+The full-stream test now uses a separate 256-assignment bitset oracle for each distinct escaped descriptor. It constructs eight variable masks, combines clause masks, derives the four region counts and first witnesses, and directly tests each witness against the original literal clauses and its region. It does not call the decoder's count routine to produce these expected values.
+
+The native mode-one decoder also has structural negative controls for: a move without predecessor state, the reserved tag, an address outside 0–26, a mismatched bank anchor, a record-count truncation, inconsistent packet framing, nonzero padding, trailing bits, and a truncated literal escape.
+
+Before replay, the test fills a 27-entry `ResidentStore` using source-derived SAT payload bodies. For every decoded bank-address record across the four mode-one streams, it checks the slot and orientation metadata and retrieves the matching source-authenticated descriptor digest from the resident store. The latest follow-up additionally exports and restores that store before reading it, so replay uses the restored payload store rather than only the in-memory pre-export instance.
+
+**Verification:** CI runs `48986122214` and `48986174825` both passed the Rust 1.81 native tests, zero-warning Clippy, locked release build, and legacy/non-Rust drift check. These runs include the bitset oracle, decoder negatives, and source-authenticated resident lookup. The additional serialized-store restore path from commit `c7055942` is pending run `48986281139`.
+
 ## Native decoder acceptance
 
 For each regenerated packet:
@@ -96,7 +107,7 @@ Passing this gate establishes exact native reproduction and decoding of these fo
 - [x] Generated packet hashes match all eight frozen archive anchors in CI run `48985619167`.
 - [x] Mixed and escape native mode-one replay each produce 4,096 records.
 - [x] Record-by-record native comparison passes for all four streams.
-- [ ] Counts and witnesses are independently verified for every literal record.
-- [ ] Negative controls pass.
+- [x] Counts and witnesses are independently verified for every distinct literal descriptor, and every stream occurrence is compared record-by-record.
+- [x] Structural malformed-packet negative controls pass in CI runs `48986122214` and `48986174825`.
 - [ ] Rust 1.81, offline locked build, strict Clippy, and full repository CI pass.
 - [ ] PR description and collective atlas updated with the actual run IDs and evidence.
