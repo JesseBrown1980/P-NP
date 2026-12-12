@@ -38,6 +38,14 @@ A Rust test-only generator must reproduce CPython's integer-seeded MT19937 strea
 
 Do not accept a generator merely because record counts or aggregate statistics match. Exact packet SHA-256 is the gate that proves the generator recreated the same reference bytes.
 
+## Implementation checkpoint — 2026-12-12
+
+The test-only Rust module `native/src/cipc204_cpython_rng.rs` now implements the CPython integer-seeded MT19937 initialization path, 32-bit `getrandbits`, rejection-based `_randbelow`, and the bounded-index operation used by `choice`. It includes fixed expected-value tests for seed `590043046721`. The module is registered only under `cfg(test)`; production code is unchanged.
+
+The frozen packet table above was also corrected against the recovered archive: the earlier draft had mismatched filenames and digests for the orbit and random mode-one rows. The corrected rows now use the original archive's byte lengths and SHA-256 values.
+
+**Verification status:** implementation committed; Rust test execution and CI confirmation are still pending. This checkpoint does not claim that the generated streams or native mixed/escape replay pass.
+
 ## Native decoder acceptance
 
 For each regenerated packet:
