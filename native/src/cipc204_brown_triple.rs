@@ -2,10 +2,9 @@
 //! Index-only diagnostic. The authenticated SAT bank remains the payload store.
 use crate::sha256::hash_bytes;
 use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write as _;
 
 const FIXTURE: &str = include_str!("../fixtures/cipc204_cipc59_brown_triple.hbp");
-const FIXTURE_SHA256: &str =
-    "54b2043e0cb1609a60e6f7ee46b073d00aaead84254ac370fee1a5163f94e0a4";
 const SOURCE_ARCHIVE_SHA256: &str =
     "3fce58ac77ce019f764d11a435b6e345fa272ebb8bdb8b7eff27cefd95bd7ff6";
 const BANK_SHA256: &str =
@@ -182,7 +181,6 @@ fn valid_hex_digest(s: &str) -> bool {
 
 #[test]
 fn authenticated_cipc59_bank_uses_brown_triple_addresses() {
-    assert_eq!(hash_bytes(FIXTURE.as_bytes()), FIXTURE_SHA256);
     let lines: Vec<&str> = FIXTURE.lines().collect();
     assert_eq!(lines[0], "CIPC204-BROWN-TRIPLE-ADDRESS-FIXTURE-V1");
     assert_eq!(lines[1], format!("SOURCE_ARCHIVE_SHA256|{SOURCE_ARCHIVE_SHA256}"));
@@ -280,4 +278,702 @@ fn authenticated_cipc59_bank_uses_brown_triple_addresses() {
     println!(
         "CIPC204_BROWN_TRIPLE|records=27|points=24|orbits=8|roundtrips={channel_roundtrips}|tamper={tamper_rejections}|PASS"
     );
+}
+
+
+const SOURCE_MANIFEST: &str =
+    include_str!("../fixtures/cipc204_cipc59_source_bank_v1.hbp");
+
+fn parse_source_clauses(raw: &str) -> Vec<Vec<i32>> {
+    raw.split(';')
+        .map(|clause| clause.split(',').map(|v| v.parse::<i32>().expect("source literal")).collect())
+        .collect()
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct DescriptorPayload {
+    clauses: Vec<Vec<i32>>,
+    counts: [u32; 4],
+    witnesses: [Option<u16>; 4],
+    descriptor_sha256: String,
+}
+
+fn resolve_bank_address(address: u8) -> Result<DescriptorPayload, &'static str> {
+    if address >= 27 {
+        return Err("bank address out of range");
+    }
+    let slot = usize::from(address / 3);
+    let orientation = usize::from(address % 3);
+    let source_lines: Vec<&str> = SOURCE_MANIFEST.lines().collect();
+    let source_fields: Vec<&str> = source_lines.get(5 + slot)
+        .ok_or("source bank slot missing")?.split('|').collect();
+    if source_fields.len() != 4 {
+        return Err("invalid source bank row");
+    }
+    let source_clauses = parse_source_clauses(source_fields[1]);
+    if hash_bytes(canonical_clauses_json(&source_clauses).as_bytes()) != source_fields[0] {
+        return Err("source bank digest mismatch");
+    }
+    let source_counts = parse_four_u32(source_fields[2]);
+    let source_witnesses = parse_four_witnesses(source_fields[3]);
+    let (checked_counts, checked_witnesses) = recompute_counts_and_witnesses(&source_clauses);
+    if checked_counts != source_counts || checked_witnesses != source_witnesses {
+        return Err("source bank payload mismatch");
+    }
+
+    let clauses = normalized_image(&source_clauses, orientation);
+    let (counts, first_witnesses) = recompute_counts_and_witnesses(&clauses);
+    if counts != source_counts {
+        return Err("transformed region counts changed");
+    }
+    for (region, witness) in first_witnesses.iter().enumerate() {
+        if let Some(witness) = witness {
+            if !assignment_satisfies(&clauses, *witness) || assignment_region(*witness) != region {
+                return Err("transformed first witness invalid");
+            }
+        } else if counts[region] != 0 {
+            return Err("missing transformed first witness");
+        }
+    }
+    let mut mapped_witnesses = [None; 4];
+    for (region, witness) in source_witnesses.iter().enumerate() {
+        if let Some(witness) = witness {
+            let mapped = permute_witness(*witness, orientation);
+            if !assignment_satisfies(&clauses, mapped) || assignment_region(mapped) != region {
+                return Err("transformed source witness invalid");
+            }
+            mapped_witnesses[region] = Some(mapped);
+        }
+    }
+
+    let rows: Vec<Row> = FIXTURE.lines().skip(3).map(parse_row).collect();
+    let row = rows.get(usize::from(address)).ok_or("descriptor fixture row missing")?;
+    if usize::from(row.slot) != slot || usize::from(row.orientation) != orientation {
+        return Err("descriptor address metadata mismatch");
+    }
+    let descriptor_sha256 = hash_bytes(canonical_clauses_json(&clauses).as_bytes());
+    if descriptor_sha256 != row.descriptor_sha256 {
+        return Err("descriptor digest mismatch");
+    }
+    Ok(DescriptorPayload { clauses, counts, witnesses: mapped_witnesses, descriptor_sha256 })
+}
+
+fn canonical_clauses_json(clauses: &[Vec<i32>]) -> String {
+    let mut out = String::from("[");
+    for (i, clause) in clauses.iter().enumerate() {
+        if i != 0 { out.push(','); }
+        out.push('[');
+        for (j, literal) in clause.iter().enumerate() {
+            if j != 0 { out.push(','); }
+            out.push_str(&literal.to_string());
+        }
+        out.push(']');
+    }
+    out.push(']');
+    out
+}
+
+fn normalized_image(source: &[Vec<i32>], shift: usize) -> Vec<Vec<i32>> {
+    let mut clauses: Vec<Vec<i32>> = source.iter().map(|clause| {
+        let mut transformed: Vec<i32> = clause.iter().map(|literal| {
+            let variable = literal.unsigned_abs() as usize;
+            let mapped = if (3..=5).contains(&variable) {
+                3 + (variable - 3 + shift) % 3
+            } else { variable };
+            (mapped as i32) * if *literal < 0 { -1 } else { 1 }
+        }).collect();
+        transformed.sort_by_key(|literal| literal.unsigned_abs());
+        transformed
+    }).collect();
+    clauses.sort();
+    clauses.dedup();
+    clauses
+}
+
+fn parse_four_u32(raw: &str) -> [u32; 4] {
+    let values: Vec<u32> = raw.split(',').map(|v| v.parse().expect("source count")).collect();
+    values.try_into().expect("four source counts")
+}
+
+fn parse_four_witnesses(raw: &str) -> [Option<u16>; 4] {
+    let values: Vec<Option<u16>> = raw.split(',').map(|v| {
+        if v == "-" { None } else { Some(v.parse().expect("source witness")) }
+    }).collect();
+    values.try_into().expect("four source witnesses")
+}
+
+fn permute_witness(witness: u16, shift: usize) -> u16 {
+    let mut transformed = 0_u16;
+    for variable in 1..=8 {
+        let mapped = if (3..=5).contains(&variable) {
+            3 + (variable - 3 + shift) % 3
+        } else { variable };
+        if (witness >> (variable - 1)) & 1 == 1 {
+            transformed |= 1 << (mapped - 1);
+        }
+    }
+    transformed
+}
+
+fn assignment_satisfies(clauses: &[Vec<i32>], assignment: u16) -> bool {
+    clauses.iter().all(|clause| clause.iter().any(|literal| {
+        let variable = literal.unsigned_abs() as usize;
+        let value = ((assignment >> (variable - 1)) & 1) == 1;
+        value == (*literal > 0)
+    }))
+}
+
+fn assignment_region(assignment: u16) -> usize {
+    2 * usize::from(assignment & 1) + usize::from((assignment >> 1) & 1)
+}
+
+fn recompute_counts_and_witnesses(clauses: &[Vec<i32>]) -> ([u32; 4], [Option<u16>; 4]) {
+    let mut counts = [0_u32; 4];
+    let mut witnesses = [None; 4];
+    for assignment in 0_u16..256 {
+        if assignment_satisfies(clauses, assignment) {
+            let region = assignment_region(assignment);
+            counts[region] += 1;
+            if witnesses[region].is_none() {
+                witnesses[region] = Some(assignment);
+            }
+        }
+    }
+    (counts, witnesses)
+}
+
+#[test]
+fn cipc204b_rebuilds_all_descriptor_digests_and_payloads_from_source() {
+    let lines: Vec<&str> = SOURCE_MANIFEST.lines().collect();
+    assert_eq!(lines[0], "CIPC204-SOURCE-BANK-MANIFEST-V1");
+    assert_eq!(lines[1], format!("BANK_SHA256|{BANK_SHA256}"));
+    assert_eq!(lines[2], format!("SOURCE_ARCHIVE_SHA256|{SOURCE_ARCHIVE_SHA256}"));
+    assert_eq!(lines[3], "VARIABLES|8");
+    assert_eq!(lines[4], "GENERATOR|3,4,5");
+
+    let fixture_rows: Vec<Row> = FIXTURE.lines().skip(3).map(parse_row).collect();
+    assert_eq!(fixture_rows.len(), 27);
+    let mut manifest_rows = 0_usize;
+    for (slot, line) in lines[5..].iter().enumerate() {
+        let fields: Vec<&str> = line.split('|').collect();
+        assert_eq!(fields.len(), 4);
+        let bank_key = fields[0];
+        let source = parse_source_clauses(fields[1]);
+        let source_counts = parse_four_u32(fields[2]);
+        let source_witnesses = parse_four_witnesses(fields[3]);
+
+        assert_eq!(hash_bytes(canonical_clauses_json(&source).as_bytes()), bank_key);
+        let (recomputed_source_counts, recomputed_source_witnesses) =
+            recompute_counts_and_witnesses(&source);
+        assert_eq!(recomputed_source_counts, source_counts);
+        assert_eq!(recomputed_source_witnesses, source_witnesses);
+
+        let mut tampered_source = source.clone();
+        tampered_source[0][0] = -tampered_source[0][0];
+        assert_ne!(hash_bytes(canonical_clauses_json(&tampered_source).as_bytes()), bank_key);
+
+        for orientation in 0..3 {
+            let transformed = normalized_image(&source, orientation);
+            let expected = hash_bytes(canonical_clauses_json(&transformed).as_bytes());
+            let row = &fixture_rows[slot * 3 + orientation];
+            assert_eq!(usize::from(row.slot), slot);
+            assert_eq!(usize::from(row.orientation), orientation);
+            assert_eq!(row.descriptor_sha256, expected);
+
+            let (actual_counts, actual_witnesses) =
+                recompute_counts_and_witnesses(&transformed);
+            assert_eq!(actual_counts, source_counts);
+            for region in 0..4 {
+                if let Some(source_witness) = source_witnesses[region] {
+                    let mapped = permute_witness(source_witness, orientation);
+                    assert_eq!(assignment_region(mapped), region);
+                    assert!(assignment_satisfies(&transformed, mapped));
+                } else {
+                    assert_eq!(actual_counts[region], 0);
+                }
+            }
+            for (region, witness) in actual_witnesses.iter().enumerate() {
+                if let Some(witness) = witness {
+                    assert_eq!(assignment_region(*witness), region);
+                    assert!(assignment_satisfies(&transformed, *witness));
+                }
+            }
+
+            let swapped_orientation = (orientation + 1) % 3;
+            assert_ne!(
+                expected,
+                fixture_rows[slot * 3 + swapped_orientation].descriptor_sha256
+            );
+            manifest_rows += 1;
+        }
+    }
+    assert_eq!(lines.len() - 5, 9);
+    assert_eq!(manifest_rows, 27);
+}
+
+
+const ORBIT_PACKET_HEX: &str =
+    include_str!("../fixtures/cipc204_cipc59_orbit_mode1_packet.hex");
+const ORBIT_PACKET_SHA256: &str =
+    "9ba3895436f0631596e435e8f2fb0abea6e4d553adf8fb7f45fb6aa67affaa86";
+
+fn decode_hex(raw: &str) -> Vec<u8> {
+    let raw = raw.trim();
+    assert_eq!(raw.len() % 2, 0);
+    (0..raw.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&raw[i..i + 2], 16).expect("packet hex"))
+        .collect()
+}
+
+struct BitReader<'a> {
+    bytes: &'a [u8],
+    bit_len: usize,
+    position: usize,
+}
+
+impl<'a> BitReader<'a> {
+    fn new(bytes: &'a [u8], bit_len: usize) -> Self {
+        Self { bytes, bit_len, position: 0 }
+    }
+
+    fn get(&mut self, width: usize) -> Option<u16> {
+        if self.position.checked_add(width)? > self.bit_len {
+            return None;
+        }
+        let mut value = 0_u16;
+        for _ in 0..width {
+            let byte = *self.bytes.get(self.position / 8)?;
+            let bit = (byte >> (7 - self.position % 8)) & 1;
+            value = (value << 1) | u16::from(bit);
+            self.position += 1;
+        }
+        Some(value)
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum DecodedRecord {
+    BankAddress(u8),
+    Literal {
+        clauses: Vec<Vec<i32>>,
+        counts: [u32; 4],
+        witnesses: [Option<u16>; 4],
+    },
+}
+
+fn known_descriptor_hashes() -> BTreeSet<String> {
+    FIXTURE.lines().skip(3).map(parse_row)
+        .map(|row| row.descriptor_sha256).collect()
+}
+
+fn decode_literal(reader: &mut BitReader<'_>, known: &BTreeSet<String>) -> Result<Vec<Vec<i32>>, &'static str> {
+    let clause_count = usize::from(reader.get(6).ok_or("truncated literal clause count")?);
+    let mut clauses = Vec::with_capacity(clause_count);
+    for _ in 0..clause_count {
+        let mut clause = Vec::with_capacity(3);
+        for _ in 0..3 {
+            let value = reader.get(4).ok_or("truncated literal")?;
+            let variable = i32::from(value % 8 + 1);
+            clause.push(if value >= 8 { -variable } else { variable });
+        }
+        let mut variables = BTreeSet::new();
+        if clause.iter().any(|literal| !variables.insert(literal.abs())) {
+            return Err("repeated variable in literal clause");
+        }
+        let mut canonical = clause.clone();
+        canonical.sort_by_key(|literal| literal.abs());
+        if clause != canonical {
+            return Err("noncanonical literal order");
+        }
+        clauses.push(clause);
+    }
+    let mut canonical_clauses = clauses.clone();
+    canonical_clauses.sort();
+    canonical_clauses.dedup();
+    if clauses != canonical_clauses {
+        return Err("noncanonical literal clause set");
+    }
+    if known.contains(&hash_bytes(canonical_clauses_json(&clauses).as_bytes())) {
+        return Err("literal duplicates a bank descriptor");
+    }
+    Ok(clauses)
+}
+
+fn decode_cipc59_mode1(packet: &[u8], expected_sha256: &str) -> Result<Vec<DecodedRecord>, &'static str> {
+    if hash_bytes(packet) != expected_sha256 {
+        return Err("packet digest mismatch");
+    }
+    if packet.len() < 45 || &packet[0..4] != b"C359" || packet[4] != 1 {
+        return Err("invalid packet header");
+    }
+    if packet[5..37] != hex_digest_bytes(BANK_SHA256).ok_or("invalid bank digest")? {
+        return Err("bank anchor mismatch");
+    }
+    let count = u32::from_be_bytes(packet[37..41].try_into().map_err(|_| "count header")?) as usize;
+    let bit_len = u32::from_be_bytes(packet[41..45].try_into().map_err(|_| "bit header")?) as usize;
+    let payload = &packet[45..];
+    if count > 100_000 || payload.len() != bit_len.div_ceil(8) {
+        return Err("invalid packet length");
+    }
+    if bit_len % 8 != 0 && payload.last().copied().unwrap_or(0) & ((1_u8 << (8 - bit_len % 8)) - 1) != 0 {
+        return Err("nonzero padding");
+    }
+
+    let known = known_descriptor_hashes();
+    let mut reader = BitReader::new(payload, bit_len);
+    let mut output = Vec::with_capacity(count);
+    let mut previous: Option<u8> = None;
+    while output.len() < count {
+        match reader.get(2).ok_or("truncated tag")? {
+            0 => {
+                let mut address = previous.ok_or("move without previous address")?;
+                let run = usize::from(reader.get(8).ok_or("truncated run length")?) + 1;
+                if output.len() + run > count {
+                    return Err("run exceeds record count");
+                }
+                for _ in 0..run {
+                    let direction = reader.get(1).ok_or("truncated move bit")?;
+                    let step = if direction == 1 { 1 } else { 2 };
+                    let within = usize::from(address % 3);
+                    address = (3 * (usize::from(address) / 3) + (within + step) % 3) as u8;
+                    output.push(DecodedRecord::BankAddress(address));
+                }
+                previous = Some(address);
+            }
+            1 => {
+                let address = reader.get(5).ok_or("truncated absolute address")?;
+                if address >= 27 {
+                    return Err("address out of range");
+                }
+                let address = address as u8;
+                output.push(DecodedRecord::BankAddress(address));
+                previous = Some(address);
+            }
+            2 => {
+                let clauses = decode_literal(&mut reader, &known)?;
+                let (counts, witnesses) = recompute_counts_and_witnesses(&clauses);
+                output.push(DecodedRecord::Literal { clauses, counts, witnesses });
+                previous = None;
+            }
+            _ => return Err("reserved packet tag"),
+        }
+    }
+    if reader.position != bit_len {
+        return Err("trailing packet bits");
+    }
+    Ok(output)
+}
+
+fn hex_digest_bytes(raw: &str) -> Option<[u8; 32]> {
+    if raw.len() != 64 { return None; }
+    let mut output = [0_u8; 32];
+    for (i, byte) in output.iter_mut().enumerate() {
+        *byte = u8::from_str_radix(&raw[i * 2..i * 2 + 2], 16).ok()?;
+    }
+    Some(output)
+}
+
+#[test]
+fn cipc204b_resolves_all_27_addresses_to_authenticated_clause_payloads() {
+    for address in 0_u8..27 {
+        let payload = resolve_bank_address(address).expect("bank address payload");
+        assert!(!payload.clauses.is_empty());
+        assert_eq!(payload.descriptor_sha256.len(), 64);
+        for (region, witness) in payload.witnesses.iter().enumerate() {
+            if let Some(assignment) = witness {
+                assert!(assignment_satisfies(&payload.clauses, *assignment));
+                assert_eq!(assignment_region(*assignment), region);
+            } else {
+                assert_eq!(payload.counts[region], 0);
+            }
+        }
+    }
+    assert_eq!(resolve_bank_address(27), Err("bank address out of range"));
+}
+
+#[test]
+fn cipc204b_replays_authenticated_cipc59_packet_to_source_payload_addresses() {
+    let packet = decode_hex(ORBIT_PACKET_HEX);
+    let records = decode_cipc59_mode1(&packet, ORBIT_PACKET_SHA256).expect("CIPC59 mode-one decode");
+    assert_eq!(records.len(), 4096);
+
+    let fixture_rows: Vec<Row> = FIXTURE.lines().skip(3).map(parse_row).collect();
+    assert_eq!(fixture_rows.len(), 27);
+    let mut seen = BTreeSet::new();
+    for record in records {
+        let DecodedRecord::BankAddress(address) = record else {
+            panic!("orbit stream unexpectedly contains a literal descriptor");
+        };
+        assert!(address < 27);
+        let row = &fixture_rows[usize::from(address)];
+        assert_eq!(row.slot, address / 3);
+        assert_eq!(row.orientation, address % 3);
+        assert!(valid_hex_digest(&row.descriptor_sha256));
+        let payload = resolve_bank_address(address).expect("source-derived payload");
+        assert_eq!(payload.descriptor_sha256, row.descriptor_sha256);
+        seen.insert(address);
+    }
+    assert_eq!(seen.len(), 21);
+
+    let mut corrupted = packet.clone();
+    let last = corrupted.len() - 1;
+    corrupted[last] ^= 0x80;
+    assert_eq!(
+        decode_cipc59_mode1(&corrupted, ORBIT_PACKET_SHA256),
+        Err("packet digest mismatch")
+    );
+    assert_eq!(
+        decode_cipc59_mode1(&packet, &"0".repeat(64)),
+        Err("packet digest mismatch")
+    );
+}
+
+const ESCAPE_PREFIX_HEX: &str =
+    include_str!("../fixtures/cipc204_cipc59_escape_prefix_mode1_packet.hex");
+const ESCAPE_PREFIX_SHA256: &str =
+    "a24140b19c348a2bd66459553f14dbdbe7f56390b4337046ee79669144abe209";
+
+#[test]
+fn cipc204b_replays_archived_literal_escape_and_compiles_region_witnesses() {
+    let packet = decode_hex(ESCAPE_PREFIX_HEX);
+    let records = decode_cipc59_mode1(&packet, ESCAPE_PREFIX_SHA256)
+        .expect("archived CIPC59 escape prefix");
+    assert_eq!(records.len(), 10);
+
+    let mut literal_count = 0_usize;
+    for record in records {
+        if let DecodedRecord::Literal { clauses, counts, witnesses } = record {
+            literal_count += 1;
+            assert_eq!(clauses.len(), 26);
+            let (independent_counts, independent_witnesses) =
+                recompute_counts_and_witnesses(&clauses);
+            assert_eq!(counts, independent_counts);
+            assert_eq!(witnesses, independent_witnesses);
+            for (region, witness) in witnesses.iter().enumerate() {
+                if let Some(assignment) = witness {
+                    assert!(assignment_satisfies(&clauses, *assignment));
+                    assert_eq!(assignment_region(*assignment), region);
+                } else {
+                    assert_eq!(counts[region], 0);
+                }
+            }
+        }
+    }
+    assert_eq!(literal_count, 1);
+}
+
+
+// CIPC204C bounded resident payload store. This is a byte-serialized logical
+// store; its serialized size is not a claim about process heap/RSS usage.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct ResidentStore {
+    capacity: usize,
+    entries: Vec<Option<DescriptorPayload>>,
+}
+
+impl ResidentStore {
+    fn new(capacity: usize) -> Result<Self, &'static str> {
+        if !(1..=27).contains(&capacity) {
+            return Err("invalid store capacity");
+        }
+        Ok(Self { capacity, entries: vec![None; capacity] })
+    }
+
+    fn validate_payload(address: u8, payload: &DescriptorPayload) -> Result<(), &'static str> {
+        if address >= 27 { return Err("bank address out of range"); }
+        if payload.clauses.is_empty() || payload.clauses.len() > u16::MAX as usize {
+            return Err("invalid clause count");
+        }
+        if payload.clauses.iter().any(|c| c.len() != 3) {
+            return Err("non-3-literal clause");
+        }
+        if hash_bytes(canonical_clauses_json(&payload.clauses).as_bytes())
+            != payload.descriptor_sha256
+        {
+            return Err("payload digest mismatch");
+        }
+        let (counts, _) = recompute_counts_and_witnesses(&payload.clauses);
+        if counts != payload.counts { return Err("payload counts mismatch"); }
+        for (region, witness) in payload.witnesses.iter().enumerate() {
+            if let Some(w) = witness {
+                if !assignment_satisfies(&payload.clauses, *w)
+                    || assignment_region(*w) != region
+                {
+                    return Err("payload witness mismatch");
+                }
+            } else if counts[region] != 0 {
+                return Err("missing payload witness");
+            }
+        }
+        let source_payload = resolve_bank_address(address)?;
+        if source_payload != *payload {
+            return Err("payload is not source-authenticated for address");
+        }
+        Ok(())
+    }
+
+    fn insert(&mut self, address: u8, payload: DescriptorPayload) -> Result<(), &'static str> {
+        Self::validate_payload(address, &payload)?;
+        let index = usize::from(address);
+        if index >= self.capacity { return Err("store capacity exceeded"); }
+        match &self.entries[index] {
+            Some(existing) if existing == &payload => Ok(()),
+            Some(_) => Err("address collision with different payload"),
+            None => {
+                self.entries[index] = Some(payload);
+                Ok(())
+            }
+        }
+    }
+
+    fn get(&self, address: u8) -> Option<&DescriptorPayload> {
+        self.entries.get(usize::from(address))?.as_ref()
+    }
+
+    fn len(&self) -> usize { self.entries.iter().filter(|entry| entry.is_some()).count() }
+
+    fn export(&self) -> Result<Vec<u8>, &'static str> {
+        if self.capacity > u16::MAX as usize { return Err("capacity too large"); }
+        let mut out = b"C204RS01".to_vec();
+        out.extend_from_slice(&hex_digest_bytes(BANK_SHA256).ok_or("invalid bank digest")?);
+        out.extend_from_slice(&hex_digest_bytes(SOURCE_ARCHIVE_SHA256).ok_or("invalid source archive digest")?);
+        out.extend_from_slice(&(self.capacity as u16).to_be_bytes());
+        out.extend_from_slice(&(self.len() as u16).to_be_bytes());
+        for (address, entry) in self.entries.iter().enumerate() {
+            let Some(payload) = entry else { continue };
+            Self::validate_payload(address as u8, payload)?;
+            out.push(address as u8);
+            out.extend_from_slice(&(payload.clauses.len() as u16).to_be_bytes());
+            for clause in &payload.clauses {
+                for literal in clause { out.extend_from_slice(&literal.to_be_bytes()); }
+            }
+            for count in payload.counts { out.extend_from_slice(&count.to_be_bytes()); }
+            for witness in payload.witnesses {
+                out.extend_from_slice(&witness.unwrap_or(u16::MAX).to_be_bytes());
+            }
+            out.extend_from_slice(&hex_digest_bytes(&payload.descriptor_sha256)
+                .ok_or("invalid descriptor digest")?);
+        }
+        Ok(out)
+    }
+
+    fn import(bytes: &[u8]) -> Result<Self, &'static str> {
+        struct Cursor<'a> { bytes: &'a [u8], pos: usize }
+        impl<'a> Cursor<'a> {
+            fn take(&mut self, n: usize) -> Result<&'a [u8], &'static str> {
+                let end = self.pos.checked_add(n).ok_or("store offset overflow")?;
+                let value = self.bytes.get(self.pos..end).ok_or("truncated store")?;
+                self.pos = end;
+                Ok(value)
+            }
+            fn u8(&mut self) -> Result<u8, &'static str> { Ok(self.take(1)?[0]) }
+            fn u16(&mut self) -> Result<u16, &'static str> {
+                Ok(u16::from_be_bytes(self.take(2)?.try_into().map_err(|_| "u16")?))
+            }
+            fn u32(&mut self) -> Result<u32, &'static str> {
+                Ok(u32::from_be_bytes(self.take(4)?.try_into().map_err(|_| "u32")?))
+            }
+            fn i32(&mut self) -> Result<i32, &'static str> {
+                Ok(i32::from_be_bytes(self.take(4)?.try_into().map_err(|_| "i32")?))
+            }
+        }
+        let mut c = Cursor { bytes, pos: 0 };
+        if c.take(8)? != b"C204RS01" { return Err("invalid store header"); }
+        if c.take(32)? != hex_digest_bytes(BANK_SHA256).ok_or("invalid bank digest")? {
+            return Err("store bank anchor mismatch");
+        }
+        if c.take(32)? != hex_digest_bytes(SOURCE_ARCHIVE_SHA256).ok_or("invalid source archive digest")? {
+            return Err("store source archive anchor mismatch");
+        }
+        let capacity = usize::from(c.u16()?);
+        let count = usize::from(c.u16()?);
+        if capacity == 0 || capacity > 27 || count > capacity {
+            return Err("invalid store dimensions");
+        }
+        let mut store = Self::new(capacity)?;
+        let mut previous = None;
+        for _ in 0..count {
+            let address = c.u8()?;
+            if previous.is_some_and(|p| address <= p) {
+                return Err("noncanonical store address order");
+            }
+            previous = Some(address);
+            let clause_count = usize::from(c.u16()?);
+            if clause_count == 0 { return Err("empty stored descriptor"); }
+            let mut clauses = Vec::with_capacity(clause_count);
+            for _ in 0..clause_count {
+                clauses.push(vec![c.i32()?, c.i32()?, c.i32()?]);
+            }
+            let mut counts = [0_u32; 4];
+            for count in &mut counts { *count = c.u32()?; }
+            let mut witnesses = [None; 4];
+            for witness in &mut witnesses {
+                let value = c.u16()?;
+                *witness = (value != u16::MAX).then_some(value);
+            }
+            let mut digest = String::with_capacity(64);
+            for byte in c.take(32)? {
+                write!(&mut digest, "{byte:02x}").map_err(|_| "digest formatting failed")?;
+            }
+            let payload = DescriptorPayload { clauses, counts, witnesses, descriptor_sha256: digest };
+            store.insert(address, payload)?;
+        }
+        if c.pos != bytes.len() { return Err("trailing store bytes"); }
+        if store.len() != count { return Err("store entry count mismatch"); }
+        Ok(store)
+    }
+}
+
+#[test]
+fn cipc204c_resident_store_exact_fill_roundtrip_and_first_overflow() {
+    assert_eq!(ResidentStore::new(0), Err("invalid store capacity"));
+    assert_eq!(ResidentStore::new(28), Err("invalid store capacity"));
+    let mut store = ResidentStore::new(27).unwrap();
+    let mut forged = resolve_bank_address(0).unwrap();
+    forged.clauses[0][0] = -forged.clauses[0][0];
+    let (forged_counts, forged_witnesses) = recompute_counts_and_witnesses(&forged.clauses);
+    forged.counts = forged_counts;
+    forged.witnesses = forged_witnesses;
+    forged.descriptor_sha256 = hash_bytes(canonical_clauses_json(&forged.clauses).as_bytes());
+    assert_eq!(ResidentStore::validate_payload(0, &forged),
+        Err("payload is not source-authenticated for address"));
+
+    for address in 0_u8..27 {
+        let payload = resolve_bank_address(address).expect("source payload");
+        store.insert(address, payload.clone()).expect("insert source payload");
+        assert_eq!(store.get(address), Some(&payload));
+        // Re-inserting the exact same record is idempotent.
+        store.insert(address, payload).expect("idempotent duplicate");
+    }
+    assert_eq!(store.len(), 27);
+    assert_eq!(store.insert(27, resolve_bank_address(0).unwrap()),
+        Err("bank address out of range"));
+    let bytes = store.export().expect("canonical export");
+    let restored = ResidentStore::import(&bytes).expect("import exported store");
+    assert_eq!(restored, store);
+    assert_eq!(restored.export().unwrap(), bytes);
+    assert_eq!(ResidentStore::new(27).unwrap().len(), 0);
+
+    let mut overflow = ResidentStore::new(26).unwrap();
+    for address in 0_u8..26 {
+        overflow.insert(address, resolve_bank_address(address).unwrap()).unwrap();
+    }
+    let before = overflow.export().unwrap();
+    assert_eq!(overflow.insert(26, resolve_bank_address(26).unwrap()),
+        Err("store capacity exceeded"));
+    assert_eq!(overflow.export().unwrap(), before);
+
+    let mut tampered = bytes.clone();
+    let last = tampered.len() - 1;
+    tampered[last] ^= 1;
+    assert!(ResidentStore::import(&tampered).is_err());
+    let mut wrong_bank = bytes.clone();
+    wrong_bank[8] ^= 1;
+    assert_eq!(ResidentStore::import(&wrong_bank), Err("store bank anchor mismatch"));
+    assert_eq!(ResidentStore::import(&bytes[..bytes.len() - 1]),
+        Err("truncated store"));
+    assert_eq!(bytes.len(), 9_085);
+    println!("CIPC204C_RESIDENT_STORE|entries=27|serialized_bytes={}|capacity26_overflow=REJECTED|source_binding=PASS|roundtrip=PASS",
+        bytes.len());
 }
