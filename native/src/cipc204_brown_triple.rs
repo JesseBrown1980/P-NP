@@ -284,6 +284,239 @@ fn authenticated_cipc59_bank_uses_brown_triple_addresses() {
 const SOURCE_MANIFEST: &str =
     include_str!("../fixtures/cipc204_cipc59_source_bank_v1.hbp");
 
+const ORIGINAL_BANK_JSON: &str =
+    include_str!("../fixtures/cipc204_cipc58_final_bank.json");
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct SourceBankEntry {
+    key: String,
+    clauses: Vec<Vec<i32>>,
+    counts: [u32; 4],
+    witnesses: [Option<u16>; 4],
+}
+
+struct JsonCursor<'a> {
+    bytes: &'a [u8],
+    position: usize,
+}
+
+impl<'a> JsonCursor<'a> {
+    fn new(raw: &'a str) -> Self {
+        Self { bytes: raw.as_bytes(), position: 0 }
+    }
+
+    fn skip_space(&mut self) {
+        while self.bytes.get(self.position).is_some_and(u8::is_ascii_whitespace) {
+            self.position += 1;
+        }
+    }
+
+    fn expect(&mut self, expected: u8) -> Result<(), &'static str> {
+        self.skip_space();
+        if self.bytes.get(self.position) != Some(&expected) {
+            return Err("unexpected CIPC58 JSON token");
+        }
+        self.position += 1;
+        Ok(())
+    }
+
+    fn consume(&mut self, expected: u8) -> bool {
+        self.skip_space();
+        if self.bytes.get(self.position) == Some(&expected) {
+            self.position += 1;
+            true
+        } else {
+            false
+        }
+    }
+
+    fn string(&mut self) -> Result<String, &'static str> {
+        self.expect(b'"')?;
+        let start = self.position;
+        while let Some(byte) = self.bytes.get(self.position) {
+            if *byte == b'"' {
+                let value = std::str::from_utf8(&self.bytes[start..self.position])
+                    .map_err(|_| "invalid CIPC58 JSON string")?;
+                self.position += 1;
+                if value.bytes().any(|byte| byte < 0x20 || byte == b'\\') {
+                    return Err("unsupported CIPC58 JSON string escape");
+                }
+                return Ok(value.to_owned());
+            }
+            if *byte < 0x20 || *byte == b'\\' {
+                return Err("unsupported CIPC58 JSON string escape");
+            }
+            self.position += 1;
+        }
+        Err("unterminated CIPC58 JSON string")
+    }
+
+    fn integer(&mut self) -> Result<i32, &'static str> {
+        self.skip_space();
+        let start = self.position;
+        if self.bytes.get(self.position) == Some(&b'-') {
+            self.position += 1;
+        }
+        let digits = self.position;
+        while self.bytes.get(self.position).is_some_and(u8::is_ascii_digit) {
+            self.position += 1;
+        }
+        if self.position == digits {
+            return Err("invalid CIPC58 JSON integer");
+        }
+        let raw = std::str::from_utf8(&self.bytes[start..self.position])
+            .map_err(|_| "invalid CIPC58 JSON integer")?;
+        raw.parse().map_err(|_| "CIPC58 JSON integer out of range")
+    }
+
+    fn nullable_witness(&mut self) -> Result<Option<u16>, &'static str> {
+        self.skip_space();
+        if self.bytes.get(self.position..self.position + 4) == Some(b"null") {
+            self.position += 4;
+            return Ok(None);
+        }
+        let value = self.integer()?;
+        if !(0..256).contains(&value) {
+            return Err("CIPC58 witness out of range");
+        }
+        Ok(Some(value as u16))
+    }
+
+    fn clauses(&mut self) -> Result<Vec<Vec<i32>>, &'static str> {
+        self.expect(b'[')?;
+        let mut clauses = Vec::new();
+        if self.consume(b']') {
+            return Ok(clauses);
+        }
+        loop {
+            self.expect(b'[')?;
+            let mut clause = Vec::new();
+            if !self.consume(b']') {
+                loop {
+                    clause.push(self.integer()?);
+                    if self.consume(b']') {
+                        break;
+                    }
+                    self.expect(b',')?;
+                }
+            }
+            clauses.push(clause);
+            if self.consume(b']') {
+                break;
+            }
+            self.expect(b',')?;
+        }
+        Ok(clauses)
+    }
+
+    fn u32_array4(&mut self) -> Result<[u32; 4], &'static str> {
+        self.expect(b'[')?;
+        let mut values = [0_u32; 4];
+        for (index, value) in values.iter_mut().enumerate() {
+            let parsed = self.integer()?;
+            *value = u32::try_from(parsed).map_err(|_| "CIPC58 count out of range")?;
+            if index != 3 {
+                self.expect(b',')?;
+            }
+        }
+        self.expect(b']')?;
+        Ok(values)
+    }
+
+    fn witness_array4(&mut self) -> Result<[Option<u16>; 4], &'static str> {
+        self.expect(b'[')?;
+        let mut values = [None; 4];
+        for (index, value) in values.iter_mut().enumerate() {
+            *value = self.nullable_witness()?;
+            if index != 3 {
+                self.expect(b',')?;
+            }
+        }
+        self.expect(b']')?;
+        Ok(values)
+    }
+
+    fn source_entry(&mut self, key: String) -> Result<SourceBankEntry, &'static str> {
+        self.expect(b'{')?;
+        if self.string()? != "clauses" {
+            return Err("CIPC58 field order mismatch: clauses");
+        }
+        self.expect(b':')?;
+        let clauses = self.clauses()?;
+        self.expect(b',')?;
+        if self.string()? != "counts" {
+            return Err("CIPC58 field order mismatch: counts");
+        }
+        self.expect(b':')?;
+        let counts = self.u32_array4()?;
+        self.expect(b',')?;
+        if self.string()? != "witnesses" {
+            return Err("CIPC58 field order mismatch: witnesses");
+        }
+        self.expect(b':')?;
+        let witnesses = self.witness_array4()?;
+        self.expect(b'}')?;
+        Ok(SourceBankEntry { key, clauses, counts, witnesses })
+    }
+
+    fn finish(&mut self) -> Result<(), &'static str> {
+        self.skip_space();
+        if self.position == self.bytes.len() {
+            Ok(())
+        } else {
+            Err("trailing CIPC58 JSON bytes")
+        }
+    }
+}
+
+/// Parse and authenticate the original 3,108-byte CIPC58 final_bank.json.
+/// This is the source bank itself, not the derived HBP text manifest.
+fn parse_original_cipc58_bank() -> Result<Vec<SourceBankEntry>, &'static str> {
+    if hash_bytes(ORIGINAL_BANK_JSON.as_bytes()) != BANK_SHA256 {
+        return Err("original CIPC58 bank SHA-256 mismatch");
+    }
+    let mut cursor = JsonCursor::new(ORIGINAL_BANK_JSON);
+    cursor.expect(b'{')?;
+    let mut entries = Vec::with_capacity(9);
+    let mut previous_key: Option<String> = None;
+    if !cursor.consume(b'}') {
+        loop {
+            let key = cursor.string()?;
+            if key.len() != 64 || !valid_hex_digest(&key) {
+                return Err("invalid CIPC58 descriptor key");
+            }
+            if previous_key.as_ref().is_some_and(|previous| previous >= &key) {
+                return Err("CIPC58 bank keys are not canonical");
+            }
+            previous_key = Some(key.clone());
+            cursor.expect(b':')?;
+            let entry = cursor.source_entry(key)?;
+            if entry.clauses.is_empty()
+                || entry.clauses.iter().any(|clause| clause.len() != 3)
+            {
+                return Err("invalid CIPC58 clause shape");
+            }
+            if hash_bytes(canonical_clauses_json(&entry.clauses).as_bytes()) != entry.key {
+                return Err("CIPC58 descriptor digest mismatch");
+            }
+            let (counts, witnesses) = recompute_counts_and_witnesses(&entry.clauses);
+            if counts != entry.counts || witnesses != entry.witnesses {
+                return Err("CIPC58 source counts or witnesses mismatch");
+            }
+            entries.push(entry);
+            if cursor.consume(b'}') {
+                break;
+            }
+            cursor.expect(b',')?;
+        }
+    }
+    cursor.finish()?;
+    if entries.len() != 9 {
+        return Err("unexpected CIPC58 source bank size");
+    }
+    Ok(entries)
+}
+
 fn parse_source_clauses(raw: &str) -> Vec<Vec<i32>> {
     raw.split(';')
         .map(|clause| clause.split(',').map(|v| v.parse::<i32>().expect("source literal")).collect())
@@ -304,22 +537,11 @@ fn resolve_bank_address(address: u8) -> Result<DescriptorPayload, &'static str> 
     }
     let slot = usize::from(address / 3);
     let orientation = usize::from(address % 3);
-    let source_lines: Vec<&str> = SOURCE_MANIFEST.lines().collect();
-    let source_fields: Vec<&str> = source_lines.get(5 + slot)
-        .ok_or("source bank slot missing")?.split('|').collect();
-    if source_fields.len() != 4 {
-        return Err("invalid source bank row");
-    }
-    let source_clauses = parse_source_clauses(source_fields[1]);
-    if hash_bytes(canonical_clauses_json(&source_clauses).as_bytes()) != source_fields[0] {
-        return Err("source bank digest mismatch");
-    }
-    let source_counts = parse_four_u32(source_fields[2]);
-    let source_witnesses = parse_four_witnesses(source_fields[3]);
-    let (checked_counts, checked_witnesses) = recompute_counts_and_witnesses(&source_clauses);
-    if checked_counts != source_counts || checked_witnesses != source_witnesses {
-        return Err("source bank payload mismatch");
-    }
+    let source_bank = parse_original_cipc58_bank()?;
+    let source_entry = source_bank.get(slot).ok_or("source bank slot missing")?;
+    let source_clauses = source_entry.clauses.clone();
+    let source_counts = source_entry.counts;
+    let source_witnesses = source_entry.witnesses;
 
     let clauses = normalized_image(&source_clauses, orientation);
     let (counts, first_witnesses) = recompute_counts_and_witnesses(&clauses);
