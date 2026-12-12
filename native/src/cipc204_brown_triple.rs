@@ -354,7 +354,7 @@ fn resolve_bank_address(address: u8) -> Result<DescriptorPayload, &'static str> 
     if descriptor_sha256 != row.descriptor_sha256 {
         return Err("descriptor digest mismatch");
     }
-    Ok(DescriptorPayload { clauses, counts, witnesses, descriptor_sha256 })
+    Ok(DescriptorPayload { clauses, counts, witnesses: mapped_witnesses, descriptor_sha256 })
 }
 
 fn canonical_clauses_json(clauses: &[Vec<i32>]) -> String {
