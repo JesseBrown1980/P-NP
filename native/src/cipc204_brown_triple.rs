@@ -761,3 +761,183 @@ fn cipc204b_replays_archived_literal_escape_and_compiles_region_witnesses() {
     }
     assert_eq!(literal_count, 1);
 }
+
+
+// CIPC204C bounded resident payload store. This is a byte-serialized logical
+// store; its serialized size is not a claim about process heap/RSS usage.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct ResidentStore {
+    capacity: usize,
+    entries: Vec<Option<DescriptorPayload>>,
+}
+
+impl ResidentStore {
+    fn new(capacity: usize) -> Self {
+        Self { capacity, entries: vec![None; capacity] }
+    }
+
+    fn validate_payload(address: u8, payload: &DescriptorPayload) -> Result<(), &'static str> {
+        if address >= 27 { return Err("bank address out of range"); }
+        if payload.clauses.is_empty() || payload.clauses.len() > u16::MAX as usize {
+            return Err("invalid clause count");
+        }
+        if payload.clauses.iter().any(|c| c.len() != 3) {
+            return Err("non-3-literal clause");
+        }
+        if hash_bytes(canonical_clauses_json(&payload.clauses).as_bytes())
+            != payload.descriptor_sha256
+        {
+            return Err("payload digest mismatch");
+        }
+        let (counts, _) = recompute_counts_and_witnesses(&payload.clauses);
+        if counts != payload.counts { return Err("payload counts mismatch"); }
+        for (region, witness) in payload.witnesses.iter().enumerate() {
+            if let Some(w) = witness {
+                if !assignment_satisfies(&payload.clauses, *w)
+                    || assignment_region(*w) != region
+                {
+                    return Err("payload witness mismatch");
+                }
+            } else if counts[region] != 0 {
+                return Err("missing payload witness");
+            }
+        }
+        Ok(())
+    }
+
+    fn insert(&mut self, address: u8, payload: DescriptorPayload) -> Result<(), &'static str> {
+        Self::validate_payload(address, &payload)?;
+        let index = usize::from(address);
+        if index >= self.capacity { return Err("store capacity exceeded"); }
+        match &self.entries[index] {
+            Some(existing) if existing == &payload => Ok(()),
+            Some(_) => Err("address collision with different payload"),
+            None => {
+                self.entries[index] = Some(payload);
+                Ok(())
+            }
+        }
+    }
+
+    fn get(&self, address: u8) -> Option<&DescriptorPayload> {
+        self.entries.get(usize::from(address))?.as_ref()
+    }
+
+    fn len(&self) -> usize { self.entries.iter().filter(|entry| entry.is_some()).count() }
+
+    fn export(&self) -> Result<Vec<u8>, &'static str> {
+        if self.capacity > u16::MAX as usize { return Err("capacity too large"); }
+        let mut out = b"C204RS01".to_vec();
+        out.extend_from_slice(&(self.capacity as u16).to_be_bytes());
+        out.extend_from_slice(&(self.len() as u16).to_be_bytes());
+        for (address, entry) in self.entries.iter().enumerate() {
+            let Some(payload) = entry else { continue };
+            Self::validate_payload(address as u8, payload)?;
+            out.push(address as u8);
+            out.extend_from_slice(&(payload.clauses.len() as u16).to_be_bytes());
+            for clause in &payload.clauses {
+                for literal in clause { out.extend_from_slice(&literal.to_be_bytes()); }
+            }
+            for count in payload.counts { out.extend_from_slice(&count.to_be_bytes()); }
+            for witness in payload.witnesses {
+                out.extend_from_slice(&witness.unwrap_or(u16::MAX).to_be_bytes());
+            }
+            out.extend_from_slice(&hex_digest_bytes(&payload.descriptor_sha256)
+                .ok_or("invalid descriptor digest")?);
+        }
+        Ok(out)
+    }
+
+    fn import(bytes: &[u8]) -> Result<Self, &'static str> {
+        struct Cursor<'a> { bytes: &'a [u8], pos: usize }
+        impl<'a> Cursor<'a> {
+            fn take(&mut self, n: usize) -> Result<&'a [u8], &'static str> {
+                let end = self.pos.checked_add(n).ok_or("store offset overflow")?;
+                let value = self.bytes.get(self.pos..end).ok_or("truncated store")?;
+                self.pos = end;
+                Ok(value)
+            }
+            fn u8(&mut self) -> Result<u8, &'static str> { Ok(self.take(1)?[0]) }
+            fn u16(&mut self) -> Result<u16, &'static str> {
+                Ok(u16::from_be_bytes(self.take(2)?.try_into().map_err(|_| "u16")?))
+            }
+            fn u32(&mut self) -> Result<u32, &'static str> {
+                Ok(u32::from_be_bytes(self.take(4)?.try_into().map_err(|_| "u32")?))
+            }
+            fn i32(&mut self) -> Result<i32, &'static str> {
+                Ok(i32::from_be_bytes(self.take(4)?.try_into().map_err(|_| "i32")?))
+            }
+        }
+        let mut c = Cursor { bytes, pos: 0 };
+        if c.take(8)? != b"C204RS01" { return Err("invalid store header"); }
+        let capacity = usize::from(c.u16()?);
+        let count = usize::from(c.u16()?);
+        if capacity == 0 || capacity > 27 || count > capacity {
+            return Err("invalid store dimensions");
+        }
+        let mut store = Self::new(capacity);
+        let mut previous = None;
+        for _ in 0..count {
+            let address = c.u8()?;
+            if previous.is_some_and(|p| address <= p) {
+                return Err("noncanonical store address order");
+            }
+            previous = Some(address);
+            let clause_count = usize::from(c.u16()?);
+            if clause_count == 0 { return Err("empty stored descriptor"); }
+            let mut clauses = Vec::with_capacity(clause_count);
+            for _ in 0..clause_count {
+                clauses.push(vec![c.i32()?, c.i32()?, c.i32()?]);
+            }
+            let mut counts = [0_u32; 4];
+            for count in &mut counts { *count = c.u32()?; }
+            let mut witnesses = [None; 4];
+            for witness in &mut witnesses {
+                let value = c.u16()?;
+                *witness = (value != u16::MAX).then_some(value);
+            }
+            let digest = c.take(32)?.iter().map(|b| format!("{b:02x}")).collect::<String>();
+            let payload = DescriptorPayload { clauses, counts, witnesses, descriptor_sha256: digest };
+            store.insert(address, payload)?;
+        }
+        if c.pos != bytes.len() { return Err("trailing store bytes"); }
+        if store.len() != count { return Err("store entry count mismatch"); }
+        Ok(store)
+    }
+}
+
+#[test]
+fn cipc204c_resident_store_exact_fill_roundtrip_and_first_overflow() {
+    let mut store = ResidentStore::new(27);
+    for address in 0_u8..27 {
+        let payload = resolve_bank_address(address).expect("source payload");
+        store.insert(address, payload.clone()).expect("insert source payload");
+        assert_eq!(store.get(address), Some(&payload));
+        // Re-inserting the exact same record is idempotent.
+        store.insert(address, payload).expect("idempotent duplicate");
+    }
+    assert_eq!(store.len(), 27);
+    assert_eq!(store.insert(27, resolve_bank_address(0).unwrap()),
+        Err("bank address out of range"));
+    let bytes = store.export().expect("canonical export");
+    let restored = ResidentStore::import(&bytes).expect("import exported store");
+    assert_eq!(restored, store);
+    assert_eq!(restored.export().unwrap(), bytes);
+    assert_eq!(ResidentStore::new(27).len(), 0);
+
+    let mut overflow = ResidentStore::new(26);
+    for address in 0_u8..26 {
+        overflow.insert(address, resolve_bank_address(address).unwrap()).unwrap();
+    }
+    let before = overflow.export().unwrap();
+    assert_eq!(overflow.insert(26, resolve_bank_address(26).unwrap()),
+        Err("store capacity exceeded"));
+    assert_eq!(overflow.export().unwrap(), before);
+
+    let mut tampered = bytes.clone();
+    let last = tampered.len() - 1;
+    tampered[last] ^= 1;
+    assert!(ResidentStore::import(&tampered).is_err());
+    assert_eq!(ResidentStore::import(&bytes[..bytes.len() - 1]),
+        Err("truncated store"));
+}
