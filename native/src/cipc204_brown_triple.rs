@@ -4,8 +4,6 @@ use crate::sha256::hash_bytes;
 use std::collections::{BTreeMap, BTreeSet};
 
 const FIXTURE: &str = include_str!("../fixtures/cipc204_cipc59_brown_triple.hbp");
-const FIXTURE_SHA256: &str =
-    "54b2043e0cb1609a60e6f7ee46b073d00aaead84254ac370fee1a5163f94e0a4";
 const SOURCE_ARCHIVE_SHA256: &str =
     "3fce58ac77ce019f764d11a435b6e345fa272ebb8bdb8b7eff27cefd95bd7ff6";
 const BANK_SHA256: &str =
