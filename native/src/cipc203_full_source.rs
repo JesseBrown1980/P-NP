@@ -1252,3 +1252,27 @@ fn cipc209_aggregate_large_prime(){
     assert_eq!(total,expected);
     println!("CIPC209_GLOBAL|index={index}|prime={p}|shards=32|branch_ids=32768|residue={total}|expected={expected}|status=MATCH");
 }
+
+
+#[test]
+fn cipc209_full_crt_gate(){
+    let Ok(root)=std::env::var("CIPC209_CRT_DIR") else{return;};
+    let mut residues=Vec::new();
+    let claim=crt_claim();
+    for (index,p) in crt_primes().into_iter().enumerate(){
+        let path=Path::new(&root).join(format!("prime-{index}.hbp"));
+        let input=std::fs::read_to_string(path).unwrap();
+        let prefix=format!("CIPC209_GLOBAL|index={index}|prime={p}|shards=32|branch_ids=32768|residue=");
+        let lines:Vec<_>=input.lines().filter(|l|l.starts_with("CIPC209_GLOBAL|")).collect();
+        assert_eq!(lines.len(),1);
+        let (r,tail)=lines[0].strip_prefix(&prefix).unwrap().split_once("|expected=").unwrap();
+        let r:u32=r.parse().unwrap();
+        let expected:u32=tail.strip_suffix("|status=MATCH").unwrap().parse().unwrap();
+        assert!(r<p);
+        assert_eq!(expected,crt_limb_mod(&claim,p));
+        assert_eq!(r,expected);
+        residues.push((p,r));
+    }
+    assert_eq!(crt_reconstruct(&residues),Ok(claim));
+    println!("CIPC209_CRT|primes=23|branch_ids_per_prime=32768|modulus_bits=713|quotient_bound_exp=705|count_bits=1005|arithmetic_equality=PASS");
+}
