@@ -653,3 +653,67 @@ fn cipc207_mod11_source_contraction(){
         }
     }
 }
+
+
+fn mod11_read_shard(input:&str,shard:usize,seen:&mut [bool])->Result<u8,String>{
+    let mut total=0;
+    let mut count=0;
+    let mut summary=None;
+    for line in input.lines(){
+        if let Some(rest)=line.strip_prefix("CIPC207_SLICE|id="){
+            let (id,rest)=rest.split_once("|residue=").ok_or("missing residue")?;
+            let residue=rest.strip_suffix("|prime=11").ok_or("wrong prime")?;
+            let id:usize=id.parse().map_err(|_|"bad id")?;
+            let residue:u8=residue.parse().map_err(|_|"bad residue")?;
+            if id>=seen.len()||id%32!=shard||residue>=11||seen[id]{
+                return Err("invalid or duplicate slice".into());
+            }
+            seen[id]=true;
+            count+=1;
+            total=mod11_add(total,residue);
+        }
+        if line.starts_with("CIPC207_SHARD|"){
+            if summary.replace(line).is_some(){return Err("duplicate summary".into());}
+        }
+    }
+    let expected=format!("CIPC207_SHARD|shard={shard}|branches=256|residue={total}|prime=11|status=PASS");
+    if count!=256||summary!=Some(expected.as_str()){
+        return Err("incomplete or inconsistent shard".into());
+    }
+    Ok(total)
+}
+#[test]
+fn cipc207_mod11_aggregate(){
+    let Ok(root)=std::env::var("CIPC207_AGGREGATE_DIR") else{return;};
+    let mut seen=vec![false;8192];
+    let mut residue=0;
+    for shard in 0..32{
+        let path=Path::new(&root).join(format!("cipc207-mod11-shard-{shard}/CIPC207_MOD11.hbp"));
+        let text=std::fs::read_to_string(path).unwrap();
+        assert!(text.lines().any(|l|l=="CIPC207_PLAN|prime=11|core=48|rankone=147|pair_edges=425|cut=13|branches=8192|width=19|work_per_branch=2264991|source_table_sha256=b378faf32ed1018113138a05073409564a792a4c6430eac05c728f1544925cf4"));
+        residue=mod11_add(residue,mod11_read_shard(&text,shard,&mut seen).unwrap());
+    }
+    assert!(seen.into_iter().all(|x|x));
+    let claim=include_str!("../../docs/collective-atlas/CIPC203-W48-EXACT-COUNT.hbp");
+    let count=claim.split_once("|count=").unwrap().1.split_once('|').unwrap().0;
+    assert_eq!(count.len(),303);
+    let expected=count.bytes().fold(0u8,|r,d|{
+        assert!(d.is_ascii_digit());
+        ((u16::from(r)*10+u16::from(d-b'0'))%11) as u8
+    });
+    assert_eq!((residue,expected),(2,2));
+    println!("CIPC207_GLOBAL|prime=11|shards=32|branch_ids=8192|residue={residue}|expected={expected}|status=MATCH");
+}
+#[test]
+fn cipc207_mod11_receipt_controls(){
+    let mut text=String::new();
+    use std::fmt::Write;
+    for id in (0..8192).step_by(32){
+        writeln!(text,"CIPC207_SLICE|id={id}|residue=1|prime=11").unwrap();
+    }
+    text.push_str("CIPC207_SHARD|shard=0|branches=256|residue=3|prime=11|status=PASS\n");
+    assert_eq!(mod11_read_shard(&text,0,&mut vec![false;8192]),Ok(3));
+    assert!(mod11_read_shard(&text.replace("id=32|","id=0|"),0,&mut vec![false;8192]).is_err());
+    assert!(mod11_read_shard(&text.replace("residue=3|","residue=4|"),0,&mut vec![false;8192]).is_err());
+    assert!(mod11_read_shard(&text,1,&mut vec![false;8192]).is_err());
+}
