@@ -1659,3 +1659,204 @@ fn cipc212_source_network_recovery(){
     assert_eq!((connected,restored,corrupted),(48,288,96));
     println!("CIPC212_HERMITE|centered_networks={connected}|factor_occurrences={selected_factors}|packet_lengths=2,4|loss_bits=34,33|precisions=8,16,32|restored={restored}|corruption_rejected={corrupted}|status=PASS");
 }
+
+
+// CIPC213: unramified degree-four dyadic extension with residue field
+// F_16 = F_2[X]/(X^4+X+1). All operations use integer coordinates.
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+struct JetRing([u128;4]);
+impl JetRing{
+    fn scalar(v:u128)->Self{Self([v,0,0,0])}
+    fn lift(i:usize)->Self{assert!(i<16);Self(std::array::from_fn(|j|((i>>j)&1) as u128))}
+    fn add(self,b:Self,mask:u128)->Self{Self(std::array::from_fn(|i|self.0[i].wrapping_add(b.0[i])&mask))}
+    fn sub(self,b:Self,mask:u128)->Self{Self(std::array::from_fn(|i|self.0[i].wrapping_sub(b.0[i])&mask))}
+    fn mul(self,b:Self,mask:u128)->Self{
+        let mut c=[0u128;7];
+        for (i,&x) in self.0.iter().enumerate(){
+            for (j,&y) in b.0.iter().enumerate(){c[i+j]=c[i+j].wrapping_add(x.wrapping_mul(y))&mask;}
+        }
+        for i in (4..7).rev(){
+            let v=c[i];
+            c[i-4]=c[i-4].wrapping_sub(v)&mask;
+            c[i-3]=c[i-3].wrapping_sub(v)&mask;
+        }
+        Self([c[0],c[1],c[2],c[3]])
+    }
+    fn inverse(self,p:u32)->Option<Self>{
+        let residue=Self(self.0.map(|x|x&1));
+        if residue==Self::scalar(0){return None;}
+        let mut y=Self::scalar(1);
+        for _ in 0..14{y=y.mul(residue,1);}
+        assert_eq!(residue.mul(y,1),Self::scalar(1));
+        let mask=hermite_mask(p);
+        for _ in 0..7{y=y.mul(Self::scalar(2).sub(self.mul(y,mask),mask),mask);}
+        assert_eq!(self.mul(y,mask),Self::scalar(1));
+        Some(y)
+    }
+}
+fn ring_evaluate(coeffs:&[JetRing],z:JetRing,mask:u128)->JetRing{
+    coeffs.iter().rev().fold(JetRing::scalar(0),|a,&b|a.mul(z,mask).add(b,mask))
+}
+struct JetInterpolation{nodes:Vec<JetRing>,inverses:Vec<Vec<JetRing>>,mask:u128}
+impl JetInterpolation{
+    fn new(n:usize,p:u32)->Self{
+        assert!((1..=16).contains(&n));
+        let mask=hermite_mask(p);
+        let nodes:Vec<_>=(0..n).map(JetRing::lift).collect();
+        let inverses=(0..n).map(|i|(0..i).map(|j|nodes[i].sub(nodes[j],mask).inverse(p).unwrap()).collect()).collect();
+        Self{nodes,inverses,mask}
+    }
+    fn interpolate(&self,values:&[JetRing])->Vec<JetRing>{
+        assert_eq!(values.len(),self.nodes.len());
+        let n=values.len();
+        let mut dd=values.to_vec();
+        for k in 1..n{
+            for i in (k..n).rev(){
+                dd[i]=dd[i].sub(dd[i-1],self.mask).mul(self.inverses[i][i-k],self.mask);
+            }
+        }
+        let mut poly=vec![dd[n-1]];
+        for k in (0..n-1).rev(){
+            let mut next=vec![JetRing::scalar(0);poly.len()+1];
+            next[0]=dd[k];
+            for (i,&v) in poly.iter().enumerate(){
+                next[i]=next[i].sub(v.mul(self.nodes[k],self.mask),self.mask);
+                next[i+1]=next[i+1].add(v,self.mask);
+            }
+            poly=next;
+        }
+        poly
+    }
+}
+fn ring_packet(l:i64,x:i64,y:i64,t:i64,z:JetRing,p:u32)->JetRing{
+    let mask=hermite_mask(p);
+    let alpha=2*l;
+    let d=packet_denominator(l);
+    let dv=hermite_valuation(d);
+    let mut shift=0;
+    let mut product=JetRing::scalar(1);
+    for q in -l..l{
+        if q==y-x{continue;}
+        let v=if q==t{alpha.trailing_zeros()}else{hermite_valuation(t-q)};
+        shift+=v;
+        let unit=1i64<<v;
+        let lin=JetRing::scalar(((t-q)/unit) as u128&mask)
+            .add(z.mul(JetRing::scalar((alpha/unit) as u128),mask),mask);
+        product=product.mul(lin,mask);
+    }
+    assert!(shift>=dv);
+    product.mul(JetRing::scalar((hermite_inv(hermite_odd(d),p)<<(shift-dv))&mask),mask)
+}
+fn ring_network(plan:&HermitePlan,left:&[u128],right:&[u128],t:i64,z:JetRing,p:u32)->JetRing{
+    let size=(plan.l as usize).pow(plan.m as u32);
+    assert_eq!((left.len(),right.len()),(size,size));
+    let mask=hermite_mask(p);
+    let packets:Vec<_>=(0..plan.l).flat_map(|x|(0..plan.l).map(move |y|ring_packet(plan.l,x,y,t,z,p))).collect();
+    let mut state:Vec<_>=right.iter().map(|&v|JetRing::scalar(v&mask)).collect();
+    for axis in 0..plan.m{
+        let stride=(plan.l as usize).pow(axis as u32);
+        let mut next=vec![JetRing::scalar(0);size];
+        for (i,out) in next.iter_mut().enumerate(){
+            let x=(i/stride)%plan.l as usize;
+            let base=i-x*stride;
+            for y in 0..plan.l as usize{
+                *out=out.add(packets[x*plan.l as usize+y].mul(state[base+y*stride],mask),mask);
+            }
+        }
+        state=next;
+    }
+    left.iter().zip(state).fold(JetRing::scalar(0),|a,(&v,b)|a.add(JetRing::scalar(v&mask).mul(b,mask),mask))
+}
+#[test]
+fn cipc213_extension_ring_controls(){
+    let mut inverse_checks=0;
+    let mut difference_checks=0;
+    let mut roundtrips=0;
+    for p in [8,33,66]{
+        let mask=hermite_mask(p);
+        assert!(JetRing::scalar(2).inverse(p).is_none());
+        for i in 1..16{
+            let x=JetRing::lift(i).add(JetRing([2,4,6,8]),mask);
+            assert_eq!(x.mul(x.inverse(p).unwrap(),mask),JetRing::scalar(1));
+            inverse_checks+=1;
+        }
+        for i in 0..16{
+            for j in 0..i{
+                let x=JetRing::lift(i).sub(JetRing::lift(j),mask);
+                assert_eq!(x.mul(x.inverse(p).unwrap(),mask),JetRing::scalar(1));
+                difference_checks+=1;
+            }
+        }
+        for n in 1..=16{
+            let plan=JetInterpolation::new(n,p);
+            let poly:Vec<_>=(0..n).map(|i|JetRing(std::array::from_fn(|j|
+                ((i+1) as u128*(j+3) as u128+7)&mask))).collect();
+            let values:Vec<_>=plan.nodes.iter().map(|&z|ring_evaluate(&poly,z,mask)).collect();
+            assert_eq!(plan.interpolate(&values),poly);
+            roundtrips+=1;
+        }
+    }
+    assert_eq!((inverse_checks,difference_checks,roundtrips),(45,360,48));
+    println!("CIPC213_RING|degree=4|residue_field=16|inverse_checks={inverse_checks}|unit_differences={difference_checks}|polynomial_roundtrips={roundtrips}|status=PASS");
+}
+#[test]
+fn cipc213_source_evaluation_interpolation(){
+    let Some(base)=crt_source() else{return;};
+    let mut evaluations=0;
+    let mut coefficient_checks=0;
+    let mut restores=0;
+    let mut corruption=0;
+    let mut selected_factors=0;
+    for center in 0..48{
+        let bit=1u64<<center;
+        let neighbors=base.iter().filter(|f|f.scope&bit!=0).fold(0u64,|s,f|s|f.scope)&!bit;
+        let scope=scope_ids(neighbors).into_iter().take(3).fold(bit,|s,v|s|(1u64<<v));
+        assert_eq!(scope.count_ones(),4);
+        let factors:Vec<_>=base.iter().filter(|f|f.scope&scope==f.scope).collect();
+        selected_factors+=factors.len();
+        let mut left=[1u128;16];
+        let mut right=[1u128;16];
+        let mut expected=0u128;
+        for assignment in 0..16{
+            let mut product=1u128;
+            for (i,f) in factors.iter().enumerate(){
+                let index=mod11_projection(scope,f.scope).iter().enumerate()
+                    .fold(0,|a,(j,&v)|a|(((assignment>>j)&1)*v));
+                let x=u128::from(f.values[index]);
+                product*=x;
+                if i%2==0{left[assignment]*=x;}else{right[assignment]*=x;}
+            }
+            expected+=product;
+        }
+        for (l,m,u,degree) in [(2,4,1,12),(4,2,2,14)]{
+            let plan=HermitePlan::new(l,m,u);
+            for p in [16,32]{
+                let precision=p+plan.loss;
+                let mask=hermite_mask(precision);
+                let interpolation=JetInterpolation::new(degree+1,precision);
+                let reference=plan.jets(&left,&right,precision);
+                let mut jets=Vec::new();
+                for (node,expected_jet) in plan.nodes.iter().zip(&reference){
+                    let values:Vec<_>=interpolation.nodes.iter().map(|&z|
+                        ring_network(&plan,&left,&right,node.t,z,precision)).collect();
+                    evaluations+=values.len();
+                    let poly=interpolation.interpolate(&values);
+                    assert!(poly.iter().all(|v|v.0[1..]==[0,0,0]));
+                    let jet:Vec<_>=(0..node.q).map(|i|poly.get(i).map_or(0,|v|v.0[0])).collect();
+                    assert_eq!(&jet,expected_jet);
+                    coefficient_checks+=jet.len();
+                    jets.push(jet);
+                    // A changed sample must alter the unique interpolant.
+                    let mut altered=values;
+                    altered[0]=altered[0].add(JetRing::scalar(1),mask);
+                    assert_ne!(interpolation.interpolate(&altered),poly);
+                    corruption+=1;
+                }
+                assert_eq!(plan.recover(&jets,p),Ok(expected&hermite_mask(p)));
+                restores+=1;
+            }
+        }
+    }
+    assert_eq!((selected_factors,evaluations,coefficient_checks,restores,corruption),(234,11136,5184,192,768));
+    println!("CIPC213_SOURCE|networks=48|factor_occurrences={selected_factors}|extension_degree=4|evaluations={evaluations}|jet_coefficients={coefficient_checks}|restores={restores}|changed_samples={corruption}|status=PASS");
+}
