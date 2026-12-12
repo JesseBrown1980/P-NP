@@ -1127,10 +1127,9 @@ mod cipc204c_native_four_stream_generator {
     ) -> ([u32; 4], [Option<u16>; 4]) {
         let mut variable_masks = [[0_u64; 4]; 8];
         for assignment in 0_usize..256 {
-            for variable in 0_usize..8 {
+            for (variable, mask) in variable_masks.iter_mut().enumerate() {
                 if (assignment >> variable) & 1 == 1 {
-                    variable_masks[variable][assignment / 64] |=
-                        1_u64 << (assignment % 64);
+                    mask[assignment / 64] |= 1_u64 << (assignment % 64);
                 }
             }
         }
@@ -1140,17 +1139,17 @@ mod cipc204c_native_four_stream_generator {
             let mut clause_mask = [0_u64; 4];
             for literal in clause {
                 let variable = literal.unsigned_abs() as usize - 1;
-                for word in 0..4 {
+                for (word, mask) in clause_mask.iter_mut().enumerate() {
                     let literal_mask = if *literal > 0 {
                         variable_masks[variable][word]
                     } else {
                         !variable_masks[variable][word]
                     };
-                    clause_mask[word] |= literal_mask;
+                    *mask |= literal_mask;
                 }
             }
-            for word in 0..4 {
-                satisfying[word] &= clause_mask[word];
+            for (combined, clause_word) in satisfying.iter_mut().zip(clause_mask) {
+                *combined &= clause_word;
             }
         }
 
