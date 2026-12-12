@@ -1782,17 +1782,30 @@ mod cipc204c_native_four_stream_generator {
             EscapePayloadStore::import(&bad_payload),
             Err("escape payload is not source-derived")
         );
+        let mut serialized_position = 76_usize;
+        let mut source_slot_offsets = Vec::with_capacity(9);
+        for _ in 0..9 {
+            source_slot_offsets.push(serialized_position);
+            serialized_position += 1 + 32;
+            let clause_count = usize::from(u16::from_be_bytes(
+                bytes[serialized_position..serialized_position + 2]
+                    .try_into().expect("serialized clause count"),
+            ));
+            serialized_position += 2 + clause_count * 12 + 16 + 8 + 32;
+        }
+        assert_eq!(serialized_position, bytes.len());
+        assert_eq!(bytes[source_slot_offsets[0]], 0);
+        assert_eq!(bytes[source_slot_offsets[1]], 1);
+
         let mut duplicate_source_slot = bytes.clone();
-        let first_payload = derive_escape_payload(0).expect("first source escape");
-        let second_entry_offset = 76 + 91 + first_payload.clauses.len() * 12;
-        duplicate_source_slot[second_entry_offset] = 0;
+        duplicate_source_slot[source_slot_offsets[1]] = 0;
         assert_eq!(
             EscapePayloadStore::import(&duplicate_source_slot),
             Err("noncanonical escape source-slot order")
         );
 
         let mut out_of_order_source_slot = bytes.clone();
-        out_of_order_source_slot[second_entry_offset] = 2;
+        out_of_order_source_slot[source_slot_offsets[1]] = 2;
         assert_eq!(
             EscapePayloadStore::import(&out_of_order_source_slot),
             Err("noncanonical escape source-slot order")
