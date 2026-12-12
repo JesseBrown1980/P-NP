@@ -104,6 +104,8 @@ jobs:
           echo "CIPC203_SOURCE_DIR=$RUNNER_TEMP/cipc203-source/inputs" >> "$GITHUB_ENV"
       - name: All native tests, zero-warning Clippy, and locked release build
         working-directory: native
+        env:
+          CIPC204C_BUNDLE_OUTPUT: ${{ github.workspace }}/evidence/CIPC204C_SOURCE_BUNDLE.hbp
         run: |
           set -euo pipefail
           cargo +1.81.0 test --all-targets --offline --locked
