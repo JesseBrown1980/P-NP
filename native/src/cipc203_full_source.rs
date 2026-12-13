@@ -5918,3 +5918,259 @@ fn cipc235_source_first_layer(){
     assert_eq!(cases,2);
     println!("CIPC235_CENSUS|cases={cases}|recovered={recovered}|points={points}|sha256={}|status=PASS",hash_bytes(receipts.as_bytes()));
 }
+
+
+// CIPC236: the first two normalized coefficient layers over the
+// unramified dyadic extension (Z/4)[X]/(X^8+X^4+X^3+X+1).
+// Each u16 holds eight coefficients of two bits each.
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+struct Ring236(u16);
+impl Ring236{
+    fn lift(x:u8)->Self{
+        Self((0..8).fold(0,|a,i|a|(u16::from((x>>i)&1)<<(2*i))))
+    }
+    fn residue(self)->u8{
+        (0..8).fold(0,|a,i|a|(((self.0>>(2*i))&1) as u8)<<i)
+    }
+    fn add(self,b:Self)->Self{Self((self.0^b.0)^((self.0&b.0&0x5555)<<1))}
+    fn neg(self)->Self{Self(self.0^((self.0&0x5555)<<1))}
+    fn twice(self)->Self{Self((self.0&0x5555)<<1)}
+    fn mul(self,b:Self)->Self{
+        let mut c=[0u8;15];
+        for i in 0..8{
+            let a=((self.0>>(2*i))&3) as u8;
+            if a==0{continue;}
+            for j in 0..8{
+                let b=((b.0>>(2*j))&3) as u8;
+                c[i+j]=(c[i+j]+a*b)&3;
+            }
+        }
+        for i in (8..15).rev(){
+            let v=c[i];
+            for k in [8,7,5,4]{c[i-k]=c[i-k].wrapping_sub(v)&3;}
+        }
+        Self(c[..8].iter().enumerate().fold(0,|a,(i,&v)|a|(u16::from(v)<<(2*i))))
+    }
+    fn inverse(self)->Self{
+        let u=Self::lift(inv235(self.residue()));
+        let v=u.mul(Self(2).add(self.mul(u).neg()));
+        assert_eq!(self.mul(v),Self(1));v
+    }
+}
+fn eval236(coeff:&[Ring236],z:Ring236)->Ring236{
+    coeff.iter().rev().fold(Ring236(0),|a,&c|a.mul(z).add(c))
+}
+fn interpolate236(values:&[Ring236])->Vec<Ring236>{
+    assert!(!values.is_empty()&&values.len()<=256);
+    let n=values.len();
+    let mut dd=values.to_vec();
+    for k in 1..n{
+        for i in (k..n).rev(){
+            let a=Ring236::lift(i as u8);
+            let b=Ring236::lift((i-k) as u8);
+            dd[i]=dd[i].add(dd[i-1].neg()).mul(a.add(b.neg()).inverse());
+        }
+    }
+    let mut out=vec![dd[n-1]];
+    for k in (0..n-1).rev(){
+        let mut next=vec![Ring236(0);out.len()+1];next[0]=dd[k];
+        let z=Ring236::lift(k as u8).neg();
+        for (j,&c) in out.iter().enumerate(){
+            next[j]=next[j].add(c.mul(z));next[j+1]=next[j+1].add(c);
+        }
+        out=next;
+    }
+    while out.len()>1&&out.last()==Some(&Ring236(0)){out.pop();}
+    out
+}
+type Message236=BTreeMap<u64,Ring236>;
+#[derive(Default)]
+struct Work236{pairs:usize,entries:usize,peak:usize,width:u32}
+fn add236(f:&mut Message236,s:u64,c:Ring236){
+    let v=f.get(&s).copied().unwrap_or(Ring236(0)).add(c);
+    if v.0==0{f.remove(&s);}else{f.insert(s,v);}
+}
+fn scope236(f:&Message236)->u64{f.keys().fold(0,|a,&b|a|b)}
+fn product236(a:&Message236,b:&Message236,selected:u64,w:&mut Work236)->Option<Message236>{
+    let work=a.len().checked_mul(b.len())?;
+    if work>262144usize.saturating_sub(w.pairs){return None;}
+    w.pairs+=work;
+    let mut c=Message236::new();
+    for (&s,&x) in a{
+        for (&t,&y) in b{
+            let overlap=(s&t&selected).count_ones();
+            if overlap>=2{continue;}
+            let v=x.mul(y);
+            add236(&mut c,s|t,if overlap==1{v.twice()}else{v});
+            w.peak=w.peak.max(c.len());
+            if c.len()>32768{return None;}
+        }
+    }
+    if c.len()>32768usize.saturating_sub(w.entries){return None;}
+    w.entries+=c.len();
+    Some(c)
+}
+fn contract236(mut factors:Vec<Message236>,mut alive:u64,selected:u64)->(Option<Ring236>,Work236){
+    let mut w=Work236::default();
+    let mut scalar=Ring236(1);
+    while alive!=0{
+        if factors.iter().any(BTreeMap::is_empty){return (Some(Ring236(0)),w);}
+        factors.retain(|f|{
+            if scope236(f)==0{scalar=scalar.mul(f[&0]);false}else{true}
+        });
+        if scalar.0==0{return (Some(scalar),w);}
+        let mut graph=[0u64;48];
+        for f in &factors{
+            let s=scope236(f);
+            for v in scope_ids(s){graph[v]|=s&!(1u64<<v);}
+        }
+        let v=choose220(&graph,alive);
+        let bit=1u64<<v;alive&=!bit;
+        let(mut bucket,rest):(Vec<_>,Vec<_>)=factors.into_iter().partition(|f|scope236(f)&bit!=0);
+        factors=rest;
+        if bucket.is_empty(){
+            if selected&bit==0{scalar=scalar.twice();}
+            continue;
+        }
+        w.width=w.width.max(bucket.iter().fold(0,|a,f|a|scope236(f)).count_ones().saturating_sub(1));
+        bucket.sort_by_key(BTreeMap::len);
+        let mut q=bucket.remove(0);
+        for f in bucket{
+            let Some(g)=product236(&q,&f,selected,&mut w)else{return (None,w);};
+            q=g;
+        }
+        let mut msg=Message236::new();
+        for (s,c) in q{
+            add236(&mut msg,s&!bit,if selected&bit==0&&s&bit==0{c.twice()}else{c});
+        }
+        if msg.len()>32768usize.saturating_sub(w.entries){return (None,w);}
+        w.entries+=msg.len();w.peak=w.peak.max(msg.len());
+        factors.push(msg);
+    }
+    for f in factors{
+        if f.is_empty(){return (Some(Ring236(0)),w);}
+        assert_eq!(scope236(&f),0);
+        scalar=scalar.mul(f[&0]);
+    }
+    (Some(scalar),w)
+}
+#[test]
+fn cipc236_ring_controls(){
+    let mut products=0;
+    for a in 0..=255u8{
+        for b in 0..=255u8{
+            assert_eq!(Ring236::lift(a).mul(Ring236::lift(b)).residue(),gf235(a,b));
+            products+=1;
+        }
+    }
+    let mut inverses=0;
+    for a in 1..=255u8{
+        for b in [0,1,85,255]{
+            let x=Ring236::lift(a).add(Ring236::lift(b).twice());
+            assert_eq!(x.mul(x.inverse()),Ring236(1));inverses+=1;
+        }
+    }
+    let mut checks=0;
+    for seed in 0..32usize{
+        for n in [16,40,54]{
+            let coeff:Vec<_>=(0..n).map(|i|Ring236(((seed*17+i*13+1)%65536) as u16)).collect();
+            let values:Vec<_>=(0..n).map(|i|eval236(&coeff,Ring236::lift(i as u8))).collect();
+            let mut expected=coeff;
+            while expected.len()>1&&expected.last()==Some(&Ring236(0)){expected.pop();}
+            assert_eq!(interpolate236(&values),expected);
+            checks+=1;
+        }
+    }
+    let f=Message236::from([(0,Ring236(1)),(1,Ring236(3))]);
+    let g=Message236::from([(0,Ring236(2)),(1,Ring236(1))]);
+    // Product: 2 + 7y + 3y^2. Selected functional maps 1,y to 1
+    // and y^2 to 2; ordinary functional maps 1 to 2 and y,y^2 to 1.
+    assert_eq!(contract236(vec![f.clone(),g.clone()],1,1).0,Some(Ring236(3)));
+    assert_eq!(contract236(vec![f,g],1,0).0,Some(Ring236(2)));
+    assert_eq!((products,inverses,checks),(65536,1020,96));
+    println!("CIPC236_CONTROL|products={products}|inverses={inverses}|interpolation={checks}|functional=2|status=PASS");
+}
+#[test]
+fn cipc236_source_second_layer(){
+    let Some(base)=crt_source() else{return;};
+    let edges:Vec<_>=base.iter().enumerate().flat_map(|(i,f)|
+        scope_ids(f.scope).into_iter().map(move |v|(i,v))).collect();
+    let rd=vec![2usize;base.len()];
+    let mut cd=vec![0usize;48];
+    for &(_,v) in &edges{cd[v]+=1;}
+    let alive=(1u64<<48)-1;
+    let p=32u32;
+    let(mut cases,mut recovered,mut points)=(0,0,0);
+    let mut receipts=String::new();
+    for r in [32,64]{
+        let mut rows=vec![[0usize;2];rd.len()];
+        let mut cols=vec![[0usize;2];cd.len()];
+        for i in 0..2{
+            let (rl,_)=balanced_labels217(&rd,r,i);
+            let (cl,_)=balanced_labels217(&cd,r,i);
+            for (v,&g) in rows.iter_mut().zip(&rl){v[i]=g;}
+            for (v,&g) in cols.iter_mut().zip(&cl){v[i]=g;}
+        }
+        let (packets,_)=register_packets217(&edges,&rows,&cols,2);
+        assert!(verify_packets217(&edges,&rows,&cols,2,&packets));
+        let (tables,floor,_)=tables229(&base,&packets,1);
+        assert_eq!(floor,358);
+        let terms:Vec<_>=tables.iter().map(|f|coefficients233(f,p)).collect();
+        let unit=terms.iter().flatten().filter(|&&(_,_,c)|c&1==1).fold(0,|s,&(m,_,_)|s|m);
+        let selected=alive&!unit;
+        let (offset,minima)=offset233(&terms,selected,p).unwrap();
+        assert_eq!(offset,30);
+        let bound_terms:Vec<_>=tables.iter().map(|f|terms229(f,p)).collect();
+        let (lower,upper,_)=degree229(&bound_terms,selected,p);
+        assert_eq!(lower,30);
+        let degree=upper.unwrap();
+        assert!((0..248).contains(&degree));
+        // Use the wider source coefficients before exact local division.
+        let weighted:Vec<Vec<(u64,usize,Ring236)>>=tables.iter().zip(minima).map(|(f,m)|{
+            coefficients233(f,64).into_iter().filter_map(|(s,d,c)|{
+                let exponent=m+(s&selected).count_ones() as i32;
+                assert!(exponent<=30);
+                let v=scaled234(c,exponent,2) as u16;
+                (v!=0).then_some((s,d,Ring236(v)))
+            }).collect()
+        }).collect();
+        let n=degree as usize+1;
+        let max_local=weighted.iter().flatten().map(|&(_,d,_)|d).max().unwrap_or(0);
+        let mut values=Vec::new();
+        let(mut total_pairs,mut max_width,mut max_peak,mut refusal)=(0usize,0u32,0usize,0usize);
+        for i in 0..n+8{
+            let z=Ring236::lift(i as u8);
+            let mut powers=vec![Ring236(1);max_local+1];
+            for j in 1..powers.len(){powers[j]=powers[j-1].mul(z);}
+            let f:Vec<_>=weighted.iter().map(|t|{
+                let mut g=Message236::new();
+                for &(s,d,c) in t{add236(&mut g,s,c.mul(powers[d]));}
+                g
+            }).collect();
+            let (v,w)=contract236(f,alive,selected);
+            total_pairs+=w.pairs;max_width=max_width.max(w.width);max_peak=max_peak.max(w.peak);
+            if let Some(v)=v{values.push(v);points+=1;}else{refusal+=1;break;}
+        }
+        let(mut actual,mut record,mut digest,mut status)=(-1i32,String::from("NONE"),String::from("NONE"),2);
+        if values.len()==n+8{
+            let coeff=interpolate236(&values[..n]);
+            assert!(coeff.iter().all(|v|v.0<4));
+            for (i,&v) in values.iter().enumerate(){assert_eq!(eval236(&coeff,Ring236::lift(i as u8)),v);}
+            let restored:Vec<_>=coeff.iter().map(|v|u128::from(v.0)<<30).collect();
+            let mut reduced:Vec<_>=restored.iter().map(|&v|v&hermite_mask(31)).collect();
+            while reduced.len()>1&&reduced.last()==Some(&0){reduced.pop();}
+            assert_eq!(recover233(&tables,alive,31,32768,262144).0,Some(reduced));
+            for reference in [recover233(&tables,alive,p,32768,262144).0,
+                recover234(&tables,alive,p,32768,262144).0].into_iter().flatten(){assert_eq!(reference,restored);}
+            actual=coeff.iter().rposition(|v|v.0!=0).map_or(-1,|i|i as i32);
+            let bytes:Vec<_>=coeff.iter().map(|v|v.0 as u8).collect();
+            record=bytes.iter().map(|&v|char::from(b'0'+v)).collect();
+            digest=hash_bytes(&bytes);recovered+=1;status=if actual<0{0}else{1};
+        }
+        cases+=1;
+        let line=format!("CIPC236_CASE|groups={r}|node=1|precision={p}|floor={floor}|offset={offset}|degree_bound={degree}|degree={actual}|points={}|refusals={refusal}|pairs={total_pairs}|width={max_width}|peak={max_peak}|coefficients_mod4={record}|sha256={digest}|status={status}\n",values.len());
+        print!("{line}");receipts.push_str(&line);
+    }
+    assert_eq!(cases,2);
+    println!("CIPC236_CENSUS|cases={cases}|recovered={recovered}|points={points}|sha256={}|status=PASS",hash_bytes(receipts.as_bytes()));
+}
