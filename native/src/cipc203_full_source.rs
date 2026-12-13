@@ -4614,3 +4614,171 @@ fn cipc227_full_source_precision(){
     assert_eq!(table_checks,64*572);
     println!("CIPC227_CENSUS|cases={cases}|table_checks={table_checks}|local_cells={cells}|monotone_checks={monotone_checks}|coverage={coverage:?}|sha256={}|status=PASS",hash_bytes(receipts.as_bytes()));
 }
+
+
+// CIPC228: GF(2) translation invariance of each factor modulo 2^k.
+// Intersect the local stabilizer subspaces and use a basis of their
+// common nullspace as columns of a reversible Boolean coordinate map.
+fn insert228(rows:&mut [u64;48],mut v:u64){
+    while v!=0{
+        let i=v.trailing_zeros() as usize;
+        if rows[i]==0{rows[i]=v;return;}
+        v^=rows[i];
+    }
+}
+fn parity228(v:u64)->bool{v.count_ones()&1!=0}
+fn basis228(factors:&[RingFactor221],n:usize,k:u32)->([u64;48],usize){
+    let mut constraints=[0u64;48];
+    for f in factors{
+        let vars=scope_ids(f.scope);
+        let values:Vec<_>=f.values.iter().map(|&v|ring_mask221(v,k)).collect();
+        let sym:Vec<_>=(0..values.len()).filter(|&d|
+            values.iter().enumerate().all(|(x,v)|*v==values[x^d])).collect();
+        for a in 1..values.len(){
+            if sym.iter().all(|&d|(a&d).count_ones()&1==0){
+                let row=vars.iter().enumerate().filter(|&(i,_)|a&(1<<i)!=0)
+                    .fold(0,|s,(_,&v)|s|(1u64<<v));
+                insert228(&mut constraints,row);
+            }
+        }
+    }
+    let mut cols=[0u64;48];
+    let mut nullity=0;
+    for i in 0..n{
+        let mut col=1u64<<i;
+        if constraints[i]==0{
+            nullity+=1;
+            for j in (0..n).rev(){
+                if constraints[j]!=0&&parity228(constraints[j]&col){col^=1u64<<j;}
+            }
+            assert!(constraints.iter().all(|&r|!parity228(r&col)));
+        }
+        cols[i]=col;
+    }
+    let mut rank=[0u64;48];
+    for &c in cols.iter().take(n){insert228(&mut rank,c);}
+    assert_eq!(rank.iter().filter(|&&x|x!=0).count(),n);
+    (cols,nullity)
+}
+fn transform228(factors:&[RingFactor221],cols:&[u64;48],p:u32,cap:u32,budget:usize)
+    ->(Option<Vec<RingFactor221>>,usize,u32){
+    let(mut cells,mut width)=(0usize,0u32);
+    let mut out=Vec::new();
+    for f in factors{
+        let vars=scope_ids(f.scope);
+        let scope=cols.iter().enumerate().filter(|(_,c)|**c&f.scope!=0)
+            .fold(0,|s,(i,_)|s|(1u64<<i));
+        width=width.max(scope.count_ones());
+        if width>cap{return (None,cells,width);}
+        let n=1usize<<scope.count_ones();
+        if n>budget.saturating_sub(cells){return (None,cells,width);}
+        cells+=n;
+        let axes=scope_ids(scope);
+        let values=(0..n).map(|x|{
+            let old=axes.iter().enumerate().filter(|&(i,_)|x&(1<<i)!=0)
+                .fold(0,|s,(_,&i)|s^cols[i]);
+            let local=vars.iter().enumerate().filter(|(_,v)|old&(1u64<<**v)!=0)
+                .fold(0,|s,(i,_)|s|(1usize<<i));
+            ring_mask221(f.values[local],p)
+        }).collect();
+        out.push(compress221(RingFactor221{scope,values},p));
+    }
+    (Some(out),cells,width)
+}
+#[test]
+fn cipc228_translation_controls(){
+    let mut checks=0;
+    for seed in 0..32usize{
+        for p in [4,8,16]{
+            let mask=hermite_mask(p);
+            let f=[
+                RingFactor221{scope:3,values:(0..4).map(|i|
+                    JetRing::lift((seed+3*((i as u32).count_ones() as usize&1))%16)).collect()},
+                RingFactor221{scope:12,values:(0..4).map(|i|
+                    JetRing::lift((seed*3+5*((i as u32).count_ones() as usize&1)+1)%16)).collect()}
+            ];
+            let expected=(0..16usize).fold(ring_zero(),|sum,i|
+                sum.add(f[0].values[i&3].mul(f[1].values[i>>2],mask),mask));
+            let (cols,nullity)=basis228(&f,4,1);
+            assert!(nullity>=2);
+            let g=transform228(&f,&cols,p,4,128).0.unwrap();
+            let h:Vec<_>=g.iter().map(|f|polynomial224(f,p)).collect();
+            assert!(ring_valuation221(expected,p)>=select_bound224(&h,15,p));
+            assert_eq!(sparse224(h,p,15,32768,262144).0,Some(expected));
+            checks+=1;
+        }
+    }
+    let f=[RingFactor221{scope:3,values:[1,2,2,1].map(JetRing::scalar).to_vec()}];
+    let (cols,nullity)=basis228(&f,2,1);
+    assert_eq!(nullity,1);
+    let g=transform228(&f,&cols,8,2,4).0.unwrap();
+    assert_eq!(g[0].scope.count_ones(),1);
+    assert!(transform228(&f,&cols,8,0,4).0.is_none());
+    assert!(transform228(&f,&cols,8,2,0).0.is_none());
+    let mut changed=f;changed[0].values[3]=JetRing::scalar(2);
+    assert_eq!(basis228(&changed,2,1).1,0);
+    assert_eq!(checks,96);
+    println!("CIPC228_CONTROL|exact={checks}|symmetry_mutation=1|refusals=2|status=PASS");
+}
+#[test]
+fn cipc228_full_source_translation(){
+    let Some(base)=crt_source() else{return;};
+    let edges:Vec<_>=base.iter().enumerate().flat_map(|(i,f)|
+        scope_ids(f.scope).into_iter().map(move |v|(i,v))).collect();
+    let rd=vec![2usize;base.len()];
+    let mut cd=vec![0usize;48];
+    for &(_,v) in &edges{cd[v]+=1;}
+    let alive=(1u64<<48)-1;
+    let mut receipts=String::new();
+    let mut coverage=[[0usize;4];3];
+    let mut cases=0;
+    for r in [32,64]{
+        let mut rows=vec![[0usize;2];rd.len()];
+        let mut cols=vec![[0usize;2];cd.len()];
+        for i in 0..2{
+            let (rl,_)=balanced_labels217(&rd,r,i);
+            let (cl,_)=balanced_labels217(&cd,r,i);
+            for (v,&g) in rows.iter_mut().zip(&rl){v[i]=g;}
+            for (v,&g) in cols.iter_mut().zip(&cl){v[i]=g;}
+        }
+        let (packets,_)=register_packets217(&edges,&rows,&cols,2);
+        assert!(verify_packets217(&edges,&rows,&cols,2,&packets));
+        for z in 0..16{
+            let (fs,d,_)=normalize221(&base,&packets,2,JetRing::lift(z));
+            let vf:Vec<_>=fs.iter().map(|f|BoundFactor{scope:f.scope,
+                values:f.values.iter().map(|&v|ring_valuation221(v,16)).collect()}).collect();
+            let bound=bounded_extremum(vf.clone(),&order220(&vf),14,false);
+            let (basis,nullity)=basis228(&fs,48,1);
+            for (i,p) in [4u32,8,16].into_iter().enumerate(){
+                let (old,_)=separate221(&fs,p);
+                let v221=eliminate221(old,p,alive,12,32768).0;
+                let v222=eliminate222(fs.clone(),p,alive,12,32768).0;
+                let g:Vec<_>=fs.iter().map(|f|polynomial224(f,p)).collect();
+                let lower=select_bound224(&g,alive,p);
+                let sparse=sparse224(g,p,alive,32768,262144).0;
+                let inherited=v221.is_some()||v222.is_some()||sparse.is_some()||bound>=p||lower>=p;
+                let (transformed,cells,width)=transform228(&fs,&basis,p,12,131072);
+                let(mut new_lower,mut value,mut work)=(0,None,Sparse224::default());
+                if let Some(transformed)=transformed{
+                    let h:Vec<_>=transformed.iter().map(|f|polynomial224(f,p)).collect();
+                    new_lower=select_bound224(&h,alive,p);
+                    if new_lower>=p{value=Some(ring_zero());}
+                    else{(value,work)=sparse224(h,p,alive,32768,262144);}
+                    for v in [v221,v222,sparse].into_iter().flatten(){
+                        assert!(ring_valuation221(v,p)>=new_lower);
+                        if let Some(w)=value{assert_eq!(v,w);}
+                    }
+                    if bound>=p||lower>=p{if let Some(w)=value{assert_eq!(w,ring_zero());}}
+                }
+                let status=if inherited{0}else if value==Some(ring_zero()){1}
+                    else if value.is_some(){2}else{3};
+                coverage[i][status]+=1;cases+=1;
+                let line=format!("CIPC228_CASE|groups={r}|node=2|lift={z}|precision={p}|floor={d}|nullity={nullity}|lower={lower}|new_lower={new_lower}|status={status}|transform_cells={cells}|transform_width={width}|pairs={}|entries={}|value={:?}\n",work.pairs,work.entries,value.map(|v|v.0));
+                print!("{line}");receipts.push_str(&line);
+            }
+        }
+    }
+    assert_eq!(cases,96);
+    assert_eq!(coverage.map(|c|c[0]),[8,4,4]);
+    println!("CIPC228_CENSUS|cases={cases}|coverage={coverage:?}|sha256={}|status=PASS",hash_bytes(receipts.as_bytes()));
+}
