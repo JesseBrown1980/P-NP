@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, cipc218/mode-budget-gate-20261213]
   merge_group:
   workflow_dispatch:
     inputs:
