@@ -235,6 +235,16 @@ jobs:
           digest=$(grep '^CIPC225_CASE|' evidence/CIPC225_UNION.hbp | sha256sum | cut -d' ' -f1)
           grep -Fq "sha256=$digest|status=PASS" evidence/CIPC225_UNION.hbp
           ( cd evidence && sha256sum CIPC225_UNION.hbp > CIPC225_UNION.sha256 )
+      - name: CIPC226 component weighted support codebook and reconciled coverage
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc226_ -- --nocapture | tee evidence/CIPC226_CODEBOOK.hbp
+          grep -Fq 'CIPC226_CONTROL|exact=384|reuse=2|mutation=1|status=PASS' evidence/CIPC226_CODEBOOK.hbp
+          grep -Eq '^CIPC226_CENSUS\|cases=192\|.*\|sha256=[0-9a-f]{64}\|status=PASS$' evidence/CIPC226_CODEBOOK.hbp
+          test "$(grep -c '^CIPC226_CASE|' evidence/CIPC226_CODEBOOK.hbp)" -eq 192
+          digest=$(grep '^CIPC226_CASE|' evidence/CIPC226_CODEBOOK.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" evidence/CIPC226_CODEBOOK.hbp
+          ( cd evidence && sha256sum CIPC226_CODEBOOK.hbp > CIPC226_CODEBOOK.sha256 )
       - name: CIPC220 normalized full-source scalar samples above valuation floors
         run: |
           set -euo pipefail
@@ -1454,6 +1464,10 @@ jobs:
           sha256sum -c CIPC219_FLOOR.sha256 >/dev/null
           sha256sum -c CIPC220_NORMALIZED.sha256 >/dev/null
           sha256sum -c CIPC218_MODE.sha256 >/dev/null
+          sha256sum -c CIPC226_CODEBOOK.sha256 >/dev/null
+          test "$(grep -c '^CIPC226_CASE|' CIPC226_CODEBOOK.hbp)" -eq 192
+          digest=$(grep '^CIPC226_CASE|' CIPC226_CODEBOOK.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" CIPC226_CODEBOOK.hbp
           sha256sum -c CIPC225_UNION.sha256 >/dev/null
           test "$(grep -c '^CIPC225_CASE|' CIPC225_UNION.hbp)" -eq 192
           digest=$(grep '^CIPC225_CASE|' CIPC225_UNION.hbp | sha256sum | cut -d' ' -f1)
