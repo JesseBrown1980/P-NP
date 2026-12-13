@@ -288,6 +288,16 @@ jobs:
           digest=$(grep '^CIPC231_CASE|' evidence/CIPC231_232_REPLAY.hbp | sha256sum | cut -d' ' -f1)
           grep -Fq "sha256=$digest|status=PASS" evidence/CIPC231_232_REPLAY.hbp
           ( cd evidence && sha256sum CIPC231_232_REPLAY.hbp > CIPC231_232_REPLAY.sha256 )
+      - name: CIPC233 valuation-graded direct coefficient recovery
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc233_ -- --nocapture | tee evidence/CIPC233_GRADED.hbp
+          grep -Fq 'CIPC233_CONTROL|exact=96|refusals=2|status=PASS' evidence/CIPC233_GRADED.hbp
+          grep -Eq '^CIPC233_CENSUS\|cases=16\|.*\|sha256=[0-9a-f]{64}\|status=PASS$' evidence/CIPC233_GRADED.hbp
+          test "$(grep -c '^CIPC233_CASE|' evidence/CIPC233_GRADED.hbp)" -eq 16
+          digest=$(grep '^CIPC233_CASE|' evidence/CIPC233_GRADED.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" evidence/CIPC233_GRADED.hbp
+          ( cd evidence && sha256sum CIPC233_GRADED.hbp > CIPC233_GRADED.sha256 )
       - name: CIPC220 normalized full-source scalar samples above valuation floors
         run: |
           set -euo pipefail
@@ -1507,6 +1517,10 @@ jobs:
           sha256sum -c CIPC219_FLOOR.sha256 >/dev/null
           sha256sum -c CIPC220_NORMALIZED.sha256 >/dev/null
           sha256sum -c CIPC218_MODE.sha256 >/dev/null
+          sha256sum -c CIPC233_GRADED.sha256 >/dev/null
+          test "$(grep -c '^CIPC233_CASE|' CIPC233_GRADED.hbp)" -eq 16
+          digest=$(grep '^CIPC233_CASE|' CIPC233_GRADED.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" CIPC233_GRADED.hbp
           sha256sum -c CIPC231_232_REPLAY.sha256 >/dev/null
           test "$(grep -c '^CIPC231_CASE|' CIPC231_232_REPLAY.hbp)" -eq 192
           digest=$(grep '^CIPC231_CASE|' CIPC231_232_REPLAY.hbp | sha256sum | cut -d' ' -f1)
