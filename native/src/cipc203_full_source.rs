@@ -4198,7 +4198,7 @@ fn cipc225_union_controls(){
             }
         }
     }
-    let g=vec![Poly224::from([(1,JetRing::scalar(1)),(2,JetRing::scalar(1))])];
+    let g=[Poly224::from([(1,JetRing::scalar(1)),(2,JetRing::scalar(1))])];
     assert_eq!(union_bound225(&g,3,8,32768,262144,&mut Union225::default()),Some(1));
     assert!(union_bound225(&g,3,8,32768,0,&mut Union225::default()).is_none());
     assert!(union_bound225(&g,3,8,1,262144,&mut Union225::default()).is_none());
