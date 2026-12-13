@@ -2780,3 +2780,121 @@ fn cipc216_two_level_source_recursion(){
     println!("CIPC216_RECURSION|source_paths=4|root_restores={cases}|depth=2|splits={}|inner_splits={}|leaves={}|evaluations={}|mode_tuples={}|omitted={}|nonlocal={}|internal_restores={}|max_precision={}|status=PASS",
         stats.splits,stats.inner_splits,stats.leaves,stats.evaluations,stats.tuples,stats.omitted,stats.nonlocal,stats.restores,stats.max_precision);
 }
+
+
+// CIPC219: bypass mode enumeration using coefficientwise divisibility of
+// the original row polynomials. No assumption on the evaluation coordinate z.
+fn valuation_floor219(base:&[BoundFactor],packets:&[RegisteredPacket217],a:usize,t:i64)
+    ->(usize,u32,BTreeMap<u32,usize>){
+    let l=1usize<<a;
+    let p=32u32;
+    let mask=hermite_mask(p);
+    let size=4*l-1;
+    let edges:Vec<_>=base.iter().enumerate().flat_map(|(i,f)|
+        scope_ids(f.scope).into_iter().map(move |v|(i,v))).collect();
+    let mut forms=vec![BTreeMap::<usize,Vec<u128>>::new();edges.len()];
+    let w:Vec<Vec<_>>=(0..l).map(|x|(0..l).map(|y|
+        hermite_packet(l as i64,x as i64,y as i64,t,size,p)).collect()).collect();
+    for packet in packets{
+        for (x,&row) in packet.slots.iter().take(l).enumerate(){
+            let Some(row)=row else{continue;};
+            for (y,&col) in packet.slots.iter().take(l).enumerate(){
+                let Some(col)=col else{continue;};
+                let v=edges[col].1;
+                let poly=forms[row].entry(v).or_insert_with(||vec![0;size]);
+                for (u,&c) in poly.iter_mut().zip(&w[x][y]){*u=u.wrapping_add(c)&mask;}
+            }
+            forms[row].retain(|_,v|v.iter().any(|&x|x!=0));
+        }
+    }
+    let mut cells=0;
+    let mut floor=0;
+    let mut hist=BTreeMap::new();
+    for (row,f) in base.iter().enumerate(){
+        let vars:Vec<_>=forms[2*row].keys().chain(forms[2*row+1].keys()).copied()
+            .collect::<BTreeSet<_>>().into_iter().collect();
+        let [a,b,c,d]:[u32;4]=f.values.as_slice().try_into().unwrap();
+        let coeffs=[i128::from(a),i128::from(b)-i128::from(a),i128::from(c)-i128::from(a),
+            i128::from(d)+i128::from(a)-i128::from(b)-i128::from(c)];
+        let mut min=p;
+        for bits in 0..1usize<<vars.len(){
+            let xy:[Vec<u128>;2]=std::array::from_fn(|axis|{
+                let mut out=vec![0u128;size];
+                for (j,v) in vars.iter().enumerate(){
+                    if bits&(1<<j)==0{continue;}
+                    if let Some(poly)=forms[2*row+axis].get(v){
+                        for (u,&c) in out.iter_mut().zip(poly){*u=u.wrapping_add(c)&mask;}
+                    }
+                }
+                out
+            });
+            let cross=hermite_product(&xy[0],&xy[1],size,mask);
+            let mut polynomial=vec![0u128;size];
+            polynomial[0]=coeffs[0] as u128&mask;
+            for (poly,c) in [(&xy[0],coeffs[1]),(&xy[1],coeffs[2]),(&cross,coeffs[3])]{
+                for (x,&v) in polynomial.iter_mut().zip(poly){
+                    *x=x.wrapping_add(v.wrapping_mul(c as u128))&mask;
+                }
+            }
+            // Separate selector product oracle: original four truth rows,
+            // no reliance on the multilinear coefficient formula above.
+            let mut direct=vec![0u128;size];
+            for (k,&v) in f.values.iter().enumerate(){
+                let selectors:[Vec<u128>;2]=std::array::from_fn(|axis|{
+                    if k&(1<<axis)!=0{return xy[axis].clone();}
+                    let mut c:Vec<_>=xy[axis].iter().map(|&v|0u128.wrapping_sub(v)&mask).collect();
+                    c[0]=c[0].wrapping_add(1)&mask;c
+                });
+                let prod=hermite_product(&selectors[0],&selectors[1],size,mask);
+                for (x,q) in direct.iter_mut().zip(prod){*x=x.wrapping_add(q*u128::from(v))&mask;}
+            }
+            assert_eq!(polynomial,direct);
+            min=min.min(polynomial.iter().map(|v|v.trailing_zeros()).min().unwrap());
+            cells+=1;
+        }
+        assert!(min<p);
+        floor+=min;
+        *hist.entry(min).or_insert(0)+=1;
+    }
+    (cells,floor,hist)
+}
+#[test]
+fn cipc219_full_source_deformed_valuation_floor(){
+    let Some(base)=crt_source() else{return;};
+    let edges:Vec<_>=base.iter().enumerate().flat_map(|(i,f)|
+        scope_ids(f.scope).into_iter().map(move |v|(i,v))).collect();
+    let rd=vec![2usize;base.len()];
+    let mut cd=vec![0usize;48];
+    for &(_,v) in &edges{cd[v]+=1;}
+    // Independent reference expanded uncancelled rational Cauchy numerators
+    // before reducing coefficients. All degrees <= 2*(2L-1).
+    let expected=[
+        (32,1,1,4384,201,[415,113,44,0]),
+        (32,2,1,2288,358,[352,104,94,22]),
+        (32,2,2,2288,336,[352,104,116,0]),
+        (64,1,1,3104,262,[390,102,80,0]),
+        (64,2,1,2288,358,[352,104,94,22]),
+        (64,2,2,2288,336,[352,104,116,0]),
+    ];
+    let mut total_cells=0;
+    for (r,a,t,cells,floor,counts) in expected{
+        let mut rows=vec![[0usize;2];rd.len()];
+        let mut cols=vec![[0usize;2];cd.len()];
+        for i in 0..a{
+            let (rl,_)=balanced_labels217(&rd,r,i);
+            let (cl,_)=balanced_labels217(&cd,r,i);
+            for (v,&g) in rows.iter_mut().zip(&rl){v[i]=g;}
+            for (v,&g) in cols.iter_mut().zip(&cl){v[i]=g;}
+        }
+        let (packets,_)=register_packets217(&edges,&rows,&cols,a);
+        assert!(verify_packets217(&edges,&rows,&cols,a,&packets));
+        let (n,v,hist)=valuation_floor219(&base,&packets,a,t);
+        assert_eq!((n,v),(cells,floor));
+        assert_eq!(hist.values().sum::<usize>(),572);
+        assert_eq!(std::array::from_fn::<_,4,_>(|i|hist.get(&(i as u32)).copied().unwrap_or(0)),counts);
+        total_cells+=n;
+        println!("CIPC219_FLOOR|groups={r}|coordinates={a}|node={t}|cells={n}|valuation_floor={v}|hist={counts:?}|status=PASS");
+    }
+    assert_eq!(total_cells,16640);
+    println!("CIPC219_CENSUS|configs=6|factors_per_config=572|polynomial_cells={total_cells}|minimum_floor=201|maximum_floor=358|status=PASS");
+}
