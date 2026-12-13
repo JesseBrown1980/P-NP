@@ -5711,3 +5711,210 @@ fn cipc234_full_source_weighted(){
     assert_eq!(cases,20);
     println!("CIPC234_CENSUS|cases={cases}|zero_jets={zero}|nonzero_jets={nonzero}|unresolved={unresolved}|graded_checks={cross_checks}|sample_checks={sample_checks}|sha256={}|status=PASS",hash_bytes(receipts.as_bytes()));
 }
+
+
+// CIPC235: independently evaluate the first normalized coefficient layer
+// in GF(256) using X^8+X^4+X^3+X+1, not the degree-four JetRing.
+fn gf235(mut a:u8,mut b:u8)->u8{
+    let mut c=0u8;
+    for _ in 0..8{
+        if b&1!=0{c^=a;}
+        a=(a<<1)^if a&128!=0{0x1b}else{0};
+        b>>=1;
+    }
+    c
+}
+fn inv235(a:u8)->u8{
+    assert_ne!(a,0);
+    let(mut out,mut x,mut n)=(1,a,254u8);
+    while n!=0{
+        if n&1!=0{out=gf235(out,x);}
+        x=gf235(x,x);n>>=1;
+    }
+    out
+}
+fn eval235(coeff:&[u8],z:u8)->u8{
+    coeff.iter().rev().fold(0,|a,&c|gf235(a,z)^c)
+}
+fn interpolate235(values:&[u8])->Vec<u8>{
+    assert!(!values.is_empty()&&values.len()<=256);
+    let n=values.len();
+    let mut dd=values.to_vec();
+    for k in 1..n{
+        for i in (k..n).rev(){
+            dd[i]=gf235(dd[i]^dd[i-1],inv235(i as u8^(i-k) as u8));
+        }
+    }
+    let mut out=vec![dd[n-1]];
+    for k in (0..n-1).rev(){
+        let mut next=vec![0u8;out.len()+1];next[0]=dd[k];
+        for (j,&c) in out.iter().enumerate(){next[j]^=gf235(c,k as u8);next[j+1]^=c;}
+        out=next;
+    }
+    while out.len()>1&&out.last()==Some(&0){out.pop();}
+    out
+}
+type Field235=BTreeMap<u64,u8>;
+fn add235(f:&mut Field235,s:u64,c:u8){
+    let v=f.get(&s).copied().unwrap_or(0)^c;
+    if v==0{f.remove(&s);}else{f.insert(s,v);}
+}
+fn scope235(f:&Field235)->u64{f.keys().fold(0,|a,&b|a|b)}
+fn product235(a:&Field235,b:&Field235,selected:u64,pairs:&mut usize)->Option<Field235>{
+    let work=a.len().checked_mul(b.len())?;
+    if work>262144usize.saturating_sub(*pairs){return None;}
+    *pairs+=work;
+    let mut c=Field235::new();
+    for (&s,&x) in a{
+        for (&t,&y) in b{
+            if s&t&selected==0{add235(&mut c,s|t,gf235(x,y));}
+            if c.len()>32768{return None;}
+        }
+    }
+    Some(c)
+}
+fn contract235(mut factors:Vec<Field235>,mut alive:u64,selected:u64)->(Option<u8>,usize){
+    let(mut pairs,mut entries)=(0,0);
+    while alive!=0{
+        if factors.iter().any(BTreeMap::is_empty){return (Some(0),pairs);}
+        let mut graph=[0u64;48];
+        for f in &factors{
+            let s=scope235(f);
+            for v in scope_ids(s){graph[v]|=s&!(1u64<<v);}
+        }
+        let v=choose220(&graph,alive);
+        let bit=1u64<<v;alive&=!bit;
+        let(mut bucket,rest):(Vec<_>,Vec<_>)=factors.into_iter().partition(|f|scope235(f)&bit!=0);
+        factors=rest;
+        if bucket.is_empty(){
+            if selected&bit==0{return (Some(0),pairs);}
+            continue;
+        }
+        bucket.sort_by_key(BTreeMap::len);
+        let mut q=bucket.remove(0);
+        for f in bucket{
+            let Some(g)=product235(&q,&f,selected,&mut pairs)else{return (None,pairs);};
+            entries+=g.len();
+            if entries>32768{return (None,pairs);}
+            q=g;
+        }
+        let mut msg=Field235::new();
+        for (s,c) in q{
+            if selected&bit!=0||s&bit!=0{add235(&mut msg,s&!bit,c);}
+        }
+        entries+=msg.len();
+        if entries>32768{return (None,pairs);}
+        factors.push(msg);
+    }
+    let mut value=1;
+    for f in factors{
+        if f.is_empty(){return (Some(0),pairs);}
+        assert_eq!(scope235(&f),0);
+        value=gf235(value,f[&0]);
+    }
+    (Some(value),pairs)
+}
+#[test]
+fn cipc235_field_controls(){
+    for a in 1..=255u8{assert_eq!(gf235(a,inv235(a)),1);}
+    let mut checks=0;
+    for seed in 0..32usize{
+        for n in [16,40,64]{
+            let coeff:Vec<_>=(0..n).map(|i|(seed*17+i*13+1) as u8).collect();
+            let values:Vec<_>=(0..n).map(|i|eval235(&coeff,i as u8)).collect();
+            let mut expected=coeff;
+            while expected.len()>1&&expected.last()==Some(&0){expected.pop();}
+            assert_eq!(interpolate235(&values),expected);
+            checks+=1;
+        }
+    }
+    let f=Field235::from([(0,7),(1,3)]);
+    let g=Field235::from([(0,5),(1,9)]);
+    // selected: y^2=0, functional(1)=functional(y)=1
+    assert_eq!(contract235(vec![f.clone(),g.clone()],1,1).0,
+        Some(gf235(7,5)^gf235(7,9)^gf235(3,5)));
+    // ordinary Boolean sum: functional(1)=0, functional(x)=1
+    assert_eq!(contract235(vec![f,g],1,0).0,Some(gf235(7,9)^gf235(3,5)^gf235(3,9)));
+    assert_eq!(checks,96);
+    println!("CIPC235_CONTROL|inverses=255|interpolation={checks}|functional=2|status=PASS");
+}
+#[test]
+fn cipc235_source_first_layer(){
+    let Some(base)=crt_source() else{return;};
+    let edges:Vec<_>=base.iter().enumerate().flat_map(|(i,f)|
+        scope_ids(f.scope).into_iter().map(move |v|(i,v))).collect();
+    let rd=vec![2usize;base.len()];
+    let mut cd=vec![0usize;48];
+    for &(_,v) in &edges{cd[v]+=1;}
+    let alive=(1u64<<48)-1;
+    let p=31u32;
+    let(mut cases,mut recovered,mut points)=(0,0,0);
+    let mut receipts=String::new();
+    for r in [32,64]{
+        let mut rows=vec![[0usize;2];rd.len()];
+        let mut cols=vec![[0usize;2];cd.len()];
+        for i in 0..2{
+            let (rl,_)=balanced_labels217(&rd,r,i);
+            let (cl,_)=balanced_labels217(&cd,r,i);
+            for (v,&g) in rows.iter_mut().zip(&rl){v[i]=g;}
+            for (v,&g) in cols.iter_mut().zip(&cl){v[i]=g;}
+        }
+        let (packets,_)=register_packets217(&edges,&rows,&cols,2);
+        assert!(verify_packets217(&edges,&rows,&cols,2,&packets));
+        let (tables,floor,_)=tables229(&base,&packets,1);
+        assert_eq!(floor,358);
+        let terms:Vec<_>=tables.iter().map(|f|coefficients233(f,p)).collect();
+        let unit=terms.iter().flatten().filter(|&&(_,_,c)|c&1==1).fold(0,|s,&(m,_,_)|s|m);
+        let selected=alive&!unit;
+        let (offset,minima)=offset233(&terms,selected,p).unwrap();
+        assert_eq!(offset,30);
+        let weighted:Vec<Vec<(u64,usize)>>=terms.into_iter().zip(minima).map(|(f,m)|{
+            f.into_iter().filter_map(|(s,d,c)|{
+                let exponent=m+(s&selected).count_ones() as i32;
+                (c.trailing_zeros() as i32==exponent).then_some((s,d))
+            }).collect()
+        }).collect();
+        let degree=weighted.iter().map(|f|f.iter().map(|&(_,d)|d).max().unwrap_or(0)).sum::<usize>();
+        let mut values=Vec::new();
+        let mut total_pairs=0usize;
+        let mut refusal=0;
+        if degree<256{
+            for z in 0..=255u8{
+                let mut powers=vec![1;degree+1];
+                for i in 1..powers.len(){powers[i]=gf235(powers[i-1],z);}
+                let f:Vec<_>=weighted.iter().map(|t|{
+                    let mut g=Field235::new();
+                    for &(s,d) in t{add235(&mut g,s,powers[d]);}
+                    g
+                }).collect();
+                let (v,pairs)=contract235(f,alive,selected);
+                total_pairs+=pairs;
+                if let Some(v)=v{values.push(v);points+=1;}else{refusal+=1;break;}
+            }
+        }
+        let mut actual=-1i32;
+        let mut record=String::from("NONE");
+        let mut digest=String::from("NONE");
+        let mut status=2;
+        if values.len()==256{
+            let coeff=interpolate235(&values[..degree+1]);
+            assert!(coeff.iter().all(|&v|v<=1));
+            for (i,&v) in values.iter().enumerate(){assert_eq!(eval235(&coeff,i as u8),v);}
+            let (reference,_)=recover233(&tables,alive,p,32768,262144);
+            let restored:Vec<_>=coeff.iter().map(|&c|u128::from(c)<<30).collect();
+            assert_eq!(reference,Some(restored.clone()));
+            let (weighted,_)=recover234(&tables,alive,p,32768,262144);
+            if let Some(w)=weighted{assert_eq!(w,restored);}
+            actual=coeff.iter().rposition(|&v|v!=0).map_or(-1,|i|i as i32);
+            record=coeff.iter().map(|&v|if v==0{'0'}else{'1'}).collect();
+            digest=hash_bytes(&coeff);
+            recovered+=1;
+            status=if actual<0{0}else{1};
+        }
+        cases+=1;
+        let line=format!("CIPC235_CASE|groups={r}|node=1|precision={p}|floor={floor}|offset={offset}|degree_bound={degree}|degree={actual}|points={}|refusals={refusal}|pairs={total_pairs}|coefficient_bits={record}|sha256={digest}|status={status}\n",values.len());
+        print!("{line}");receipts.push_str(&line);
+    }
+    assert_eq!(cases,2);
+    println!("CIPC235_CENSUS|cases={cases}|recovered={recovered}|points={points}|sha256={}|status=PASS",hash_bytes(receipts.as_bytes()));
+}
