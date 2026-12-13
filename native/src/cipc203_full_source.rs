@@ -2421,6 +2421,44 @@ impl RecursivePacking{
         assert!(seen.into_iter().all(|b|b));
         Self{row,col,packets}
     }
+    fn direct_deformed(&self,net:&RecursiveNetwork,w:&[[JetRing;2];2],p:u32)->JetRing{
+        let mask=hermite_mask(p);
+        let table_product=|vertices:&[RecursiveVertex],bits:usize|{
+            vertices.iter().fold(JetRing::scalar(1),|v,t|{
+                let row=t.ports.iter().enumerate().fold(0,|s,(i,&e)|s|(((bits>>e)&1)<<i));
+                v.mul(t.entries[row],mask)
+            })
+        };
+        let size=1usize<<net.edges;
+        let mut sum=ring_zero();
+        for x in 0..size{
+            let right=table_product(&net.right,x);
+            let mut forms=vec![ring_zero();net.edges];
+            for packet in &self.packets{
+                for (i,&e) in packet.iter().enumerate(){
+                    if let Some(e)=e{
+                        forms[e]=packet.iter().enumerate().filter_map(|(j,&c)|c.map(|c|(j,c)))
+                            .filter(|&(_,c)|(x>>c)&1==1)
+                            .fold(ring_zero(),|a,(j,_)|a.add(w[i][j],mask));
+                    }
+                }
+            }
+            // Sum row tensors over their own independent local indices.
+            // This is ordinary multilinear evaluation, with no mode split.
+            let left=net.left.iter().fold(JetRing::scalar(1),|a,t|{
+                let value=t.entries.iter().enumerate().fold(ring_zero(),|sum,(row,&v)|{
+                    let term=t.ports.iter().enumerate().fold(v,|product,(i,&e)|{
+                        let f=if (row>>i)&1==1{forms[e]}else{JetRing::scalar(1).sub(forms[e],mask)};
+                        product.mul(f,mask)
+                    });
+                    sum.add(term,mask)
+                });
+                a.mul(value,mask)
+            });
+            sum=sum.add(left.mul(right,mask),mask);
+        }
+        sum
+    }
     fn child(&self,net:&RecursiveNetwork,w:&[[JetRing;2];2],selected:usize,g:u8,p:u32)->RecursiveNetwork{
         let mask=hermite_mask(p);
         let mut left=Vec::new();
@@ -2492,11 +2530,13 @@ fn recursive_contract(net:&RecursiveNetwork,p:u32,depth:u32,stats:&mut Recursive
     stats.splits+=1;
     stats.inner_splits+=usize::from(depth==1);
     let packing=RecursivePacking::compile(net);
-    let plan=HermitePlan::new(2,packing.packets.len(),1);
+    // Each real row incidence contributes one affine selector of degree <=3.
+    // A packet can contain two real rows; counting packets underestimates degree.
+    let plan=HermitePlan::new(2,net.edges,1);
     let precision=p+plan.loss;
     stats.max_precision=stats.max_precision.max(precision);
     assert!(precision<128);
-    let interpolation=JetInterpolation::new(3*packing.packets.len()+1,precision);
+    let interpolation=JetInterpolation::new(3*net.edges+1,precision);
     let mask=hermite_mask(precision);
     let mut jets=Vec::new();
     for node in &plan.nodes{
@@ -2527,6 +2567,7 @@ fn recursive_contract(net:&RecursiveNetwork,p:u32,depth:u32,stats:&mut Recursive
                 stats.nonlocal+=usize::from(bits!=0&&v!=ring_zero());
                 sum=sum.add(v,mask);
             }
+            assert_eq!(sum,packing.direct_deformed(net,&w,precision),"deformed evaluation mismatch: depth={depth} edges={} node={} z={z:?}",net.edges,node.t);
             sum
         }).collect();
         let coefficients=interpolation.interpolate(&values);
