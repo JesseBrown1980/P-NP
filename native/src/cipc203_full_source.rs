@@ -4782,3 +4782,280 @@ fn cipc228_full_source_translation(){
     assert_eq!(coverage.map(|c|c[0]),[8,4,4]);
     println!("CIPC228_CENSUS|cases={cases}|coverage={coverage:?}|sha256={}|status=PASS",hash_bytes(receipts.as_bytes()));
 }
+
+
+// CIPC229/230: coefficient-level source reconstruction and a certified
+// degree ceiling for the normalized full contraction modulo 2^p.
+struct JetTable229{scope:u64,coefficients:Vec<Vec<u128>>}
+fn tables229(base:&[BoundFactor],packets:&[RegisteredPacket217],t:i64)
+    ->(Vec<JetTable229>,u32,usize){
+    let l=4usize;
+    let p=80u32;
+    let mask=hermite_mask(p);
+    let size=4*l-1;
+    let edges:Vec<_>=base.iter().enumerate().flat_map(|(i,f)|
+        scope_ids(f.scope).into_iter().map(move |v|(i,v))).collect();
+    let mut forms=vec![BTreeMap::<usize,Vec<u128>>::new();edges.len()];
+    let w:Vec<Vec<_>>=(0..l).map(|x|(0..l).map(|y|
+        hermite_packet(l as i64,x as i64,y as i64,t,size,p)).collect()).collect();
+    for packet in packets{
+        for (x,&row) in packet.slots.iter().take(l).enumerate(){
+            let Some(row)=row else{continue;};
+            for (y,&col) in packet.slots.iter().take(l).enumerate(){
+                let Some(col)=col else{continue;};
+                let v=edges[col].1;
+                let poly=forms[row].entry(v).or_insert_with(||vec![0;size]);
+                for (u,&c) in poly.iter_mut().zip(&w[x][y]){*u=u.wrapping_add(c)&mask;}
+            }
+            forms[row].retain(|_,v|v.iter().any(|&x|x!=0));
+        }
+    }
+    let mut cells=0;
+    let mut floor=0;
+    let mut tables=Vec::new();
+    for (row,f) in base.iter().enumerate(){
+        let vars:Vec<_>=forms[2*row].keys().chain(forms[2*row+1].keys()).copied()
+            .collect::<BTreeSet<_>>().into_iter().collect();
+        let [a,b,c,d]:[u32;4]=f.values.as_slice().try_into().unwrap();
+        let coeffs=[i128::from(a),i128::from(b)-i128::from(a),i128::from(c)-i128::from(a),
+            i128::from(d)+i128::from(a)-i128::from(b)-i128::from(c)];
+        let mut min=p;
+        let mut coefficients=Vec::new();
+        for bits in 0..1usize<<vars.len(){
+            let xy:[Vec<u128>;2]=std::array::from_fn(|axis|{
+                let mut out=vec![0u128;size];
+                for (j,v) in vars.iter().enumerate(){
+                    if bits&(1<<j)==0{continue;}
+                    if let Some(poly)=forms[2*row+axis].get(v){
+                        for (u,&c) in out.iter_mut().zip(poly){*u=u.wrapping_add(c)&mask;}
+                    }
+                }
+                out
+            });
+            let cross=hermite_product(&xy[0],&xy[1],size,mask);
+            let mut polynomial=vec![0u128;size];
+            polynomial[0]=coeffs[0] as u128&mask;
+            for (poly,c) in [(&xy[0],coeffs[1]),(&xy[1],coeffs[2]),(&cross,coeffs[3])]{
+                for (x,&v) in polynomial.iter_mut().zip(poly){
+                    *x=x.wrapping_add(v.wrapping_mul(c as u128))&mask;
+                }
+            }
+            // Separate selector product oracle: original four truth rows,
+            // no reliance on the multilinear coefficient formula above.
+            let mut direct=vec![0u128;size];
+            for (k,&v) in f.values.iter().enumerate(){
+                let selectors:[Vec<u128>;2]=std::array::from_fn(|axis|{
+                    if k&(1<<axis)!=0{return xy[axis].clone();}
+                    let mut c:Vec<_>=xy[axis].iter().map(|&v|0u128.wrapping_sub(v)&mask).collect();
+                    c[0]=c[0].wrapping_add(1)&mask;c
+                });
+                let prod=hermite_product(&selectors[0],&selectors[1],size,mask);
+                for (x,q) in direct.iter_mut().zip(prod){*x=x.wrapping_add(q.wrapping_mul(u128::from(v)))&mask;}
+            }
+            assert_eq!(polynomial,direct);
+            min=min.min(polynomial.iter().map(|v|v.trailing_zeros()).min().unwrap());
+            coefficients.push(polynomial);
+            cells+=1;
+        }
+        assert!(min<8);
+        floor+=min;
+        for poly in &mut coefficients{for c in poly{*c=(*c>>min)&hermite_mask(72);}}
+        let scope=vars.iter().fold(0,|a,&v|a|(1u64<<v));
+        tables.push(JetTable229{scope,coefficients});
+    }
+    (tables,floor,cells)
+}
+
+type Terms229=Vec<(u64,usize,u32)>;
+fn terms229(f:&JetTable229,p:u32)->Terms229{
+    let vars=scope_ids(f.scope);
+    let mask=hermite_mask(p);
+    let mut c=f.coefficients.clone();
+    for poly in &mut c{for x in poly{*x&=mask;}}
+    for i in 0..vars.len(){
+        for j in 0..c.len(){
+            if j&(1<<i)!=0{
+                let prev=c[j^(1<<i)].clone();
+                for (a,b) in c[j].iter_mut().zip(prev){*a=a.wrapping_sub(b)&mask;}
+            }
+        }
+    }
+    let mut terms=Vec::new();
+    for (j,poly) in c.into_iter().enumerate(){
+        let support=vars.iter().enumerate().filter(|&(i,_)|j&(1<<i)!=0)
+            .fold(0,|s,(_,&v)|s|(1u64<<v));
+        for (degree,x) in poly.into_iter().enumerate(){
+            if x!=0{terms.push((support,degree,x.trailing_zeros()));}
+        }
+    }
+    terms
+}
+// For a chosen support subset S, a term of the full Boolean sum has
+// valuation >= |S|+sum_f(v_2(c_f)-|support_f intersect S|).
+// Minima give a common floor; a max-degree knapsack gives a safe
+// ceiling for terms whose lower bound is less than p.
+fn degree229(terms:&[Terms229],selected:u64,p:u32)->(u32,Option<i32>,usize){
+    let mut offset=i32::try_from(selected.count_ones()).unwrap();
+    let mut choices=Vec::new();
+    for f in terms{
+        let a:Vec<_>=f.iter().filter(|&&(_,_,v)|v<p)
+            .map(|&(s,d,v)|(v as i32-(s&selected).count_ones() as i32,d as i32)).collect();
+        let Some(m)=a.iter().map(|&(c,_)|c).min()else{return (p,Some(-1),0);};
+        offset+=m;
+        choices.push(a.into_iter().map(|(c,d)|((c-m) as usize,d)).collect::<Vec<_>>());
+    }
+    let lower=offset.max(0).min(p as i32) as u32;
+    if offset>=p as i32{return (p,Some(-1),0);}
+    let limit=(p as i32-offset) as usize;
+    if limit>2048{return (lower,None,0);}
+    let mut dp=vec![-1i32;limit];
+    dp[0]=0;
+    let mut work=0usize;
+    for f in choices{
+        let mut best=BTreeMap::<usize,i32>::new();
+        for (c,d) in f{if c<limit{best.entry(c).and_modify(|x|*x=(*x).max(d)).or_insert(d);}}
+        let mut next=vec![-1i32;limit];
+        for (i,&v) in dp.iter().enumerate(){
+            if v<0{continue;}
+            for (&c,&d) in &best{
+                if i+c>=limit{continue;}
+                work+=1;
+                if work>2_000_000{return (lower,None,work);}
+                next[i+c]=next[i+c].max(v+d);
+            }
+        }
+        dp=next;
+    }
+    (lower,dp.into_iter().max(),work)
+}
+fn evaluated229(f:&JetTable229,z:JetRing,p:u32)->RingFactor221{
+    let mask=hermite_mask(p);
+    let values=f.coefficients.iter().map(|poly|poly.iter().rev().fold(ring_zero(),|a,&b|
+        a.mul(z,mask).add(JetRing::scalar(b&mask),mask))).collect();
+    RingFactor221{scope:f.scope,values}
+}
+#[test]
+fn cipc229_degree_controls(){
+    let mut checks=0;
+    for seed in 0..32u128{
+        for p in [4,8,16]{
+            let mask=hermite_mask(p);
+            let a=JetTable229{scope:1,coefficients:vec![vec![seed+1,2,4],vec![seed+3,4,8]]};
+            let b=JetTable229{scope:1,coefficients:vec![vec![2,seed+1,8],vec![3,seed+2,16]]};
+            let mut exact=[0u128;5];
+            for (x,y) in a.coefficients.iter().zip(&b.coefficients){
+                for (v,w) in exact.iter_mut().zip(hermite_product(x,y,5,mask)){*v=v.wrapping_add(w)&mask;}
+            }
+            let terms=[terms229(&a,p),terms229(&b,p)];
+            let actual=exact.iter().rposition(|&v|v!=0).map_or(-1,|i|i as i32);
+            let valuation=exact.iter().map(|v|v.trailing_zeros()).min().unwrap().min(p);
+            for selected in [0,1]{
+                let (lower,upper,_)=degree229(&terms,selected,p);
+                assert!(lower<=valuation);
+                assert!(upper.unwrap()>=actual);
+                checks+=1;
+            }
+            let interpolation=JetInterpolation::new(5,p);
+            let values:Vec<_>=interpolation.nodes.iter().map(|&z|{
+                let x=evaluated229(&a,z,p);let y=evaluated229(&b,z,p);
+                x.values.into_iter().zip(y.values).fold(ring_zero(),|v,(x,y)|v.add(x.mul(y,mask),mask))
+            }).collect();
+            assert_eq!(interpolation.interpolate(&values),exact.map(JetRing::scalar));
+        }
+    }
+    assert_eq!(checks,192);
+    println!("CIPC229_CONTROL|degree_checks={checks}|interpolation=96|status=PASS");
+}
+#[test]
+fn cipc230_full_source_uniform_jets(){
+    let Some(base)=crt_source() else{return;};
+    let edges:Vec<_>=base.iter().enumerate().flat_map(|(i,f)|
+        scope_ids(f.scope).into_iter().map(move |v|(i,v))).collect();
+    let rd=vec![2usize;base.len()];
+    let mut cd=vec![0usize;48];
+    for &(_,v) in &edges{cd[v]+=1;}
+    let alive=(1u64<<48)-1;
+    let(mut cases,mut local_checks,mut jet_zero,mut jet_nonzero,mut unresolved)=(0,0,0,0,0);
+    let mut receipts=String::new();
+    for r in [32,64]{
+        let mut rows=vec![[0usize;2];rd.len()];
+        let mut cols=vec![[0usize;2];cd.len()];
+        for i in 0..2{
+            let (rl,_)=balanced_labels217(&rd,r,i);
+            let (cl,_)=balanced_labels217(&cd,r,i);
+            for (v,&g) in rows.iter_mut().zip(&rl){v[i]=g;}
+            for (v,&g) in cols.iter_mut().zip(&cl){v[i]=g;}
+        }
+        let (packets,_)=register_packets217(&edges,&rows,&cols,2);
+        assert!(verify_packets217(&edges,&rows,&cols,2,&packets));
+        for t in [1,2]{
+            let (tables,floor,cells)=tables229(&base,&packets,t);
+            assert_eq!(floor,if t==1{358}else{336});
+            let mut samples=Vec::new();
+            for z in 0..16{
+                let z=JetRing::lift(z);
+                let (wide,d,_)=normalize227(&base,&packets,t,z,64);
+                let mut extra=0;
+                let mut fs=Vec::new();
+                for (table,reference) in tables.iter().zip(wide){
+                    let mut f=evaluated229(table,z,72);
+                    let local=f.values.iter().map(|&v|ring_valuation221(v,72)).min().unwrap();
+                    assert!(local<8);
+                    extra+=local;
+                    for v in &mut f.values{*v=ring_mask221(ring_shift221(*v,local),64);}
+                    let a=compress221(f,64);
+                    let b=compress221(reference,64);
+                    assert_eq!(a.scope,b.scope);assert_eq!(a.values,b.values);
+                    fs.push(a);local_checks+=1;
+                }
+                assert_eq!(floor+extra,d);
+                samples.push((fs,extra));
+            }
+            for p in [4u32,8,16,24,30,32,48,64]{
+                let terms:Vec<_>=tables.iter().map(|f|terms229(f,p)).collect();
+                let unit=terms.iter().flatten().filter(|&&(_,_,v)|v==0)
+                    .fold(0,|a,&(s,_,_)|a|s);
+                let mut lower=0;
+                let mut upper=8008i32;
+                let mut work=0;
+                for selected in [0,alive,alive&!unit]{
+                    let (a,b,c)=degree229(&terms,selected,p);
+                    lower=lower.max(a);
+                    if let Some(d)=b{upper=upper.min(d);}
+                    work+=c;
+                }
+                let mut values=Vec::new();
+                if upper>=0&&upper<16{
+                    for (fs,extra) in &samples{
+                        let v=if *extra>=p{Some(ring_zero())}else{
+                            let q=p-*extra;
+                            let g:Vec<_>=fs.iter().map(|f|polynomial224(f,q)).collect();
+                            if select_bound224(&g,alive,q)>=q{Some(ring_zero())}
+                            else{sparse224(g,q,alive,32768,262144).0}
+                        };
+                        if let Some(v)=v{
+                            values.push(if *extra>=p{v}else{JetRing(v.0.map(|x|(x<<extra)&hermite_mask(p)))});
+                        }else{break;}
+                    }
+                }
+                let status=if upper<0{jet_zero+=1;0}
+                    else if values.len()==16{
+                        let interpolation=JetInterpolation::new(16,p);
+                        let poly=interpolation.interpolate(&values);
+                        assert!(poly.iter().all(|v|v.0[1..]==[0,0,0]));
+                        assert!(poly.iter().skip(upper as usize+1).all(|&v|v==ring_zero()));
+                        for (&z,&v) in interpolation.nodes.iter().zip(&values){
+                            assert_eq!(ring_evaluate(&poly,z,hermite_mask(p)),v);
+                        }
+                        if poly.iter().all(|&v|v==ring_zero()){jet_zero+=1;0}
+                        else{jet_nonzero+=1;1}
+                    }else{unresolved+=1;2};
+                cases+=1;
+                let line=format!("CIPC230_CASE|groups={r}|node={t}|precision={p}|floor={floor}|cells={cells}|uniform_lower={lower}|degree_upper={upper}|samples={}|work={work}|status={status}\n",values.len());
+                print!("{line}");receipts.push_str(&line);
+            }
+        }
+    }
+    assert_eq!(cases,32);assert_eq!(local_checks,36608);
+    println!("CIPC230_CENSUS|cases={cases}|local_checks={local_checks}|zero_jets={jet_zero}|nonzero_jets={jet_nonzero}|unresolved={unresolved}|sha256={}|status=PASS",hash_bytes(receipts.as_bytes()));
+}
