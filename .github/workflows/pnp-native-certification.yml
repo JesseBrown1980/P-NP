@@ -179,6 +179,14 @@ jobs:
           cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc215_ -- --nocapture | tee evidence/CIPC215_WIDE.hbp
           grep -Eq '^CIPC215_WIDE\|networks=48\|factor_occurrences=234\|packets=192\|packet_length=4\|extension_degree=4\|checks=384\|kept=[0-9]+\|omitted=[0-9]+\|nonconstant_terms=[1-9][0-9]*\|nonconstant_needed=[1-9][0-9]*\|scalar_needed=58\|status=PASS$' evidence/CIPC215_WIDE.hbp
           ( cd evidence && sha256sum CIPC215_WIDE.hbp > CIPC215_WIDE.sha256 )
+      - name: CIPC220 normalized full-source scalar samples above valuation floors
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc220_ -- --nocapture | tee evidence/CIPC220_NORMALIZED.hbp
+          grep -Fq 'CIPC220_CENSUS|configs=6|local_cells=16640|minsum_bounds=18|full_modular_zero_contractions=4|status=PASS' evidence/CIPC220_NORMALIZED.hbp
+          grep -Fq 'CIPC220_CONTROL|small_exact_comparisons=96|status=PASS' evidence/CIPC220_NORMALIZED.hbp
+          test "$(grep -c '^CIPC220_SAMPLE|' evidence/CIPC220_NORMALIZED.hbp)" -eq 6
+          ( cd evidence && sha256sum CIPC220_NORMALIZED.hbp > CIPC220_NORMALIZED.sha256 )
       - name: CIPC219 full source polynomial valuation floors
         run: |
           set -euo pipefail
@@ -1388,6 +1396,10 @@ jobs:
           sha256sum -c CIPC214_COLLISION.sha256 >/dev/null
           sha256sum -c CIPC217_PACKING.sha256 >/dev/null
           sha256sum -c CIPC219_FLOOR.sha256 >/dev/null
+          sha256sum -c CIPC220_NORMALIZED.sha256 >/dev/null
+          grep -Fq 'CIPC220_CENSUS|configs=6|local_cells=16640|minsum_bounds=18|full_modular_zero_contractions=4|status=PASS' CIPC220_NORMALIZED.hbp
+          grep -Fq 'CIPC220_CONTROL|small_exact_comparisons=96|status=PASS' CIPC220_NORMALIZED.hbp
+          test "$(grep -c '^CIPC220_SAMPLE|' CIPC220_NORMALIZED.hbp)" -eq 6
           grep -Fq 'CIPC219_CENSUS|configs=6|factors_per_config=572|polynomial_cells=16640|minimum_floor=201|maximum_floor=358|status=PASS' CIPC219_FLOOR.hbp
           test "$(grep -c '^CIPC219_FLOOR|' CIPC219_FLOOR.hbp)" -eq 6
           grep -Fq 'CIPC217_CENSUS|configs=12|source_factors=572|real_edges=1144|core_vars=48|degree_min=14|degree_max=31|eightfold_configs=4|corruptions_rejected=36|status=PASS' CIPC217_PACKING.hbp
