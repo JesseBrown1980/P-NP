@@ -308,6 +308,16 @@ jobs:
           digest=$(grep '^CIPC234_CASE|' evidence/CIPC234_WEIGHTED.hbp | sha256sum | cut -d' ' -f1)
           grep -Fq "sha256=$digest|status=PASS" evidence/CIPC234_WEIGHTED.hbp
           ( cd evidence && sha256sum CIPC234_WEIGHTED.hbp > CIPC234_WEIGHTED.sha256 )
+      - name: CIPC235 independent GF256 first coefficient layer recovery
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc235_ -- --nocapture | tee evidence/CIPC235_FIELD.hbp
+          grep -Fq 'CIPC235_CONTROL|inverses=255|interpolation=96|functional=2|status=PASS' evidence/CIPC235_FIELD.hbp
+          grep -Eq '^CIPC235_CENSUS\|cases=2\|.*\|sha256=[0-9a-f]{64}\|status=PASS$' evidence/CIPC235_FIELD.hbp
+          test "$(grep -c '^CIPC235_CASE|' evidence/CIPC235_FIELD.hbp)" -eq 2
+          digest=$(grep '^CIPC235_CASE|' evidence/CIPC235_FIELD.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" evidence/CIPC235_FIELD.hbp
+          ( cd evidence && sha256sum CIPC235_FIELD.hbp > CIPC235_FIELD.sha256 )
       - name: CIPC220 normalized full-source scalar samples above valuation floors
         run: |
           set -euo pipefail
@@ -1527,6 +1537,10 @@ jobs:
           sha256sum -c CIPC219_FLOOR.sha256 >/dev/null
           sha256sum -c CIPC220_NORMALIZED.sha256 >/dev/null
           sha256sum -c CIPC218_MODE.sha256 >/dev/null
+          sha256sum -c CIPC235_FIELD.sha256 >/dev/null
+          test "$(grep -c '^CIPC235_CASE|' CIPC235_FIELD.hbp)" -eq 2
+          digest=$(grep '^CIPC235_CASE|' CIPC235_FIELD.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" CIPC235_FIELD.hbp
           sha256sum -c CIPC234_WEIGHTED.sha256 >/dev/null
           test "$(grep -c '^CIPC234_CASE|' CIPC234_WEIGHTED.hbp)" -eq 20
           digest=$(grep '^CIPC234_CASE|' CIPC234_WEIGHTED.hbp | sha256sum | cut -d' ' -f1)
