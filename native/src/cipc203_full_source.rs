@@ -5025,7 +5025,7 @@ fn cipc230_full_source_uniform_jets(){
                     work+=c;
                 }
                 let mut values=Vec::new();
-                if upper>=0&&upper<16{
+                if (0..16).contains(&upper){
                     for (fs,extra) in &samples{
                         let v=if *extra>=p{Some(ring_zero())}else{
                             let q=p-*extra;
