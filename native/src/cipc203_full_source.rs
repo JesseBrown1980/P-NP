@@ -3705,3 +3705,157 @@ fn cipc222_full_source_adaptive() {
     assert_eq!(coverage.iter().map(|c|c[0]).sum::<usize>(),48);
     println!("CIPC222_CENSUS|cases={cases}|coverage={coverage:?}|sha256={}|status=PASS",hash_bytes(receipts.as_bytes()));
 }
+
+// CIPC223: multiply equal-scope factors before constructing the elimination
+// graph. Pointwise products can expose cancellations invisible in the
+// individual tables. Fusion does not introduce any new scope.
+fn fuse223(factors:Vec<RingFactor221>,p:u32,cells:&mut usize,merges:&mut usize)
+    ->Vec<RingFactor221>{
+    let mask=hermite_mask(p);
+    let mut by_scope=BTreeMap::<u64,RingFactor221>::new();
+    for f in factors {
+        let f=compress221(f,p);
+        if let Some(g)=by_scope.get_mut(&f.scope){
+            assert_eq!(g.values.len(),f.values.len());
+            *cells+=f.values.len();
+            *merges+=1;
+            for (x,y) in g.values.iter_mut().zip(f.values){*x=x.mul(y,mask);}
+        }else{by_scope.insert(f.scope,f);}
+    }
+    by_scope.into_values().collect()
+}
+fn eliminate223(mut factors: Vec<RingFactor221>, precision: u32, mut alive: u64, cap: u32, budget: usize)
+    -> (Option<JetRing>,Adaptive222,usize,usize) {
+    let mut p=precision;
+    let mut stats=Adaptive222::default();
+    let(mut fusion_cells,mut merges)=(0,0);
+    loop {
+        factors=fuse223(factors,p,&mut fusion_cells,&mut merges);
+        let Some(reduced)=reduce222(factors,&mut p,&mut stats) else {
+            return (Some(ring_zero()),stats,fusion_cells,merges);
+        };
+        factors=reduced;
+        let mask=hermite_mask(p);
+        if alive==0 {
+            let value=factors.iter().fold(JetRing::scalar(1),|s,f|{
+                assert_eq!(f.scope,0);s.mul(f.values[0],mask)
+            });
+            let value=JetRing(value.0.map(|x|(x<<stats.shift)&hermite_mask(precision)));
+            return (Some(value),stats,fusion_cells,merges);
+        }
+        let v=choose220(&adjacency221(&factors),alive);
+        let bit=1u64<<v;
+        alive&=!bit;
+        let (bucket,rest):(Vec<_>,Vec<_>)=factors.into_iter().partition(|f|f.scope&bit!=0);
+        factors=rest;
+        let scope=bucket.iter().fold(0,|s,f|s|f.scope)&!bit;
+        stats.width=stats.width.max(scope.count_ones());
+        if stats.width>cap { return (None,stats,fusion_cells,merges); }
+        let n=1usize<<scope.count_ones();
+        if stats.cells+n>budget { return (None,stats,fusion_cells,merges); }
+        stats.cells+=n;
+        let mut zero=vec![JetRing::scalar(1);n];
+        let mut one=zero.clone();
+        for f in bucket {
+            let projection=mod11_indices(&mod11_projection(scope,f.scope));
+            let offset=1usize<<(f.scope&(bit-1)).count_ones();
+            for (&j,(a,b)) in projection.iter().zip(zero.iter_mut().zip(&mut one)) {
+                *a=a.mul(f.values[j],mask);
+                *b=b.mul(f.values[j|offset],mask);
+            }
+        }
+        let values=zero.into_iter().zip(one).map(|(x,y)|x.add(y,mask)).collect();
+        factors.push(RingFactor221{scope,values});
+    }
+}
+
+#[test]
+fn cipc223_scope_fusion_controls(){
+    let mut checks=0;
+    for seed in 0..32usize{
+        for p in [4,8,16]{
+            let mask=hermite_mask(p);
+            let f=vec![
+                RingFactor221{scope:3,values:(0..4).map(|i|JetRing::lift((seed+3*i)%16)).collect()},
+                RingFactor221{scope:3,values:(0..4).map(|i|JetRing::lift((seed*3+5*i+1)%16)).collect()},
+                RingFactor221{scope:6,values:(0..4).map(|i|JetRing::lift((seed*7+2*i+1)%16)).collect()}
+            ];
+            let expected=(0..16usize).fold(ring_zero(),|sum,i|{
+                let v=f[0].values[i&3].mul(f[1].values[i&3],mask)
+                    .mul(f[2].values[(i>>1)&3],mask);
+                sum.add(v,mask)
+            });
+            assert_eq!(eliminate223(f,p,15,3,128).0,Some(expected));
+            checks+=1;
+        }
+    }
+    // Individually nonconstant unit-valued factors with a constant product.
+    let p=8;
+    let a=RingFactor221{scope:3,values:[1,3,5,7].map(JetRing::scalar).to_vec()};
+    let b=RingFactor221{scope:3,values:a.values.iter().map(|v|v.inverse(p).unwrap()).collect()};
+    let (mut cells,mut merges)=(0,0);
+    let f=fuse223(vec![a.clone(),b.clone()],p,&mut cells,&mut merges);
+    assert_eq!((cells,merges,f.len()),(4,1,1));
+    assert_eq!(compress221(f[0].clone(),p).scope,0);
+    let mut changed=b;changed.values[3]=JetRing::scalar(1);
+    let f=fuse223(vec![a,changed],p,&mut cells,&mut merges);
+    assert_ne!(compress221(f[0].clone(),p).scope,0);
+    let f=vec![RingFactor221{scope:7,values:(0..8).map(|i|JetRing::scalar(u128::from(i==7)+1)).collect()}];
+    assert!(eliminate223(f.clone(),8,7,0,128).0.is_none());
+    assert!(eliminate223(f,8,7,3,3).0.is_none());
+    assert_eq!(checks,96);
+    println!("CIPC223_CONTROL|exact={checks}|cancellation_controls=2|refusals=2|status=PASS");
+}
+#[test]
+fn cipc223_full_source_scope_fusion(){
+    let Some(base)=crt_source() else{return;};
+    let edges:Vec<_>=base.iter().enumerate().flat_map(|(i,f)|
+        scope_ids(f.scope).into_iter().map(move |v|(i,v))).collect();
+    let rd=vec![2usize;base.len()];
+    let mut cd=vec![0usize;48];
+    for &(_,v) in &edges {cd[v]+=1;}
+    let mut cases=0;
+    let mut coverage=[[0usize;4];3];
+    let mut receipts=String::new();
+    for r in [32,64]{
+        let mut rows=vec![[0usize;2];rd.len()];
+        let mut cols=vec![[0usize;2];cd.len()];
+        for i in 0..2{
+            let (rl,_)=balanced_labels217(&rd,r,i);
+            let (cl,_)=balanced_labels217(&cd,r,i);
+            for (v,&g) in rows.iter_mut().zip(&rl){v[i]=g;}
+            for (v,&g) in cols.iter_mut().zip(&cl){v[i]=g;}
+        }
+        let (packets,_)=register_packets217(&edges,&rows,&cols,2);
+        assert!(verify_packets217(&edges,&rows,&cols,2,&packets));
+        for t in [1,2]{
+            for z in 0..16{
+                let (fs,d,_)=normalize221(&base,&packets,t,JetRing::lift(z));
+                let vf:Vec<_>=fs.iter().map(|f|BoundFactor{scope:f.scope,
+                    values:f.values.iter().map(|&v|ring_valuation221(v,16)).collect()}).collect();
+                let bound=bounded_extremum(vf.clone(),&order220(&vf),14,false);
+                for (i,p) in [4u32,8,16].into_iter().enumerate(){
+                    let (old,_)=separate221(&fs,p);
+                    let v221=eliminate221(old,p,(1u64<<48)-1,12,32768).0;
+                    let v222=eliminate222(fs.clone(),p,(1u64<<48)-1,12,32768).0;
+                    let (value,s,fusion_cells,merges)=eliminate223(fs.clone(),p,(1u64<<48)-1,12,32768);
+                    for v in [v221,v222].into_iter().flatten(){
+                        if let Some(w)=value{assert_eq!(v,w);}
+                    }
+                    if bound>=p{if let Some(w)=value{assert_eq!(w,ring_zero());}}
+                    let inherited=v221.is_some()||v222.is_some()||bound>=p;
+                    let status=if inherited{0}else if value==Some(ring_zero()){1}
+                        else if value.is_some(){2}else{3};
+                    coverage[i][status]+=1;
+                    cases+=1;
+                    let line=format!("CIPC223_CASE|groups={r}|node={t}|lift={z}|precision={p}|floor={d}|status={status}|width={}|cells={}|scans={}|splits={}|shift={}|fusion_cells={fusion_cells}|merges={merges}|value={:?}\n",
+                        s.width,s.cells,s.scans,s.splits,s.shift,value.map(|v|v.0));
+                    print!("{line}");receipts.push_str(&line);
+                }
+            }
+        }
+    }
+    assert_eq!(cases,192);
+    assert_eq!(coverage.map(|c|c[0]),[40,21,6]);
+    println!("CIPC223_CENSUS|cases={cases}|coverage={coverage:?}|sha256={}|status=PASS",hash_bytes(receipts.as_bytes()));
+}
