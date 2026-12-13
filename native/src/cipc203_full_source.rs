@@ -3522,3 +3522,186 @@ fn cipc221_full_source_extension_coverage(){
     assert_eq!(hash_bytes(receipts.as_bytes()),"f2ead761d4dbf0c30c6fdf2bc0a884ea115dc093f88750f917f9384f67b705b0");
     println!("CIPC221_CENSUS|samples=64|cases=192|local_cells={local_cells}|output_cells={output_cells}|rank_one={rank_one}|exact_zero={exact}|bound_zero={proved}|unresolved={unresolved}|reference_sha256=f2ead761d4dbf0c30c6fdf2bc0a884ea115dc093f88750f917f9384f67b705b0|status=PASS");
 }
+
+
+// CIPC222: precision-adaptive contraction. All reductions are identities in
+// the dyadic extension ring; no division by a nonunit is used.
+#[derive(Default)]
+struct Adaptive222 {
+    cells: usize,
+    scans: usize,
+    splits: usize,
+    width: u32,
+    shift: u32,
+}
+fn split222(f: &RingFactor221, p: u32, stats: &mut Adaptive222) -> Option<(RingFactor221,RingFactor221)> {
+    if f.scope.count_ones()<2 { return None; }
+    let mask=hermite_mask(p);
+    let pivot=f.values.iter().position(|&x|ring_valuation221(x,p)==0)?;
+    let inv=f.values[pivot].inverse(p).unwrap();
+    for (i,v) in scope_ids(f.scope).into_iter().enumerate() {
+        let bit=1usize<<i;
+        let a=[f.values[pivot&!bit],f.values[pivot|bit]];
+        let b:Vec<_>=f.values.iter().enumerate().filter(|(j,_)|j&bit==0)
+            .map(|(j,_)|f.values[j|(pivot&bit)].mul(inv,mask)).collect();
+        stats.scans+=f.values.len();
+        if f.values.iter().enumerate().all(|(j,&x)|{
+            let k=(j&(bit-1))|((j>>(i+1))<<i);
+            a[usize::from(j&bit!=0)].mul(b[k],mask)==x
+        }) {
+            stats.splits+=1;
+            return Some((RingFactor221{scope:1u64<<v,values:a.to_vec()},
+                RingFactor221{scope:f.scope^(1u64<<v),values:b}));
+        }
+    }
+    None
+}
+fn reduce222(mut factors: Vec<RingFactor221>, p: &mut u32, stats: &mut Adaptive222) -> Option<Vec<RingFactor221>> {
+    loop {
+        let mut dsum=0;
+        for f in &mut factors {
+            stats.scans+=f.values.len();
+            let d=f.values.iter().map(|&x|ring_valuation221(x,*p)).min().unwrap();
+            dsum+=d;
+            if dsum>=*p { stats.shift+=*p; return None; }
+            for x in &mut f.values { *x=ring_shift221(ring_mask221(*x,*p),d); }
+        }
+        *p-=dsum;
+        stats.shift+=dsum;
+        let mut pending=factors;
+        let mut out=Vec::new();
+        let before=stats.splits;
+        while let Some(f)=pending.pop() {
+            let f=compress221(f,*p);
+            if let Some((a,b))=split222(&f,*p,stats) {
+                pending.push(a);pending.push(b);
+            } else { out.push(f); }
+        }
+        // Split factors can contain new common valuations.
+        if stats.splits==before { return Some(out); }
+        factors=out;
+    }
+}
+fn eliminate222(mut factors: Vec<RingFactor221>, precision: u32, mut alive: u64, cap: u32, budget: usize)
+    -> (Option<JetRing>,Adaptive222) {
+    let mut p=precision;
+    let mut stats=Adaptive222::default();
+    loop {
+        let Some(reduced)=reduce222(factors,&mut p,&mut stats) else {
+            return (Some(ring_zero()),stats);
+        };
+        factors=reduced;
+        let mask=hermite_mask(p);
+        if alive==0 {
+            let value=factors.iter().fold(JetRing::scalar(1),|s,f|{
+                assert_eq!(f.scope,0);s.mul(f.values[0],mask)
+            });
+            let value=JetRing(value.0.map(|x|(x<<stats.shift)&hermite_mask(precision)));
+            return (Some(value),stats);
+        }
+        let v=choose220(&adjacency221(&factors),alive);
+        let bit=1u64<<v;
+        alive&=!bit;
+        let (bucket,rest):(Vec<_>,Vec<_>)=factors.into_iter().partition(|f|f.scope&bit!=0);
+        factors=rest;
+        let scope=bucket.iter().fold(0,|s,f|s|f.scope)&!bit;
+        stats.width=stats.width.max(scope.count_ones());
+        if stats.width>cap { return (None,stats); }
+        let n=1usize<<scope.count_ones();
+        if stats.cells+n>budget { return (None,stats); }
+        stats.cells+=n;
+        let mut zero=vec![JetRing::scalar(1);n];
+        let mut one=zero.clone();
+        for f in bucket {
+            let projection=mod11_indices(&mod11_projection(scope,f.scope));
+            let offset=1usize<<(f.scope&(bit-1)).count_ones();
+            for (&j,(a,b)) in projection.iter().zip(zero.iter_mut().zip(&mut one)) {
+                *a=a.mul(f.values[j],mask);
+                *b=b.mul(f.values[j|offset],mask);
+            }
+        }
+        let values=zero.into_iter().zip(one).map(|(x,y)|x.add(y,mask)).collect();
+        factors.push(RingFactor221{scope,values});
+    }
+}
+#[test]
+fn cipc222_adaptive_controls() {
+    let mut checks=0;
+    for seed in 0..32usize {
+        for p in [4,8,16] {
+            let mask=hermite_mask(p);
+            let f=vec![
+                RingFactor221{scope:7,values:(0..8).map(|i|
+                    JetRing::lift((seed+i*3)%16).mul(JetRing::scalar(1u128<<(seed%4)),mask)).collect()},
+                RingFactor221{scope:6,values:(0..4).map(|i|JetRing::lift((seed*3+i*5+1)%16)).collect()}
+            ];
+            let expected=(0..16usize).fold(ring_zero(),|s,i|
+                s.add(f[0].values[i&7].mul(f[1].values[(i>>1)&3],mask),mask));
+            assert_eq!(eliminate222(f,p,15,3,128).0,Some(expected));
+            checks+=1;
+        }
+    }
+    // Three-variable split, including a nonconstant extension-ring value.
+    let mask=hermite_mask(8);
+    let f=RingFactor221{scope:7,values:(0..8).map(|i|
+        JetRing::scalar(1+(i&1) as u128).mul(JetRing::lift((i>>1)+1),mask)).collect()};
+    let mut stats=Adaptive222::default();
+    assert!(split222(&f,8,&mut stats).is_some());
+    let mut bad=f.clone();bad.values[0]=bad.values[0].add(JetRing::scalar(1),mask);
+    assert!(split222(&bad,8,&mut stats).is_none());
+    let f=vec![RingFactor221{scope:7,values:(0..8).map(|i|JetRing::scalar(u128::from(i==7)+1)).collect()}];
+    assert!(eliminate222(f.clone(),8,7,0,128).0.is_none());
+    assert!(eliminate222(f,8,7,3,3).0.is_none());
+    assert_eq!(checks,96);
+    println!("CIPC222_CONTROL|exact={checks}|split_controls=2|refusals=2|status=PASS");
+}
+#[test]
+fn cipc222_full_source_adaptive() {
+    let Some(base)=crt_source() else{return;};
+    let edges:Vec<_>=base.iter().enumerate().flat_map(|(i,f)|
+        scope_ids(f.scope).into_iter().map(move |v|(i,v))).collect();
+    let rd=vec![2usize;base.len()];
+    let mut cd=vec![0usize;48];
+    for &(_,v) in &edges {cd[v]+=1;}
+    let mut cases=0;
+    let mut coverage=[[0usize;4];3];
+    let mut receipts=String::new();
+    for r in [32,64] {
+        let mut rows=vec![[0usize;2];rd.len()];
+        let mut cols=vec![[0usize;2];cd.len()];
+        for i in 0..2 {
+            let (rl,_)=balanced_labels217(&rd,r,i);
+            let (cl,_)=balanced_labels217(&cd,r,i);
+            for (v,&g) in rows.iter_mut().zip(&rl){v[i]=g;}
+            for (v,&g) in cols.iter_mut().zip(&cl){v[i]=g;}
+        }
+        let (packets,_)=register_packets217(&edges,&rows,&cols,2);
+        assert!(verify_packets217(&edges,&rows,&cols,2,&packets));
+        for t in [1,2] {
+            for z in 0..16 {
+                let (fs,d,_)=normalize221(&base,&packets,t,JetRing::lift(z));
+                let vf:Vec<_>=fs.iter().map(|f|BoundFactor{scope:f.scope,
+                    values:f.values.iter().map(|&v|ring_valuation221(v,16)).collect()}).collect();
+                let bound=bounded_extremum(vf.clone(),&order220(&vf),14,false);
+                for (i,p) in [4u32,8,16].into_iter().enumerate() {
+                    let (old,_)=separate221(&fs,p);
+                    let previous=eliminate221(old,p,(1u64<<48)-1,12,32768).0;
+                    let (value,s)=eliminate222(fs.clone(),p,(1u64<<48)-1,12,32768);
+                    if let (Some(a),Some(b))=(previous,value){assert_eq!(a,b);}
+                    if bound>=p {if let Some(v)=value{assert_eq!(v,ring_zero());}}
+                    let inherited=previous.is_some()||bound>=p;
+                    let status=if inherited {0} else if value==Some(ring_zero()) {1}
+                        else if value.is_some(){2}else{3};
+                    coverage[i][status]+=1;
+                    cases+=1;
+                    let line=format!("CIPC222_CASE|groups={r}|node={t}|lift={z}|precision={p}|initial_floor={d}|inherited={inherited}|status={status}|width={}|cells={}|scans={}|splits={}|shift={}|value={:?}\n",
+                        s.width,s.cells,s.scans,s.splits,s.shift,value.map(|v|v.0));
+                    print!("{line}");receipts.push_str(&line);
+                }
+            }
+        }
+    }
+    assert_eq!(cases,192);
+    assert_eq!(coverage.iter().map(|c|c[0]).sum::<usize>(),48);
+    println!("CIPC222_CENSUS|cases={cases}|coverage={coverage:?}|sha256={}|status=PASS",hash_bytes(receipts.as_bytes()));
+}

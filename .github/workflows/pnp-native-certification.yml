@@ -195,6 +195,16 @@ jobs:
           test "$(grep -c '^CIPC221_CASE|' evidence/CIPC221_EXTENSION.hbp)" -eq 192
           grep '^CIPC221_CASE|' evidence/CIPC221_EXTENSION.hbp | sha256sum | grep -Fq 'f2ead761d4dbf0c30c6fdf2bc0a884ea115dc093f88750f917f9384f67b705b0'
           ( cd evidence && sha256sum CIPC221_EXTENSION.hbp > CIPC221_EXTENSION.sha256 )
+      - name: CIPC222 adaptive precision and generated-factor separation
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc222_ -- --nocapture | tee evidence/CIPC222_ADAPTIVE.hbp
+          grep -Fq 'CIPC222_CONTROL|exact=96|split_controls=2|refusals=2|status=PASS' evidence/CIPC222_ADAPTIVE.hbp
+          grep -Eq '^CIPC222_CENSUS\|cases=192\|.*\|sha256=[0-9a-f]{64}\|status=PASS$' evidence/CIPC222_ADAPTIVE.hbp
+          test "$(grep -c '^CIPC222_CASE|' evidence/CIPC222_ADAPTIVE.hbp)" -eq 192
+          digest=$(grep '^CIPC222_CASE|' evidence/CIPC222_ADAPTIVE.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" evidence/CIPC222_ADAPTIVE.hbp
+          ( cd evidence && sha256sum CIPC222_ADAPTIVE.hbp > CIPC222_ADAPTIVE.sha256 )
       - name: CIPC220 normalized full-source scalar samples above valuation floors
         run: |
           set -euo pipefail
@@ -1414,6 +1424,10 @@ jobs:
           sha256sum -c CIPC219_FLOOR.sha256 >/dev/null
           sha256sum -c CIPC220_NORMALIZED.sha256 >/dev/null
           sha256sum -c CIPC218_MODE.sha256 >/dev/null
+          sha256sum -c CIPC222_ADAPTIVE.sha256 >/dev/null
+          test "$(grep -c '^CIPC222_CASE|' CIPC222_ADAPTIVE.hbp)" -eq 192
+          digest=$(grep '^CIPC222_CASE|' CIPC222_ADAPTIVE.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" CIPC222_ADAPTIVE.hbp
           sha256sum -c CIPC221_EXTENSION.sha256 >/dev/null
           grep -Fq 'CIPC218_CENSUS|cases=18|crossing_entries=20100|strict_merge_reductions=6|status=PASS' CIPC218_MODE.hbp
           grep -Fq 'CIPC221_CENSUS|samples=64|cases=192|local_cells=139574|output_cells=357223|rank_one=11820|exact_zero=44|bound_zero=4|unresolved=144|reference_sha256=f2ead761d4dbf0c30c6fdf2bc0a884ea115dc093f88750f917f9384f67b705b0|status=PASS' CIPC221_EXTENSION.hbp
