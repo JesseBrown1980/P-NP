@@ -129,7 +129,7 @@ fn cipc217_full_source_packing_census(){
         for packet in &packets{
             for &id in packet.slots.iter().flatten(){
                 let (u,v)=edges[id];
-                for i in 0..a{actual[i][rows[u][i]]+=1;actual[i][cols[v][i]]+=1;}
+                for (i,loads) in actual.iter_mut().enumerate(){loads[rows[u][i]]+=1;loads[cols[v][i]]+=1;}
             }
         }
         assert_eq!(actual.iter().flatten().copied().max(),Some(largest));
