@@ -155,5 +155,16 @@
     "zero_shortcuts": 295,
     "residual_precision_checks": 1449,
     "receipt_sha256": "fb2d0c5ea6b90d1c40da77724de2b9b74a5594476c5824bcd4f6af279841ec99"
+  },
+  "og_g5": {
+    "status": "INTEGRAL_DERIVATION_AND_INDEPENDENT_FINITE_AUDIT_PASS_SOURCE_MODEL_MATCH_OPEN",
+    "document": "OG-G5-PATH-SPLIT-RANK.md",
+    "script": "OG-G5-RANK-AUDIT.py",
+    "configurations": 30,
+    "matrix_cells": 58498,
+    "dual_checks": 1636,
+    "split_identity_checks": 818,
+    "field_rank_checks": 150,
+    "sha256": "7e7992a5f138e47d0306f16e5d821e8bfaa50be29605895749adb736437f355b"
   }
 }
