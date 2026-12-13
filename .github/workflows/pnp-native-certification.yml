@@ -167,6 +167,12 @@ jobs:
           cargo +1.81.0 test --all-targets --offline --locked
           cargo +1.81.0 clippy --all-targets --offline --locked -- -D warnings
           cargo +1.81.0 build --release --offline --locked
+      - name: CIPC216 two-level generic tensor child recursion
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc216_ -- --nocapture | tee evidence/CIPC216_RECURSION.hbp
+          grep -Eq '^CIPC216_RECURSION\|source_paths=4\|root_restores=8\|depth=2\|splits=[1-9][0-9]*\|inner_splits=[1-9][0-9]*\|leaves=[1-9][0-9]*\|evaluations=[1-9][0-9]*\|mode_tuples=[1-9][0-9]*\|omitted=[0-9]+\|nonlocal=[1-9][0-9]*\|internal_restores=[1-9][0-9]*\|max_precision=[0-9]+\|status=PASS$' evidence/CIPC216_RECURSION.hbp
+          ( cd evidence && sha256sum CIPC216_RECURSION.hbp > CIPC216_RECURSION.sha256 )
       - name: CIPC215 length-four extension-ring nonconstant tile modes
         run: |
           set -euo pipefail
@@ -1367,6 +1373,8 @@ jobs:
           sha256sum -c CIPC213_RING.sha256 >/dev/null
           sha256sum -c CIPC214_COLLISION.sha256 >/dev/null
           sha256sum -c CIPC215_WIDE.sha256 >/dev/null
+          sha256sum -c CIPC216_RECURSION.sha256 >/dev/null
+          grep -Eq '^CIPC216_RECURSION\|source_paths=4\|root_restores=8\|depth=2\|splits=[1-9][0-9]*\|inner_splits=[1-9][0-9]*\|leaves=[1-9][0-9]*\|evaluations=[1-9][0-9]*\|mode_tuples=[1-9][0-9]*\|omitted=[0-9]+\|nonlocal=[1-9][0-9]*\|internal_restores=[1-9][0-9]*\|max_precision=[0-9]+\|status=PASS$' CIPC216_RECURSION.hbp
           grep -Eq '^CIPC215_WIDE\|networks=48\|factor_occurrences=234\|packets=192\|packet_length=4\|extension_degree=4\|checks=384\|kept=[0-9]+\|omitted=[0-9]+\|nonconstant_terms=[1-9][0-9]*\|nonconstant_needed=[1-9][0-9]*\|scalar_needed=58\|status=PASS$' CIPC215_WIDE.hbp
           grep -Eq '^CIPC214_COLLISION\|networks=48\|factor_occurrences=234\|real_edges=468\|packets=[0-9]+\|child_identity_checks=384\|retained_mode_tuples=[0-9]+\|omitted_mode_tuples=[1-9][0-9]*\|nonlocal_terms_needed=[1-9][0-9]*\|status=PASS$' CIPC214_COLLISION.hbp
           grep -Fq 'CIPC213_RING|degree=4|residue_field=16|inverse_checks=45|unit_differences=360|polynomial_roundtrips=48|status=PASS' CIPC213_RING.hbp
