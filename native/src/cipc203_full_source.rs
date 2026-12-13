@@ -2490,6 +2490,297 @@ fn cipc215_wide_extension_child_identity(){
 }
 
 
+// CIPC216: generic bounded bipartite tensors and two levels of actual
+// Cauchy/Hermite recursion. Tensor entries are canonically lifted from
+// their creation precision; children are new immutable tensor networks.
+#[derive(Clone)]
+struct RecursiveVertex{ports:Vec<usize>,entries:Vec<JetRing>}
+struct RecursiveNetwork{left:Vec<RecursiveVertex>,right:Vec<RecursiveVertex>,edges:usize}
+impl RecursiveNetwork{
+    fn owners(vertices:&[RecursiveVertex],edges:usize)->Vec<usize>{
+        let mut owner=vec![usize::MAX;edges];
+        for (v,t) in vertices.iter().enumerate(){
+            assert_eq!(t.entries.len(),1usize<<t.ports.len());
+            for &e in &t.ports{
+                assert_eq!(owner[e],usize::MAX);
+                owner[e]=v;
+            }
+        }
+        assert!(owner.iter().all(|&x|x<vertices.len()));
+        owner
+    }
+    fn direct(&self,p:u32)->JetRing{
+        let mask=hermite_mask(p);
+        (0..1usize<<self.edges).fold(ring_zero(),|sum,a|{
+            let product=self.left.iter().chain(&self.right).fold(JetRing::scalar(1),|v,t|{
+                let row=t.ports.iter().enumerate().fold(0,|s,(i,&e)|s|(((a>>e)&1)<<i));
+                v.mul(t.entries[row],mask)
+            });
+            sum.add(product,mask)
+        })
+    }
+}
+struct RecursivePacking{
+    row:Vec<u8>,col:Vec<u8>,packets:Vec<[Option<usize>;2]>,
+}
+impl RecursivePacking{
+    fn compile(net:&RecursiveNetwork)->Self{
+        let row_owner=RecursiveNetwork::owners(&net.left,net.edges);
+        let col_owner=RecursiveNetwork::owners(&net.right,net.edges);
+        let n=net.left.len()+net.right.len();
+        assert!(n<16&&net.edges<=4);
+        // Exhaustive bounded balancing: minimize maximum child port count,
+        // then squared pair-label loads. This is not the large-s packing lemma.
+        let mut best=None;
+        for labels in 0..1usize<<n{
+            let mut load=[0usize;4];
+            for (&r,&c) in row_owner.iter().zip(&col_owner){
+                let a=(labels>>r)&1;
+                let b=(labels>>(net.left.len()+c))&1;
+                load[2*a+b]+=1;
+            }
+            let g0=2*load[0]+load[1]+load[2];
+            let g1=2*net.edges-g0;
+            let key=(g0.max(g1),load.iter().map(|v|v*v).sum::<usize>(),labels);
+            if best.map_or(true,|old|key<old){best=Some(key);}
+        }
+        let (max_ports,_,labels)=best.unwrap();
+        assert!(max_ports<=4,"bounded child port limit");
+        let row:Vec<_>=row_owner.iter().map(|&i|((labels>>i)&1) as u8).collect();
+        let col:Vec<_>=col_owner.iter().map(|&i|((labels>>(net.left.len()+i))&1) as u8).collect();
+        let mut classes:[Vec<usize>;4]=std::array::from_fn(|_|Vec::new());
+        for (i,(&a,&b)) in row.iter().zip(&col).enumerate(){classes[usize::from(2*a+b)].push(i);}
+        let mut packets=Vec::new();
+        for class in [0,3]{
+            for q in classes[class].chunks(2){packets.push([Some(q[0]),q.get(1).copied()]);}
+        }
+        for i in 0..classes[1].len().max(classes[2].len()){
+            packets.push([classes[1].get(i).copied(),classes[2].get(i).copied()]);
+        }
+        let mut seen=vec![false;net.edges];
+        for packet in &packets{
+            let mut pair=None;
+            for (slot,&edge) in packet.iter().enumerate(){
+                if let Some(e)=edge{
+                    assert!(!seen[e]);seen[e]=true;
+                    let (a,b)=(row[e],col[e]);
+                    let unordered=(a.min(b),a.max(b));
+                    if let Some(old)=pair{assert_eq!(old,unordered);}
+                    pair=Some(unordered);
+                    if a!=b{assert_eq!((usize::from(a),usize::from(b)),(slot,1-slot));}
+                }
+            }
+        }
+        assert!(seen.into_iter().all(|b|b));
+        Self{row,col,packets}
+    }
+    fn direct_deformed(&self,net:&RecursiveNetwork,w:&[[JetRing;2];2],p:u32)->JetRing{
+        let mask=hermite_mask(p);
+        let table_product=|vertices:&[RecursiveVertex],bits:usize|{
+            vertices.iter().fold(JetRing::scalar(1),|v,t|{
+                let row=t.ports.iter().enumerate().fold(0,|s,(i,&e)|s|(((bits>>e)&1)<<i));
+                v.mul(t.entries[row],mask)
+            })
+        };
+        let size=1usize<<net.edges;
+        let mut sum=ring_zero();
+        for x in 0..size{
+            let right=table_product(&net.right,x);
+            let mut forms=vec![ring_zero();net.edges];
+            for packet in &self.packets{
+                for (i,&e) in packet.iter().enumerate(){
+                    if let Some(e)=e{
+                        forms[e]=packet.iter().enumerate().filter_map(|(j,&c)|c.map(|c|(j,c)))
+                            .filter(|&(_,c)|(x>>c)&1==1)
+                            .fold(ring_zero(),|a,(j,_)|a.add(w[i][j],mask));
+                    }
+                }
+            }
+            // Sum row tensors over their own independent local indices.
+            // This is ordinary multilinear evaluation, with no mode split.
+            let left=net.left.iter().fold(JetRing::scalar(1),|a,t|{
+                let value=t.entries.iter().enumerate().fold(ring_zero(),|sum,(row,&v)|{
+                    let term=t.ports.iter().enumerate().fold(v,|product,(i,&e)|{
+                        let f=if (row>>i)&1==1{forms[e]}else{JetRing::scalar(1).sub(forms[e],mask)};
+                        product.mul(f,mask)
+                    });
+                    sum.add(term,mask)
+                });
+                a.mul(value,mask)
+            });
+            sum=sum.add(left.mul(right,mask),mask);
+        }
+        sum
+    }
+    fn child(&self,net:&RecursiveNetwork,w:&[[JetRing;2];2],selected:usize,g:u8,p:u32)->RecursiveNetwork{
+        let mask=hermite_mask(p);
+        let mut left=Vec::new();
+        let mut row_id=vec![None;net.edges];
+        let mut col_id=vec![None;net.edges];
+        let mut count=0;
+        for (vertices,labels,ids) in [(&net.left,&self.row,&mut row_id),(&net.right,&self.col,&mut col_id)]{
+            for v in vertices{
+                // Scalar vertices must be assigned once, not duplicated.
+                let group=v.ports.first().map_or(0,|&e|labels[e]);
+                if group!=g{continue;}
+                assert!(v.ports.iter().all(|&e|labels[e]==g));
+                let ports=v.ports.iter().map(|&e|{
+                    ids[e]=Some(count);count+=1;count-1
+                }).collect();
+                left.push(RecursiveVertex{ports,entries:v.entries.clone()});
+            }
+        }
+        let mut right=Vec::new();
+        for packet in &self.packets{
+            let mut ports=Vec::new();
+            let(mut yi,mut xi)=([None;2],[None;2]);
+            for (s,&e) in packet.iter().enumerate(){
+                if let Some(e)=e{
+                    if let Some(id)=row_id[e]{yi[s]=Some(ports.len());ports.push(id);}
+                    if let Some(id)=col_id[e]{xi[s]=Some(ports.len());ports.push(id);}
+                }
+            }
+            if ports.is_empty(){continue;}
+            let entries=(0..1usize<<ports.len()).map(|a|{
+                let mut value=JetRing::scalar(1);
+                let x=xi.map(|i|i.map_or(0,|i|(a>>i)&1));
+                for (s,&e) in packet.iter().enumerate(){
+                    let Some(e)=e else{continue;};
+                    if selected&(1<<e)!=0&&xi[s].is_some()&&x[s]==0{return ring_zero();}
+                    if let Some(j)=yi[s]{
+                        let one=(a>>j)&1!=0;
+                        let v=if selected&(1<<e)!=0{
+                            if one{w[s][s]}else{ring_zero().sub(w[s][s],mask)}
+                        }else{
+                            let local=(0..2).filter(|&k|x[k]==1).fold(ring_zero(),|v,k|v.add(w[s][k],mask));
+                            if one{local}else{JetRing::scalar(1).sub(local,mask)}
+                        };
+                        value=value.mul(v,mask);
+                    }
+                }
+                value
+            }).collect();
+            right.push(RecursiveVertex{ports,entries});
+        }
+        assert!(count<=4);
+        let child=RecursiveNetwork{left,right,edges:count};
+        RecursiveNetwork::owners(&child.left,count);
+        RecursiveNetwork::owners(&child.right,count);
+        child
+    }
+}
+#[derive(Default)]
+struct RecursiveStats{
+    splits:usize,inner_splits:usize,leaves:usize,evaluations:usize,tuples:usize,
+    omitted:usize,restores:usize,nonlocal:usize,max_precision:u32,
+}
+fn recursive_contract(net:&RecursiveNetwork,p:u32,depth:u32,stats:&mut RecursiveStats)->JetRing{
+    stats.max_precision=stats.max_precision.max(p);
+    if depth==0||net.edges<=2{
+        stats.leaves+=1;
+        return net.direct(p);
+    }
+    stats.splits+=1;
+    stats.inner_splits+=usize::from(depth==1);
+    let packing=RecursivePacking::compile(net);
+    // Each real row incidence contributes one affine selector of degree <=3.
+    // A packet can contain two real rows; counting packets underestimates degree.
+    let plan=HermitePlan::new(2,net.edges,1);
+    let precision=p+plan.loss;
+    stats.max_precision=stats.max_precision.max(precision);
+    assert!(precision<128);
+    let interpolation=JetInterpolation::new(3*net.edges+1,precision);
+    let mask=hermite_mask(precision);
+    let mut jets=Vec::new();
+    for node in &plan.nodes{
+        let values:Vec<_>=interpolation.nodes.iter().map(|&z|{
+            stats.evaluations+=1;
+            let w=std::array::from_fn(|x|std::array::from_fn(|y|ring_packet(2,x as i64,y as i64,node.t,z,precision)));
+            let crossing:Vec<_>=packing.packets.iter().flat_map(|packet|
+                packet.iter().enumerate().filter_map(|(s,&e)|e.map(|e|(s,e))))
+                .filter(|&(s,e)|packing.row[e]!=packing.col[e]&&w[s][s]!=ring_zero())
+                .map(|(s,e)|{
+                    let weight=w[s][s].0.iter().map(|v|v.trailing_zeros()).min().unwrap();
+                    assert!(weight>0);
+                    (e,weight)
+                }).collect();
+            let mut sum=ring_zero();
+            for bits in 0..1usize<<crossing.len(){
+                let mut cost=0;
+                let mut selected=0;
+                for (i,&(e,w)) in crossing.iter().enumerate(){
+                    if bits&(1<<i)!=0{cost+=w;selected|=1<<e;}
+                }
+                if cost>=precision{stats.omitted+=1;continue;}
+                stats.tuples+=1;
+                let a=packing.child(net,&w,selected,0,precision);
+                let b=packing.child(net,&w,selected,1,precision);
+                let v=recursive_contract(&a,precision,depth-1,stats)
+                    .mul(recursive_contract(&b,precision,depth-1,stats),mask);
+                stats.nonlocal+=usize::from(bits!=0&&v!=ring_zero());
+                sum=sum.add(v,mask);
+            }
+            assert_eq!(sum,packing.direct_deformed(net,&w,precision),"deformed evaluation mismatch: depth={depth} edges={} node={} z={z:?}",net.edges,node.t);
+            sum
+        }).collect();
+        let coefficients=interpolation.interpolate(&values);
+        jets.push((0..node.q).map(|i|coefficients.get(i).copied().unwrap_or_else(ring_zero)).collect::<Vec<_>>());
+    }
+    let result=JetRing(std::array::from_fn(|c|{
+        let scalar:Vec<_>=jets.iter().map(|jet|jet.iter().map(|v|v.0[c]).collect()).collect();
+        plan.recover(&scalar,p).unwrap()
+    }));
+    // Independent direct oracle at each non-leaf contraction, not used
+    // to produce any child result or interpolation sample.
+    assert_eq!(result,net.direct(p));
+    stats.restores+=1;
+    result
+}
+fn recursive_pair_network(a:&BoundFactor,b:&BoundFactor)->RecursiveNetwork{
+    assert_eq!((a.scope&b.scope).count_ones(),1);
+    let left=vec![
+        RecursiveVertex{ports:vec![0,1],entries:a.values.iter().map(|&v|JetRing::scalar(u128::from(v))).collect()},
+        RecursiveVertex{ports:vec![2,3],entries:b.values.iter().map(|&v|JetRing::scalar(u128::from(v))).collect()},
+    ];
+    let vars:Vec<_>=scope_ids(a.scope).into_iter().chain(scope_ids(b.scope)).collect();
+    let right=scope_ids(a.scope|b.scope).into_iter().map(|v|{
+        let ports:Vec<_>=vars.iter().enumerate().filter_map(|(e,&u)|(u==v).then_some(e)).collect();
+        let size=1usize<<ports.len();
+        let entries=(0..size).map(|i|JetRing::scalar(u128::from(i==0||i==size-1))).collect();
+        RecursiveVertex{ports,entries}
+    }).collect();
+    RecursiveNetwork{left,right,edges:4}
+}
+#[test]
+fn cipc216_two_level_source_recursion(){
+    let Some(base)=crt_source() else{return;};
+    let mut stats=RecursiveStats::default();
+    let mut cases=0;
+    // Four frozen source-derived two-factor paths. They overlap and are
+    // not independent benchmark instances; each has four real incidences.
+    for center in [0usize,12,24,36]{
+        let incident:Vec<_>=base.iter().filter(|f|f.scope&(1u64<<center)!=0).take(2).collect();
+        assert_eq!(incident.len(),2);
+        let net=recursive_pair_network(incident[0],incident[1]);
+        for p in [8u32,16]{
+            let result=recursive_contract(&net,p,2,&mut stats);
+            let scope=incident[0].scope|incident[1].scope;
+            let expected=(0..8usize).map(|assignment|incident.iter().map(|f|{
+                let idx=mod11_projection(scope,f.scope).iter().enumerate()
+                    .fold(0,|s,(j,&v)|s|(((assignment>>j)&1)*v));
+                u128::from(f.values[idx])
+            }).product::<u128>()).sum::<u128>();
+            assert_eq!(result,JetRing::scalar(expected&hermite_mask(p)));
+            cases+=1;
+        }
+    }
+    assert_eq!(cases,8);
+    assert!(stats.inner_splits>0&&stats.leaves>0&&stats.nonlocal>0);
+    assert_eq!(stats.restores,stats.splits);
+    println!("CIPC216_RECURSION|source_paths=4|root_restores={cases}|depth=2|splits={}|inner_splits={}|leaves={}|evaluations={}|mode_tuples={}|omitted={}|nonlocal={}|internal_restores={}|max_precision={}|status=PASS",
+        stats.splits,stats.inner_splits,stats.leaves,stats.evaluations,stats.tuples,stats.omitted,stats.nonlocal,stats.restores,stats.max_precision);
+}
+
 // CIPC218: exact merging of identical tile source forms and bounded
 // generating-function counts. These are upper bounds on monomial support,
 // not enumerated contractions or actual nonzero coefficient counts.
