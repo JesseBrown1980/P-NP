@@ -1,0 +1,159 @@
+{
+  "schema": "pnp-cross-certificate-atlas-v1",
+  "date": "2026-12-13",
+  "external": {
+    "repository": "https://github.com/open-goat/pequalnp-proofs",
+    "commit": "4db4bf951404b36631eab8311508cfb712268273",
+    "lean": "v4.36.0",
+    "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "license": "Apache-2.0",
+    "status": "SOURCE_REVIEWED_UPSTREAM_REPORTED_CHECKED_NOT_LOCAL_LEAN_REPLAY"
+  },
+  "local": {
+    "repository": "https://github.com/JesseBrown1980/P-NP",
+    "accepted_base": "258960f191391610c57b775cbf21067834451044",
+    "candidate_status": "CIPC233 native pass / integrity queued; CIPC234–236 queued; CIPC237 staged"
+  },
+  "records": [
+    {
+      "id": "OG01",
+      "external": "L_lib_491",
+      "path": "lean/PEqualNP/Outside/L_lib_491.lean",
+      "blob": "4493c14475e2ba8fe44ac830e29e3459377ca8be",
+      "local": [
+        "CIPC224",
+        "CIPC229",
+        "CIPC233",
+        "CIPC234"
+      ],
+      "scope": "Unique Boolean multilinear representative over F2, with degree-preserving polynomial-calculus derivation",
+      "relation": "SPECIAL_CASE",
+      "obligation": "Prove weighted normal form and summation over dyadic quotient rings; no field-only proof transfer.",
+      "external_url": "https://github.com/open-goat/pequalnp-proofs/blob/4db4bf951404b36631eab8311508cfb712268273/lean/PEqualNP/Outside/L_lib_491.lean",
+      "transfer_status": "UNPROVED_IMPLEMENTATION_LINK"
+    },
+    {
+      "id": "OG02",
+      "external": "L079",
+      "path": "lean/PEqualNP/Library/L079.lean",
+      "blob": "9ab62e7c93cd341d301a33d2982a152bbbda613a",
+      "local": [
+        "CIPC203",
+        "CIPC229",
+        "CIPC230"
+      ],
+      "scope": "Existence of multiquadratic oracle extension by multilinear extension",
+      "relation": "RELATED",
+      "obligation": "Authenticate local tables and prove contracted polynomial degree ceiling; existence does not establish cheap construction.",
+      "external_url": "https://github.com/open-goat/pequalnp-proofs/blob/4db4bf951404b36631eab8311508cfb712268273/lean/PEqualNP/Library/L079.lean",
+      "transfer_status": "UNPROVED_IMPLEMENTATION_LINK"
+    },
+    {
+      "id": "OG03",
+      "external": "L063",
+      "path": "lean/PEqualNP/Library/L063.lean",
+      "blob": "38d146582c9559b68e67b11ca336f570de390db0",
+      "local": [
+        "CIPC213",
+        "CIPC227",
+        "CIPC230",
+        "CIPC235",
+        "CIPC236"
+      ],
+      "scope": "Query evasion over fields: at least 2^n-|Y| cube points have a degree-at-most-two-per-variable indicator extension vanishing on Y",
+      "relation": "LIMITATION",
+      "obligation": "Separate unrestricted multivariate sampling from bounded-degree univariate interpolation; certify sufficient unit-separated points.",
+      "external_url": "https://github.com/open-goat/pequalnp-proofs/blob/4db4bf951404b36631eab8311508cfb712268273/lean/PEqualNP/Library/L063.lean",
+      "transfer_status": "UNPROVED_IMPLEMENTATION_LINK"
+    },
+    {
+      "id": "OG04",
+      "external": "L_lib_3121",
+      "path": "lean/PEqualNP/Outside/L_lib_3121.lean",
+      "blob": "055ee8d8a53ee8e3b69ca908ddf6958ab450f3ac",
+      "local": [
+        "CIPC217",
+        "CIPC226",
+        "CIPC231"
+      ],
+      "scope": "Exact rank formula for a particular alternating path matrix over a field",
+      "relation": "ANALOGY",
+      "obligation": "Construct an explicit matching matrix isomorphism, prove row/column independence, account for rank over fields versus modules over Z/2^p.",
+      "external_url": "https://github.com/open-goat/pequalnp-proofs/blob/4db4bf951404b36631eab8311508cfb712268273/lean/PEqualNP/Outside/L_lib_3121.lean",
+      "transfer_status": "UNPROVED_IMPLEMENTATION_LINK"
+    },
+    {
+      "id": "OG05",
+      "external": "L037",
+      "path": "lean/PEqualNP/Library/L037.lean",
+      "blob": "90240441900c2eb22c03fd3d621f1e2f8d8fbd4c",
+      "local": [
+        "CIPC203",
+        "CIPC204"
+      ],
+      "scope": "Dense indexed witness output length obstruction for binary-encoded variable identifiers",
+      "relation": "LIMITATION",
+      "obligation": "Charge sparse registration, inverse map, witness retrieval, expansion, and verification separately; not a SAT-decision lower bound.",
+      "external_url": "https://github.com/open-goat/pequalnp-proofs/blob/4db4bf951404b36631eab8311508cfb712268273/lean/PEqualNP/Library/L037.lean",
+      "transfer_status": "UNPROVED_IMPLEMENTATION_LINK"
+    },
+    {
+      "id": "OG06",
+      "external": "L111",
+      "path": "lean/PEqualNP/Library/L111.lean",
+      "blob": "1e7e1a126a7d0f5a648ef4d0c4266c5343549264",
+      "local": [
+        "CIPC203",
+        "CIPC205"
+      ],
+      "scope": "RUP run containing empty clause converts to resolution refutation of length at most 4r(n+1)",
+      "relation": "CONDITIONAL",
+      "obligation": "Implement a sound RUP certificate producer/checker for UNSAT instances; do not infer short proofs or fast search.",
+      "external_url": "https://github.com/open-goat/pequalnp-proofs/blob/4db4bf951404b36631eab8311508cfb712268273/lean/PEqualNP/Library/L111.lean",
+      "transfer_status": "UNPROVED_IMPLEMENTATION_LINK"
+    },
+    {
+      "id": "OG07",
+      "external": "Defs.Base",
+      "path": "lean/PEqualNP/Defs/Base.lean",
+      "blob": "0ccca47235ea568599d880b39b094e50adb7e21d",
+      "local": [
+        "EXT01-07",
+        "CIPC206",
+        "CIPC208",
+        "CIPC209"
+      ],
+      "scope": "Encoded Turing-machine time, polynomial-time decidability, P, NP and reductions",
+      "relation": "DEFINITIONS",
+      "obligation": "Specify encoding, uniformity, preprocessing, storage, bit complexity and input-length-dependent bounds; finite completeness not P=NP.",
+      "external_url": "https://github.com/open-goat/pequalnp-proofs/blob/4db4bf951404b36631eab8311508cfb712268273/lean/PEqualNP/Defs/Base.lean",
+      "transfer_status": "UNPROVED_IMPLEMENTATION_LINK"
+    },
+    {
+      "id": "OG08",
+      "external": "Defs.SyntacticMultilinear",
+      "path": "lean/PEqualNP/Defs/SyntacticMultilinear.lean",
+      "blob": "c7c976b45e9d1e388a1fb865228fb03c19026baf",
+      "local": [
+        "CIPC224",
+        "CIPC225",
+        "CIPC226",
+        "CIPC234"
+      ],
+      "scope": "Circuit wire support and syntactically multilinear disjoint AND operands",
+      "relation": "DEFINITIONS",
+      "obligation": "Track overlapping supports explicitly; weighted quotient can combine overlaps, so it is not necessarily a syntactically multilinear circuit.",
+      "external_url": "https://github.com/open-goat/pequalnp-proofs/blob/4db4bf951404b36631eab8311508cfb712268273/lean/PEqualNP/Defs/SyntacticMultilinear.lean",
+      "transfer_status": "UNPROVED_IMPLEMENTATION_LINK"
+    }
+  ],
+  "audit": {
+    "identity": "weighted Boolean normalization and contraction",
+    "method": "independent exact integer audit, not native or Lean acceptance",
+    "exact_cases": 256,
+    "negative_local_scalings": 448,
+    "zero_shortcuts": 295,
+    "residual_precision_checks": 1449,
+    "receipt_sha256": "fb2d0c5ea6b90d1c40da77724de2b9b74a5594476c5824bcd4f6af279841ec99"
+  }
+}
