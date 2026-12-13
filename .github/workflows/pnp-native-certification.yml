@@ -318,6 +318,16 @@ jobs:
           digest=$(grep '^CIPC235_CASE|' evidence/CIPC235_FIELD.hbp | sha256sum | cut -d' ' -f1)
           grep -Fq "sha256=$digest|status=PASS" evidence/CIPC235_FIELD.hbp
           ( cd evidence && sha256sum CIPC235_FIELD.hbp > CIPC235_FIELD.sha256 )
+      - name: CIPC236 two-bit dyadic extension ring coefficient recovery
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc236_ -- --nocapture | tee evidence/CIPC236_LIFT.hbp
+          grep -Fq 'CIPC236_CONTROL|products=65536|inverses=1020|interpolation=96|functional=2|status=PASS' evidence/CIPC236_LIFT.hbp
+          grep -Eq '^CIPC236_CENSUS\|cases=2\|.*\|sha256=[0-9a-f]{64}\|status=PASS$' evidence/CIPC236_LIFT.hbp
+          test "$(grep -c '^CIPC236_CASE|' evidence/CIPC236_LIFT.hbp)" -eq 2
+          digest=$(grep '^CIPC236_CASE|' evidence/CIPC236_LIFT.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" evidence/CIPC236_LIFT.hbp
+          ( cd evidence && sha256sum CIPC236_LIFT.hbp > CIPC236_LIFT.sha256 )
       - name: CIPC220 normalized full-source scalar samples above valuation floors
         run: |
           set -euo pipefail
@@ -1537,6 +1547,10 @@ jobs:
           sha256sum -c CIPC219_FLOOR.sha256 >/dev/null
           sha256sum -c CIPC220_NORMALIZED.sha256 >/dev/null
           sha256sum -c CIPC218_MODE.sha256 >/dev/null
+          sha256sum -c CIPC236_LIFT.sha256 >/dev/null
+          test "$(grep -c '^CIPC236_CASE|' CIPC236_LIFT.hbp)" -eq 2
+          digest=$(grep '^CIPC236_CASE|' CIPC236_LIFT.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" CIPC236_LIFT.hbp
           sha256sum -c CIPC235_FIELD.sha256 >/dev/null
           test "$(grep -c '^CIPC235_CASE|' CIPC235_FIELD.hbp)" -eq 2
           digest=$(grep '^CIPC235_CASE|' CIPC235_FIELD.hbp | sha256sum | cut -d' ' -f1)
