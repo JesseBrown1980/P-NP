@@ -2547,7 +2547,7 @@ fn census218(packets:&[RegisteredPacket217],a:usize,t:i64,p:u32)->ModeCensus218{
                 }).collect();
                 if target.iter().all(|&v|v==0){continue;}
                 let weight=target.iter().map(|v|v.trailing_zeros()).min().unwrap();
-                assert!(weight>=b+1&&weight<p);
+                assert!(weight>b&&weight<p);
                 result.loose.push((b+1,xs.len()));
                 result.sharp.push((weight,xs.len()));
                 let sum=grouped.entry(source).or_insert_with(||vec![0;xs.len()]);
