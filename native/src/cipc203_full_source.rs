@@ -2898,3 +2898,253 @@ fn cipc219_full_source_deformed_valuation_floor(){
     assert_eq!(total_cells,16640);
     println!("CIPC219_CENSUS|configs=6|factors_per_config=572|polynomial_cells={total_cells}|minimum_floor=201|maximum_floor=358|status=PASS");
 }
+
+
+// CIPC220: full-graph normalized scalar samples above coefficient floors.
+// Local precision q+8 suffices because every extracted local valuation <8.
+// The total shift is represented symbolically, never in a fixed-size integer.
+fn normalize220(base:&[BoundFactor],packets:&[RegisteredPacket217],a:usize,t:i64)
+    ->(Vec<BoundFactor>,u32,usize){
+    let l=1usize<<a;
+    let p=40;
+    let mask=hermite_mask(p);
+    let edges:Vec<_>=base.iter().enumerate().flat_map(|(i,f)|
+        scope_ids(f.scope).into_iter().map(move |v|(i,v))).collect();
+    let w:Vec<Vec<_>>=(0..l).map(|x|(0..l).map(|y|{
+        let value=ring_packet(l as i64,x as i64,y as i64,t,JetRing::scalar(1),p);
+        assert_eq!(value.0[1..],[0,0,0]);
+        let d=i128::from(packet_denominator(l as i64));
+        let at=i128::from(t)+2*l as i128;
+        let n:i128=(-(l as i64)..l as i64).filter(|&q|q!=y as i64-x as i64)
+            .map(|q|at-i128::from(q)).product();
+        assert_eq!((value.0[0] as i128*d-n).rem_euclid(1i128<<(p+d.unsigned_abs().trailing_zeros())),0);
+        value.0[0]
+    }).collect()).collect();
+    let mut forms=vec![BTreeMap::<usize,u128>::new();edges.len()];
+    for packet in packets{
+        for (x,&row) in packet.slots.iter().take(l).enumerate(){
+            let Some(row)=row else{continue;};
+            for (y,&col) in packet.slots.iter().take(l).enumerate(){
+                let Some(col)=col else{continue;};
+                let v=forms[row].entry(edges[col].1).or_insert(0);
+                *v=v.wrapping_add(w[x][y])&mask;
+            }
+            forms[row].retain(|_,v|*v!=0);
+        }
+    }
+    let mut floor=0;
+    let mut cells=0;
+    let factors=base.iter().enumerate().map(|(row,f)|{
+        let vars:Vec<_>=forms[2*row].keys().chain(forms[2*row+1].keys()).copied()
+            .collect::<BTreeSet<_>>().into_iter().collect();
+        let [a,b,c,d]:[u32;4]=f.values.as_slice().try_into().unwrap();
+        let coeffs=[i128::from(a),i128::from(b)-i128::from(a),i128::from(c)-i128::from(a),
+            i128::from(d)+i128::from(a)-i128::from(b)-i128::from(c)];
+        let table:Vec<_>=(0..1usize<<vars.len()).map(|bits|{
+            let xy:[u128;2]=std::array::from_fn(|axis|{
+                vars.iter().enumerate().filter(|&(i,_)|bits>>i&1==1)
+                    .fold(0u128,|s,(_,v)|s.wrapping_add(*forms[2*row+axis].get(v).unwrap_or(&0)))&mask
+            });
+            let [x,y]=xy;
+            let val=(coeffs[0] as u128).wrapping_add((coeffs[1] as u128).wrapping_mul(x))
+                .wrapping_add((coeffs[2] as u128).wrapping_mul(y))
+                .wrapping_add((coeffs[3] as u128).wrapping_mul(x).wrapping_mul(y))&mask;
+            let direct=f.values.iter().enumerate().fold(0u128,|s,(i,&v)|{
+                let term=xy.iter().enumerate().fold(u128::from(v),|product,(j,&u)|
+                    product.wrapping_mul(if i>>j&1==1{u}else{1u128.wrapping_sub(u)}));
+                s.wrapping_add(term)
+            })&mask;
+            assert_eq!(val,direct);
+            val
+        }).collect();
+        let d=table.iter().map(|v|v.trailing_zeros()).min().unwrap();
+        assert!(d<8);
+        floor+=d;cells+=table.len();
+        let values=table.into_iter().map(|v|{
+            assert_eq!(v&((1u128<<d)-1),0);
+            let q=(v>>d) as u32;
+            assert_eq!((u128::from(q)<<d)&((1u128<<(32+d))-1),v&((1u128<<(32+d))-1));
+            q
+        }).collect();
+        BoundFactor{scope:vars.iter().fold(0,|s,&v|s|(1u64<<v)),values}
+    }).collect();
+    (factors,floor,cells)
+}
+fn adjacency220(factors:&[BoundFactor])->[u64;48]{
+    let mut g=[0;48];
+    for f in factors{
+        for v in scope_ids(f.scope){g[v]|=f.scope&!(1u64<<v);}
+    }
+    g
+}
+fn choose220(g:&[u64;48],alive:u64)->usize{
+    scope_ids(alive).into_iter().min_by_key(|&v|{
+        let nb=g[v]&alive;
+        let missing=scope_ids(nb).iter().map(|&u|
+            (nb&!g[u]&!(1u64<<u)).count_ones()).sum::<u32>()/2;
+        (missing,nb.count_ones(),v)
+    }).unwrap()
+}
+fn order220(factors:&[BoundFactor])->Vec<usize>{
+    let mut g=adjacency220(factors);
+    let mut alive=(1u64<<48)-1;
+    let mut order=Vec::new();
+    while alive!=0{
+        let v=choose220(&g,alive);
+        let nb=g[v]&alive;
+        alive&=!(1u64<<v);
+        for u in scope_ids(nb){g[u]=(g[u]|(nb&!(1u64<<u)))&alive;}
+        order.push(v);
+    }
+    order
+}
+fn compress220(mut f:BoundFactor,p:u32)->BoundFactor{
+    let mask=dyadic_mask(p) as u32;
+    for v in &mut f.values{*v&=mask;}
+    let vars=scope_ids(f.scope);
+    for (i,&v) in vars.iter().enumerate().rev(){
+        let bit=1usize<<i;
+        if f.values.iter().enumerate().all(|(j,&x)|j&bit!=0||x==f.values[j|bit]){
+            f.values=f.values.into_iter().enumerate().filter_map(|(j,x)|(j&bit==0).then_some(x)).collect();
+            f.scope&=!(1u64<<v);
+        }
+    }
+    f
+}
+fn separate220(factors:&[BoundFactor],p:u32)->(Vec<BoundFactor>,usize){
+    let mask=dyadic_mask(p);
+    let mut out=Vec::new();
+    let mut n=0;
+    for f in factors{
+        let f=compress220(f.clone(),p);
+        if f.scope.count_ones()==2{
+            let v=f.values.iter().map(|&x|u64::from(x)).collect::<Vec<_>>();
+            if v[0].wrapping_mul(v[3]).wrapping_sub(v[1].wrapping_mul(v[2]))&mask==0{
+                if let Some(j)=v.iter().position(|&x|x&1==1){
+                    let x=j&1;let y=j&2;
+                    let inv=dyadic_inverse(v[j],p);
+                    let a=[v[y],v[y|1]];
+                    let b=[dyadic_mul(v[x],inv,p),dyadic_mul(v[x|2],inv,p)];
+                    for (k,&z) in v.iter().enumerate(){assert_eq!(dyadic_mul(a[k&1],b[k>>1],p),z);}
+                    let low=f.scope&f.scope.wrapping_neg();
+                    out.push(compress220(BoundFactor{scope:low,values:a.map(|x|x as u32).to_vec()},p));
+                    out.push(compress220(BoundFactor{scope:f.scope^low,values:b.map(|x|x as u32).to_vec()},p));
+                    n+=1;continue;
+                }
+            }
+        }
+        out.push(f);
+    }
+    (out,n)
+}
+// Exact low-precision contraction. Strip newly common powers after each
+// variable sum; if accumulated shift >= target precision, return exact zero.
+fn eliminate220(mut factors:Vec<BoundFactor>,p:u32,mut alive:u64,cap:u32)->(Option<u32>,u32,usize){
+    let mask=dyadic_mask(p);
+    let mut floor=0;
+    let mut width=0;
+    let mut cells=0;
+    let mut scalar=1u64;
+    while alive!=0{
+        let v=choose220(&adjacency220(&factors),alive);
+        let bit=1u64<<v;
+        alive&=!bit;
+        let (bucket,rest):(Vec<_>,Vec<_>)=factors.into_iter().partition(|f|f.scope&bit!=0);
+        factors=rest;
+        let scope=bucket.iter().fold(0,|s,f|s|f.scope)&!bit;
+        width=width.max(scope.count_ones());
+        if width>cap{return (None,width,cells);}
+        let n=1usize<<scope.count_ones();
+        let mut zero=vec![1u64;n];
+        let mut one=vec![1u64;n];
+        for f in bucket{
+            let projection=mod11_indices(&mod11_projection(scope,f.scope));
+            let offset=1usize<<(f.scope&(bit-1)).count_ones();
+            for (&j,(a,b)) in projection.iter().zip(zero.iter_mut().zip(&mut one)){
+                *a=dyadic_mul(*a,u64::from(f.values[j]),p);
+                *b=dyadic_mul(*b,u64::from(f.values[j|offset]),p);
+            }
+        }
+        let mut values:Vec<_>=zero.into_iter().zip(one).map(|(x,y)|((x+y)&mask) as u32).collect();
+        cells+=n;
+        let d=values.iter().map(|v|v.trailing_zeros()).min().unwrap().min(p);
+        floor+=d;
+        if floor>=p{return (Some(0),width,cells);}
+        for v in &mut values{*v>>=d;}
+        let f=compress220(BoundFactor{scope,values},p);
+        if f.scope==0{scalar=dyadic_mul(scalar,u64::from(f.values[0]),p);}else{factors.push(f);}
+    }
+    for f in factors{assert_eq!(f.scope,0);scalar=dyadic_mul(scalar,u64::from(f.values[0]),p);}
+    (Some(((scalar<<floor)&mask) as u32),width,cells)
+}
+#[test]
+fn cipc220_normalized_elimination_controls(){
+    let mut cases=0;
+    for seed in 0..32u32{
+        let f=vec![BoundFactor{scope:3,values:(0..4).map(|i|(seed+3*i+1)%16).collect()},
+            BoundFactor{scope:6,values:(0..4).map(|i|(seed*3+5*i+1)%16).collect()}];
+        for p in [1,4,8]{
+            let mask=dyadic_mask(p);
+            let expected=(0..8usize).fold(0u64,|s,i|{
+                (s+u64::from(f[0].values[i&3])*u64::from(f[1].values[i>>1]))&mask
+            });
+            let (factors,_)=separate220(&f,p);
+            assert_eq!(eliminate220(factors,p,7,3).0,Some(expected as u32));
+            cases+=1;
+        }
+    }
+    assert_eq!(cases,96);
+    println!("CIPC220_CONTROL|small_exact_comparisons={cases}|status=PASS");
+}
+#[test]
+fn cipc220_full_source_normalized_samples(){
+    let Some(base)=crt_source() else{return;};
+    let edges:Vec<_>=base.iter().enumerate().flat_map(|(i,f)|
+        scope_ids(f.scope).into_iter().map(move |v|(i,v))).collect();
+    let rd=vec![2usize;base.len()];
+    let mut cd=vec![0usize;48];
+    for &(_,v) in &edges{cd[v]+=1;}
+    // Independent rational numerator and NumPy integer min-sum reference.
+    let expected=[
+        (32,1,1,201,205,4384,[38,46,60],None),
+        (32,2,1,358,358,2288,[0,0,0],Some((86,2,12))),
+        (32,2,2,336,336,2288,[10,10,16],Some((250,9,1904))),
+        (64,1,1,262,262,3104,[24,45,51],None),
+        (64,2,1,358,358,2288,[0,0,0],Some((87,2,12))),
+        (64,2,2,336,336,2288,[10,10,16],Some((252,9,1904))),
+    ];
+    let(mut cells,mut bounds,mut exacts)=(0,0,0);
+    for (r,a,t,poly_floor,sample_floor,n,lower,exact) in expected{
+        let mut rows=vec![[0usize;2];rd.len()];
+        let mut cols=vec![[0usize;2];cd.len()];
+        for i in 0..a{
+            let (rl,_)=balanced_labels217(&rd,r,i);
+            let (cl,_)=balanced_labels217(&cd,r,i);
+            for (v,&g) in rows.iter_mut().zip(&rl){v[i]=g;}
+            for (v,&g) in cols.iter_mut().zip(&cl){v[i]=g;}
+        }
+        let (packets,_)=register_packets217(&edges,&rows,&cols,a);
+        assert!(verify_packets217(&edges,&rows,&cols,a,&packets));
+        let (fs,d,c)=normalize220(&base,&packets,a,t);
+        assert_eq!((d,c),(sample_floor,n));assert!(d>=poly_floor);
+        cells+=c;
+        let order=order220(&fs);
+        let valuations:Vec<_>=fs.iter().map(|f|BoundFactor{scope:f.scope,
+            values:f.values.iter().map(|v|v.trailing_zeros()).collect()}).collect();
+        for (cap,&v) in [6u32,10,14].iter().zip(&lower){
+            assert_eq!(bounded_extremum(valuations.clone(),&order,*cap,false),v);
+            bounds+=1;
+        }
+        let mut zero_through=d+lower[2];
+        if let Some((rank_one,width,work))=exact{
+            let (factors,split)=separate220(&fs,4);
+            assert_eq!(split,rank_one);
+            assert_eq!(eliminate220(factors,4,(1u64<<48)-1,12),(Some(0),width,work));
+            zero_through=zero_through.max(d+4);
+            exacts+=1;
+        }
+        println!("CIPC220_SAMPLE|groups={r}|coordinates={a}|node={t}|z=1|coefficient_floor={poly_floor}|sample_floor={d}|minsum_caps=6,10,14|lower={lower:?}|zero_through={zero_through}|status=PASS");
+    }
+    assert_eq!((cells,bounds,exacts),(16640,18,4));
+    println!("CIPC220_CENSUS|configs=6|local_cells={cells}|minsum_bounds={bounds}|full_modular_zero_contractions={exacts}|status=PASS");
+}
