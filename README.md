@@ -8,6 +8,8 @@ A source-authenticated, integer-only research program for constructive SAT, exac
 
 [Human-readable comparison and transfer gates](docs/collective-atlas/OPENGOAT-CROSS-CERTIFICATES.md) · [Machine-readable theorem registry](docs/collective-atlas/OPENGOAT-CROSS-CERTIFICATES.json). Eight source-pinned external records connect the OpenGoat Lean library to our Boolean normalization, weighted quotient, sampling limits, matrix rank, witness encoding, RUP refutation and complexity obligations. The weighted quotient bridge has an original algebraic derivation and 256 independent exact integer comparisons; 295 zero shortcuts and 1,449 residual-precision checks passed. This is not a local Lean replay or native source-scale certification. Preserve the Rust 1.81 integer-only production acceptance gate.
 
+OG-G5: [Integral path factorization and split-rank audit](docs/collective-atlas/OG-G5-PATH-SPLIT-RANK.md). Explicit integer recovery maps extend the alternating-map model to commutative rings; 30 independent finite configurations, 58,498 matrix cells, 1,636 dual entries, 818 split-identity entries and 150 field ranks agree. Original w48 matrix correspondence remains open; no native or Lean replay claim.
+
 ## Current results at a glance
 
 | Accepted result | Coverage |
