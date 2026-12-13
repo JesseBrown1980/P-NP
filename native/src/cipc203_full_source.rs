@@ -2898,3 +2898,138 @@ fn cipc219_full_source_deformed_valuation_floor(){
     assert_eq!(total_cells,16640);
     println!("CIPC219_CENSUS|configs=6|factors_per_config=572|polynomial_cells={total_cells}|minimum_floor=201|maximum_floor=358|status=PASS");
 }
+
+// CIPC218: exact merging of identical tile source forms and bounded
+// generating-function counts. These are upper bounds on monomial support,
+// not enumerated contractions or actual nonzero coefficient counts.
+fn mode_budget218(modes:&[(u32,usize)],p:u32)->u128{
+    let n=p as usize;
+    let mut dp=vec![0u128;n];dp[0]=1;
+    for &(w,d) in modes{
+        let w=w as usize;
+        assert!(w>0&&w<n);
+        let mut next=vec![0u128;n];
+        for (k,&v) in dp.iter().enumerate(){
+            for j in 0..=d.min((n-1-k)/w){
+                next[k+j*w]=next[k+j*w].saturating_add(v);
+            }
+        }
+        dp=next;
+    }
+    dp.into_iter().fold(0u128,u128::saturating_add)
+}
+struct ModeCensus218{
+    tiles:usize,checks:usize,loose:Vec<(u32,usize)>,
+    sharp:Vec<(u32,usize)>,merged:Vec<(u32,usize)>,
+}
+fn census218(packets:&[RegisteredPacket217],a:usize,t:i64,p:u32)->ModeCensus218{
+    let l=1usize<<a;
+    let i=t.unsigned_abs().trailing_zeros() as usize;
+    assert!(i<a);
+    let stride=1usize<<(i+1);
+    let mask=dyadic_mask(p);
+    let w:Vec<Vec<_>>=(0..l).map(|x|(0..l).map(|y|
+        packet_dyadic(l as i64,x as i64,y as i64,t,1,p)).collect()).collect();
+    let mut result=ModeCensus218{tiles:0,checks:0,loose:Vec::new(),sharp:Vec::new(),merged:Vec::new()};
+    for packet in packets{
+        if packet.key[i][0]==packet.key[i][1]{continue;}
+        for y0 in 0..stride{
+            let ys:Vec<_>=(y0..l).step_by(stride).filter(|&y|packet.slots[y].is_some()).collect();
+            let xs:Vec<_>=(0..l).filter(|&x|packet.slots[x].is_some()&&((x>>i)&1)==((y0>>i)&1)).collect();
+            if xs.is_empty()||ys.is_empty(){continue;}
+            result.tiles+=1;
+            // Each vector is the exact linear form on real column ports,
+            // not a hash or a comparison of only its support.
+            let mut grouped=BTreeMap::<Vec<u64>,Vec<u64>>::new();
+            for b in 0..p-1{
+                let source:Vec<_>=ys.iter().map(|&y|((y/stride) as u64).pow(b)).collect();
+                if source.iter().all(|&v|v==0){continue;}
+                let target:Vec<_>=xs.iter().map(|&x|{
+                    let denom=t+2*l as i64-y0 as i64+x as i64;
+                    let v=denom.unsigned_abs().trailing_zeros();
+                    assert!(v<=i as u32);
+                    let ratio=dyadic_mul(1u64<<(i+1-v as usize),dyadic_inverse((denom/(1i64<<v)) as u64,p),p);
+                    let mut c=w[x][y0];
+                    for _ in 0..b{c=dyadic_mul(c,ratio,p);}
+                    assert_eq!(c&((1u64<<(b+1))-1),0);
+                    c
+                }).collect();
+                if target.iter().all(|&v|v==0){continue;}
+                let weight=target.iter().map(|v|v.trailing_zeros()).min().unwrap();
+                assert!(weight>b&&weight<p);
+                result.loose.push((b+1,xs.len()));
+                result.sharp.push((weight,xs.len()));
+                let sum=grouped.entry(source).or_insert_with(||vec![0;xs.len()]);
+                for (v,c) in sum.iter_mut().zip(target){*v=v.wrapping_add(c)&mask;}
+            }
+            for target in grouped.values(){
+                if target.iter().any(|&v|v!=0){
+                    let weight=target.iter().map(|v|v.trailing_zeros()).min().unwrap();
+                    result.merged.push((weight,xs.len()));
+                }
+            }
+            for (xi,&x) in xs.iter().enumerate(){
+                for (yi,&y) in ys.iter().enumerate(){
+                    let reconstructed=grouped.iter().fold(0u64,|sum,(s,c)|
+                        sum.wrapping_add(dyadic_mul(s[yi],c[xi],p))&mask);
+                    assert_eq!(reconstructed,w[x][y]);
+                    result.checks+=1;
+                }
+            }
+        }
+    }
+    result
+}
+#[test]
+fn cipc218_full_source_mode_budget(){
+    let Some(base)=crt_source() else{return;};
+    let edges:Vec<_>=base.iter().enumerate().flat_map(|(i,f)|
+        scope_ids(f.scope).into_iter().map(move |v|(i,v))).collect();
+    let rd=vec![2usize;base.len()];
+    let mut cd=vec![0usize;48];
+    for &(_,v) in &edges{cd[v]+=1;}
+    // Source reference uses uncancelled rational packet numerators and
+    // arbitrary-size integer generating-function coefficients.
+    let expected=[
+        (32,1,1,8,1104,1104,1104,1104,391607235007030861,224263065,224263065),
+        (32,1,1,16,1104,1104,1104,1104,3108576881987600714203281452491191,391607235007030861,391607235007030861),
+        (32,1,1,32,1104,1104,1104,1104,u128::MAX,3108576881987600714203281452491191,3108576881987600714203281452491191),
+        (32,2,1,8,1101,1110,3025,1104,390756672887883090,1138160,609961),
+        (32,2,1,16,1101,1110,6873,1104,3250962428739198917235904040791515,13976198987742,13422420131184),
+        (32,2,1,32,1101,1110,14569,1104,u128::MAX,4346172556381159007393281,718055008789787989860477),
+        (32,2,2,8,1106,1108,1106,1106,396636751550076873,225486304,225486304),
+        (32,2,2,16,1106,1108,1106,1106,3195710441532185549927950952208739,396636751550076873,396636751550076873),
+        (32,2,2,32,1106,1108,1106,1106,u128::MAX,3195710441532185549927950952208739,3195710441532185549927950952208739),
+        (64,1,1,8,1123,1123,1123,1123,441385938477914696,236042248,236042248),
+        (64,1,1,16,1123,1123,1123,1123,4020899439229161969830937702849192,441385938477914696,441385938477914696),
+        (64,1,1,32,1123,1123,1123,1123,u128::MAX,4020899439229161969830937702849192,4020899439229161969830937702849192),
+        (64,2,1,8,1121,1127,4033,1123,446734764367156220,1447884,631128),
+        (64,2,1,16,1121,1127,9857,1123,4431784039295623639815841249536320,15777340536820,14687296710492),
+        (64,2,1,32,1121,1127,21505,1123,u128::MAX,8087922795431565079540876,852171763067826649926159),
+        (64,2,2,8,1128,1128,1128,1128,455352633124732583,239209133,239209133),
+        (64,2,2,16,1128,1128,1128,1128,4299502844744977176361545130095108,455352633124732583,455352633124732583),
+        (64,2,2,32,1128,1128,1128,1128,u128::MAX,4299502844744977176361545130095108,4299502844744977176361545130095108),
+    ];
+    let(mut cases,mut checks,mut reduced)=(0usize,0usize,0usize);
+    for (r,a,t,p,tiles,comparisons,original,merged,loose,sharp,compact) in expected{
+        let mut rows=vec![[0usize;2];rd.len()];
+        let mut cols=vec![[0usize;2];cd.len()];
+        for i in 0..a{
+            let (rl,_)=balanced_labels217(&rd,r,i);
+            let (cl,_)=balanced_labels217(&cd,r,i);
+            for (v,&g) in rows.iter_mut().zip(&rl){v[i]=g;}
+            for (v,&g) in cols.iter_mut().zip(&cl){v[i]=g;}
+        }
+        let (packets,_)=register_packets217(&edges,&rows,&cols,a);
+        assert!(verify_packets217(&edges,&rows,&cols,a,&packets));
+        let c=census218(&packets,a,t,p);
+        assert_eq!((c.tiles,c.checks,c.loose.len(),c.sharp.len(),c.merged.len()),(tiles,comparisons,original,original,merged));
+        let (l,s,m)=(mode_budget218(&c.loose,p),mode_budget218(&c.sharp,p),mode_budget218(&c.merged,p));
+        assert_eq!((l,s,m),(loose,sharp,compact));
+        assert!(m<=s&&s<=l);
+        cases+=1;checks+=comparisons;reduced+=usize::from(m<s);
+        println!("CIPC218_MODE|groups={r}|coordinates={a}|t={t}|precision={p}|tiles={tiles}|crossing_entries={comparisons}|original_modes={original}|merged_modes={merged}|loose_bound={l}|sharp_bound={s}|merged_bound={m}|loose_saturated={}|status=PASS",usize::from(l==u128::MAX));
+    }
+    assert_eq!((cases,checks,reduced),(18,20100,6));
+    println!("CIPC218_CENSUS|cases={cases}|crossing_entries={checks}|strict_merge_reductions={reduced}|status=PASS");
+}
