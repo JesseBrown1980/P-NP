@@ -2180,8 +2180,8 @@ impl<'a> WideEvaluation<'a>{
                     if col_weights.is_empty(){continue;}
                     let id=modes.len();
                     let mut used=false;
-                    for x in 0..4{
-                        let Some(e)=packet[x] else{continue;};
+                    for (x,&edge) in packet.iter().enumerate(){
+                        let Some(e)=edge else{continue;};
                         if plan.rows[plan.edges[e].row]==source{continue;}
                         assert_eq!(x%2,y0);
                         // t-y0+x is odd. The packet prefactor has v2>=3.
@@ -2307,6 +2307,7 @@ impl<'a> WideEvaluation<'a>{
 fn cipc215_wide_extension_child_identity(){
     let Some(base)=crt_source() else{return;};
     let(mut networks,mut occurrences,mut packets,mut checks,mut kept,mut omitted,mut nonconstant,mut necessary)=(0,0,0,0,0,0,0,0);
+    let mut scalar_necessary=0;
     for center in 0..48{
         let bit=1u64<<center;
         let neighbors=base.iter().filter(|f|f.scope&bit!=0).fold(0u64,|s,f|s|f.scope)&!bit;
@@ -2324,12 +2325,13 @@ fn cipc215_wide_extension_child_identity(){
                     let (v,constant,a,b,c)=e.split(&tables);
                     assert_eq!(v,e.direct(&tables));
                     kept+=a;omitted+=b;nonconstant+=c;necessary+=usize::from(v!=constant);checks+=1;
+                    if z==JetRing::lift(1){scalar_necessary+=usize::from(v!=constant);}
                 }
             }
         }
     }
-    assert_eq!((networks,occurrences,checks),(48,234,384));
+    assert_eq!((networks,occurrences,packets,checks,scalar_necessary),(48,234,192,384,58));
     assert!(nonconstant>0);
     assert!(necessary>0);
-    println!("CIPC215_WIDE|networks={networks}|factor_occurrences={occurrences}|packets={packets}|packet_length=4|extension_degree=4|checks={checks}|kept={kept}|omitted={omitted}|nonconstant_terms={nonconstant}|nonconstant_needed={necessary}|status=PASS");
+    println!("CIPC215_WIDE|networks={networks}|factor_occurrences={occurrences}|packets={packets}|packet_length=4|extension_degree=4|checks={checks}|kept={kept}|omitted={omitted}|nonconstant_terms={nonconstant}|nonconstant_needed={necessary}|scalar_needed={scalar_necessary}|status=PASS");
 }
