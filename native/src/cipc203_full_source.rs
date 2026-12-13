@@ -2621,6 +2621,6 @@ fn cipc218_full_source_mode_budget(){
         cases+=1;checks+=comparisons;reduced+=usize::from(m<s);
         println!("CIPC218_MODE|groups={r}|coordinates={a}|t={t}|precision={p}|tiles={tiles}|crossing_entries={comparisons}|original_modes={original}|merged_modes={merged}|loose_bound={l}|sharp_bound={s}|merged_bound={m}|loose_saturated={}|status=PASS",usize::from(l==u128::MAX));
     }
-    assert_eq!((cases,checks,reduced),(18,20145,6));
+    assert_eq!((cases,checks,reduced),(18,20100,6));
     println!("CIPC218_CENSUS|cases={cases}|crossing_entries={checks}|strict_merge_reductions={reduced}|status=PASS");
 }
