@@ -3997,7 +3997,7 @@ fn cipc224_sparse_controls(){
     for seed in 0..32usize{
         for p in [4,8,16]{
             let mask=hermite_mask(p);
-            let f=vec![
+            let f=[
                 RingFactor221{scope:5,values:(0..4).map(|i|JetRing::lift((seed+3*i)%16)).collect()},
                 RingFactor221{scope:6,values:(0..4).map(|i|JetRing::lift((seed*3+5*i+1)%16)).collect()},
                 RingFactor221{scope:5,values:(0..4).map(|i|JetRing::scalar((2*i+seed) as u128)).collect()}
