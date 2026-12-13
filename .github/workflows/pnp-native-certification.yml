@@ -173,6 +173,13 @@ jobs:
           cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc215_ -- --nocapture | tee evidence/CIPC215_WIDE.hbp
           grep -Eq '^CIPC215_WIDE\|networks=48\|factor_occurrences=234\|packets=192\|packet_length=4\|extension_degree=4\|checks=384\|kept=[0-9]+\|omitted=[0-9]+\|nonconstant_terms=[1-9][0-9]*\|nonconstant_needed=[1-9][0-9]*\|scalar_needed=58\|status=PASS$' evidence/CIPC215_WIDE.hbp
           ( cd evidence && sha256sum CIPC215_WIDE.hbp > CIPC215_WIDE.sha256 )
+      - name: CIPC218 full source crossing-mode valuation and exact mode merging
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc218_full_source_mode_budget -- --nocapture | tee evidence/CIPC218_MODE.hbp
+          grep -Fq 'CIPC218_CENSUS|cases=18|crossing_entries=20100|strict_merge_reductions=6|status=PASS' evidence/CIPC218_MODE.hbp
+          test "$(grep -c '^CIPC218_MODE|' evidence/CIPC218_MODE.hbp)" -eq 18
+          ( cd evidence && sha256sum CIPC218_MODE.hbp > CIPC218_MODE.sha256 )
       - name: CIPC217 full source degree-balanced packet registration census
         run: |
           set -euo pipefail
@@ -1374,6 +1381,9 @@ jobs:
           sha256sum -c CIPC213_RING.sha256 >/dev/null
           sha256sum -c CIPC214_COLLISION.sha256 >/dev/null
           sha256sum -c CIPC217_PACKING.sha256 >/dev/null
+          sha256sum -c CIPC218_MODE.sha256 >/dev/null
+          grep -Fq 'CIPC218_CENSUS|cases=18|crossing_entries=20100|strict_merge_reductions=6|status=PASS' CIPC218_MODE.hbp
+          test "$(grep -c '^CIPC218_MODE|' CIPC218_MODE.hbp)" -eq 18
           grep -Fq 'CIPC217_CENSUS|configs=12|source_factors=572|real_edges=1144|core_vars=48|degree_min=14|degree_max=31|eightfold_configs=4|corruptions_rejected=36|status=PASS' CIPC217_PACKING.hbp
           test "$(grep -c '^CIPC217_PACKING|' CIPC217_PACKING.hbp)" -eq 12
           sha256sum -c CIPC215_WIDE.sha256 >/dev/null
