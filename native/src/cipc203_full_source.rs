@@ -6,6 +6,159 @@ use crate::ternary::Cnf;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::Path;
 
+
+// CIPC217: source-scale degree-balanced label and compact packet census.
+// This is a bounded graph diagnostic, not the paper's uniform padding lemma.
+#[derive(Clone)]
+struct RegisteredPacket217{
+    key:[[usize;2];2],
+    slots:[Option<usize>;4],
+}
+fn balanced_labels217(degrees:&[usize],r:usize,coord:usize)->(Vec<usize>,Vec<usize>){
+    let mut order:Vec<_>=(0..degrees.len()).collect();
+    order.sort_by_key(|&i|(std::cmp::Reverse(degrees[i]),if coord==0{i as u32}else{
+        (i as u32).wrapping_mul(2654435761).wrapping_add(1013904223)
+    }));
+    let mut labels=vec![0;degrees.len()];
+    let mut loads=vec![0usize;r];
+    let total=degrees.iter().sum::<usize>();
+    for i in order{
+        let g=(0..r).min_by_key(|&g|(loads[g],g)).unwrap();
+        assert!(loads[g]<=(total-degrees[i])/r);
+        labels[i]=g;
+        loads[g]+=degrees[i];
+    }
+    let max_degree=degrees.iter().copied().max().unwrap_or(0);
+    assert!(loads.iter().all(|&v|v<=(total-max_degree)/r+max_degree));
+    (labels,loads)
+}
+fn register_packets217(edges:&[(usize,usize)],rows:&[[usize;2]],cols:&[[usize;2]],a:usize)
+    ->(Vec<RegisteredPacket217>,usize){
+    assert!((1..=2).contains(&a));
+    let l=1usize<<a;
+    let mut groups:BTreeMap<[[usize;2];2],BTreeMap<usize,Vec<usize>>>=BTreeMap::new();
+    for (id,&(u,v)) in edges.iter().enumerate(){
+        let(mut key,mut orientation)=([[0;2];2],0usize);
+        for (i,pair) in key.iter_mut().take(a).enumerate(){
+            let (x,y)=(rows[u][i],cols[v][i]);
+            *pair=[x.min(y),x.max(y)];
+            orientation|=usize::from(x>y)<<i;
+        }
+        groups.entry(key).or_default().entry(orientation).or_default().push(id);
+    }
+    let classes=groups.len();
+    let mut packets=Vec::new();
+    for (key,buckets) in groups{
+        let different=key.iter().take(a).enumerate().fold(0,|m,(i,p)|m|(usize::from(p[0]!=p[1])<<i));
+        let copies=l>>different.count_ones();
+        let count=buckets.values().map(|v|v.len().div_ceil(copies)).max().unwrap();
+        let mut cursor=BTreeMap::<usize,usize>::new();
+        for _ in 0..count{
+            let mut slots=[None;4];
+            for (s,slot) in slots.iter_mut().take(l).enumerate(){
+                let orientation=s&different;
+                let c=cursor.entry(orientation).or_default();
+                *slot=buckets.get(&orientation).and_then(|v|v.get(*c)).copied();
+                *c+=1;
+            }
+            packets.push(RegisteredPacket217{key,slots});
+        }
+        assert!(buckets.iter().all(|(o,v)|cursor[o]>=v.len()));
+    }
+    (packets,classes)
+}
+fn verify_packets217(edges:&[(usize,usize)],rows:&[[usize;2]],cols:&[[usize;2]],a:usize,
+    packets:&[RegisteredPacket217])->bool{
+    let mut seen=vec![false;edges.len()];
+    for packet in packets{
+        if packet.slots[(1usize<<a)..].iter().any(Option::is_some){return false;}
+        for (s,&id) in packet.slots.iter().take(1usize<<a).enumerate(){
+            let Some(id)=id else{continue;};
+            let Some(&(u,v))=edges.get(id) else{return false;};
+            if seen[id]{return false;}
+            seen[id]=true;
+            for i in 0..a{
+                let bit=(s>>i)&1;
+                let pair=packet.key[i];
+                if pair[0]>pair[1]||(rows[u][i],cols[v][i])!=(pair[bit],pair[1-bit]){
+                    return false;
+                }
+            }
+        }
+    }
+    seen.into_iter().all(|v|v)
+}
+#[test]
+fn cipc217_full_source_packing_census(){
+    let Some(base)=crt_source() else{return;};
+    let edges:Vec<_>=base.iter().enumerate().flat_map(|(i,f)|
+        scope_ids(f.scope).into_iter().map(move |v|(i,v))).collect();
+    assert_eq!((base.len(),edges.len()),(572,1144));
+    let rd=vec![2usize;base.len()];
+    let mut cd=vec![0usize;48];
+    for &(_,v) in &edges{cd[v]+=1;}
+    assert_eq!((cd.iter().min(),cd.iter().max()),(Some(&14),Some(&31)));
+    // Independent original-CNF incidence reconstruction fixed these metrics
+    // before this native gate was authored.
+    let expected=[
+        (2,1,3,573,2,1145),(2,2,9,308,88,1145),
+        (4,1,10,596,48,574),(4,2,100,442,624,574),
+        (8,1,36,625,106,289),(8,2,664,933,2588,289),
+        (16,1,136,691,238,145),(16,2,998,1108,3288,145),
+        (32,1,468,846,548,81),(32,2,1109,1140,3416,81),
+        (64,1,850,1016,888,49),(64,2,1132,1142,3424,49)
+    ];
+    let(mut controls,mut shrink8)=(0usize,0usize);
+    for (r,a,classes,count,padding,max_child) in expected{
+        let mut rows=vec![[0usize;2];base.len()];
+        let mut cols=vec![[0usize;2];48];
+        let mut largest=0;
+        for i in 0..a{
+            let (rl,rr)=balanced_labels217(&rd,r,i);
+            let (cl,cc)=balanced_labels217(&cd,r,i);
+            for (v,&g) in rows.iter_mut().zip(&rl){v[i]=g;}
+            for (v,&g) in cols.iter_mut().zip(&cl){v[i]=g;}
+            assert_eq!(rr.iter().sum::<usize>()+cc.iter().sum::<usize>(),2*edges.len());
+            largest=largest.max(rr.iter().zip(&cc).map(|(x,y)|x+y).max().unwrap());
+        }
+        let (packets,n)=register_packets217(&edges,&rows,&cols,a);
+        assert_eq!((n,packets.len(),packets.len()*(1usize<<a)-edges.len(),largest),
+            (classes,count,padding,max_child));
+        assert!(verify_packets217(&edges,&rows,&cols,a,&packets));
+        let mut actual=vec![vec![0usize;r];a];
+        for packet in &packets{
+            for &id in packet.slots.iter().flatten(){
+                let (u,v)=edges[id];
+                for i in 0..a{actual[i][rows[u][i]]+=1;actual[i][cols[v][i]]+=1;}
+            }
+        }
+        assert_eq!(actual.iter().flatten().copied().max(),Some(largest));
+        assert!(actual.iter().all(|v|v.iter().sum::<usize>()==2*edges.len()));
+        // Rejection controls: remove a real incidence, introduce duplicate
+        // ownership, and force a mixed-symbol edge into a wrong slot.
+        let first=packets.iter().enumerate().find_map(|(k,p)|
+            p.slots.iter().position(Option::is_some).map(|s|(k,s))).unwrap();
+        let mut missing=packets.clone();
+        missing[first.0].slots[first.1]=None;
+        assert!(!verify_packets217(&edges,&rows,&cols,a,&missing));
+        let mut duplicate=packets.clone();duplicate.push(packets[first.0].clone());
+        assert!(!verify_packets217(&edges,&rows,&cols,a,&duplicate));
+        let (k,s,i)=packets.iter().enumerate().find_map(|(k,p)|{
+            let i=p.key.iter().take(a).position(|q|q[0]!=q[1])?;
+            let s=p.slots.iter().position(Option::is_some)?;
+            Some((k,s,i))
+        }).unwrap();
+        let mut wrong=packets.clone();
+        wrong[k].slots.swap(s,s^(1<<i));
+        assert!(!verify_packets217(&edges,&rows,&cols,a,&wrong));
+        controls+=3;
+        shrink8+=usize::from(largest*8<edges.len());
+        println!("CIPC217_PACKING|groups={r}|coordinates={a}|real_edges=1144|classes={classes}|packets={count}|padding={padding}|largest_child={largest}|eightfold_shrink={}|status=PASS",usize::from(largest*8<edges.len()));
+    }
+    assert_eq!((controls,shrink8),(36,4));
+    println!("CIPC217_CENSUS|configs=12|source_factors=572|real_edges=1144|core_vars=48|degree_min=14|degree_max=31|eightfold_configs={shrink8}|corruptions_rejected={controls}|status=PASS");
+}
+
 const ARCHIVE_SHA: &str = "4e4ea7ce1c32dcf9da627f807fdf7f15992d1c34db0df0d384813f58867fbee5";
 const SOURCES: [(&str, usize, usize, usize, &str); 4] = [
     ("net_dense_w28_bank_r0",1216,4356,198,"82a0e1ae8a00ef5c4c4edeb83291fe7386d2fd9877adcc83cb8da69003527f89"),
