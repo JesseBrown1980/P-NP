@@ -4083,3 +4083,179 @@ fn cipc224_full_source_sparse(){
     assert_eq!(coverage.map(|c|c[0]),[40,21,6]);
     println!("CIPC224_CENSUS|cases={cases}|coverage={coverage:?}|sha256={}|status=PASS",hash_bytes(receipts.as_bytes()));
 }
+
+
+// CIPC225: certified lower bounds from the union of chosen coefficient
+// supports. A projected union only weakens the lower bound. The DP never
+// assumes that terms with the same union cancel.
+#[derive(Default)]
+struct Union225 {
+    transitions: usize,
+    peak: usize,
+}
+fn choices225(f:&Poly224,selected:u64,p:u32)->Vec<(u64,u32)> {
+    let mut choices=BTreeMap::<u64,u32>::new();
+    for (&s,&v) in f {
+        let d=ring_valuation221(v,p);
+        if d<p {
+            choices.entry(s&selected).and_modify(|x|*x=(*x).min(d)).or_insert(d);
+        }
+    }
+    let a:Vec<_>=choices.into_iter().collect();
+    a.iter().copied().filter(|&(s,d)|!a.iter().any(|&(t,e)|s!=t&&s&!t==0&&e<=d)).collect()
+}
+fn union_bound225(factors:&[Poly224],selected:u64,p:u32,cap:usize,budget:usize,stats:&mut Union225)
+    ->Option<u32>{
+    let mut choices:Vec<_>=factors.iter().map(|f|choices225(f,selected,p)).collect();
+    if choices.iter().any(Vec::is_empty){return Some(p);}
+    // Absorb forced or dominant choices before the DP. Once covered,
+    // a bit can never contribute another missing-variable penalty.
+    let mut fixed=0u64;
+    let mut floor=0u32;
+    loop {
+        let before=choices.len();
+        choices.retain(|a|{
+            if a.len()==1 {
+                fixed|=a[0].0;
+                floor=floor.saturating_add(a[0].1);
+                false
+            }else{true}
+        });
+        if floor>=p{return Some(p);}
+        if choices.len()==before{break;}
+        for a in &mut choices {
+            let mut reduced=BTreeMap::<u64,u32>::new();
+            for &(s,d) in a.iter(){
+                reduced.entry(s&!fixed).and_modify(|x|*x=(*x).min(d)).or_insert(d);
+            }
+            let b:Vec<_>=reduced.into_iter().collect();
+            *a=b.iter().copied().filter(|&(s,d)|!b.iter().any(|&(t,e)|s!=t&&s&!t==0&&e<=d)).collect();
+        }
+    }
+    let remaining=selected&!fixed;
+    choices.sort_by_key(Vec::len);
+    let mut dp=BTreeMap::from([(0u64,floor)]);
+    stats.peak=stats.peak.max(dp.len());
+    for a in choices {
+        let work=dp.len().checked_mul(a.len())?;
+        if work>budget.saturating_sub(stats.transitions){return None;}
+        stats.transitions+=work;
+        let mut next=BTreeMap::<u64,u32>::new();
+        for (&s,&d) in &dp {
+            for &(t,e) in &a {
+                let v=d.saturating_add(e);
+                if v<p {
+                    next.entry(s|t).and_modify(|x|*x=(*x).min(v)).or_insert(v);
+                    stats.peak=stats.peak.max(next.len());
+                    if next.len()>cap{return None;}
+                }
+            }
+        }
+        if next.is_empty(){return Some(p);}
+        dp=next;
+    }
+    Some(dp.into_iter().map(|(s,d)|d.saturating_add((remaining&!s).count_ones())).min().unwrap_or(p).min(p))
+}
+fn projected225(factors:&[Poly224],alive:u64,p:u32)->u64{
+    let mut scored:Vec<_>=scope_ids(alive).into_iter().map(|v|{
+        let bit=1u64<<v;
+        let count=factors.iter().filter(|f|f.iter().any(|(&s,&x)|s&bit!=0&&ring_valuation221(x,p)==0)).count();
+        (count,v)
+    }).collect();
+    scored.sort_unstable();
+    scored.into_iter().take(12).fold(0,|s,(_,v)|s|(1u64<<v))
+}
+#[test]
+fn cipc225_union_controls(){
+    let mut checks=0;
+    for seed in 0..32usize{
+        for p in [4,8,16]{
+            let mask=hermite_mask(p);
+            let factors=[
+                RingFactor221{scope:3,values:(0..4).map(|i|JetRing::lift((seed+3*i)%16)).collect()},
+                RingFactor221{scope:6,values:(0..4).map(|i|JetRing::lift((seed*3+5*i+1)%16)).collect()},
+                RingFactor221{scope:5,values:(0..4).map(|i|JetRing::scalar((2*i+seed) as u128)).collect()}
+            ];
+            let g:Vec<_>=factors.iter().map(|f|polynomial224(f,p)).collect();
+            let sum=(0..8usize).fold(ring_zero(),|acc,i|{
+                let j=(i&1)|((i>>1)&2);
+                acc.add(factors[0].values[i&3].mul(factors[1].values[i>>1],mask).mul(factors[2].values[j],mask),mask)
+            });
+            for selected in [3u64,7] {
+                let mut oracle=p;
+                for (&a,&x) in &g[0]{
+                    for (&b,&y) in &g[1]{
+                        for (&c,&z) in &g[2]{
+                            let d=ring_valuation221(x,p)+ring_valuation221(y,p)+ring_valuation221(z,p);
+                            oracle=oracle.min(d+(selected&!(a|b|c)).count_ones());
+                        }
+                    }
+                }
+                let result=union_bound225(&g,selected,p,32768,262144,&mut Union225::default());
+                assert_eq!(result,Some(oracle));
+                assert!(ring_valuation221(sum,p)>=oracle);
+                checks+=1;
+            }
+        }
+    }
+    let g=vec![Poly224::from([(1,JetRing::scalar(1)),(2,JetRing::scalar(1))])];
+    assert_eq!(union_bound225(&g,3,8,32768,262144,&mut Union225::default()),Some(1));
+    assert!(union_bound225(&g,3,8,32768,0,&mut Union225::default()).is_none());
+    assert!(union_bound225(&g,3,8,1,262144,&mut Union225::default()).is_none());
+    assert_eq!(checks,192);
+    println!("CIPC225_CONTROL|exact={checks}|overlap=1|refusals=2|status=PASS");
+}
+#[test]
+fn cipc225_full_source_union(){
+    let Some(base)=crt_source() else{return;};
+    let edges:Vec<_>=base.iter().enumerate().flat_map(|(i,f)|
+        scope_ids(f.scope).into_iter().map(move |v|(i,v))).collect();
+    let rd=vec![2usize;base.len()];
+    let mut cd=vec![0usize;48];
+    for &(_,v) in &edges{cd[v]+=1;}
+    let mut coverage=[[0usize;4];3];
+    let mut cases=0;
+    let mut receipts=String::new();
+    let alive=(1u64<<48)-1;
+    for r in [32,64]{
+        let mut rows=vec![[0usize;2];rd.len()];
+        let mut cols=vec![[0usize;2];cd.len()];
+        for i in 0..2{
+            let (rl,_)=balanced_labels217(&rd,r,i);
+            let (cl,_)=balanced_labels217(&cd,r,i);
+            for (v,&g) in rows.iter_mut().zip(&rl){v[i]=g;}
+            for (v,&g) in cols.iter_mut().zip(&cl){v[i]=g;}
+        }
+        let (packets,_)=register_packets217(&edges,&rows,&cols,2);
+        assert!(verify_packets217(&edges,&rows,&cols,2,&packets));
+        for t in [1,2]{
+            for z in 0..16{
+                let (fs,d,_)=normalize221(&base,&packets,t,JetRing::lift(z));
+                let vf:Vec<_>=fs.iter().map(|f|BoundFactor{scope:f.scope,
+                    values:f.values.iter().map(|&v|ring_valuation221(v,16)).collect()}).collect();
+                let bound=bounded_extremum(vf.clone(),&order220(&vf),14,false);
+                for (i,p) in [4u32,8,16].into_iter().enumerate(){
+                    let (old,_)=separate221(&fs,p);
+                    let v221=eliminate221(old,p,alive,12,32768).0;
+                    let v222=eliminate222(fs.clone(),p,alive,12,32768).0;
+                    let inherited=v221.is_some()||v222.is_some()||bound>=p;
+                    let g:Vec<_>=fs.iter().map(|f|polynomial224(f,p)).collect();
+                    let degree=select_bound224(&g,alive,p);
+                    let selected=projected225(&g,alive,p);
+                    let mut stats=Union225::default();
+                    let projected=union_bound225(&g,selected,p,32768,131072,&mut stats);
+                    let full=union_bound225(&g,alive,p,32768,262144,&mut stats);
+                    let lower=degree.max(projected.unwrap_or(0)).max(full.unwrap_or(0));
+                    for v in [v221,v222].into_iter().flatten(){assert!(ring_valuation221(v,p)>=lower);}
+                    let status=if inherited{0}else if degree>=p{1}else if lower>=p{2}else{3};
+                    coverage[i][status]+=1;cases+=1;
+                    let line=format!("CIPC225_CASE|groups={r}|node={t}|lift={z}|precision={p}|floor={d}|status={status}|degree={degree}|selected={selected:012x}|projected={projected:?}|full={full:?}|lower={lower}|transitions={}|peak={}|\n",stats.transitions,stats.peak);
+                    print!("{line}");receipts.push_str(&line);
+                }
+            }
+        }
+    }
+    assert_eq!(cases,192);
+    assert_eq!(coverage.map(|c|c[0]),[40,21,6]);
+    println!("CIPC225_CENSUS|cases={cases}|coverage={coverage:?}|sha256={}|status=PASS",hash_bytes(receipts.as_bytes()));
+}
