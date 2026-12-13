@@ -67,7 +67,7 @@ L037's dense-index obstruction is encoding-specific: the one-clause example nami
 | OG-G2 | Formalize weighted quotient basis/associativity and summation functional over arbitrary commutative rings | mathematical derivation and finite audit; formal proof OPEN |
 | OG-G3 | Prove scaling and residual precision identity, map exact arithmetic operations to Rust and native replay | derivation + finite audit; CIPC234 native gate queued |
 | OG-G4 | Prove degree certificate and unit-separated interpolation contract, compare recovered coefficient layers | CIPC230 accepted; CIPC235/236 queued |
-| OG-G5 | Explicit matrix model match and row/column independence proof; distinguish dyadic modules from field rank | OPEN |
+| OG-G5 | Explicit matrix model match and row/column independence proof; distinguish dyadic modules from field rank | [Integral split-rank derivation + finite audit PASS](OG-G5-PATH-SPLIT-RANK.md); source model match OPEN |
 | OG-G6 | Sparse witness address roundtrip and sound independent RUP refutation checks | existing SAT witness accepted; new generic obligations OPEN |
 | OG-G7 | Uniform complexity audit including all resource terms, finite domain and budget separately declared | OPEN |
 
