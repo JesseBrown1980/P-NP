@@ -255,6 +255,16 @@ jobs:
           digest=$(grep '^CIPC227_CASE|' evidence/CIPC227_PRECISION.hbp | sha256sum | cut -d' ' -f1)
           grep -Fq "sha256=$digest|status=PASS" evidence/CIPC227_PRECISION.hbp
           ( cd evidence && sha256sum CIPC227_PRECISION.hbp > CIPC227_PRECISION.sha256 )
+      - name: CIPC228 reversible Boolean translation basis
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc228_ -- --nocapture | tee evidence/CIPC228_TRANSLATION.hbp
+          grep -Fq 'CIPC228_CONTROL|exact=96|symmetry_mutation=1|refusals=2|status=PASS' evidence/CIPC228_TRANSLATION.hbp
+          grep -Eq '^CIPC228_CENSUS\|cases=96\|.*\|sha256=[0-9a-f]{64}\|status=PASS$' evidence/CIPC228_TRANSLATION.hbp
+          test "$(grep -c '^CIPC228_CASE|' evidence/CIPC228_TRANSLATION.hbp)" -eq 96
+          digest=$(grep '^CIPC228_CASE|' evidence/CIPC228_TRANSLATION.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" evidence/CIPC228_TRANSLATION.hbp
+          ( cd evidence && sha256sum CIPC228_TRANSLATION.hbp > CIPC228_TRANSLATION.sha256 )
       - name: CIPC220 normalized full-source scalar samples above valuation floors
         run: |
           set -euo pipefail
@@ -1474,6 +1484,10 @@ jobs:
           sha256sum -c CIPC219_FLOOR.sha256 >/dev/null
           sha256sum -c CIPC220_NORMALIZED.sha256 >/dev/null
           sha256sum -c CIPC218_MODE.sha256 >/dev/null
+          sha256sum -c CIPC228_TRANSLATION.sha256 >/dev/null
+          test "$(grep -c '^CIPC228_CASE|' CIPC228_TRANSLATION.hbp)" -eq 96
+          digest=$(grep '^CIPC228_CASE|' CIPC228_TRANSLATION.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" CIPC228_TRANSLATION.hbp
           sha256sum -c CIPC227_PRECISION.sha256 >/dev/null
           test "$(grep -c '^CIPC227_CASE|' CIPC227_PRECISION.hbp)" -eq 256
           digest=$(grep '^CIPC227_CASE|' CIPC227_PRECISION.hbp | sha256sum | cut -d' ' -f1)
