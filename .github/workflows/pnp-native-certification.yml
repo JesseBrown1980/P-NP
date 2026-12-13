@@ -328,6 +328,16 @@ jobs:
           digest=$(grep '^CIPC236_CASE|' evidence/CIPC236_LIFT.hbp | sha256sum | cut -d' ' -f1)
           grep -Fq "sha256=$digest|status=PASS" evidence/CIPC236_LIFT.hbp
           ( cd evidence && sha256sum CIPC236_LIFT.hbp > CIPC236_LIFT.sha256 )
+      - name: CIPC237 first-layer factorization and root-conditioned precision
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc237_ -- --nocapture | tee evidence/CIPC237_ROOTS.hbp
+          grep -Fq 'CIPC237_FACTOR|degree=38|terms=10|roots16=4|nonroots16=12|roots256=4|nonroots256=252|status=PASS' evidence/CIPC237_ROOTS.hbp
+          grep -Eq '^CIPC237_CENSUS\|cases=16\|.*\|sha256=[0-9a-f]{64}\|status=PASS$' evidence/CIPC237_ROOTS.hbp
+          test "$(grep -c '^CIPC237_CASE|' evidence/CIPC237_ROOTS.hbp)" -eq 16
+          digest=$(grep '^CIPC237_CASE|' evidence/CIPC237_ROOTS.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" evidence/CIPC237_ROOTS.hbp
+          ( cd evidence && sha256sum CIPC237_ROOTS.hbp > CIPC237_ROOTS.sha256 )
       - name: CIPC220 normalized full-source scalar samples above valuation floors
         run: |
           set -euo pipefail
@@ -1547,6 +1557,10 @@ jobs:
           sha256sum -c CIPC219_FLOOR.sha256 >/dev/null
           sha256sum -c CIPC220_NORMALIZED.sha256 >/dev/null
           sha256sum -c CIPC218_MODE.sha256 >/dev/null
+          sha256sum -c CIPC237_ROOTS.sha256 >/dev/null
+          test "$(grep -c '^CIPC237_CASE|' CIPC237_ROOTS.hbp)" -eq 16
+          digest=$(grep '^CIPC237_CASE|' CIPC237_ROOTS.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" CIPC237_ROOTS.hbp
           sha256sum -c CIPC236_LIFT.sha256 >/dev/null
           test "$(grep -c '^CIPC236_CASE|' CIPC236_LIFT.hbp)" -eq 2
           digest=$(grep '^CIPC236_CASE|' CIPC236_LIFT.hbp | sha256sum | cut -d' ' -f1)
