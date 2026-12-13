@@ -276,6 +276,18 @@ jobs:
           digest=$(grep '^CIPC230_CASE|' evidence/CIPC230_JETS.hbp | sha256sum | cut -d' ' -f1)
           grep -Fq "sha256=$digest|status=PASS" evidence/CIPC230_JETS.hbp
           ( cd evidence && sha256sum CIPC230_JETS.hbp > CIPC230_JETS.sha256 )
+      - name: CIPC231 CIPC232 exact message reuse and full Hermite envelope
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc231_ -- --nocapture | tee evidence/CIPC231_232_REPLAY.hbp
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc232_ -- --nocapture | tee -a evidence/CIPC231_232_REPLAY.hbp
+          grep -Fq 'CIPC231_CONTROL|exact=192|reuse=1|mutation=1|status=PASS' evidence/CIPC231_232_REPLAY.hbp
+          grep -Eq '^CIPC231_CENSUS\|cases=192\|.*\|sha256=[0-9a-f]{64}\|status=PASS$' evidence/CIPC231_232_REPLAY.hbp
+          grep -Fq 'CIPC232_ENVELOPE|degree=8008|nodes=6|jet_coefficients=8010|max_loss=9609|ordinary_crt_primes=23|ordinary_count_bits=1005|full_hermite=HOLD|weighted_production=OPEN|status=PASS' evidence/CIPC231_232_REPLAY.hbp
+          test "$(grep -c '^CIPC231_CASE|' evidence/CIPC231_232_REPLAY.hbp)" -eq 192
+          digest=$(grep '^CIPC231_CASE|' evidence/CIPC231_232_REPLAY.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" evidence/CIPC231_232_REPLAY.hbp
+          ( cd evidence && sha256sum CIPC231_232_REPLAY.hbp > CIPC231_232_REPLAY.sha256 )
       - name: CIPC220 normalized full-source scalar samples above valuation floors
         run: |
           set -euo pipefail
@@ -1495,6 +1507,10 @@ jobs:
           sha256sum -c CIPC219_FLOOR.sha256 >/dev/null
           sha256sum -c CIPC220_NORMALIZED.sha256 >/dev/null
           sha256sum -c CIPC218_MODE.sha256 >/dev/null
+          sha256sum -c CIPC231_232_REPLAY.sha256 >/dev/null
+          test "$(grep -c '^CIPC231_CASE|' CIPC231_232_REPLAY.hbp)" -eq 192
+          digest=$(grep '^CIPC231_CASE|' CIPC231_232_REPLAY.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" CIPC231_232_REPLAY.hbp
           sha256sum -c CIPC230_JETS.sha256 >/dev/null
           test "$(grep -c '^CIPC230_CASE|' CIPC230_JETS.hbp)" -eq 32
           digest=$(grep '^CIPC230_CASE|' CIPC230_JETS.hbp | sha256sum | cut -d' ' -f1)
