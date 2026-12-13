@@ -4,6 +4,10 @@
 
 A source-authenticated, integer-only research program for constructive SAT, exact model counting (#SAT), structural reductions, reusable mathematical functions and independently reproducible computation. The finite-universe hypothesis motivates the research; general asymptotic P versus NP remains open. The October 2026 published ETH refutations and subsequent independent work change the external complexity baseline; ETH is no longer treated here as an open conjecture or a standing lower-bound assumption.
 
+## OpenGoat cross-certificate atlas
+
+[Human-readable comparison and transfer gates](docs/collective-atlas/OPENGOAT-CROSS-CERTIFICATES.md) · [Machine-readable theorem registry](docs/collective-atlas/OPENGOAT-CROSS-CERTIFICATES.json). Eight source-pinned external records connect the OpenGoat Lean library to our Boolean normalization, weighted quotient, sampling limits, matrix rank, witness encoding, RUP refutation and complexity obligations. The weighted quotient bridge has an original algebraic derivation and 256 independent exact integer comparisons; 295 zero shortcuts and 1,449 residual-precision checks passed. This is not a local Lean replay or native source-scale certification. Preserve the Rust 1.81 integer-only production acceptance gate.
+
 ## Current results at a glance
 
 | Accepted result | Coverage |
