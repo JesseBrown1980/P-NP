@@ -5477,3 +5477,237 @@ fn cipc233_full_source_graded(){
     assert_eq!(cases,16);
     println!("CIPC233_CENSUS|cases={cases}|zero_jets={zeros}|nonzero_jets={nonzeros}|unresolved={unresolved}|sample_checks={checks}|sha256={}|status=PASS",hash_bytes(receipts.as_bytes()));
 }
+
+
+// CIPC234: absorb the support-adjusted valuation into a weighted
+// Boolean quotient algebra. Selected axes satisfy y_i^2=2*y_i;
+// their summation functional maps both 1 and y_i to 1.
+// The outer factor 2^offset restores the original Boolean sum.
+type Weighted234=BTreeMap<(u64,usize),u128>;
+#[derive(Default)]
+struct Work234{
+    input:usize,
+    retained:usize,
+    pairs:usize,
+    entries:usize,
+    peak:usize,
+    width:u32,
+    offset:u32,
+    precision:u32,
+}
+fn add234(f:&mut Weighted234,k:(u64,usize),c:u128,mask:u128){
+    let v=f.get(&k).copied().unwrap_or(0).wrapping_add(c)&mask;
+    if v==0{f.remove(&k);}else{f.insert(k,v);}
+}
+fn scope234(f:&Weighted234)->u64{f.keys().fold(0,|s,&(m,_)|s|m)}
+fn multiply234(a:&Weighted234,b:&Weighted234,selected:u64,work:&mut Work234,cap:usize,budget:usize)
+    ->Option<Weighted234>{
+    let p=work.precision;
+    let mask=hermite_mask(p);
+    let n=a.len().checked_mul(b.len())?;
+    if n>budget.saturating_sub(work.pairs){return None;}
+    work.pairs+=n;
+    let mut out=Weighted234::new();
+    for (&(s,d),&x) in a{
+        for (&(t,e),&y) in b{
+            let shift=(s&t&selected).count_ones();
+            if shift>=p{continue;}
+            add234(&mut out,(s|t,d+e),x.wrapping_mul(y)<<shift,mask);
+            work.peak=work.peak.max(out.len());
+            if out.len()>cap{return None;}
+        }
+    }
+    if out.len()>cap.saturating_sub(work.entries){return None;}
+    work.entries+=out.len();
+    Some(out)
+}
+fn scaled234(c:u128,exponent:i32,p:u32)->u128{
+    let mask=hermite_mask(p);
+    if exponent>=0{
+        let shift=exponent as u32;
+        assert!(shift<128);
+        if shift!=0{assert_eq!(c&hermite_mask(shift),0);}
+        (c>>shift)&mask
+    }else{
+        let shift=exponent.unsigned_abs();
+        if shift>=p{0}else{(c<<shift)&mask}
+    }
+}
+fn recover234(tables:&[JetTable229],alive:u64,p:u32,cap:usize,budget:usize)
+    ->(Option<Vec<u128>>,Work234){
+    let mut work=Work234::default();
+    let terms:Vec<_>=tables.iter().map(|f|coefficients233(f,p)).collect();
+    work.input=terms.iter().map(Vec::len).sum();
+    if terms.iter().any(Vec::is_empty){return (Some(vec![0]),work);}
+    let unit=terms.iter().flatten().filter(|&&(_,_,c)|c&1==1).fold(0,|s,&(m,_,_)|s|m);
+    let (mut selected,(mut offset,mut minima))=[0,alive,alive&!unit].into_iter()
+        .map(|s|(s,offset233(&terms,s,p).unwrap())).max_by_key(|(_,v)|v.0).unwrap();
+    for v in scope_ids(alive){
+        let s=selected^(1u64<<v);
+        let (a,b)=offset233(&terms,s,p).unwrap();
+        if a>offset{selected=s;offset=a;minima=b;}
+    }
+    assert!(offset>=0);
+    work.offset=offset as u32;
+    if work.offset>=p{return (Some(vec![0]),work);}
+    let q=p-work.offset;
+    work.precision=q;
+    let mask=hermite_mask(q);
+    let mut factors:Vec<Weighted234>=terms.into_iter().zip(minima).map(|(f,m)|{
+        f.into_iter().filter_map(|(s,d,c)|{
+            let v=scaled234(c,m+(s&selected).count_ones() as i32,q);
+            (v!=0).then_some(((s,d),v))
+        }).collect()
+    }).collect();
+    work.retained=factors.iter().map(BTreeMap::len).sum();
+    let mut remaining=alive;
+    let mut free=0;
+    while remaining!=0{
+        if factors.iter().any(BTreeMap::is_empty){return (Some(vec![0]),work);}
+        let mut graph=[0u64;48];
+        for f in &factors{
+            let s=scope234(f);
+            for v in scope_ids(s){graph[v]|=s&!(1u64<<v);}
+        }
+        let v=choose220(&graph,remaining);
+        let bit=1u64<<v;
+        remaining&=!bit;
+        let (mut bucket,rest):(Vec<_>,Vec<_>)=factors.into_iter().partition(|f|scope234(f)&bit!=0);
+        factors=rest;
+        if bucket.is_empty(){
+            if selected&bit==0{free+=1;if free>=q{return (Some(vec![0]),work);}}
+            continue;
+        }
+        work.width=work.width.max(bucket.iter().fold(0,|s,f|s|scope234(f)).count_ones().saturating_sub(1));
+        bucket.sort_by_key(BTreeMap::len);
+        let mut product=bucket.remove(0);
+        for f in bucket{
+            let Some(g)=multiply234(&product,&f,selected,&mut work,cap,budget)else{return (None,work);};
+            product=g;
+            if product.is_empty(){return (Some(vec![0]),work);}
+        }
+        let mut message=Weighted234::new();
+        for ((s,d),c) in product{
+            let v=if selected&bit==0&&s&bit==0{c.wrapping_mul(2)}else{c};
+            add234(&mut message,(s&!bit,d),v,mask);
+        }
+        work.peak=work.peak.max(message.len());
+        if message.len()>cap.saturating_sub(work.entries){return (None,work);}
+        work.entries+=message.len();
+        factors.push(message);
+    }
+    factors.sort_by_key(BTreeMap::len);
+    let mut product=Weighted234::from([((0,0),1)]);
+    for f in factors{
+        let Some(g)=multiply234(&product,&f,selected,&mut work,cap,budget)else{return (None,work);};
+        product=g;
+        if product.is_empty(){return (Some(vec![0]),work);}
+    }
+    let n=product.keys().map(|&(_,d)|d).max().unwrap_or(0)+1;
+    let mut coefficients=vec![0u128;n];
+    for ((s,d),c) in product{
+        assert_eq!(s,0);
+        coefficients[d]=((c<<free)&mask)<<work.offset;
+    }
+    while coefficients.len()>1&&coefficients.last()==Some(&0){coefficients.pop();}
+    (Some(coefficients),work)
+}
+#[test]
+fn cipc234_weighted_controls(){
+    let mut checks=0;
+    for seed in 0..32u128{
+        for p in [4,8,16]{
+            let mask=hermite_mask(p);
+            let a=JetTable229{scope:1,coefficients:vec![vec![seed+1,2,4],vec![seed+3,4,8]]};
+            let b=JetTable229{scope:3,coefficients:(0..4u128).map(|i|vec![i+seed+2,2*i+1,8]).collect()};
+            let mut expected=vec![0u128;5];
+            for i in 0..8usize{
+                for (x,y) in expected.iter_mut().zip(hermite_product(&a.coefficients[i&1],&b.coefficients[i&3],5,mask)){
+                    *x=x.wrapping_add(y)&mask;
+                }
+            }
+            while expected.len()>1&&expected.last()==Some(&0){expected.pop();}
+            let tables=[a,b];
+            assert_eq!(recover234(&tables,7,p,32768,262144).0,Some(expected));
+            checks+=1;
+        }
+    }
+    let a=Weighted234::from([((1,0),1)]);
+    let mut work=Work234{precision:4,..Work234::default()};
+    assert_eq!(multiply234(&a,&a,1,&mut work,100,100),Some(Weighted234::from([((1,0),2)])));
+    assert_eq!(multiply234(&a,&a,0,&mut work,100,100),Some(a));
+    assert_eq!(scaled234(3,-2,8),12);
+    assert_eq!(scaled234(12,2,8),3);
+    let t=[JetTable229{scope:1,coefficients:vec![vec![1,1],vec![2,1]]},
+        JetTable229{scope:1,coefficients:vec![vec![1,1],vec![3,1]]}];
+    assert!(recover234(&t,1,8,32768,0).0.is_none());
+    assert!(recover234(&t,1,8,0,262144).0.is_none());
+    assert_eq!(checks,96);
+    println!("CIPC234_CONTROL|exact={checks}|overlap=2|scaling=2|refusals=2|status=PASS");
+}
+#[test]
+fn cipc234_full_source_weighted(){
+    let Some(base)=crt_source() else{return;};
+    let edges:Vec<_>=base.iter().enumerate().flat_map(|(i,f)|
+        scope_ids(f.scope).into_iter().map(move |v|(i,v))).collect();
+    let rd=vec![2usize;base.len()];
+    let mut cd=vec![0usize;48];
+    for &(_,v) in &edges{cd[v]+=1;}
+    let alive=(1u64<<48)-1;
+    let mut receipts=String::new();
+    let(mut cases,mut zero,mut nonzero,mut unresolved,mut cross_checks,mut sample_checks)=(0,0,0,0,0,0);
+    for r in [32,64]{
+        let mut rows=vec![[0usize;2];rd.len()];
+        let mut cols=vec![[0usize;2];cd.len()];
+        for i in 0..2{
+            let (rl,_)=balanced_labels217(&rd,r,i);
+            let (cl,_)=balanced_labels217(&cd,r,i);
+            for (v,&g) in rows.iter_mut().zip(&rl){v[i]=g;}
+            for (v,&g) in cols.iter_mut().zip(&cl){v[i]=g;}
+        }
+        let (packets,_)=register_packets217(&edges,&rows,&cols,2);
+        assert!(verify_packets217(&edges,&rows,&cols,2,&packets));
+        for t in [1,2]{
+            let (tables,floor,_)=tables229(&base,&packets,t);
+            let precisions:&[u32]=if t==1{&[30,31,32,36,48,64]}else{&[4,8,16,24]};
+            let mut previous:Option<(u32,Vec<u128>)>=None;
+            for &p in precisions{
+                let (old,old_work)=recover233(&tables,alive,p,32768,262144);
+                let (value,work)=recover234(&tables,alive,p,32768,262144);
+                let(mut degree,mut digest,mut record)=(-1i32,String::from("NONE"),String::from("NONE"));
+                let status=if let Some(poly)=value{
+                    if let Some(v)=old{assert_eq!(v,poly);cross_checks+=1;}
+                    if let Some((low,old))=&previous{
+                        let mask=hermite_mask(*low);
+                        let mut reduced:Vec<_>=poly.iter().map(|v|v&mask).collect();
+                        while reduced.len()>1&&reduced.last()==Some(&0){reduced.pop();}
+                        assert_eq!(&reduced,old);
+                    }
+                    degree=poly.iter().rposition(|&c|c!=0).map_or(-1,|i|i as i32);
+                    if t==1{
+                        assert!(poly.iter().all(|c|c&hermite_mask(p.min(30))==0));
+                        if p>=32{assert!(degree<=p as i32+21);}
+                    }
+                    let mask=hermite_mask(p);
+                    let coeff:Vec<_>=poly.iter().copied().map(JetRing::scalar).collect();
+                    for z in 0..16{
+                        let z=JetRing::lift(z);
+                        let g:Vec<_>=tables.iter().map(|f|polynomial224(&evaluated229(f,z,p),p)).collect();
+                        let v=ring_evaluate(&coeff,z,mask);
+                        assert!(ring_valuation221(v,p)>=select_bound224(&g,alive,p));
+                        if let Some(w)=sparse224(g,p,alive,32768,262144).0{assert_eq!(v,w);sample_checks+=1;}
+                    }
+                    digest=hash_bytes(&poly.iter().flat_map(|c|c.to_le_bytes()).collect::<Vec<_>>());
+                    record=poly.iter().map(|c|format!("{c:x}")).collect::<Vec<_>>().join(",");
+                    previous=Some((p,poly));
+                    if degree<0{zero+=1;0}else{nonzero+=1;1}
+                }else{unresolved+=1;2};
+                cases+=1;
+                let line=format!("CIPC234_CASE|groups={r}|node={t}|precision={p}|floor={floor}|offset={}|quotient_precision={}|input={}|retained={}|pairs={}|graded_pairs={}|entries={}|peak={}|width={}|degree={degree}|coefficient_sha256={digest}|coefficients={record}|status={status}\n",work.offset,work.precision,work.input,work.retained,work.pairs,old_work.pairs,work.entries,work.peak,work.width);
+                print!("{line}");receipts.push_str(&line);
+            }
+        }
+    }
+    assert_eq!(cases,20);
+    println!("CIPC234_CENSUS|cases={cases}|zero_jets={zero}|nonzero_jets={nonzero}|unresolved={unresolved}|graded_checks={cross_checks}|sample_checks={sample_checks}|sha256={}|status=PASS",hash_bytes(receipts.as_bytes()));
+}
