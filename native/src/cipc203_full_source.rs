@@ -2074,3 +2074,262 @@ fn cipc214_source_collision_child_identity(){
     assert!(necessary>0);
     println!("CIPC214_COLLISION|networks=48|factor_occurrences={occurrences}|real_edges={ports}|packets={packets}|child_identity_checks={evaluations}|retained_mode_tuples={tuples}|omitted_mode_tuples={omitted}|nonlocal_terms_needed={necessary}|status=PASS");
 }
+
+
+// CIPC215: L=4 packets with a fixed equal second label coordinate.
+// The first coordinate uses CIPC214's conditional-expectation labels.
+// Nonconstant tile modes are evaluated over CIPC213's extension ring.
+struct WideCollision {
+    edges:Vec<CollisionEdge>, rows:Vec<u8>, cols:[u8;4],
+    packets:Vec<[Option<usize>;4]>, locations:Vec<(usize,usize)>,
+}
+impl WideCollision {
+    fn compile(pairs:&[[usize;2]])->Self{
+        let edges:Vec<_>=pairs.iter().enumerate().flat_map(|(row,cols)|
+            cols.iter().enumerate().map(move |(axis,&col)|CollisionEdge{row,col,axis})).collect();
+        let (rows,cols)=collision_label(&edges,pairs.len());
+        let mut buckets:[Vec<usize>;4]=std::array::from_fn(|_|Vec::new());
+        for (i,e) in edges.iter().enumerate(){
+            buckets[2*usize::from(rows[e.row])+usize::from(cols[e.col])].push(i);
+        }
+        let h=buckets.iter().map(Vec::len).max().unwrap().div_ceil(4)*4;
+        let mut packets=Vec::new();
+        for class in [0,3]{
+            for i in (0..h).step_by(4){
+                packets.push(std::array::from_fn(|j|buckets[class].get(i+j).copied()));
+            }
+        }
+        for i in (0..h).step_by(2){
+            packets.push(std::array::from_fn(|j|buckets[1+j%2].get(i+j/2).copied()));
+        }
+        assert_eq!(packets.len(),h);
+        let mut locations=vec![(usize::MAX,usize::MAX);edges.len()];
+        for (k,packet) in packets.iter().enumerate(){
+            let mut pair=None;
+            for (slot,&id) in packet.iter().enumerate(){
+                if let Some(id)=id{
+                    assert_eq!(locations[id].0,usize::MAX);
+                    locations[id]=(k,slot);
+                    let e=edges[id];
+                    let (a,b)=(rows[e.row],cols[e.col]);
+                    let v=(a.min(b),a.max(b));
+                    if let Some(old)=pair{assert_eq!(old,v);}
+                    pair=Some(v);
+                    if a!=b{assert_eq!((usize::from(a),usize::from(b)),(slot%2,1-slot%2));}
+                }
+            }
+        }
+        assert!(locations.iter().all(|&(k,s)|k<packets.len()&&s<4));
+        Self{edges,rows,cols,packets,locations}
+    }
+}
+#[derive(Clone)]
+struct WideMode{source:u8,target:u8,columns:Vec<(usize,u128)>,weight:u32,power:u32}
+type ModePoly=BTreeMap<Vec<usize>,JetRing>;
+fn ring_zero()->JetRing{JetRing::scalar(0)}
+fn wide_acc(out:&mut ModePoly,k:Vec<usize>,v:JetRing,mask:u128){
+    if v!=ring_zero(){let x=out.entry(k).or_insert(ring_zero());*x=x.add(v,mask);}
+}
+fn wide_mul(a:&ModePoly,b:&ModePoly,modes:&[WideMode],p:u32)->ModePoly{
+    let mask=hermite_mask(p);
+    let mut out=ModePoly::new();
+    for (i,&x) in a{
+        for (j,&y) in b{
+            let mut k=i.clone();k.extend(j);k.sort_unstable();
+            if k.iter().map(|&v|modes[v].weight).sum::<u32>()<p{
+                wide_acc(&mut out,k,x.mul(y,mask),mask);
+            }
+        }
+    }
+    out.retain(|_,v|*v!=ring_zero());
+    out
+}
+fn wide_linear_product(a:&ModePoly,b:&ModePoly,f:&BoundFactor,modes:&[WideMode],p:u32)->ModePoly{
+    let mask=hermite_mask(p);
+    let [v0,v1,v2,v3]:[u32;4]=f.values.as_slice().try_into().unwrap();
+    let coeffs=[i64::from(v0),i64::from(v1)-i64::from(v0),i64::from(v2)-i64::from(v0),
+        i64::from(v3)+i64::from(v0)-i64::from(v1)-i64::from(v2)];
+    let mut out=ModePoly::new();
+    wide_acc(&mut out,vec![],JetRing::scalar(coeffs[0] as u128&mask),mask);
+    for (poly,c) in [(a.clone(),coeffs[1]),(b.clone(),coeffs[2]),(wide_mul(a,b,modes,p),coeffs[3])]{
+        for (k,v) in poly{wide_acc(&mut out,k,v.mul(JetRing::scalar(c as u128&mask),mask),mask);}
+    }
+    out.retain(|_,v|*v!=ring_zero());
+    out
+}
+struct WideEvaluation<'a>{
+    plan:&'a WideCollision, w:[[JetRing;4];4], modes:Vec<WideMode>,
+    coefficients:Vec<Vec<(usize,JetRing)>>, p:u32,
+}
+impl<'a> WideEvaluation<'a>{
+    fn new(plan:&'a WideCollision,t:i64,z:JetRing,p:u32)->Self{
+        assert!(t&1!=0);
+        let mask=hermite_mask(p);
+        let w=std::array::from_fn(|x|std::array::from_fn(|y|ring_packet(4,x as i64,y as i64,t,z,p)));
+        let mut modes=Vec::new();
+        let mut coefficients=vec![Vec::new();plan.edges.len()];
+        for packet in &plan.packets{
+            for y0 in 0..2{
+                let columns:Vec<_>=(y0..4).step_by(2).filter_map(|y|packet[y].map(|id|(plan.edges[id].col,y/2))).collect();
+                let Some(&(col,_))=columns.first() else{continue;};
+                let source=plan.cols[col];
+                if !columns.iter().all(|&(c,_)|plan.cols[c]==source){panic!("tile group mismatch");}
+                for b in 0..p.saturating_sub(3){
+                    let mut col_weights=Vec::new();
+                    for &(c,j) in &columns{let v=(j as u128).pow(b);if v!=0{col_weights.push((c,v));}}
+                    if col_weights.is_empty(){continue;}
+                    let id=modes.len();
+                    let mut used=false;
+                    for x in 0..4{
+                        let Some(e)=packet[x] else{continue;};
+                        if plan.rows[plan.edges[e].row]==source{continue;}
+                        assert_eq!(x%2,y0);
+                        // t-y0+x is odd. The packet prefactor has v2>=3.
+                        let denom=JetRing::scalar((t-y0 as i64+x as i64) as u128&mask)
+                            .add(z.mul(JetRing::scalar(8),mask),mask);
+                        let ratio=JetRing::scalar(2).mul(denom.inverse(p).unwrap(),mask);
+                        let mut c=w[x][y0];
+                        for _ in 0..b{c=c.mul(ratio,mask);}
+                        assert!(c.0.iter().all(|v|v&hermite_mask(3+b)==0));
+                        if c!=ring_zero(){coefficients[e].push((id,c));used=true;}
+                    }
+                    if used{modes.push(WideMode{source,target:1-source,columns:col_weights,weight:3+b,power:b});}
+                }
+            }
+        }
+        // Verify every crossing matrix entry from the tile expansion,
+        // independently of the group contractions and coefficient extraction.
+        for (e,row) in plan.edges.iter().enumerate(){
+            let (k,x)=plan.locations[e];
+            for (y,&col) in plan.packets[k].iter().enumerate(){
+                let Some(col)=col else{continue;};
+                let v=plan.edges[col].col;
+                if plan.rows[row.row]==plan.cols[v]{continue;}
+                let mut expected=ring_zero();
+                // Per-tile coefficient depends only on slot; use j^b.
+                for &(id,c) in &coefficients[e]{
+                    let m=&modes[id];
+                    if y%2==x%2{
+                        expected=expected.add(c.mul(JetRing::scalar(((y/2) as u128).pow(m.power)),mask),mask);
+                    }
+                }
+                assert_eq!(expected,w[x][y]);
+            }
+        }
+        Self{plan,w,modes,coefficients,p}
+    }
+    fn forms(&self,assignment:usize,local:bool)->Vec<JetRing>{
+        let mask=hermite_mask(self.p);
+        self.plan.edges.iter().enumerate().map(|(i,e)|{
+            let (k,x)=self.plan.locations[i];
+            self.plan.packets[k].iter().enumerate().filter_map(|(y,&v)|v.map(|v|(y,self.plan.edges[v].col)))
+                .filter(|&(_,c)|(!local||self.plan.rows[e.row]==self.plan.cols[c])&&(assignment>>c)&1==1)
+                .fold(ring_zero(),|a,(y,_)|a.add(self.w[x][y],mask))
+        }).collect()
+    }
+    fn direct(&self,tables:&[&BoundFactor])->JetRing{
+        let mask=hermite_mask(self.p);
+        (0..16).fold(ring_zero(),|sum,assignment|{
+            let x=self.forms(assignment,false);
+            let product=tables.iter().enumerate().fold(JetRing::scalar(1),|a,(row,f)|{
+                let mut q=ring_zero();
+                for y in 0..4{
+                    let mut v=JetRing::scalar(u128::from(f.values[y]));
+                    for axis in 0..2{
+                        let u=x[2*row+axis];
+                        v=v.mul(if y>>axis&1==1{u}else{JetRing::scalar(1).sub(u,mask)},mask);
+                    }
+                    q=q.add(v,mask);
+                }
+                a.mul(q,mask)
+            });
+            sum.add(product,mask)
+        })
+    }
+    fn group_polynomials(&self,tables:&[&BoundFactor],g:u8)->Vec<(usize,ModePoly)>{
+        let mask=hermite_mask(self.p);
+        let columns=self.plan.cols.iter().enumerate().filter(|&(_,v)|*v==g)
+            .fold(0usize,|a,(i,_)|a|(1<<i));
+        (0..16).filter(|&a|a&!columns==0).map(|a|{
+            let forms=self.forms(a,true);
+            let linear:Vec<_>=forms.into_iter().zip(&self.coefficients).map(|(constant,coeffs)|{
+                let mut p=ModePoly::new();
+                wide_acc(&mut p,vec![],constant,mask);
+                for &(id,v) in coeffs{wide_acc(&mut p,vec![id],v,mask);}
+                p
+            }).collect();
+            let mut product=ModePoly::from([(vec![],JetRing::scalar(1))]);
+            for (row,f) in tables.iter().enumerate().filter(|&(r,_)|self.plan.rows[r]==g){
+                let p=wide_linear_product(&linear[2*row],&linear[2*row+1],f,&self.modes,self.p);
+                product=wide_mul(&product,&p,&self.modes,self.p);
+            }
+            (a,product)
+        }).collect()
+    }
+    fn child(&self,g:u8,polys:&[(usize,ModePoly)],incoming:&[usize],outgoing:&[usize])->JetRing{
+        let mask=hermite_mask(self.p);
+        assert!(incoming.iter().all(|&i|self.modes[i].target==g));
+        assert!(outgoing.iter().all(|&i|self.modes[i].source==g));
+        polys.iter().fold(ring_zero(),|sum,(a,poly)|{
+            let Some(&v)=poly.get(incoming) else{return sum;};
+            let v=outgoing.iter().fold(v,|v,&i|{
+                let z=self.modes[i].columns.iter().filter(|&&(c,_)|(a>>c)&1==1)
+                    .map(|&(_,w)|w).sum::<u128>();
+                v.mul(JetRing::scalar(z&mask),mask)
+            });
+            sum.add(v,mask)
+        })
+    }
+    fn split(&self,tables:&[&BoundFactor])->(JetRing,JetRing,usize,usize,usize){
+        let mask=hermite_mask(self.p);
+        let groups=[self.group_polynomials(tables,0),self.group_polynomials(tables,1)];
+        let keys=groups.each_ref().map(|rows|rows.iter().flat_map(|(_,p)|p.keys().cloned()).collect::<BTreeSet<_>>());
+        let mut total=ring_zero();
+        let mut constant_only=ring_zero();
+        let(mut kept,mut omitted,mut nonconstant)=(0,0,0);
+        for a in &keys[0]{
+            for b in &keys[1]{
+                if a.iter().chain(b).map(|&i|self.modes[i].weight).sum::<u32>()>=self.p{
+                    omitted+=1;continue;
+                }
+                let v=self.child(0,&groups[0],a,b).mul(self.child(1,&groups[1],b,a),mask);
+                total=total.add(v,mask);
+                kept+=1;
+                if a.iter().chain(b).any(|&i|self.modes[i].power>0){
+                    nonconstant+=usize::from(v!=ring_zero());
+                }else{constant_only=constant_only.add(v,mask);}
+            }
+        }
+        (total,constant_only,kept,omitted,nonconstant)
+    }
+}
+#[test]
+fn cipc215_wide_extension_child_identity(){
+    let Some(base)=crt_source() else{return;};
+    let(mut networks,mut occurrences,mut packets,mut checks,mut kept,mut omitted,mut nonconstant,mut necessary)=(0,0,0,0,0,0,0,0);
+    for center in 0..48{
+        let bit=1u64<<center;
+        let neighbors=base.iter().filter(|f|f.scope&bit!=0).fold(0u64,|s,f|s|f.scope)&!bit;
+        let scope=scope_ids(neighbors).into_iter().take(3).fold(bit,|s,v|s|(1u64<<v));
+        let vars=scope_ids(scope);
+        let tables:Vec<_>=base.iter().filter(|f|f.scope&scope==f.scope).collect();
+        let pairs:Vec<[usize;2]>=tables.iter().map(|f|scope_ids(f.scope).iter()
+            .map(|v|vars.binary_search(v).unwrap()).collect::<Vec<_>>().try_into().unwrap()).collect();
+        let plan=WideCollision::compile(&pairs);
+        networks+=1;occurrences+=tables.len();packets+=plan.packets.len();
+        for p in [5u32,7]{
+            for t in [-1i64,1]{
+                for z in [JetRing::lift(1),JetRing::lift(2)]{
+                    let e=WideEvaluation::new(&plan,t,z,p);
+                    let (v,constant,a,b,c)=e.split(&tables);
+                    assert_eq!(v,e.direct(&tables));
+                    kept+=a;omitted+=b;nonconstant+=c;necessary+=usize::from(v!=constant);checks+=1;
+                }
+            }
+        }
+    }
+    assert_eq!((networks,occurrences,checks),(48,234,384));
+    assert!(nonconstant>0);
+    assert!(necessary>0);
+    println!("CIPC215_WIDE|networks={networks}|factor_occurrences={occurrences}|packets={packets}|packet_length=4|extension_degree=4|checks={checks}|kept={kept}|omitted={omitted}|nonconstant_terms={nonconstant}|nonconstant_needed={necessary}|status=PASS");
+}
