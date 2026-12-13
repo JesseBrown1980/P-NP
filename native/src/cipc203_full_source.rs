@@ -3859,3 +3859,403 @@ fn cipc223_full_source_scope_fusion(){
     assert_eq!(coverage.map(|c|c[0]),[40,21,6]);
     println!("CIPC223_CENSUS|cases={cases}|coverage={coverage:?}|sha256={}|status=PASS",hash_bytes(receipts.as_bytes()));
 }
+
+
+// CIPC224: exact Boolean quotient-ring messages, x_i^2=x_i.
+// A term is keyed by its variable-support bitmask, not a dense truth cell.
+type Poly224=BTreeMap<u64,JetRing>;
+#[derive(Default)]
+struct Sparse224{
+    pairs:usize,
+    entries:usize,
+    peak:usize,
+    width:u32,
+    shift:u32,
+}
+fn scope224(f:&Poly224)->u64{f.keys().fold(0,|a,&b|a|b)}
+fn add224(f:&mut Poly224,s:u64,v:JetRing,mask:u128){
+    let w=f.get(&s).copied().unwrap_or_else(ring_zero).add(v,mask);
+    if w==ring_zero(){f.remove(&s);}else{f.insert(s,w);}
+}
+fn polynomial224(f:&RingFactor221,p:u32)->Poly224{
+    let mask=hermite_mask(p);
+    let vars=scope_ids(f.scope);
+    let mut c:Vec<_>=f.values.iter().map(|&v|ring_mask221(v,p)).collect();
+    for i in 0..vars.len(){
+        for j in 0..c.len(){
+            if j&(1<<i)!=0{c[j]=c[j].sub(c[j^(1<<i)],mask);}
+        }
+    }
+    c.into_iter().enumerate().filter(|(_,v)|*v!=ring_zero()).map(|(j,v)|{
+        let s=vars.iter().enumerate().filter(|&(i,_)|j&(1<<i)!=0)
+            .fold(0,|s,(_,&v)|s|(1u64<<v));
+        (s,v)
+    }).collect()
+}
+fn product224(a:&Poly224,b:&Poly224,p:u32,stats:&mut Sparse224,cap:usize,pair_cap:usize)->Option<Poly224>{
+    let mask=hermite_mask(p);
+    let pairs=a.len().checked_mul(b.len())?;
+    if pairs>pair_cap.saturating_sub(stats.pairs){return None;}
+    stats.pairs+=pairs;
+    let mut c=Poly224::new();
+    for (&s,&x) in a{
+        for (&t,&y) in b{
+            add224(&mut c,s|t,x.mul(y,mask),mask);
+            stats.peak=stats.peak.max(c.len());
+            if c.len()>cap{return None;}
+        }
+    }
+    if c.len()>cap.saturating_sub(stats.entries){return None;}
+    stats.entries+=c.len();
+    Some(c)
+}
+// For every chosen monomial, summing over a bit absent from its support
+// contributes an exact factor of two. Thus any selected subset S gives
+// v_2(total) >= |S| + sum_f min_m(v_2(c_f,m)-|m intersect S|).
+fn bound224(factors:&[Poly224],selected:u64,p:u32)->u32{
+    let mut bound=i64::from(selected.count_ones());
+    for f in factors{
+        let Some(d)=f.iter().map(|(&s,&v)|i64::from(ring_valuation221(v,p))
+            -i64::from((s&selected).count_ones())).min() else{return p;};
+        bound+=d;
+    }
+    bound.clamp(0,i64::from(p)) as u32
+}
+fn select_bound224(factors:&[Poly224],alive:u64,p:u32)->u32{
+    // Monomials with unit coefficients pay no valuation to cover variables.
+    // Start with variables absent from every unit support, then greedily
+    // retain a variable only when the exact lower bound increases.
+    let unit=factors.iter().flat_map(|f|f.iter()).filter(|(_,v)|ring_valuation221(**v,p)==0)
+        .fold(0,|s,(&m,_)|s|m);
+    let mut selected=alive&!unit;
+    let mut best=bound224(factors,selected,p).max(bound224(factors,alive,p));
+    for v in scope_ids(selected){
+        let next=selected&!(1u64<<v);
+        if bound224(factors,next,p)>=bound224(factors,selected,p){selected=next;}
+    }
+    best=best.max(bound224(factors,selected,p));
+    best.max(bound224(factors,0,p))
+}
+fn sparse224(mut factors:Vec<Poly224>,precision:u32,mut alive:u64,cap:usize,pair_cap:usize)
+    ->(Option<JetRing>,Sparse224){
+    let mut stats=Sparse224::default();
+    let mut p=precision;
+    loop{
+        if factors.iter().any(BTreeMap::is_empty){return (Some(ring_zero()),stats);}
+        let mut dsum=0;
+        for f in &mut factors{
+            let d=f.values().map(|&v|ring_valuation221(v,p)).min().unwrap();
+            dsum+=d;
+            if dsum>=p{stats.shift+=p;return (Some(ring_zero()),stats);}
+            for v in f.values_mut(){*v=ring_shift221(*v,d);}
+        }
+        p-=dsum;stats.shift+=dsum;
+        for f in &mut factors{
+            f.retain(|_,v|{*v=ring_mask221(*v,p);*v!=ring_zero()});
+        }
+        if factors.iter().any(BTreeMap::is_empty){return (Some(ring_zero()),stats);}
+        let mask=hermite_mask(p);
+        if alive==0{
+            let value=factors.iter().fold(JetRing::scalar(1),|a,f|{
+                assert_eq!(scope224(f),0);
+                a.mul(f[&0],mask)
+            });
+            return (Some(JetRing(value.0.map(|v|(v<<stats.shift)&hermite_mask(precision)))),stats);
+        }
+        let mut graph=[0u64;48];
+        for f in &factors{
+            let s=scope224(f);
+            for v in scope_ids(s){graph[v]|=s&!(1u64<<v);}
+        }
+        let v=choose220(&graph,alive);
+        let bit=1u64<<v;
+        alive&=!bit;
+        let (mut bucket,rest):(Vec<_>,Vec<_>)=factors.into_iter().partition(|f|scope224(f)&bit!=0);
+        factors=rest;
+        stats.width=stats.width.max(bucket.iter().fold(0,|s,f|s|scope224(f)).count_ones().saturating_sub(1));
+        bucket.sort_by_key(BTreeMap::len);
+        let mut q=Poly224::from([(0,JetRing::scalar(1))]);
+        for f in bucket{
+            let Some(next)=product224(&q,&f,p,&mut stats,cap,pair_cap) else{return (None,stats);};
+            q=next;
+            if q.is_empty(){return (Some(ring_zero()),stats);}
+        }
+        let mut message=Poly224::new();
+        for (s,c) in q{
+            let d=if s&bit==0{c.add(c,mask)}else{c};
+            add224(&mut message,s&!bit,d,mask);
+        }
+        stats.peak=stats.peak.max(message.len());
+        if message.len()>cap.saturating_sub(stats.entries){return (None,stats);}
+        stats.entries+=message.len();
+        factors.push(message);
+    }
+}
+#[test]
+fn cipc224_sparse_controls(){
+    let mut checks=0;
+    for seed in 0..32usize{
+        for p in [4,8,16]{
+            let mask=hermite_mask(p);
+            let f=[
+                RingFactor221{scope:5,values:(0..4).map(|i|JetRing::lift((seed+3*i)%16)).collect()},
+                RingFactor221{scope:6,values:(0..4).map(|i|JetRing::lift((seed*3+5*i+1)%16)).collect()},
+                RingFactor221{scope:5,values:(0..4).map(|i|JetRing::scalar((2*i+seed) as u128)).collect()}
+            ];
+            let expected=(0..16usize).fold(ring_zero(),|sum,i|{
+                let j=(i&1)|((i>>1)&2);
+                sum.add(f[0].values[j].mul(f[1].values[(i>>1)&3],mask).mul(f[2].values[j],mask),mask)
+            });
+            let g:Vec<_>=f.iter().map(|f|polynomial224(f,p)).collect();
+            for (a,b) in f.iter().zip(&g){
+                let vars=scope_ids(a.scope);
+                for (j,&v) in a.values.iter().enumerate(){
+                    let s=vars.iter().enumerate().filter(|&(i,_)|j&(1<<i)!=0)
+                        .fold(0,|s,(_,&v)|s|(1u64<<v));
+                    let value=b.iter().filter(|(&m,_)|m&!s==0).fold(ring_zero(),|x,(_,&y)|x.add(y,mask));
+                    assert_eq!(value,ring_mask221(v,p));
+                }
+            }
+            assert!(ring_valuation221(expected,p)>=select_bound224(&g,15,p));
+            assert_eq!(sparse224(g,p,15,32768,262144).0,Some(expected));
+            checks+=1;
+        }
+    }
+    let g=vec![Poly224::from([(1,JetRing::scalar(1)),(2,JetRing::scalar(2))])];
+    assert!(sparse224(g.clone(),8,3,0,262144).0.is_none());
+    assert!(sparse224(g,8,3,32768,0).0.is_none());
+    assert_eq!(checks,96);
+    println!("CIPC224_CONTROL|exact={checks}|refusals=2|status=PASS");
+}
+#[test]
+fn cipc224_full_source_sparse(){
+    let Some(base)=crt_source() else{return;};
+    let edges:Vec<_>=base.iter().enumerate().flat_map(|(i,f)|
+        scope_ids(f.scope).into_iter().map(move |v|(i,v))).collect();
+    let rd=vec![2usize;base.len()];
+    let mut cd=vec![0usize;48];
+    for &(_,v) in &edges{cd[v]+=1;}
+    let mut coverage=[[0usize;5];3];
+    let mut cases=0;
+    let mut receipts=String::new();
+    for r in [32,64]{
+        let mut rows=vec![[0usize;2];rd.len()];
+        let mut cols=vec![[0usize;2];cd.len()];
+        for i in 0..2{
+            let (rl,_)=balanced_labels217(&rd,r,i);
+            let (cl,_)=balanced_labels217(&cd,r,i);
+            for (v,&g) in rows.iter_mut().zip(&rl){v[i]=g;}
+            for (v,&g) in cols.iter_mut().zip(&cl){v[i]=g;}
+        }
+        let (packets,_)=register_packets217(&edges,&rows,&cols,2);
+        assert!(verify_packets217(&edges,&rows,&cols,2,&packets));
+        for t in [1,2]{
+            for z in 0..16{
+                let (fs,d,_)=normalize221(&base,&packets,t,JetRing::lift(z));
+                let vf:Vec<_>=fs.iter().map(|f|BoundFactor{scope:f.scope,
+                    values:f.values.iter().map(|&v|ring_valuation221(v,16)).collect()}).collect();
+                let bound=bounded_extremum(vf.clone(),&order220(&vf),14,false);
+                for (i,p) in [4u32,8,16].into_iter().enumerate(){
+                    let (old,_)=separate221(&fs,p);
+                    let v221=eliminate221(old,p,(1u64<<48)-1,12,32768).0;
+                    let v222=eliminate222(fs.clone(),p,(1u64<<48)-1,12,32768).0;
+                    let inherited=v221.is_some()||v222.is_some()||bound>=p;
+                    let g:Vec<_>=fs.iter().map(|f|polynomial224(f,p)).collect();
+                    let terms:usize=g.iter().map(BTreeMap::len).sum();
+                    let lower=select_bound224(&g,(1u64<<48)-1,p);
+                    let (value,s)=sparse224(g,p,(1u64<<48)-1,32768,262144);
+                    for v in [v221,v222].into_iter().flatten(){
+                        assert!(ring_valuation221(v,p)>=lower);
+                        if let Some(w)=value{assert_eq!(v,w);}
+                    }
+                    if let Some(w)=value{assert!(ring_valuation221(w,p)>=lower);if bound>=p{assert_eq!(w,ring_zero());}}
+                    let status=if inherited{0}else if value==Some(ring_zero()){1}
+                        else if lower>=p{2}else if value.is_some(){3}else{4};
+                    coverage[i][status]+=1;cases+=1;
+                    let line=format!("CIPC224_CASE|groups={r}|node={t}|lift={z}|precision={p}|floor={d}|status={status}|terms={terms}|degree_bound={lower}|width={}|pairs={}|entries={}|peak={}|shift={}|value={:?}\n",
+                        s.width,s.pairs,s.entries,s.peak,s.shift,value.map(|v|v.0));
+                    print!("{line}");receipts.push_str(&line);
+                }
+            }
+        }
+    }
+    assert_eq!(cases,192);
+    assert_eq!(coverage.map(|c|c[0]),[40,21,6]);
+    println!("CIPC224_CENSUS|cases={cases}|coverage={coverage:?}|sha256={}|status=PASS",hash_bytes(receipts.as_bytes()));
+}
+
+
+// CIPC225: certified lower bounds from the union of chosen coefficient
+// supports. A projected union only weakens the lower bound. The DP never
+// assumes that terms with the same union cancel.
+#[derive(Default)]
+struct Union225 {
+    transitions: usize,
+    peak: usize,
+}
+fn choices225(f:&Poly224,selected:u64,p:u32)->Vec<(u64,u32)> {
+    let mut choices=BTreeMap::<u64,u32>::new();
+    for (&s,&v) in f {
+        let d=ring_valuation221(v,p);
+        if d<p {
+            choices.entry(s&selected).and_modify(|x|*x=(*x).min(d)).or_insert(d);
+        }
+    }
+    let a:Vec<_>=choices.into_iter().collect();
+    a.iter().copied().filter(|&(s,d)|!a.iter().any(|&(t,e)|s!=t&&s&!t==0&&e<=d)).collect()
+}
+fn union_bound225(factors:&[Poly224],selected:u64,p:u32,cap:usize,budget:usize,stats:&mut Union225)
+    ->Option<u32>{
+    let mut choices:Vec<_>=factors.iter().map(|f|choices225(f,selected,p)).collect();
+    if choices.iter().any(Vec::is_empty){return Some(p);}
+    // Absorb forced or dominant choices before the DP. Once covered,
+    // a bit can never contribute another missing-variable penalty.
+    let mut fixed=0u64;
+    let mut floor=0u32;
+    loop {
+        let before=choices.len();
+        choices.retain(|a|{
+            if a.len()==1 {
+                fixed|=a[0].0;
+                floor=floor.saturating_add(a[0].1);
+                false
+            }else{true}
+        });
+        if floor>=p{return Some(p);}
+        if choices.len()==before{break;}
+        for a in &mut choices {
+            let mut reduced=BTreeMap::<u64,u32>::new();
+            for &(s,d) in a.iter(){
+                reduced.entry(s&!fixed).and_modify(|x|*x=(*x).min(d)).or_insert(d);
+            }
+            let b:Vec<_>=reduced.into_iter().collect();
+            *a=b.iter().copied().filter(|&(s,d)|!b.iter().any(|&(t,e)|s!=t&&s&!t==0&&e<=d)).collect();
+        }
+    }
+    let remaining=selected&!fixed;
+    choices.sort_by_key(Vec::len);
+    let mut dp=BTreeMap::from([(0u64,floor)]);
+    stats.peak=stats.peak.max(dp.len());
+    for a in choices {
+        let work=dp.len().checked_mul(a.len())?;
+        if work>budget.saturating_sub(stats.transitions){return None;}
+        stats.transitions+=work;
+        let mut next=BTreeMap::<u64,u32>::new();
+        for (&s,&d) in &dp {
+            for &(t,e) in &a {
+                let v=d.saturating_add(e);
+                if v<p {
+                    next.entry(s|t).and_modify(|x|*x=(*x).min(v)).or_insert(v);
+                    stats.peak=stats.peak.max(next.len());
+                    if next.len()>cap{return None;}
+                }
+            }
+        }
+        if next.is_empty(){return Some(p);}
+        dp=next;
+    }
+    Some(dp.into_iter().map(|(s,d)|d.saturating_add((remaining&!s).count_ones())).min().unwrap_or(p).min(p))
+}
+fn projected225(factors:&[Poly224],alive:u64,p:u32)->u64{
+    let mut scored:Vec<_>=scope_ids(alive).into_iter().map(|v|{
+        let bit=1u64<<v;
+        let count=factors.iter().filter(|f|f.iter().any(|(&s,&x)|s&bit!=0&&ring_valuation221(x,p)==0)).count();
+        (count,v)
+    }).collect();
+    scored.sort_unstable();
+    scored.into_iter().take(12).fold(0,|s,(_,v)|s|(1u64<<v))
+}
+#[test]
+fn cipc225_union_controls(){
+    let mut checks=0;
+    for seed in 0..32usize{
+        for p in [4,8,16]{
+            let mask=hermite_mask(p);
+            let factors=[
+                RingFactor221{scope:3,values:(0..4).map(|i|JetRing::lift((seed+3*i)%16)).collect()},
+                RingFactor221{scope:6,values:(0..4).map(|i|JetRing::lift((seed*3+5*i+1)%16)).collect()},
+                RingFactor221{scope:5,values:(0..4).map(|i|JetRing::scalar((2*i+seed) as u128)).collect()}
+            ];
+            let g:Vec<_>=factors.iter().map(|f|polynomial224(f,p)).collect();
+            let sum=(0..8usize).fold(ring_zero(),|acc,i|{
+                let j=(i&1)|((i>>1)&2);
+                acc.add(factors[0].values[i&3].mul(factors[1].values[i>>1],mask).mul(factors[2].values[j],mask),mask)
+            });
+            for selected in [3u64,7] {
+                let mut oracle=p;
+                for (&a,&x) in &g[0]{
+                    for (&b,&y) in &g[1]{
+                        for (&c,&z) in &g[2]{
+                            let d=ring_valuation221(x,p)+ring_valuation221(y,p)+ring_valuation221(z,p);
+                            oracle=oracle.min(d+(selected&!(a|b|c)).count_ones());
+                        }
+                    }
+                }
+                let result=union_bound225(&g,selected,p,32768,262144,&mut Union225::default());
+                assert_eq!(result,Some(oracle));
+                assert!(ring_valuation221(sum,p)>=oracle);
+                checks+=1;
+            }
+        }
+    }
+    let g=[Poly224::from([(1,JetRing::scalar(1)),(2,JetRing::scalar(1))])];
+    assert_eq!(union_bound225(&g,3,8,32768,262144,&mut Union225::default()),Some(1));
+    assert!(union_bound225(&g,3,8,32768,0,&mut Union225::default()).is_none());
+    assert!(union_bound225(&g,3,8,1,262144,&mut Union225::default()).is_none());
+    assert_eq!(checks,192);
+    println!("CIPC225_CONTROL|exact={checks}|overlap=1|refusals=2|status=PASS");
+}
+#[test]
+fn cipc225_full_source_union(){
+    let Some(base)=crt_source() else{return;};
+    let edges:Vec<_>=base.iter().enumerate().flat_map(|(i,f)|
+        scope_ids(f.scope).into_iter().map(move |v|(i,v))).collect();
+    let rd=vec![2usize;base.len()];
+    let mut cd=vec![0usize;48];
+    for &(_,v) in &edges{cd[v]+=1;}
+    let mut coverage=[[0usize;4];3];
+    let mut cases=0;
+    let mut receipts=String::new();
+    let alive=(1u64<<48)-1;
+    for r in [32,64]{
+        let mut rows=vec![[0usize;2];rd.len()];
+        let mut cols=vec![[0usize;2];cd.len()];
+        for i in 0..2{
+            let (rl,_)=balanced_labels217(&rd,r,i);
+            let (cl,_)=balanced_labels217(&cd,r,i);
+            for (v,&g) in rows.iter_mut().zip(&rl){v[i]=g;}
+            for (v,&g) in cols.iter_mut().zip(&cl){v[i]=g;}
+        }
+        let (packets,_)=register_packets217(&edges,&rows,&cols,2);
+        assert!(verify_packets217(&edges,&rows,&cols,2,&packets));
+        for t in [1,2]{
+            for z in 0..16{
+                let (fs,d,_)=normalize221(&base,&packets,t,JetRing::lift(z));
+                let vf:Vec<_>=fs.iter().map(|f|BoundFactor{scope:f.scope,
+                    values:f.values.iter().map(|&v|ring_valuation221(v,16)).collect()}).collect();
+                let bound=bounded_extremum(vf.clone(),&order220(&vf),14,false);
+                for (i,p) in [4u32,8,16].into_iter().enumerate(){
+                    let (old,_)=separate221(&fs,p);
+                    let v221=eliminate221(old,p,alive,12,32768).0;
+                    let v222=eliminate222(fs.clone(),p,alive,12,32768).0;
+                    let inherited=v221.is_some()||v222.is_some()||bound>=p;
+                    let g:Vec<_>=fs.iter().map(|f|polynomial224(f,p)).collect();
+                    let degree=select_bound224(&g,alive,p);
+                    let selected=projected225(&g,alive,p);
+                    let mut stats=Union225::default();
+                    let projected=union_bound225(&g,selected,p,32768,131072,&mut stats);
+                    let full=union_bound225(&g,alive,p,32768,262144,&mut stats);
+                    let lower=degree.max(projected.unwrap_or(0)).max(full.unwrap_or(0));
+                    for v in [v221,v222].into_iter().flatten(){assert!(ring_valuation221(v,p)>=lower);}
+                    let status=if inherited{0}else if degree>=p{1}else if lower>=p{2}else{3};
+                    coverage[i][status]+=1;cases+=1;
+                    let line=format!("CIPC225_CASE|groups={r}|node={t}|lift={z}|precision={p}|floor={d}|status={status}|degree={degree}|selected={selected:012x}|projected={projected:?}|full={full:?}|lower={lower}|transitions={}|peak={}|\n",stats.transitions,stats.peak);
+                    print!("{line}");receipts.push_str(&line);
+                }
+            }
+        }
+    }
+    assert_eq!(cases,192);
+    assert_eq!(coverage.map(|c|c[0]),[40,21,6]);
+    println!("CIPC225_CENSUS|cases={cases}|coverage={coverage:?}|sha256={}|status=PASS",hash_bytes(receipts.as_bytes()));
+}

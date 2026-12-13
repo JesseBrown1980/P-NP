@@ -215,6 +215,26 @@ jobs:
           digest=$(grep '^CIPC223_CASE|' evidence/CIPC223_FUSION.hbp | sha256sum | cut -d' ' -f1)
           grep -Fq "sha256=$digest|status=PASS" evidence/CIPC223_FUSION.hbp
           ( cd evidence && sha256sum CIPC223_FUSION.hbp > CIPC223_FUSION.sha256 )
+      - name: CIPC224 sparse Boolean quotient contraction and degree valuation bound
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc224_ -- --nocapture | tee evidence/CIPC224_SPARSE.hbp
+          grep -Fq 'CIPC224_CONTROL|exact=96|refusals=2|status=PASS' evidence/CIPC224_SPARSE.hbp
+          grep -Eq '^CIPC224_CENSUS\|cases=192\|.*\|sha256=[0-9a-f]{64}\|status=PASS$' evidence/CIPC224_SPARSE.hbp
+          test "$(grep -c '^CIPC224_CASE|' evidence/CIPC224_SPARSE.hbp)" -eq 192
+          digest=$(grep '^CIPC224_CASE|' evidence/CIPC224_SPARSE.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" evidence/CIPC224_SPARSE.hbp
+          ( cd evidence && sha256sum CIPC224_SPARSE.hbp > CIPC224_SPARSE.sha256 )
+      - name: CIPC225 coefficient support union valuation bound
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc225_ -- --nocapture | tee evidence/CIPC225_UNION.hbp
+          grep -Fq 'CIPC225_CONTROL|exact=192|overlap=1|refusals=2|status=PASS' evidence/CIPC225_UNION.hbp
+          grep -Eq '^CIPC225_CENSUS\|cases=192\|.*\|sha256=[0-9a-f]{64}\|status=PASS$' evidence/CIPC225_UNION.hbp
+          test "$(grep -c '^CIPC225_CASE|' evidence/CIPC225_UNION.hbp)" -eq 192
+          digest=$(grep '^CIPC225_CASE|' evidence/CIPC225_UNION.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" evidence/CIPC225_UNION.hbp
+          ( cd evidence && sha256sum CIPC225_UNION.hbp > CIPC225_UNION.sha256 )
       - name: CIPC220 normalized full-source scalar samples above valuation floors
         run: |
           set -euo pipefail
@@ -1434,6 +1454,14 @@ jobs:
           sha256sum -c CIPC219_FLOOR.sha256 >/dev/null
           sha256sum -c CIPC220_NORMALIZED.sha256 >/dev/null
           sha256sum -c CIPC218_MODE.sha256 >/dev/null
+          sha256sum -c CIPC225_UNION.sha256 >/dev/null
+          test "$(grep -c '^CIPC225_CASE|' CIPC225_UNION.hbp)" -eq 192
+          digest=$(grep '^CIPC225_CASE|' CIPC225_UNION.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" CIPC225_UNION.hbp
+          sha256sum -c CIPC224_SPARSE.sha256 >/dev/null
+          test "$(grep -c '^CIPC224_CASE|' CIPC224_SPARSE.hbp)" -eq 192
+          digest=$(grep '^CIPC224_CASE|' CIPC224_SPARSE.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" CIPC224_SPARSE.hbp
           sha256sum -c CIPC223_FUSION.sha256 >/dev/null
           test "$(grep -c '^CIPC223_CASE|' CIPC223_FUSION.hbp)" -eq 192
           digest=$(grep '^CIPC223_CASE|' CIPC223_FUSION.hbp | sha256sum | cut -d' ' -f1)
