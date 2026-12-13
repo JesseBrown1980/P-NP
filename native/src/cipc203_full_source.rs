@@ -1860,3 +1860,217 @@ fn cipc213_source_evaluation_interpolation(){
     assert_eq!((selected_factors,evaluations,coefficient_checks,restores,corruption),(234,11136,5184,192,768));
     println!("CIPC213_SOURCE|networks=48|factor_occurrences={selected_factors}|extension_degree=4|evaluations={evaluations}|jet_coefficients={coefficient_checks}|restores={restores}|changed_samples={corruption}|status=PASS");
 }
+
+
+// CIPC214: bounded L=2 collision packing and one exact child split.
+// Each original pair factor is a row vertex, each shared Boolean variable
+// is a column equality vertex. Each incidence is one real edge/port.
+// Small networks use r=2, a=1; the asymptotic packing hypotheses are
+// deliberately not asserted.
+#[derive(Clone,Copy)]
+struct CollisionEdge { row:usize, col:usize, axis:usize }
+struct CollisionPlan {
+    edges:Vec<CollisionEdge>, row_labels:Vec<u8>, col_labels:[u8;4],
+    packets:Vec<[Option<usize>;2]>, locations:Vec<(usize,usize)>,
+    pairs:Vec<[usize;2]>,
+}
+fn collision_agreement(a:usize,b:usize,labels:&[Option<u8>])->u64{
+    if a==b{return 2;}
+    match (labels[a],labels[b]){
+        (Some(x),Some(y))=>2*u64::from(x==y),
+        _=>1,
+    }
+}
+fn collision_score(edges:&[CollisionEdge],rows:&[Option<u8>],cols:&[Option<u8>])->u64{
+    edges.iter().flat_map(|a|edges.iter().map(move |b|(a,b)))
+        .map(|(a,b)|collision_agreement(a.row,b.row,rows)*collision_agreement(a.col,b.col,cols)).sum()
+}
+fn collision_label(edges:&[CollisionEdge],n:usize)->(Vec<u8>,[u8;4]){
+    let mut rows=vec![None;n];
+    let mut cols=[None;4];
+    let initial=collision_score(edges,&rows,&cols);
+    let mut old=initial;
+    for i in 0..n+4{
+        let mut scores=[0u64;2];
+        for (label,score) in scores.iter_mut().enumerate(){
+            if i<n{rows[i]=Some(label as u8);}else{cols[i-n]=Some(label as u8);}
+            *score=collision_score(edges,&rows,&cols);
+        }
+        assert_eq!(scores[0]+scores[1],2*old);
+        let label=u8::from(scores[1]<scores[0]);
+        if i<n{rows[i]=Some(label);}else{cols[i-n]=Some(label);}
+        old=scores[usize::from(label)];
+    }
+    assert!(old<=initial);
+    (rows.into_iter().map(Option::unwrap).collect(),cols.map(Option::unwrap))
+}
+impl CollisionPlan{
+    fn compile(pairs:Vec<[usize;2]>)->Self{
+        let edges:Vec<_>=pairs.iter().enumerate().flat_map(|(row,cols)|
+            cols.iter().enumerate().map(move |(axis,&col)|CollisionEdge{row,col,axis})).collect();
+        let (row_labels,col_labels)=collision_label(&edges,pairs.len());
+        let mut buckets:[Vec<usize>;4]=std::array::from_fn(|_|Vec::new());
+        for (i,e) in edges.iter().enumerate(){
+            buckets[2*usize::from(row_labels[e.row])+usize::from(col_labels[e.col])].push(i);
+        }
+        let h=buckets.iter().map(Vec::len).max().unwrap().div_ceil(2)*2;
+        let mut packets=Vec::new();
+        // Equal symbol pairs use both slots as copies. Mixed pairs have
+        // row/column labels (0,1) at bit 0, and (1,0) at bit 1.
+        for &class in &[0,3]{
+            for i in (0..h).step_by(2){
+                packets.push([buckets[class].get(i).copied(),buckets[class].get(i+1).copied()]);
+            }
+        }
+        for i in 0..h{packets.push([buckets[1].get(i).copied(),buckets[2].get(i).copied()]);}
+        assert_eq!(packets.len(),2*h);
+        let mut locations=vec![(usize::MAX,usize::MAX);edges.len()];
+        for (k,packet) in packets.iter().enumerate(){
+            let mut label_pair=None;
+            for (slot,&id) in packet.iter().enumerate(){
+                if let Some(id)=id{
+                    assert_eq!(locations[id].0,usize::MAX);
+                    locations[id]=(k,slot);
+                    let e=edges[id];
+                    let (a,b)=(row_labels[e.row],col_labels[e.col]);
+                    let unordered=(a.min(b),a.max(b));
+                    if let Some(pair)=label_pair{assert_eq!(pair,unordered);}
+                    label_pair=Some(unordered);
+                    if a!=b{assert_eq!((a as usize,b as usize),(slot,1-slot));}
+                }
+            }
+        }
+        assert!(locations.iter().all(|&(k,s)|k<packets.len()&&s<2));
+        Self{edges,row_labels,col_labels,packets,locations,pairs}
+    }
+    fn row_forms(&self,assignment:usize,w:&[[u64;2];2],local:bool,mask:u64)->Vec<u64>{
+        self.edges.iter().enumerate().map(|(id,e)|{
+            let (packet,slot)=self.locations[id];
+            self.packets[packet].iter().enumerate().filter_map(|(y,&column)|column.map(|c|(y,c)))
+                .filter(|&(_,c)|!local||self.row_labels[e.row]==self.col_labels[self.edges[c].col])
+                .fold(0u64,|a,(y,c)|a.wrapping_add(w[slot][y]*((assignment>>self.edges[c].col)&1) as u64)&mask)
+        }).collect()
+    }
+    fn direct(&self,tables:&[&BoundFactor],w:&[[u64;2];2],p:u32)->u64{
+        let mask=dyadic_mask(p);
+        (0usize..16).fold(0u64,|sum,assignment|{
+            let forms=self.row_forms(assignment,w,false,mask);
+            let prod=tables.iter().enumerate().fold(1u64,|prod,(row,f)|{
+                let val=(0usize..4).fold(0u64,|s,y|{
+                    let mut term=u64::from(f.values[y]);
+                    for axis in 0..2{
+                        let x=forms[2*row+axis];
+                        let a=if y&(1<<axis)!=0{x}else{1u64.wrapping_sub(x)&mask};
+                        term=dyadic_mul(term,a,p);
+                    }
+                    s.wrapping_add(term)&mask
+                });
+                dyadic_mul(prod,val,p)
+            });
+            sum.wrapping_add(prod)&mask
+        })
+    }
+    fn child(&self,tables:&[&BoundFactor],w:&[[u64;2];2],p:u32,
+             group:u8,selected:u64)->u64{
+        let mask=dyadic_mask(p);
+        let cols=self.col_labels.iter().enumerate().filter(|&(_,g)|*g==group)
+            .fold(0usize,|a,(i,_)|a|(1usize<<i));
+        (0usize..16).filter(|&assignment|assignment&!cols==0).fold(0u64,|sum,assignment|{
+            // Source-side mode L_Z(X)=X_y for L=2: every tile has j=0.
+            if self.edges.iter().enumerate().any(|(i,e)|
+                selected&(1u64<<i)!=0&&self.col_labels[e.col]==group&&assignment&(1<<e.col)==0){
+                return sum;
+            }
+            let forms=self.row_forms(assignment,w,true,mask);
+            let product=tables.iter().enumerate().filter(|&(row,_)|self.row_labels[row]==group)
+                .fold(1u64,|prod,(row,f)|{
+                    let val=(0usize..4).fold(0u64,|s,y|{
+                        let mut term=u64::from(f.values[y]);
+                        for axis in 0..2{
+                            let id=2*row+axis;
+                            assert_eq!(self.edges[id].axis,axis);
+                            let value=if selected&(1u64<<id)!=0{
+                                let (_,slot)=self.locations[id];
+                                let a=w[slot][slot];
+                                if y&(1<<axis)!=0{a}else{0u64.wrapping_sub(a)&mask}
+                            }else{
+                                let x=forms[id];
+                                if y&(1<<axis)!=0{x}else{1u64.wrapping_sub(x)&mask}
+                            };
+                            term=dyadic_mul(term,value,p);
+                        }
+                        s.wrapping_add(term)&mask
+                    });
+                    dyadic_mul(prod,val,p)
+                });
+            sum.wrapping_add(product)&mask
+        })
+    }
+    fn split(&self,tables:&[&BoundFactor],w:&[[u64;2];2],p:u32)->(u64,usize,usize,u64){
+        let mask=dyadic_mask(p);
+        let crossings:Vec<_>=self.edges.iter().enumerate().filter_map(|(i,e)|
+            (self.row_labels[e.row]!=self.col_labels[e.col]).then_some(i)).collect();
+        assert!(crossings.len()<usize::BITS as usize);
+        for &i in &crossings{
+            let (_,s)=self.locations[i];
+            assert_eq!(w[s][s]&1,0);
+        }
+        // In L=2 and i=0 all nonconstant tile modes vanish (j=0).
+        // Each remaining mode targets exactly one affine row factor, so
+        // beta=0 or 1. A subset of >=p crossing modes has coefficient 0.
+        let mut sum=0;
+        let mut visited=0;
+        let mut omitted=0;
+        let mut zero_only=0;
+        for bits in 0usize..1usize<<crossings.len(){
+            if bits.count_ones()>=p{omitted+=1;continue;}
+            let selected=crossings.iter().enumerate().fold(0u64,|a,(i,&v)|a|((((bits>>i)&1) as u64)<<v));
+            let value=dyadic_mul(self.child(tables,w,p,0,selected),self.child(tables,w,p,1,selected),p);
+            if bits==0{zero_only=value;}
+            sum=(sum+value)&mask;
+            visited+=1;
+        }
+        (sum,visited,omitted,zero_only)
+    }
+}
+#[test]
+fn cipc214_source_collision_child_identity(){
+    let Some(base)=crt_source() else{return;};
+    let(mut occurrences,mut ports,mut packets,mut evaluations,mut tuples,mut omitted,mut necessary)=(0usize,0usize,0usize,0usize,0usize,0usize,0usize);
+    for center in 0..48{
+        let bit=1u64<<center;
+        let neighbors=base.iter().filter(|f|f.scope&bit!=0).fold(0u64,|s,f|s|f.scope)&!bit;
+        let scope=scope_ids(neighbors).into_iter().take(3).fold(bit,|s,v|s|(1u64<<v));
+        let vars=scope_ids(scope);
+        let factors:Vec<_>=base.iter().filter(|f|f.scope&scope==f.scope).collect();
+        let pairs:Vec<[usize;2]>=factors.iter().map(|f|scope_ids(f.scope).iter()
+            .map(|v|vars.binary_search(v).unwrap()).collect::<Vec<_>>().try_into().unwrap()).collect();
+        let plan=CollisionPlan::compile(pairs);
+        assert_eq!(plan.pairs.len(),factors.len());
+        occurrences+=factors.len();
+        ports+=plan.edges.len();
+        packets+=plan.packets.len();
+        let origin=[[1,0],[0,1]];
+        let expected=(0usize..16).map(|a|factors.iter().zip(&plan.pairs)
+            .map(|(f,vs)|u64::from(f.values[((a>>vs[0])&1)|(((a>>vs[1])&1)<<1)])).product::<u64>()).sum::<u64>();
+        assert_eq!(plan.direct(&factors,&origin,32),expected&dyadic_mask(32));
+        for p in [3u32,4]{
+            for t in [-1i64,1]{
+                for z in [0i64,1]{
+                    let w=std::array::from_fn(|x|std::array::from_fn(|y|packet_dyadic(2,x as i64,y as i64,t,z,p)));
+                    if z==0{assert_eq!((w[0][0],w[1][1]),(0,0));}
+                    let (actual,n,skip,zero)=plan.split(&factors,&w,p);
+                    assert_eq!(actual,plan.direct(&factors,&w,p));
+                    evaluations+=1;
+                    tuples+=n;
+                    omitted+=skip;
+                    necessary+=usize::from(actual!=zero);
+                }
+            }
+        }
+    }
+    assert_eq!((occurrences,ports,evaluations),(234,468,384));
+    assert!(omitted>0);
+    assert!(necessary>0);
+    println!("CIPC214_COLLISION|networks=48|factor_occurrences={occurrences}|real_edges={ports}|packets={packets}|child_identity_checks={evaluations}|retained_mode_tuples={tuples}|omitted_mode_tuples={omitted}|nonlocal_terms_needed={necessary}|status=PASS");
+}

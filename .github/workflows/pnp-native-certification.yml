@@ -167,6 +167,12 @@ jobs:
           cargo +1.81.0 test --all-targets --offline --locked
           cargo +1.81.0 clippy --all-targets --offline --locked -- -D warnings
           cargo +1.81.0 build --release --offline --locked
+      - name: CIPC214 source collision packing and exact child-network identity
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc214_ -- --nocapture | tee evidence/CIPC214_COLLISION.hbp
+          grep -Eq '^CIPC214_COLLISION\|networks=48\|factor_occurrences=234\|real_edges=468\|packets=[0-9]+\|child_identity_checks=384\|retained_mode_tuples=[0-9]+\|omitted_mode_tuples=[1-9][0-9]*\|nonlocal_terms_needed=[1-9][0-9]*\|status=PASS$' evidence/CIPC214_COLLISION.hbp
+          ( cd evidence && sha256sum CIPC214_COLLISION.hbp > CIPC214_COLLISION.sha256 )
       - name: CIPC213 dyadic extension-ring evaluation and interpolation
         run: |
           set -euo pipefail
@@ -1353,6 +1359,8 @@ jobs:
           sha256sum -c CIPC211_ETH_PACKET.sha256 >/dev/null
           sha256sum -c CIPC212_HERMITE.sha256 >/dev/null
           sha256sum -c CIPC213_RING.sha256 >/dev/null
+          sha256sum -c CIPC214_COLLISION.sha256 >/dev/null
+          grep -Eq '^CIPC214_COLLISION\|networks=48\|factor_occurrences=234\|real_edges=468\|packets=[0-9]+\|child_identity_checks=384\|retained_mode_tuples=[0-9]+\|omitted_mode_tuples=[1-9][0-9]*\|nonlocal_terms_needed=[1-9][0-9]*\|status=PASS$' CIPC214_COLLISION.hbp
           grep -Fq 'CIPC213_RING|degree=4|residue_field=16|inverse_checks=45|unit_differences=360|polynomial_roundtrips=48|status=PASS' CIPC213_RING.hbp
           grep -Fq 'CIPC213_SOURCE|networks=48|factor_occurrences=234|extension_degree=4|evaluations=11136|jet_coefficients=5184|restores=192|changed_samples=768|status=PASS' CIPC213_RING.hbp
           grep -Eq '^CIPC212_HERMITE\|centered_networks=48\|factor_occurrences=[0-9]+\|packet_lengths=2,4\|loss_bits=34,33\|precisions=8,16,32\|restored=288\|corruption_rejected=96\|status=PASS$' CIPC212_HERMITE.hbp
