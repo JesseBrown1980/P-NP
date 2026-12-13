@@ -5446,6 +5446,7 @@ fn cipc233_full_source_graded(){
                 let (value,work)=recover233(&tables,alive,p,32768,262144);
                 let mut degree=-1i32;
                 let mut digest=String::from("NONE");
+                let mut coefficient_record=String::from("NONE");
                 let status=if let Some(poly)=value{
                     degree=poly.iter().rposition(|&c|c!=0).map_or(-1,|i|i as i32);
                     if t==1{
@@ -5464,10 +5465,11 @@ fn cipc233_full_source_graded(){
                     }
                     let bytes:Vec<_>=poly.iter().flat_map(|c|c.to_le_bytes()).collect();
                     digest=hash_bytes(&bytes);
+                    coefficient_record=poly.iter().map(|c|format!("{c:x}")).collect::<Vec<_>>().join(",");
                     if degree<0{zeros+=1;0}else{nonzeros+=1;1}
                 }else{unresolved+=1;2};
                 cases+=1;
-                let line=format!("CIPC233_CASE|groups={r}|node={t}|precision={p}|floor={floor}|offset={}|slack={}|input={}|retained={}|width={}|pairs={}|entries={}|peak={}|degree={degree}|coefficient_sha256={digest}|status={status}\n",work.offset,work.slack,work.input,work.retained,work.width,work.pairs,work.entries,work.peak);
+                let line=format!("CIPC233_CASE|groups={r}|node={t}|precision={p}|floor={floor}|offset={}|slack={}|input={}|retained={}|width={}|pairs={}|entries={}|peak={}|degree={degree}|coefficient_sha256={digest}|coefficients={coefficient_record}|status={status}\n",work.offset,work.slack,work.input,work.retained,work.width,work.pairs,work.entries,work.peak);
                 print!("{line}");receipts.push_str(&line);
             }
         }
