@@ -167,6 +167,13 @@ jobs:
           cargo +1.81.0 test --all-targets --offline --locked
           cargo +1.81.0 clippy --all-targets --offline --locked -- -D warnings
           cargo +1.81.0 build --release --offline --locked
+      - name: CIPC213 dyadic extension-ring evaluation and interpolation
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc213_ -- --nocapture | tee evidence/CIPC213_RING.hbp
+          grep -Fq 'CIPC213_RING|degree=4|residue_field=16|inverse_checks=45|unit_differences=360|polynomial_roundtrips=48|status=PASS' evidence/CIPC213_RING.hbp
+          grep -Fq 'CIPC213_SOURCE|networks=48|factor_occurrences=234|extension_degree=4|evaluations=11136|jet_coefficients=5184|restores=192|changed_samples=768|status=PASS' evidence/CIPC213_RING.hbp
+          ( cd evidence && sha256sum CIPC213_RING.hbp > CIPC213_RING.sha256 )
       - name: CIPC212 tapered Hermite recovery on connected source subnetworks
         run: |
           set -euo pipefail
@@ -1345,6 +1352,9 @@ jobs:
           sha256sum -c CIPC209_PILOT.sha256 >/dev/null
           sha256sum -c CIPC211_ETH_PACKET.sha256 >/dev/null
           sha256sum -c CIPC212_HERMITE.sha256 >/dev/null
+          sha256sum -c CIPC213_RING.sha256 >/dev/null
+          grep -Fq 'CIPC213_RING|degree=4|residue_field=16|inverse_checks=45|unit_differences=360|polynomial_roundtrips=48|status=PASS' CIPC213_RING.hbp
+          grep -Fq 'CIPC213_SOURCE|networks=48|factor_occurrences=234|extension_degree=4|evaluations=11136|jet_coefficients=5184|restores=192|changed_samples=768|status=PASS' CIPC213_RING.hbp
           grep -Eq '^CIPC212_HERMITE\|centered_networks=48\|factor_occurrences=[0-9]+\|packet_lengths=2,4\|loss_bits=34,33\|precisions=8,16,32\|restored=288\|corruption_rejected=96\|status=PASS$' CIPC212_HERMITE.hbp
           grep -Fq 'CIPC211_SOURCE_PACKET|tables=572|restored_rows=2288|nonzero_evaluations=16016|corruption_rejected=2288|prime=2147483647|degree=6|status=PASS' CIPC211_ETH_PACKET.hbp
           test "$(grep -c '^CIPC209_PILOT|' CIPC209_PILOT.hbp)" -eq 5
