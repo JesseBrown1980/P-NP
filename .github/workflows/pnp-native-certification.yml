@@ -265,6 +265,17 @@ jobs:
           digest=$(grep '^CIPC228_CASE|' evidence/CIPC228_TRANSLATION.hbp | sha256sum | cut -d' ' -f1)
           grep -Fq "sha256=$digest|status=PASS" evidence/CIPC228_TRANSLATION.hbp
           ( cd evidence && sha256sum CIPC228_TRANSLATION.hbp > CIPC228_TRANSLATION.sha256 )
+      - name: CIPC229 CIPC230 uniform coefficient degree and conditional jet recovery
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc229_ -- --nocapture | tee evidence/CIPC230_JETS.hbp
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc230_ -- --nocapture | tee -a evidence/CIPC230_JETS.hbp
+          grep -Fq 'CIPC229_CONTROL|degree_checks=192|interpolation=96|status=PASS' evidence/CIPC230_JETS.hbp
+          grep -Eq '^CIPC230_CENSUS\|cases=32\|local_checks=36608\|.*\|sha256=[0-9a-f]{64}\|status=PASS$' evidence/CIPC230_JETS.hbp
+          test "$(grep -c '^CIPC230_CASE|' evidence/CIPC230_JETS.hbp)" -eq 32
+          digest=$(grep '^CIPC230_CASE|' evidence/CIPC230_JETS.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" evidence/CIPC230_JETS.hbp
+          ( cd evidence && sha256sum CIPC230_JETS.hbp > CIPC230_JETS.sha256 )
       - name: CIPC220 normalized full-source scalar samples above valuation floors
         run: |
           set -euo pipefail
@@ -1484,6 +1495,10 @@ jobs:
           sha256sum -c CIPC219_FLOOR.sha256 >/dev/null
           sha256sum -c CIPC220_NORMALIZED.sha256 >/dev/null
           sha256sum -c CIPC218_MODE.sha256 >/dev/null
+          sha256sum -c CIPC230_JETS.sha256 >/dev/null
+          test "$(grep -c '^CIPC230_CASE|' CIPC230_JETS.hbp)" -eq 32
+          digest=$(grep '^CIPC230_CASE|' CIPC230_JETS.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" CIPC230_JETS.hbp
           sha256sum -c CIPC228_TRANSLATION.sha256 >/dev/null
           test "$(grep -c '^CIPC228_CASE|' CIPC228_TRANSLATION.hbp)" -eq 96
           digest=$(grep '^CIPC228_CASE|' CIPC228_TRANSLATION.hbp | sha256sum | cut -d' ' -f1)
