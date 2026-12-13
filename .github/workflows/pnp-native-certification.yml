@@ -186,6 +186,13 @@ jobs:
           grep -Fq 'CIPC219_CENSUS|configs=6|factors_per_config=572|polynomial_cells=16640|minimum_floor=201|maximum_floor=358|status=PASS' evidence/CIPC219_FLOOR.hbp
           test "$(grep -c '^CIPC219_FLOOR|' evidence/CIPC219_FLOOR.hbp)" -eq 6
           ( cd evidence && sha256sum CIPC219_FLOOR.hbp > CIPC219_FLOOR.sha256 )
+      - name: CIPC218 full source crossing-mode valuation and exact mode merging
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc218_full_source_mode_budget -- --nocapture | tee evidence/CIPC218_MODE.hbp
+          grep -Fq 'CIPC218_CENSUS|cases=18|crossing_entries=20100|strict_merge_reductions=6|status=PASS' evidence/CIPC218_MODE.hbp
+          test "$(grep -c '^CIPC218_MODE|' evidence/CIPC218_MODE.hbp)" -eq 18
+          ( cd evidence && sha256sum CIPC218_MODE.hbp > CIPC218_MODE.sha256 )
       - name: CIPC217 full source degree-balanced packet registration census
         run: |
           set -euo pipefail
@@ -1387,6 +1394,9 @@ jobs:
           sha256sum -c CIPC213_RING.sha256 >/dev/null
           sha256sum -c CIPC214_COLLISION.sha256 >/dev/null
           sha256sum -c CIPC217_PACKING.sha256 >/dev/null
+          sha256sum -c CIPC218_MODE.sha256 >/dev/null
+          grep -Fq 'CIPC218_CENSUS|cases=18|crossing_entries=20100|strict_merge_reductions=6|status=PASS' CIPC218_MODE.hbp
+          test "$(grep -c '^CIPC218_MODE|' CIPC218_MODE.hbp)" -eq 18
           sha256sum -c CIPC219_FLOOR.sha256 >/dev/null
           grep -Fq 'CIPC219_CENSUS|configs=6|factors_per_config=572|polynomial_cells=16640|minimum_floor=201|maximum_floor=358|status=PASS' CIPC219_FLOOR.hbp
           test "$(grep -c '^CIPC219_FLOOR|' CIPC219_FLOOR.hbp)" -eq 6
