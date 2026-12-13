@@ -4259,3 +4259,190 @@ fn cipc225_full_source_union(){
     assert_eq!(coverage.map(|c|c[0]),[40,21,6]);
     println!("CIPC225_CENSUS|cases={cases}|coverage={coverage:?}|sha256={}|status=PASS",hash_bytes(receipts.as_bytes()));
 }
+
+
+// CIPC226: exact component decomposition and collision-free structural
+// codebook for the weighted support-union bound, not for ring residues.
+type Choice226=Vec<(u64,u32)>;
+type Key226=(u32,u32,Vec<Choice226>);
+type Book226=BTreeMap<Key226,u32>;
+#[derive(Default)]
+struct Census226{
+    hits:usize,
+    misses:usize,
+    components:usize,
+    transitions:usize,
+    peak:usize,
+}
+fn relabel226(s:u64,vars:&[usize])->u64{
+    vars.iter().enumerate().filter(|(_,v)|s&(1u64<<**v)!=0)
+        .fold(0,|a,(i,_)|a|(1u64<<i))
+}
+fn component_bound226(factors:&[Poly224],selected:u64,p:u32,book:&mut Book226,stats:&mut Census226)
+    ->Option<u32>{
+    let mut groups:Vec<(u64,Vec<Choice226>)>=Vec::new();
+    let mut floor=0u32;
+    let mut covered=0u64;
+    for f in factors{
+        let a=choices225(f,selected,p);
+        if a.is_empty(){return Some(p);}
+        let mut scope=a.iter().fold(0,|s,&(t,_)|s|t);
+        if scope==0{
+            floor=floor.saturating_add(a.iter().map(|&(_,d)|d).min().unwrap());
+            continue;
+        }
+        covered|=scope;
+        let mut family=vec![a];
+        for i in (0..groups.len()).rev(){
+            if groups[i].0&scope!=0{
+                let (s,mut members)=groups.swap_remove(i);
+                scope|=s;
+                family.append(&mut members);
+            }
+        }
+        groups.push((scope,family));
+    }
+    floor=floor.saturating_add((selected&!covered).count_ones());
+    if floor>=p{return Some(p);}
+    groups.sort_by_key(|(s,_)|*s);
+    stats.components+=groups.len();
+    for (scope,family) in groups{
+        let vars=scope_ids(scope);
+        let mut canonical:Vec<Choice226>=family.into_iter().map(|a|{
+            let mut q:Choice226=a.into_iter().map(|(s,d)|(relabel226(s,&vars),d)).collect();
+            q.sort_unstable();q
+        }).collect();
+        canonical.sort_unstable();
+        let width=scope.count_ones();
+        let key=(p,width,canonical);
+        let value=if let Some(&d)=book.get(&key){
+            stats.hits+=1;d
+        }else{
+            stats.misses+=1;
+            let g:Vec<Poly224>=key.2.iter().map(|a|a.iter().map(|&(s,d)|
+                (s,JetRing::scalar(1u128<<d))).collect()).collect();
+            let mut work=Union225::default();
+            let result=union_bound225(&g,(1u64<<width)-1,p,32768,
+                262144usize.saturating_sub(stats.transitions),&mut work);
+            stats.transitions+=work.transitions;
+            stats.peak=stats.peak.max(work.peak);
+            let d=result?;
+            book.insert(key,d);
+            d
+        };
+        floor=floor.saturating_add(value);
+        if floor>=p{return Some(p);}
+    }
+    Some(floor)
+}
+#[test]
+fn cipc226_component_codebook_controls(){
+    let mut checks=0;
+    let mut book=Book226::new();
+    for seed in 0..32usize{
+        for p in [4,8,16]{
+            let fs=[
+                RingFactor221{scope:3,values:(0..4).map(|i|JetRing::lift((seed+3*i)%16)).collect()},
+                RingFactor221{scope:12,values:(0..4).map(|i|JetRing::lift((seed*3+5*i+1)%16)).collect()},
+                RingFactor221{scope:3,values:(0..4).map(|i|JetRing::scalar((2*i+seed) as u128)).collect()}
+            ];
+            let g:Vec<_>=fs.iter().map(|f|polynomial224(f,p)).collect();
+            for selected in [7u64,31]{
+                let direct=union_bound225(&g,selected,p,32768,262144,&mut Union225::default());
+                assert_eq!(component_bound226(&g,selected,p,&mut book,&mut Census226::default()),direct);
+                let shifted:Vec<Poly224>=g.iter().map(|f|f.iter().map(|(&s,&v)|(s<<7,v)).collect()).collect();
+                assert_eq!(component_bound226(&shifted,selected<<7,p,&mut book,&mut Census226::default()),direct);
+                checks+=2;
+            }
+        }
+    }
+    let g=[Poly224::from([(1,JetRing::scalar(1)),(2,JetRing::scalar(1))]),
+        Poly224::from([(4,JetRing::scalar(1)),(8,JetRing::scalar(1))])];
+    let mut book=Book226::new();
+    let mut cold=Census226::default();
+    assert_eq!(component_bound226(&g,15,8,&mut book,&mut cold),Some(2));
+    assert_eq!((cold.hits,cold.misses),(1,1));
+    let mut warm=Census226::default();
+    assert_eq!(component_bound226(&g,15,8,&mut book,&mut warm),Some(2));
+    assert_eq!((warm.hits,warm.misses,warm.transitions),(2,0,0));
+    let mut changed=g;
+    changed[1].insert(8,JetRing::scalar(2));
+    assert_eq!(component_bound226(&changed,15,8,&mut book,&mut Census226::default()),
+        union_bound225(&changed,15,8,32768,262144,&mut Union225::default()));
+    assert_eq!(checks,384);
+    println!("CIPC226_CONTROL|exact={checks}|reuse=2|mutation=1|status=PASS");
+}
+#[test]
+fn cipc226_full_source_codebook(){
+    let Some(base)=crt_source() else{return;};
+    let edges:Vec<_>=base.iter().enumerate().flat_map(|(i,f)|
+        scope_ids(f.scope).into_iter().map(move |v|(i,v))).collect();
+    let rd=vec![2usize;base.len()];
+    let mut cd=vec![0usize;48];
+    for &(_,v) in &edges{cd[v]+=1;}
+    let mut book=Book226::new();
+    let mut coverage=[[0usize;5];3];
+    let(mut cases,mut hits,mut misses,mut transitions,mut cold_transitions,mut direct_transitions)=(0,0,0,0,0,0);
+    let mut receipts=String::new();
+    let alive=(1u64<<48)-1;
+    for r in [32,64]{
+        let mut rows=vec![[0usize;2];rd.len()];
+        let mut cols=vec![[0usize;2];cd.len()];
+        for i in 0..2{
+            let (rl,_)=balanced_labels217(&rd,r,i);
+            let (cl,_)=balanced_labels217(&cd,r,i);
+            for (v,&g) in rows.iter_mut().zip(&rl){v[i]=g;}
+            for (v,&g) in cols.iter_mut().zip(&cl){v[i]=g;}
+        }
+        let (packets,_)=register_packets217(&edges,&rows,&cols,2);
+        assert!(verify_packets217(&edges,&rows,&cols,2,&packets));
+        for t in [1,2]{
+            for z in 0..16{
+                let (fs,d,_)=normalize221(&base,&packets,t,JetRing::lift(z));
+                let vf:Vec<_>=fs.iter().map(|f|BoundFactor{scope:f.scope,
+                    values:f.values.iter().map(|&v|ring_valuation221(v,16)).collect()}).collect();
+                let bound=bounded_extremum(vf.clone(),&order220(&vf),14,false);
+                for (i,p) in [4u32,8,16].into_iter().enumerate(){
+                    let (old,_)=separate221(&fs,p);
+                    let v221=eliminate221(old,p,alive,12,32768).0;
+                    let v222=eliminate222(fs.clone(),p,alive,12,32768).0;
+                    let inherited=v221.is_some()||v222.is_some()||bound>=p;
+                    let g:Vec<_>=fs.iter().map(|f|polynomial224(f,p)).collect();
+                    let degree=select_bound224(&g,alive,p);
+                    let sparse=sparse224(g.clone(),p,alive,32768,262144).0;
+                    let selected=projected225(&g,alive,p);
+                    let mut direct=Union225::default();
+                    let proj=union_bound225(&g,selected,p,32768,131072,&mut direct);
+                    let full=union_bound225(&g,alive,p,32768,262144,&mut direct);
+                    let mut shared=Census226::default();
+                    let mut cold=Census226::default();
+                    let mut local=Book226::new();
+                    let mut lower=degree.max(proj.unwrap_or(0)).max(full.unwrap_or(0));
+                    for (s,reference) in [(selected,proj),(alive,full)]{
+                        let warm=component_bound226(&g,s,p,&mut book,&mut shared);
+                        let plain=component_bound226(&g,s,p,&mut local,&mut cold);
+                        if let (Some(a),Some(b))=(warm,plain){assert_eq!(a,b);}
+                        if let (Some(a),Some(b))=(warm,reference){assert_eq!(a,b);}
+                        if let (Some(a),Some(b))=(plain,reference){assert_eq!(a,b);}
+                        lower=lower.max(warm.unwrap_or(0)).max(plain.unwrap_or(0));
+                    }
+                    for v in [v221,v222,sparse].into_iter().flatten(){assert!(ring_valuation221(v,p)>=lower);}
+                    let status=if inherited{0}
+                        else if sparse.is_some(){1}
+                        else if degree>=p||proj==Some(p)||full==Some(p){2}
+                        else if lower>=p{3}else{4};
+                    coverage[i][status]+=1;cases+=1;
+                    hits+=shared.hits;misses+=shared.misses;transitions+=shared.transitions;
+                    cold_transitions+=cold.transitions;direct_transitions+=direct.transitions;
+                    let line=format!("CIPC226_CASE|groups={r}|node={t}|lift={z}|precision={p}|floor={d}|status={status}|lower={lower}|hits={}|misses={}|components={}|transitions={}|cold_transitions={}|direct_transitions={}|sparse={:?}\n",
+                        shared.hits,shared.misses,shared.components,shared.transitions,cold.transitions,direct.transitions,sparse.map(|v|v.0));
+                    print!("{line}");receipts.push_str(&line);
+                }
+            }
+        }
+    }
+    assert_eq!(cases,192);
+    assert_eq!(coverage.map(|c|c[0]),[40,21,6]);
+    println!("CIPC226_CENSUS|cases={cases}|coverage={coverage:?}|book={}|hits={hits}|misses={misses}|transitions={transitions}|cold_transitions={cold_transitions}|direct_transitions={direct_transitions}|sha256={}|status=PASS",
+        book.len(),hash_bytes(receipts.as_bytes()));
+}
