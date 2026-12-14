@@ -328,6 +328,27 @@ jobs:
           digest=$(grep '^CIPC236_CASE|' evidence/CIPC236_LIFT.hbp | sha256sum | cut -d' ' -f1)
           grep -Fq "sha256=$digest|status=PASS" evidence/CIPC236_LIFT.hbp
           ( cd evidence && sha256sum CIPC236_LIFT.hbp > CIPC236_LIFT.sha256 )
+      - name: CIPC237 root-conditioned second-layer checks
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc237_ -- --nocapture | tee evidence/CIPC237_ROOTS.hbp
+          grep -Fq 'CIPC237_FACTOR|degree=38|terms=10|roots16=4|nonroots16=12|roots256=4|nonroots256=252|status=PASS' evidence/CIPC237_ROOTS.hbp
+          grep -Eq '^CIPC237_CENSUS\|cases=16\|.*\|sha256=[0-9a-f]{64}\|status=PASS$' evidence/CIPC237_ROOTS.hbp
+          test "$(grep -c '^CIPC237_CASE|' evidence/CIPC237_ROOTS.hbp)" -eq 16
+          digest=$(grep '^CIPC237_CASE|' evidence/CIPC237_ROOTS.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" evidence/CIPC237_ROOTS.hbp
+          ( cd evidence && sha256sum CIPC237_ROOTS.hbp > CIPC237_ROOTS.sha256 )
+      - name: CIPC238 authenticated dyadic boundary split factorization
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc238_ -- --nocapture | tee evidence/CIPC238_SPLIT.hbp
+          grep -Fq 'CIPC238_CONTROL|matrices=1024|nonunit=1|mutation=1|status=PASS' evidence/CIPC238_SPLIT.hbp
+          grep -Eq '^CIPC238_CENSUS\|pair_matrices=2288\|cluster_matrices=576\|cells=18368\|.*\|sha256=[0-9a-f]{64}\|status=PASS$' evidence/CIPC238_SPLIT.hbp
+          test "$(grep -c '^CIPC238_PAIR|' evidence/CIPC238_SPLIT.hbp)" -eq 2288
+          test "$(grep -c '^CIPC238_CLUSTER|' evidence/CIPC238_SPLIT.hbp)" -eq 576
+          digest=$(grep -E '^CIPC238_(PAIR|CLUSTER)\|' evidence/CIPC238_SPLIT.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" evidence/CIPC238_SPLIT.hbp
+          ( cd evidence && sha256sum CIPC238_SPLIT.hbp > CIPC238_SPLIT.sha256 )
       - name: CIPC220 normalized full-source scalar samples above valuation floors
         run: |
           set -euo pipefail
@@ -1547,6 +1568,15 @@ jobs:
           sha256sum -c CIPC219_FLOOR.sha256 >/dev/null
           sha256sum -c CIPC220_NORMALIZED.sha256 >/dev/null
           sha256sum -c CIPC218_MODE.sha256 >/dev/null
+          sha256sum -c CIPC237_ROOTS.sha256 >/dev/null
+          test "$(grep -c '^CIPC237_CASE|' CIPC237_ROOTS.hbp)" -eq 16
+          digest=$(grep '^CIPC237_CASE|' CIPC237_ROOTS.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" CIPC237_ROOTS.hbp
+          sha256sum -c CIPC238_SPLIT.sha256 >/dev/null
+          test "$(grep -c '^CIPC238_PAIR|' CIPC238_SPLIT.hbp)" -eq 2288
+          test "$(grep -c '^CIPC238_CLUSTER|' CIPC238_SPLIT.hbp)" -eq 576
+          digest=$(grep -E '^CIPC238_(PAIR|CLUSTER)\|' CIPC238_SPLIT.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" CIPC238_SPLIT.hbp
           sha256sum -c CIPC236_LIFT.sha256 >/dev/null
           test "$(grep -c '^CIPC236_CASE|' CIPC236_LIFT.hbp)" -eq 2
           digest=$(grep '^CIPC236_CASE|' CIPC236_LIFT.hbp | sha256sum | cut -d' ' -f1)
