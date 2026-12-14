@@ -4,6 +4,10 @@
 
 A source-authenticated, integer-only research program for constructive SAT, exact model counting (#SAT), structural reductions, reusable mathematical functions and independently reproducible computation. The finite-universe hypothesis motivates the research; general asymptotic P versus NP remains open. The October 2026 published ETH refutations and subsequent independent work change the external complexity baseline; ETH is no longer treated here as an open conjecture or a standing lower-bound assumption.
 
+## External collective inheritance (CIPC249 candidate)
+
+[Source references, exact transfer identities, and acceptance gates](docs/collective-atlas/CIPC249-EXTERNAL-INHERITANCE.md). Ganak, SharpSAT-TD, TensorOrder, DPMC/ADDMC, CPOG/count-catcher, OpenGoat and OpenAI methods are registered for source-specific mathematical transfer. Native literal-weight and branch-local CRT controls are candidates; external matched benchmarks and complete weighted recovery remain outstanding.
+
 ## OpenGoat cross-certificate atlas
 
 [Source-pinned theorem map and transfer gates](docs/collective-atlas/OPENGOAT-CROSS-CERTIFICATES.md) · [Machine-readable registry](docs/collective-atlas/OPENGOAT-CROSS-CERTIFICATES.hbp) · [Integral path factorization and split-rank audit](docs/collective-atlas/OG-G5-PATH-SPLIT-RANK.md). Eight external source records; distinct upstream Lean verification, independent integer audit and native Rust acceptance. CIPC238 is the next source-specific rank bridge.
