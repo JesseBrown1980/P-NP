@@ -1,6 +1,6 @@
 # P-NP — exact complexity research laboratory
 
-**Current research checkpoint: December 14, 2026 | CIPC203–252 bounded acceptance; CIPC253 external result pending reconciliation; CIPC256 four exact weighted branches**
+**Current research checkpoint: December 14, 2026 | CIPC203–252 bounded acceptance; CIPC253 external timeout HOLD; CIPC256 four exact weighted branches**
 
 A source-authenticated, integer-only research program for constructive SAT, exact model counting (#SAT), structural reductions, reusable mathematical functions and independently reproducible computation. The finite-universe hypothesis motivates the research; general asymptotic P versus NP remains open. The October 2026 published ETH refutations and subsequent independent work change the external complexity baseline; ETH is no longer treated here as an open conjecture or a standing lower-bound assumption.
 
@@ -13,14 +13,16 @@ A source-authenticated, integer-only research program for constructive SAT, exac
 | CIPC246 | Complete 32,768-branch residue Q mod 2147483647 = 508857695 |
 | CIPC247–248 | 81-prime global envelope; reversible 54,342-formula finite-domain census |
 | CIPC249–252 | All 32,768 branch bounds; 2,223,844 scheduled tasks (64–71 primes/branch) vs 2,654,208; 572 tables exported and serialized semantics checked |
-| CIPC253 | External Ganak process finished; job success is not a count certificate. Result artifact pending content reconciliation |
-| CIPC254–255 | PR #136 retargeted to main; native acceptance pending, no source savings claimed |
+| CIPC253 | Deterministic Ganak 2.10.1 timeout HOLD: exit 124, 1,200.19 s, peak RSS 2,645,620 KiB; downloaded ZIP digest verified; no exact count |
+| CIPC254–255 | PR #136 reconciled with main; previous dedicated stages PASS, exact new-head acceptance [running](https://github.com/JesseBrown1980/P-NP/actions/runs/49323360905); no accepted source savings claimed |
 | CIPC256 | Four complete exact normalized-weight branch integers (0, 1, 16384, 32767); 274 residue checks including four extra witness primes; native preflight and arithmetic reconciliation PASS |
 | Full fixed-weight integer | HOLD: four of 32,768 exact branch integers; historical checkpoint36 / 8,192-base correspondence separately OPEN |
 
 [Native CIPC249–252 evidence](https://github.com/JesseBrown1980/P-NP/actions/runs/49314530323) · [CIPC254–255 candidate](https://github.com/JesseBrown1980/P-NP/actions/runs/49319366892) · [CIPC256 exact branch execution](https://github.com/JesseBrown1980/P-NP/actions/runs/49321161107) · [External inheritance and branch arithmetic](docs/collective-atlas/CIPC249-EXTERNAL-INHERITANCE.md) · [Permanent exact branch receipt](docs/collective-atlas/CIPC256-EXACT-BRANCHES.hbp).
 
 Priority: reuse authenticated CIPC246 per-branch residues, reconcile accepted CIPC254–255 improvements, batch resumable exact branch recovery, and assemble the disjoint sum. Include preprocessing, memory, verification and whole-process costs. No general P=NP claim; #96 tuple provenance and #4 complexity obligations remain open. Dated checkpoints below are historical and may describe superseded pending statuses.
+
+[Competitive execution and universal closure obligations](docs/collective-atlas/COMPETITIVE-PORTFOLIO-CLOSURE-20261214.md) (merged #133). [PR reconciliation ledger](docs/RECONCILIATION_20261214.md).
 
 ## OpenGoat cross-certificate atlas
 
