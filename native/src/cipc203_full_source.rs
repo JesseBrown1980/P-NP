@@ -6972,3 +6972,125 @@ fn cipc240_243_source_codebook(){
     print!("{a}{b}");
     println!("CIPC243_CENSUS|matrices=716|entries=27552|bilinear=34368|sha256={}|status=PASS",hash_bytes(format!("{a}{b}").as_bytes()));
 }
+
+
+// CIPC244: return to the complete global weighted CIPC203 network.
+// Use precisely the six-private-slot weights of the accepted CIPC203 replay,
+// not the already completed unit-weight ordinary count.
+fn gcd244(mut a:u32,mut b:u32)->u32{
+    while b!=0{let r=a%b;a=b;b=r;}a
+}
+fn source244()->Option<(Vec<BoundFactor>,Vec<u32>,usize,String)>{
+    let ap=std::env::var("CIPC203_ARCHIVE_PATH");
+    let sp=std::env::var("CIPC203_SOURCE_DIR");
+    if ap.is_err()||sp.is_err(){
+        assert_ne!(std::env::var("CIPC203_REQUIRED").as_deref(),Ok("1"),"source required");return None;
+    }
+    assert_eq!(hash_bytes(&std::fs::read(ap.unwrap()).unwrap()),ARCHIVE_SHA);
+    let bytes=std::fs::read(Path::new(&sp.unwrap()).join("net_dense_w48_unseen_r2.cnf")).unwrap();
+    assert_eq!(hash_bytes(&bytes),SOURCES[3].4);
+    let cnf=Cnf::parse(std::str::from_utf8(&bytes).unwrap()).unwrap();
+    assert_eq!((cnf.variables,cnf.clauses.len()),(3480,13543));
+    let blocks=split(&cnf);assert_eq!(blocks.len(),572);
+    let core:Vec<_>=blocks.iter().flat_map(|b|b.registration[..2].iter().copied()).collect::<BTreeSet<_>>().into_iter().collect();
+    assert_eq!(core.len(),48);
+    let weights:[[u128;2];6]=std::array::from_fn(|i|[1+(i%3) as u128,2+((i+1)%4) as u128]);
+    let mut registered=FunctionBank::default();
+    let mut base=Vec::new();let mut divisor=vec![1u32];let mut stream=Vec::new();
+    let mut bound=48usize;
+    let mut book=BTreeMap::<[u32;4],usize>::new();
+    let mut index=Vec::new();
+    for b in blocks{
+        let r=registered.compile_registered(&b.clauses,b.registration).unwrap();
+        let row=table(&b.local,&weights);
+        assert_eq!(registered.play_registered(r,&weights),Some(row));
+        let [a,c,e,d]=row.map(|x|u32::try_from(x).unwrap());
+        let vals=[a,e,c,d];assert!(vals.iter().all(|&v|v>0));
+        let g=vals.iter().copied().fold(0,gcd244);assert!(g>0);
+        multiply_small(&mut divisor,g);
+        let norm=vals.map(|x|x/g);
+        assert_eq!(norm.map(|x|x*g),vals);
+        let max=*norm.iter().max().unwrap();
+        bound+=(32-(max-1).leading_zeros()) as usize;
+        let next=book.len();let id=*book.entry(norm).or_insert(next);
+        index.push((id,g,vals));
+        let u=core.binary_search(&b.registration[0]).unwrap();
+        let v=core.binary_search(&b.registration[1]).unwrap();
+        let scope=(1u64<<u)|(1u64<<v);
+        stream.extend_from_slice(&scope.to_le_bytes());
+        for x in vals{stream.extend_from_slice(&x.to_le_bytes());}
+        base.push(BoundFactor{scope,values:norm.to_vec()});
+    }
+    let mut records=vec![[0u32;4];book.len()];
+    for (row,id) in book{records[id]=row;}
+    for (f,(id,g,original)) in base.iter().zip(&index){
+        assert_eq!(f.values,records[*id]);assert_eq!(records[*id].map(|x|x*g),*original);
+    }
+    let digest=hash_bytes(&stream);
+    println!("CIPC244_SOURCE|factors=572|weighted_cells=2288|unique_primitive_tables={}|divisor_bits={}|quotient_bound_exp={bound}|sha256={digest}|status=PASS",records.len(),word_bits(&divisor));
+    Some((base,divisor,bound,digest))
+}
+fn cut_assignment244(cut:&[usize],branch:usize)->u64{
+    cut.iter().enumerate().fold(0u64,|a,(i,&v)|a|((((branch>>i)&1) as u64)<<v))
+}
+// If a local factor is identically zero on all remaining assignments,
+// every product contributing to the conditional sum is zero modulo p.
+fn zero244(base:&[BoundFactor],fixed:u64,assignment:u64,p:u32)->Option<usize>{
+    base.iter().position(|f|{
+        let vars=scope_ids(f.scope);
+        f.values.iter().enumerate().all(|(j,&v)|{
+            v%p==0||vars.iter().enumerate().any(|(i,&b)|
+                fixed&(1u64<<b)!=0&&((assignment>>b)&1)!=((j>>i)&1) as u64)
+        })
+    })
+}
+#[test]
+fn cipc244_weighted_global_pilot(){
+    let Some((base,divisor,bound,source))=source244() else{return;};
+    let fixed=CRT_CUT.iter().fold(0u64,|s,&v|s|(1u64<<v));
+    let plan=PrimePlan::compile(base.clone(),&CRT_CUT,&CRT_ORDER);
+    let mut reverse=CRT_CUT;reverse.reverse();
+    let verify=PrimePlan::compile(base.clone(),&reverse,&CRT_ORDER);
+    assert_eq!((plan.width,plan.work),(20,4389919));
+    let mut modulus=vec![1u32];let mut p=2_147_483_647u32;let mut lanes=0usize;
+    // Q <= 2^bound; modulus bit length >= bound+2 implies modulus > Q.
+    while word_bits(&modulus)<=bound+1{
+        if bound_prime(p){multiply_small(&mut modulus,p);lanes+=1;}p-=2;
+    }
+    println!("CIPC244_PLAN|branches=32768|width={}|work_per_branch={}|crt_primes={lanes}|modulus_bits={}|quotient_bound_exp={bound}|source_sha256={source}|status=PASS",plan.width,plan.work,word_bits(&modulus));
+    let mut receipts=String::new();
+    for p in [3u32,5,7,11,2147483647,2147483629]{
+        let field=PrimeField::new(p);
+        let(mut zero,mut computed,mut pending,mut total)=(0usize,0usize,0usize,0u32);
+        let mut state=Vec::new();let mut exact_ids=Vec::new();
+        for branch in 0usize..32768{
+            let assignment=cut_assignment244(&CRT_CUT,branch);
+            if let Some(i)=zero244(&base,fixed,assignment,p){
+                let f=&base[i];
+                // Independent explicit enumeration of compatible local rows.
+                let free=f.scope&!fixed;
+                for offset in mod11_indices(&mod11_projection(free,f.scope)){
+                    let idx=scope_ids(f.scope).iter().enumerate().fold(0usize,|a,(k,&v)|a|if fixed&assignment&(1u64<<v)!=0{1<<k}else{0});
+                    assert_eq!(f.values[idx|offset]%p,0);
+                }
+                zero+=1;state.extend_from_slice(&[0,0,0,0,0]);
+            }else if computed<4{
+                let value=plan.play(field,branch);
+                let other=branch.reverse_bits()>>(usize::BITS-15);
+                assert_eq!(assignment,cut_assignment244(&reverse,other));
+                assert_eq!(value,verify.play(field,other));
+                computed+=1;total=field.add(total,value);
+                exact_ids.push(format!("{branch}:{value}"));
+                state.push(1);state.extend_from_slice(&value.to_le_bytes());
+            }else{
+                pending+=1;state.extend_from_slice(&[2,0,0,0,0]);
+            }
+        }
+        assert_eq!(zero+computed+pending,32768);
+        let status=if pending==0{"COMPLETE_RESIDUE"}else{"HOLD"};
+        let restored=if pending==0{field.mul(total,crt_limb_mod(&divisor,p)).to_string()}else{String::from("NONE")};
+        let line=format!("CIPC244_PRIME|prime={p}|zero_branches={zero}|computed_branches={computed}|pending={pending}|normalized_sum={total}|restored_residue={restored}|computed_ids={}|ledger_sha256={}|status={status}\n",exact_ids.join(","),hash_bytes(&state));
+        print!("{line}");receipts.push_str(&line);
+    }
+    println!("CIPC244_CENSUS|primes=6|branch_states=196608|sha256={}|global_weighted=HOLD|status=PASS",hash_bytes(receipts.as_bytes()));
+}
