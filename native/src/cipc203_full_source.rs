@@ -7618,7 +7618,7 @@ fn cipc250_source_branch_bounds(){
     let mut histogram=BTreeMap::<usize,usize>::new();
     let mut ledger=String::new();let mut total=0usize;
     for (b,(hi,lo)) in upper.into_iter().zip(low_logs).enumerate(){
-        let exp=33+hi.min(max_global).div_ceil(256) as usize;
+        let exp=33+(hi.div_ceil(256) as usize).min(max_global);
         let floor=global_bits.max((lo/256) as usize);
         assert!(exp>=floor);
         let q=exp-floor;
