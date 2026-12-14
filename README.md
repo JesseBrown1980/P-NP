@@ -6,7 +6,7 @@ A source-authenticated, integer-only research program for constructive SAT, exac
 
 ## External collective inheritance (CIPC249 candidate)
 
-[Source references, exact transfer identities, and acceptance gates](docs/collective-atlas/CIPC249-EXTERNAL-INHERITANCE.md). Ganak, SharpSAT-TD, TensorOrder, DPMC/ADDMC, CPOG/count-catcher, OpenGoat and OpenAI methods are registered for source-specific mathematical transfer. Native literal-weight and branch-local CRT controls are candidates; external matched benchmarks and complete weighted recovery remain outstanding.
+[Source references, exact transfer identities, and acceptance gates](docs/collective-atlas/CIPC249-EXTERNAL-INHERITANCE.md). Ganak, SharpSAT-TD, TensorOrder, DPMC/ADDMC, CPOG/count-catcher, OpenGoat and OpenAI methods are registered for source-specific mathematical transfer. CIPC249–251 candidates include native literal-weight controls, all-branch conditional valuation and magnitude functions, and the authenticated 572-table weighted CNF export. External matched benchmarks and complete weighted recovery remain outstanding.
 
 ## OpenGoat cross-certificate atlas
 
