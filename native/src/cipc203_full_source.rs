@@ -7301,3 +7301,192 @@ fn cipc245_complete_small_prime_residues(){
     }
     println!("CIPC245_CENSUS|primes=8|complete={complete}|support_zero={zeros}|sha256={}|global_weighted=HOLD|status=PASS",hash_bytes(receipts.as_bytes()));
 }
+
+
+// CIPC247: strengthen the weighted CRT envelope without repeating a residue.
+// Every assignment product is divisible by D. Mini-bucket minima are
+// lower bounds because independent minimizations relax shared variables.
+fn weighted_floor247(base:&[BoundFactor],p:u32,cap:u32)->u32{
+    let fs=base.iter().map(|f|BoundFactor{scope:f.scope,values:f.values.iter().map(|&x|valuation(x,p)).collect()}).collect();
+    bounded_extremum(fs,&BOUND_ORDER,cap,false)
+}
+fn prime_factors247(mut v:u32,primes:&mut BTreeSet<u32>){
+    let mut p=2;
+    while p<=v/p{
+        if v%p==0{
+            primes.insert(p);
+            while v%p==0{v/=p;}
+        }
+        p+=1;
+    }
+    if v>1{primes.insert(v);}
+}
+fn log_bound247(base:&[BoundFactor],cap:u32)->usize{
+    let mut cache=BTreeMap::new();
+    let fs=base.iter().map(|f|BoundFactor{scope:f.scope,values:f.values.iter().map(|&x|
+        *cache.entry(x).or_insert_with(||log_upper256(x))).collect()}).collect();
+    let score=bounded_extremum(fs,&BOUND_ORDER,cap,true);
+    48+score.div_ceil(256) as usize
+}
+#[test]
+fn cipc247_weighted_crt_envelope(){
+    let Some((base,local_divisor,old_bound,source))=source244() else{return;};
+    let alive=(1u64<<48)-1;
+    let mut primes=BTreeSet::new();
+    for f in &base{for &v in &f.values{prime_factors247(v,&mut primes);}}
+    assert!(primes.iter().all(|&p|bound_prime(p)));
+    let mut divisor=vec![1u32];
+    let mut receipts=String::new();
+    let mut positive=0;
+    for p in primes.iter().copied(){
+        let (sat,forbidden)=support245(&base,p,alive);
+        // If a nonzero product exists, the minimum valuation is exactly zero.
+        let (lo12,lo16)=if sat{(0,0)}else{
+            (weighted_floor247(&base,p,12),weighted_floor247(&base,p,16))
+        };
+        let k=lo12.max(lo16).max(u32::from(!sat));
+        if k>0{positive+=1;}
+        for _ in 0..k{multiply_small(&mut divisor,p);}
+        let line=format!("CIPC247_FACTOR|prime={p}|support_sat={sat}|forbidden={forbidden}|min12={lo12}|min16={lo16}|floor={k}\n");
+        print!("{line}");receipts.push_str(&line);
+    }
+    for p in [3,5,7,11,13,17,19,23]{assert_eq!(crt_limb_mod(&divisor,p),0);}
+    let upper12=log_bound247(&base,12);
+    let upper16=log_bound247(&base,16);
+    let mut direct_upper=vec![1u32];
+    for _ in 0..48{multiply_small(&mut direct_upper,2);}
+    for f in &base{multiply_small(&mut direct_upper,*f.values.iter().max().unwrap());}
+    let direct_bits=word_bits(&direct_upper);
+    let upper=old_bound.min(direct_bits).min(upper12).min(upper16);
+    let bits=word_bits(&divisor);
+    assert!(bits<=upper+1);
+    let quotient=upper-(bits-1);
+    let mut modulus=vec![1u32];let mut lanes=Vec::new();let mut p=2147483647u32;
+    while word_bits(&modulus)<=quotient+1{
+        if bound_prime(p)&&crt_limb_mod(&divisor,p)!=0{
+            multiply_small(&mut modulus,p);lanes.push(p);
+        }
+        p-=2;
+    }
+    assert!(!lanes.is_empty());
+    assert!(word_bits(&modulus)>quotient+1);
+    let hex=|x:&[u32]|x.iter().rev().map(|v|format!("{v:08x}")).collect::<Vec<_>>().join("");
+    println!("CIPC247_ENVELOPE|source={source}|candidate_primes={}|positive_floors={positive}|old_bound={old_bound}|direct_upper_bits={direct_bits}|upper12={upper12}|upper16={upper16}|upper={upper}|local_divisor_bits={}|extra_divisor_bits={bits}|quotient_bound_exp={quotient}|large_primes={}|modulus_bits={}|divisor_hex={}|prime_list={}|sha256={}|global_weighted=HOLD|status=PASS",
+        primes.len(),word_bits(&local_divisor),lanes.len(),word_bits(&modulus),hex(&divisor),
+        lanes.iter().map(u32::to_string).collect::<Vec<_>>().join(","),hash_bytes(receipts.as_bytes()));
+}
+#[test]
+fn cipc247_floor_controls(){
+    let mut checks=0;
+    for seed in 0..64u32{
+        let fs:Vec<_>=[3u64,6,12,9,5,10].into_iter().enumerate().map(|(i,scope)|BoundFactor{
+            scope,values:(0..4).map(|j|1+(seed*17+(i as u32)*11+j*7+j*j*seed)%63).collect()
+        }).collect();
+        for p in [2,3,5,7,11]{
+            let vals:Vec<_>=fs.iter().map(|f|BoundFactor{scope:f.scope,values:f.values.iter().map(|&x|valuation(x,p)).collect()}).collect();
+            let exact=(0usize..16).map(|a|vals.iter().map(|f|{
+                let index=scope_ids(f.scope).iter().enumerate().fold(0usize,|s,(i,&v)|s|(((a>>v)&1)<<i));
+                f.values[index]
+            }).sum::<u32>()).min().unwrap();
+            assert!(weighted_floor247(&fs,p,2)<=exact);
+            assert_eq!(weighted_floor247(&fs,p,4),exact);
+            let (sat,_)=support245(&fs,p,15);
+            assert_eq!(sat,exact==0);
+            checks+=1;
+        }
+    }
+    assert_eq!(checks,320);
+    println!("CIPC247_CONTROL|exact={checks}|relaxation={checks}|support={checks}|status=PASS");
+}
+
+// CIPC248: fixed canonical universe, no duplicate clauses, at most three
+// distinct nonempty, non-tautological clauses of width at most three.
+// This is an address bijection, not an assumed answer lookup table.
+fn choose248(n:usize,k:usize)->u128{
+    if k>n{return 0;}
+    let k=k.min(n-k);
+    (1..=k).fold(1u128,|a,i|a.checked_mul((n-i+1) as u128).unwrap()/(i as u128))
+}
+fn capacity248(c:usize,m:usize)->u128{(0..=m).map(|k|choose248(c,k)).sum()}
+fn rank248(c:usize,m:usize,ids:&[usize])->Option<u128>{
+    if ids.len()>m||ids.iter().any(|&i|i>=c)||ids.windows(2).any(|w|w[0]>=w[1]){return None;}
+    Some((0..ids.len()).map(|k|choose248(c,k)).sum::<u128>()+
+        ids.iter().enumerate().map(|(i,&v)|choose248(v,i+1)).sum::<u128>())
+}
+fn unrank248(c:usize,m:usize,mut address:u128)->Option<Vec<usize>>{
+    if address>=capacity248(c,m){return None;}
+    let mut k=0;
+    while address>=choose248(c,k){address-=choose248(c,k);k+=1;}
+    let mut ids=vec![0;k];let mut hi=c;
+    for i in (1..=k).rev(){
+        let mut low=i-1;let mut high=hi-1;
+        while low<high{
+            let mid=low+(high-low).div_ceil(2);
+            if choose248(mid,i)<=address{low=mid;}else{high=mid-1;}
+        }
+        ids[i-1]=low;address-=choose248(low,i);hi=low;
+    }
+    assert_eq!(address,0);Some(ids)
+}
+fn clauses248(n:usize)->Vec<(usize,usize)>{
+    let mut out=Vec::new();
+    for scope in 1usize..1usize<<n{
+        if scope.count_ones()>3{continue;}
+        let mut positive=scope;
+        loop{
+            out.push((positive,scope^positive));
+            if positive==0{break;}
+            positive=(positive-1)&scope;
+        }
+    }
+    out
+}
+fn clause248(c:(usize,usize),a:usize,n:usize)->bool{
+    let (pos,neg)=c;
+    (0..n).any(|i|{
+        let b=1usize<<i;
+        (pos&b!=0&&a&b!=0)||(neg&b!=0&&a&b==0)
+    })
+}
+#[test]
+fn cipc248_finite_universe_address(){
+    let mut receipts=String::new();let(mut formulas,mut assignments)=(0usize,0usize);
+    for (n,m,expected) in [(4usize,2usize,2081u128),(5,2,8516),(4,3,43745)]{
+        let cs=clauses248(n);
+        assert_eq!(cs.len() as u128,2*n as u128+4*choose248(n,2)+8*choose248(n,3));
+        let count=capacity248(cs.len(),m);
+        assert_eq!(count,expected);
+        let full=(1u64<<(1usize<<n))-1;
+        let masks:Vec<_>=cs.iter().map(|&(pos,neg)|{
+            (0..1usize<<n).fold(0u64,|mask,a|mask|
+                (u64::from((a&pos)!=0||((!a)&neg)!=0)<<a))
+        }).collect();
+        let mut sat=0;let mut unsat=0;let mut bytes=Vec::new();
+        for address in 0..count{
+            let ids=unrank248(cs.len(),m,address).unwrap();
+            assert_eq!(rank248(cs.len(),m,&ids),Some(address));
+            let answer=ids.iter().fold(full,|a,&i|a&masks[i]);
+            let direct=(0..1usize<<n).fold(0u64,|mask,a|mask|
+                (u64::from(ids.iter().all(|&i|clause248(cs[i],a,n)))<<a));
+            assert_eq!(answer,direct);
+            if answer==0{unsat+=1;}else{
+                sat+=1;
+                let witness=answer.trailing_zeros() as usize;
+                assert!(ids.iter().all(|&i|clause248(cs[i],witness,n)));
+            }
+            bytes.extend_from_slice(&address.to_le_bytes());
+            bytes.extend_from_slice(&answer.to_le_bytes());
+        }
+        assert_eq!(sat+unsat,count);
+        assert!(unrank248(cs.len(),m,count).is_none());
+        assert!(rank248(cs.len(),m,&[0,0]).is_none());
+        assert!(rank248(cs.len(),m,&[cs.len()]).is_none());
+        assert!(rank248(cs.len(),m,&[1,0]).is_none());
+        let line=format!("CIPC248_DOMAIN|variables={n}|clauses={m}|clause_types={}|formulas={count}|sat={sat}|unsat={unsat}|address_bits={}|assignment_checks={}|sha256={}\n",
+            cs.len(),128-(count-1).leading_zeros(),count*(1u128<<n),hash_bytes(&bytes));
+        print!("{line}");receipts.push_str(&line);
+        formulas+=count as usize;assignments+=(count as usize)*(1usize<<n);
+    }
+    assert_eq!((formulas,assignments),(54342,1005728));
+    println!("CIPC248_CENSUS|domains=3|formulas={formulas}|assignment_checks={assignments}|sha256={}|status=PASS",hash_bytes(receipts.as_bytes()));
+}
