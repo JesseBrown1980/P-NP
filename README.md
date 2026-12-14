@@ -1,5 +1,7 @@
 # P-NP — exact complexity research laboratory
 
+> **December 14 external mathematics intake (candidate):** [Tensor geometry and effective abc: exact transfer gates](docs/collective-atlas/EXTERNAL-TENSOR-ABC-20261214.md). Source-pinned transfer plan only; current acceptance and open obligations unchanged.
+
 **Current research checkpoint: December 14, 2026 | CIPC203–252 bounded acceptance; CIPC253 external timeout HOLD; CIPC256 four exact weighted branches**
 
 A source-authenticated, integer-only research program for constructive SAT, exact model counting (#SAT), structural reductions, reusable mathematical functions and independently reproducible computation. The finite-universe hypothesis motivates the research; general asymptotic P versus NP remains open. The October 2026 published ETH refutations and subsequent independent work change the external complexity baseline; ETH is no longer treated here as an open conjecture or a standing lower-bound assumption.
