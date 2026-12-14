@@ -25,7 +25,7 @@ as an integer identity, hence over any commutative ring after base change. For a
 
 ## Independent audit
 
-[Reproduction script](OG-G5-RANK-AUDIT.py): executed in Python exact integer arithmetic, no external dependencies. Tested 30 width configurations (9 two-layer, 16 four-layer binary-width, four mixed-width, one six-layer). For each, independently simulate the original map composition for every matrix cell, compare to path factorization, evaluate both integer dual systems and the full LMR identity, and perform modular elimination over primes 2, 3, 5, 11, 65521.
+[Historical reproduction script, research branch only](https://github.com/JesseBrown1980/P-NP/blob/2164d8032b0497f13e1abc761ba0621a34357b85/docs/collective-atlas/OG-G5-RANK-AUDIT.py): executed in Python exact integer arithmetic, no external dependencies. Tested 30 width configurations (9 two-layer, 16 four-layer binary-width, four mixed-width, one six-layer). For each, independently simulate the original map composition for every matrix cell, compare to path factorization, evaluate both integer dual systems and the full LMR identity, and perform modular elimination over primes 2, 3, 5, 11, 65521.
 
 | Check | Passed |
 |---|---:|
