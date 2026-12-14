@@ -396,6 +396,22 @@ jobs:
           digest=$(grep '^CIPC245_PRIME|' evidence/CIPC245_COMPLETE.hbp | sha256sum | cut -d' ' -f1)
           grep -Fq "sha256=$digest|global_weighted=HOLD|status=PASS" evidence/CIPC245_COMPLETE.hbp
           ( cd evidence && sha256sum CIPC245_COMPLETE.hbp > CIPC245_COMPLETE.sha256 )
+      - name: CIPC247 weighted prime-power envelope and CIPC248 complete finite addressing
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc247_ -- --nocapture | tee evidence/CIPC247_ENVELOPE.hbp
+          grep -Fq 'CIPC247_CONTROL|exact=320|relaxation=320|support=320|status=PASS' evidence/CIPC247_ENVELOPE.hbp
+          grep -Eq '^CIPC247_ENVELOPE\|.*\|sha256=[0-9a-f]{64}\|global_weighted=HOLD\|status=PASS$' evidence/CIPC247_ENVELOPE.hbp
+          digest=$(grep '^CIPC247_FACTOR|' evidence/CIPC247_ENVELOPE.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|global_weighted=HOLD|status=PASS" evidence/CIPC247_ENVELOPE.hbp
+          count=$(grep -c '^CIPC247_FACTOR|' evidence/CIPC247_ENVELOPE.hbp)
+          grep -Fq "|candidate_primes=$count|" evidence/CIPC247_ENVELOPE.hbp
+          ( cd evidence && sha256sum CIPC247_ENVELOPE.hbp > CIPC247_ENVELOPE.sha256 )
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc248_ -- --nocapture | tee evidence/CIPC248_ADDRESS.hbp
+          test "$(grep -c '^CIPC248_DOMAIN|' evidence/CIPC248_ADDRESS.hbp)" -eq 3
+          digest=$(grep '^CIPC248_DOMAIN|' evidence/CIPC248_ADDRESS.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "CIPC248_CENSUS|domains=3|formulas=54342|assignment_checks=1005728|sha256=$digest|status=PASS" evidence/CIPC248_ADDRESS.hbp
+          ( cd evidence && sha256sum CIPC248_ADDRESS.hbp > CIPC248_ADDRESS.sha256 )
       - name: CIPC220 normalized full-source scalar samples above valuation floors
         run: |
           set -euo pipefail
@@ -1623,6 +1639,15 @@ jobs:
           test "$(grep -c '^CIPC239_CASE|' CIPC239_HIGHER_LIFT.hbp)" -eq 4
           digest=$(grep '^CIPC239_CASE|' CIPC239_HIGHER_LIFT.hbp | sha256sum | cut -d' ' -f1)
           grep -Fq "sha256=$digest|status=PASS" CIPC239_HIGHER_LIFT.hbp
+          sha256sum -c CIPC247_ENVELOPE.sha256 >/dev/null
+          digest=$(grep '^CIPC247_FACTOR|' CIPC247_ENVELOPE.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|global_weighted=HOLD|status=PASS" CIPC247_ENVELOPE.hbp
+          count=$(grep -c '^CIPC247_FACTOR|' CIPC247_ENVELOPE.hbp)
+          grep -Fq "|candidate_primes=$count|" CIPC247_ENVELOPE.hbp
+          sha256sum -c CIPC248_ADDRESS.sha256 >/dev/null
+          test "$(grep -c '^CIPC248_DOMAIN|' CIPC248_ADDRESS.hbp)" -eq 3
+          digest=$(grep '^CIPC248_DOMAIN|' CIPC248_ADDRESS.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "CIPC248_CENSUS|domains=3|formulas=54342|assignment_checks=1005728|sha256=$digest|status=PASS" CIPC248_ADDRESS.hbp
           sha256sum -c CIPC245_COMPLETE.sha256 >/dev/null
           test "$(grep -c '^CIPC245_PRIME|' CIPC245_COMPLETE.hbp)" -eq 8
           digest=$(grep '^CIPC245_PRIME|' CIPC245_COMPLETE.hbp | sha256sum | cut -d' ' -f1)
