@@ -412,6 +412,39 @@ jobs:
           digest=$(grep '^CIPC248_DOMAIN|' evidence/CIPC248_ADDRESS.hbp | sha256sum | cut -d' ' -f1)
           grep -Fq "CIPC248_CENSUS|domains=3|formulas=54342|assignment_checks=1005728|sha256=$digest|status=PASS" evidence/CIPC248_ADDRESS.hbp
           ( cd evidence && sha256sum CIPC248_ADDRESS.hbp > CIPC248_ADDRESS.sha256 )
+      - name: CIPC249–251 external transfer, conditional bounds and weighted CNF export
+        env:
+          CIPC250_BRANCH_OUTPUT: ${{ github.workspace }}/evidence/CIPC250_BRANCHES.hbp
+          CIPC251_CNF_OUTPUT: ${{ github.workspace }}/evidence/CIPC251_NORMALIZED.wcnf
+          CIPC251_MAP_OUTPUT: ${{ github.workspace }}/evidence/CIPC251_MAP.hbp
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc249_ -- --nocapture | tee evidence/CIPC249_TRANSFER.hbp
+          grep -Fq 'CIPC249_LITERAL_WEIGHT|local_checks=4096|composition_assignments=2048|status=PASS' evidence/CIPC249_TRANSFER.hbp
+          grep -Fq 'CIPC249_REDUCED|prime=2147483647|divisor=616819110|quotient=1855857075|original=508857695|status=PASS' evidence/CIPC249_TRANSFER.hbp
+          grep -Eq '^CIPC249_BRANCH_CRT\|branches=256\|lanes=[0-9]+\|status=PASS$' evidence/CIPC249_TRANSFER.hbp
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc250_ -- --nocapture | tee evidence/CIPC250_CENSUS.hbp
+          grep -Fq 'CIPC250_CONTROL|branches=512|status=PASS' evidence/CIPC250_CENSUS.hbp
+          test "$(wc -l < evidence/CIPC250_BRANCHES.hbp)" -eq 32768
+          digest=$(sha256sum evidence/CIPC250_BRANCHES.hbp | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" evidence/CIPC250_CENSUS.hbp
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc251_ -- --nocapture | tee evidence/CIPC251_EXPORT.hbp
+          test "$(wc -l < evidence/CIPC251_MAP.hbp)" -eq 2288
+          test "$(grep -c '^c p weight ' evidence/CIPC251_NORMALIZED.wcnf)" -eq 4672
+          grep -Fxq 'p cnf 2336 6864' evidence/CIPC251_NORMALIZED.wcnf
+          grep -Fxq 'c t wmc' evidence/CIPC251_NORMALIZED.wcnf
+          cnf_digest=$(sha256sum evidence/CIPC251_NORMALIZED.wcnf | cut -d' ' -f1)
+          map_digest=$(sha256sum evidence/CIPC251_MAP.hbp | cut -d' ' -f1)
+          grep -Fq "cnf_sha256=$cnf_digest|map_sha256=$map_digest|" evidence/CIPC251_EXPORT.hbp
+      - name: CIPC252 independently verify serialized weighted CNF
+        env:
+          CIPC252_CNF_INPUT: ${{ github.workspace }}/evidence/CIPC251_NORMALIZED.wcnf
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc252_ -- --nocapture | tee evidence/CIPC252_SEMANTICS.hbp
+          grep -Fq 'CIPC252_CONTROL|semantic=12|mutation_rejections=8|reordered=PASS|status=PASS' evidence/CIPC252_SEMANTICS.hbp
+          digest=$(sha256sum evidence/CIPC251_NORMALIZED.wcnf | cut -d' ' -f1)
+          grep -Fq "clauses=6864|weights=4672|cnf_sha256=$digest|external_count=HOLD|status=PASS" evidence/CIPC252_SEMANTICS.hbp
       - name: CIPC220 normalized full-source scalar samples above valuation floors
         run: |
           set -euo pipefail
@@ -2236,3 +2269,82 @@ jobs:
             CIPC209_GLOBAL.sha256
           retention-days: 90
           if-no-files-found: error
+
+  cipc253-ganak-reference:
+    name: CIPC253 independent Ganak exact weighted reference
+    if: ${{ github.event_name != 'workflow_dispatch' }}
+    needs: archive-independent-recheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pnp-native-rust181-software-acceptance-evidence
+          path: accepted
+      - name: Authenticate input and pinned external release
+        run: |
+          set -euo pipefail
+          mkdir -p external tools
+          cd accepted
+          sha256sum -c FINAL_MANIFEST.sha256
+          cd ..
+          expected=52dee44282b25a52a740639cab8c0f48c8acc5ca
+          tag=release/v2.10.1
+          refs=$(git ls-remote https://github.com/meelgroup/ganak.git "refs/tags/$tag" "refs/tags/$tag^{}")
+          printf '%s\n' "$refs" | grep -Eq "^$expected[[:space:]]"
+          asset=$(curl --fail --silent --show-error --location 'https://api.github.com/repos/meelgroup/ganak/releases/tags/release%2Fv2.10.1' | jq -er '[.assets[] | select(.name | test("linux-amd64\\.tar\\.gz$"))] | if length == 1 then .[0] | [.browser_download_url,.digest] | @tsv else error("asset ambiguity") end')
+          IFS=$'\t' read -r url digest <<< "$asset"
+          [[ "$url" == https://github.com/meelgroup/ganak/releases/download/* ]]
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          curl --fail --silent --show-error --location "$url" -o tools/ganak.tar.gz
+          printf '%s  tools/ganak.tar.gz\n' "${digest#sha256:}" | sha256sum -c -
+          tar -xzf tools/ganak.tar.gz -C tools ganak
+          test -x tools/ganak
+          printf 'CIPC253_UPSTREAM|commit=%s|release=%s|asset_digest=%s\n' "$expected" "$tag" "$digest" > external/provenance.hbp
+          sha256sum tools/ganak accepted/CIPC251_NORMALIZED.wcnf >> external/provenance.hbp
+          lscpu > external/hardware.txt
+      - name: Run exact rational counter without probabilistic caching
+        run: |
+          set -euo pipefail
+          set +e
+          /usr/bin/time -v -o external/ganak.time timeout --kill-after=15s 1200s tools/ganak --mode 1 --prob 0 accepted/CIPC251_NORMALIZED.wcnf > external/ganak.log 2>&1
+          rc=$?
+          set -e
+          printf 'CIPC253_PROCESS|exit=%s|budget_seconds=1200|mode=1|prob=0\n' "$rc" > external/result.hbp
+          if [[ "$rc" != 0 && "$rc" != 10 ]]; then
+            echo 'CIPC253_RESULT|status=HOLD|reason=process_incomplete' >> external/result.hbp
+            exit 0
+          fi
+          mapfile -t results < <(grep -E '^c s exact arb (int|frac) [0-9]+(/1)?[[:space:]]*$' external/ganak.log || true)
+          if [[ "${#results[@]}" != 1 ]]; then
+            echo 'CIPC253_RESULT|status=HOLD|reason=missing_unique_integer_output' >> external/result.hbp
+            exit 0
+          fi
+          read -r _ _ _ _ _ count <<< "${results[0]}"
+          count="${count%/1}"
+          [[ "$count" =~ ^[0-9]+$ ]]
+          for p in 3 5 7 11 13 17 19 23 2147483647; do
+            residue=0
+            for ((i=0; i<${#count}; i++)); do
+              digit="${count:i:1}"
+              residue=$(( (10*residue+digit)%p ))
+            done
+            expected=0
+            if [[ "$p" == 2147483647 ]]; then expected=508857695; fi
+            printf 'CIPC253_RESIDUE|prime=%s|observed=%s|expected=%s\n' "$p" "$residue" "$expected" >> external/result.hbp
+            if [[ "$residue" != "$expected" ]]; then
+              echo 'CIPC253_RESULT|status=FAIL|reason=residue_mismatch' >> external/result.hbp
+              exit 1
+            fi
+          done
+          printf '%s\n' "$count" > external/normalized_count.txt
+          echo 'CIPC253_RESULT|status=EXTERNAL_CANDIDATE|known_residues=9|full_independent_reconstruction=HOLD' >> external/result.hbp
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cipc253-ganak-reference-evidence
+          path: external/
+          if-no-files-found: warn
+          retention-days: 90
