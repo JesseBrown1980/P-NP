@@ -7353,7 +7353,11 @@ fn cipc247_weighted_crt_envelope(){
     for p in [3,5,7,11,13,17,19,23]{assert_eq!(crt_limb_mod(&divisor,p),0);}
     let upper12=log_bound247(&base,12);
     let upper16=log_bound247(&base,16);
-    let upper=old_bound.min(upper12).min(upper16);
+    let mut direct_upper=vec![1u32];
+    for _ in 0..48{multiply_small(&mut direct_upper,2);}
+    for f in &base{multiply_small(&mut direct_upper,*f.values.iter().max().unwrap());}
+    let direct_bits=word_bits(&direct_upper);
+    let upper=old_bound.min(direct_bits).min(upper12).min(upper16);
     let bits=word_bits(&divisor);
     assert!(bits<=upper+1);
     let quotient=upper-(bits-1);
@@ -7367,7 +7371,7 @@ fn cipc247_weighted_crt_envelope(){
     assert!(!lanes.is_empty());
     assert!(word_bits(&modulus)>quotient+1);
     let hex=|x:&[u32]|x.iter().rev().map(|v|format!("{v:08x}")).collect::<Vec<_>>().join("");
-    println!("CIPC247_ENVELOPE|source={source}|candidate_primes={}|positive_floors={positive}|old_bound={old_bound}|upper12={upper12}|upper16={upper16}|upper={upper}|local_divisor_bits={}|extra_divisor_bits={bits}|quotient_bound_exp={quotient}|large_primes={}|modulus_bits={}|divisor_hex={}|prime_list={}|sha256={}|global_weighted=HOLD|status=PASS",
+    println!("CIPC247_ENVELOPE|source={source}|candidate_primes={}|positive_floors={positive}|old_bound={old_bound}|direct_upper_bits={direct_bits}|upper12={upper12}|upper16={upper16}|upper={upper}|local_divisor_bits={}|extra_divisor_bits={bits}|quotient_bound_exp={quotient}|large_primes={}|modulus_bits={}|divisor_hex={}|prime_list={}|sha256={}|global_weighted=HOLD|status=PASS",
         primes.len(),word_bits(&local_divisor),lanes.len(),word_bits(&modulus),hex(&divisor),
         lanes.iter().map(u32::to_string).collect::<Vec<_>>().join(","),hash_bytes(receipts.as_bytes()));
 }
