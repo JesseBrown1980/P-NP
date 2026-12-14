@@ -6,7 +6,7 @@ A source-authenticated, integer-only research program for constructive SAT, exac
 
 ## OpenGoat cross-certificate atlas
 
-[Source-pinned theorem map and transfer gates](docs/collective-atlas/OPENGOAT-CROSS-CERTIFICATES.md) · [Machine-readable registry](docs/collective-atlas/OPENGOAT-CROSS-CERTIFICATES.json) · [Integral path factorization and split-rank audit](docs/collective-atlas/OG-G5-PATH-SPLIT-RANK.md). Eight external source records; distinct upstream Lean verification, independent integer audit and native Rust acceptance. CIPC238 is the next source-specific rank bridge.
+[Source-pinned theorem map and transfer gates](docs/collective-atlas/OPENGOAT-CROSS-CERTIFICATES.md) · [Machine-readable registry](docs/collective-atlas/OPENGOAT-CROSS-CERTIFICATES.hbp) · [Integral path factorization and split-rank audit](docs/collective-atlas/OG-G5-PATH-SPLIT-RANK.md). Eight external source records; distinct upstream Lean verification, independent integer audit and native Rust acceptance. CIPC238 is the next source-specific rank bridge.
 
 ## Current results at a glance
 
