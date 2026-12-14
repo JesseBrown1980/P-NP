@@ -1,12 +1,26 @@
 # P-NP — exact complexity research laboratory
 
-**Current research checkpoint: December 14, 2026 | CIPC203–245 accepted; CIPC246 complete residue; CIPC247–248 candidate**
+**Current research checkpoint: December 14, 2026 | CIPC203–252 bounded acceptance; CIPC253 external result pending reconciliation; CIPC256 four exact weighted branches**
 
 A source-authenticated, integer-only research program for constructive SAT, exact model counting (#SAT), structural reductions, reusable mathematical functions and independently reproducible computation. The finite-universe hypothesis motivates the research; general asymptotic P versus NP remains open. The October 2026 published ETH refutations and subsequent independent work change the external complexity baseline; ETH is no longer treated here as an open conjecture or a standing lower-bound assumption.
 
-## External collective inheritance (CIPC249 candidate)
+## Current accepted computation and reconciliation — December 14
 
-[Source references, exact transfer identities, and acceptance gates](docs/collective-atlas/CIPC249-EXTERNAL-INHERITANCE.md). Ganak, SharpSAT-TD, TensorOrder, DPMC/ADDMC, CPOG/count-catcher, OpenGoat and OpenAI methods are registered for source-specific mathematical transfer. CIPC249–253 candidates include native literal-weight controls, all-branch conditional bounds, the authenticated 572-table weighted CNF export, independent serialized semantic replay, and an isolated deterministic Ganak reference job. External results, matched benchmarks and complete weighted recovery remain outstanding.
+**CIPC247–248 merged in #134; CIPC249–252 merged in [#135](https://github.com/JesseBrown1980/P-NP/pull/135); CIPC256 merged in [#137](https://github.com/JesseBrown1980/P-NP/pull/137).** Ordinary w48 #SAT remains complete (303 digits, independent 23-prime CRT). The distinct fixed-weight normalized integer is not yet complete.
+
+| Current gate | Accepted scope |
+|---|---|
+| CIPC246 | Complete 32,768-branch residue Q mod 2147483647 = 508857695 |
+| CIPC247–248 | 81-prime global envelope; reversible 54,342-formula finite-domain census |
+| CIPC249–252 | All 32,768 branch bounds; 2,223,844 scheduled tasks (64–71 primes/branch) vs 2,654,208; 572 tables exported and serialized semantics checked |
+| CIPC253 | External Ganak process finished; job success is not a count certificate. Result artifact pending content reconciliation |
+| CIPC254–255 | PR #136 retargeted to main; native acceptance pending, no source savings claimed |
+| CIPC256 | Four complete exact normalized-weight branch integers (0, 1, 16384, 32767); 274 residue checks including four extra witness primes; native preflight and arithmetic reconciliation PASS |
+| Full fixed-weight integer | HOLD: four of 32,768 exact branch integers; historical checkpoint36 / 8,192-base correspondence separately OPEN |
+
+[Native CIPC249–252 evidence](https://github.com/JesseBrown1980/P-NP/actions/runs/49314530323) · [CIPC254–255 candidate](https://github.com/JesseBrown1980/P-NP/actions/runs/49319366892) · [CIPC256 exact branch execution](https://github.com/JesseBrown1980/P-NP/actions/runs/49321161107) · [External inheritance and branch arithmetic](docs/collective-atlas/CIPC249-EXTERNAL-INHERITANCE.md) · [Permanent exact branch receipt](docs/collective-atlas/CIPC256-EXACT-BRANCHES.hbp).
+
+Priority: reuse authenticated CIPC246 per-branch residues, reconcile accepted CIPC254–255 improvements, batch resumable exact branch recovery, and assemble the disjoint sum. Include preprocessing, memory, verification and whole-process costs. No general P=NP claim; #96 tuple provenance and #4 complexity obligations remain open. Dated checkpoints below are historical and may describe superseded pending statuses.
 
 ## OpenGoat cross-certificate atlas
 
@@ -26,7 +40,7 @@ CIPC239–243 are retained as bounded support experiments; compare their actual 
 
 **CIPC246 first full weighted large-prime residue:** [run #49291407197](https://github.com/JesseBrown1980/P-NP/actions/runs/49291407197) PASS; all 32 lanes, 32768 branch IDs, 32 independent arithmetic sample replays. Normalized 508857695; restored 417369100 modulo 2147483647. [Permanent summary receipt](docs/collective-atlas/CIPC246-WEIGHTED-PRIME0.hbp); downloaded artifact SHA, manifest, aggregate lane hash, lane sum and restoration independently checked. Exact product upper bound 4655 bits requires 151 large primes before additional normalization. This is fixed CIPC203 weighting, not the completed ordinary count or a verified historical checkpoint36 match. Full weighted integer HOLD.
 
-CIPC247 candidate: prime factors of all positive normalized table entries, exact support test for zero minimum, relaxed min-sum floors at caps 12 and 16, exact maximum-product upper bound and relaxed log upper bounds. Product of certified prime powers divides every assignment term. Select sufficient coprime large primes from the reduced quotient envelope; reuse CIPC246 residue after division modulo the prime. 320 small exact controls. CIPC248 candidate: canonical combinatorial rank/unrank for three complete finite domains (n=4,m=2; n=5,m=2; n=4,m=3), 54,342 formulas and 1,005,728 independent literal assignment checks. Generate answers from clause masks and independently verify them, rather than storing an answer table. This is bounded finite completeness, not an asymptotic P=NP proof. Native gates pending.
+Historical CIPC247 target (now accepted): prime factors of all positive normalized table entries, exact support test for zero minimum, relaxed min-sum floors at caps 12 and 16, exact maximum-product upper bound and relaxed log upper bounds. Product of certified prime powers divides every assignment term. Select sufficient coprime large primes from the reduced quotient envelope; reuse CIPC246 residue after division modulo the prime. 320 small exact controls. Historical CIPC248 target (now accepted): canonical combinatorial rank/unrank for three complete finite domains (n=4,m=2; n=5,m=2; n=4,m=3), 54,342 formulas and 1,005,728 independent literal assignment checks. Generate answers from clause masks and independently verify them, rather than storing an answer table. This is bounded finite completeness, not an asymptotic P=NP proof. Native gates subsequently passed in #134.
 
 ## Current results at a glance
 
