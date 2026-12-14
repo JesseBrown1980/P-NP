@@ -455,6 +455,14 @@ jobs:
           test "$(grep -c '^CIPC254_STEP|' evidence/CIPC254_REUSE.hbp)" -eq 33
           digest=$(grep '^CIPC254_STEP|' evidence/CIPC254_REUSE.hbp | sha256sum | cut -d' ' -f1)
           grep -Fq "sha256=$digest|status=PASS" evidence/CIPC254_REUSE.hbp
+      - name: CIPC255 cache-aware competitive contraction planning
+        env:
+          CIPC255_RUN: "1"
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc255_ -- --nocapture | tee evidence/CIPC255_PLANNING.hbp
+          grep -Fq 'CIPC255_CONTROL|comparisons=256|invalid_orders=64|status=PASS' evidence/CIPC255_PLANNING.hbp
+          grep -Eq '^CIPC255_SOURCE\|.*\|trials=512\|.*\|comparisons=8\|order=[0-9,]+\|status=PASS$' evidence/CIPC255_PLANNING.hbp
       - name: CIPC220 normalized full-source scalar samples above valuation floors
         run: |
           set -euo pipefail
