@@ -1,0 +1,32 @@
+# CIPC249 — external mathematical inheritance into the collective
+
+Status: CANDIDATE. No external executable, dependency or theorem proof is imported. Original native Rust transfer tests in `native/src/cipc249_external_inheritance.rs`; Rust 1.81, integer only, no unsafe. Full original-source and external matched benchmarks are pending. CIPC247–248 accepted at d529ccc6fc5fa82af0b5af31249694a803b6ef00.
+
+| ID | External source | Collective integration | Acceptance still required |
+|---|---|---|---|
+| EXT-GANAK | [Ganak](https://github.com/meelgroup/ganak), [2026 entry](https://github.com/meelgroup/mccomp-ganak-appmc-2026) (reported Ganak revision 628d7c5) | Exact rational literal-weighted CNF interface; unique selector extension of each pair-table row; component caching with full-key equality | Source-pinned export of all 572 tables, exact independent solver result, matched resource ledger |
+| EXT-SHARP | [SharpSAT-TD](https://github.com/Laakeri/sharpsat-td) | Decomposition-guided branching and conditional cache; compare with current cutset and width-20 plan | Pin upstream revision and benchmark exact mode, include preprocessing |
+| EXT-TENSOR | [TensorOrder](https://github.com/vardigroup/TensorOrder), [contraction paper](https://arxiv.org/abs/1908.04381) | Alternative contraction tree and rank cost; preserve integer modular semiring | Exact source replay under alternative plan; no floating-point result accepted |
+| EXT-DPMC | [DPMC](https://arxiv.org/abs/2008.08748), [ADDMC](https://github.com/vardigroup/ADDMC) | Project-join planning, canonical ADD vs dense tensor selection, exact function reuse | Scope-safe elimination and identical weighted results; include representation conversion |
+| EXT-CPOG | [CPOG](https://arxiv.org/abs/2501.12906), [count-catcher](https://arxiv.org/abs/2610.36196) | Independently check semantic equivalence, disjoint sum and independent product, not just evidence hash | Verified source-to-circuit proof; Lean checker separately, no claim of formal verification of Rust |
+| EXT-OG | [Existing pinned OpenGoat atlas](OPENGOAT-CROSS-CERTIFICATES.md) | Reuse existing eight source records rather than duplicate; add certificate transfer only with explicit hypotheses | Local proof replay and source-specific isomorphism |
+| EXT-OAI | [October 25 exact counting preprint](https://github.com/openai/math/tree/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026) | Preserve existing sparse-parity/interpolation and quotient experiments; require matched work, not theoretical speedup by assertion | Full algorithm construction and bit-complexity comparison |
+
+## Exact interface theorem
+
+For each two-variable table T, introduce four fresh selectors s_ab with CNF equivalence s_ab iff (x=a and y=b), weight(s_ab)=T_ab and weight(not s_ab)=1. For every core assignment there is exactly one auxiliary extension; its product of literal weights equals the original factor product. Thus the weighted counts agree, including zero entries. For 572 two-variable tables the unoptimized export uses 2,288 fresh selectors and 6,864 equivalence clauses. These are conditional size estimates, not an observed source export; inspect scopes and table provenance first. Native test checks 4,096 local truth comparisons and 2,048 composed assignments with a shared variable. Independent external solver mode must be exact, not approximate.
+
+## Branch-local CRT
+
+For a disjoint exhaustive cutset, Q=sum_b Q_b, Q_b=D_b R_b. D_b is a certified divisor of every compatible product, and U_b bounds Q_b. Once M_b>floor(U_b/D_b), R_b is unique in its nonnegative range. Compute reduced local products directly or invert D_b only when coprime to p. Keep branch IDs and source hash; reject missing or duplicate branches. The candidate tests 256 small branch reconstructions, no source-wide savings claim.
+
+CIPC246 first residue: Q mod 2147483647 = 508857695. CIPC247 divisor mod p = 616819110. Reduced residue = 1855857075; restore by multiplication mod p. No repeated global contraction is necessary. Current certified 81-prime schedule remains valid; 80 outstanding global residues. No new hosted weighted lanes launched by this change.
+
+## Next executable acceptance
+
+1. Export and authenticate all source scopes and tables, bind auxiliary IDs and weights to original table identities; run exact Ganak and another solver on identical semantics. Do not confuse fixed CIPC203 weights with historical checkpoint36.
+2. Integrate source branch-local bounds, group by identical residual factor scopes/values, and report total modular lane requirements versus 81 global primes. Hash keys are lookup aids; compare complete keys.
+3. Schedule actual source lanes after verifying costs; track branches, source and prime identity, arithmetic and restoration. Preserve existing raw codebook where graded cost is worse.
+4. Compare whole-process time, peak RSS, certificate bytes, verification time, preprocessing, failures and HOLD on matched inputs and hardware. Formal Lean evidence is separate from native acceptance. No general P=NP or global performance superiority claim.
+
+Upstream links are attribution and method references, not vendored code. Pin exact versions and verify licenses before any future import.
