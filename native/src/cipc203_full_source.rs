@@ -7490,3 +7490,197 @@ fn cipc248_finite_universe_address(){
     assert_eq!((formulas,assignments),(54342,1005728));
     println!("CIPC248_CENSUS|domains=3|formulas={formulas}|assignment_checks={assignments}|sha256={}|status=PASS",hash_bytes(receipts.as_bytes()));
 }
+
+ 
+// CIPC250: retain cut variables in mini-bucket extrema and evaluate all
+// branch bounds from one symbolic elimination per objective.
+fn conditional_extremum250(mut factors:Vec<BoundFactor>,order:&[usize],cap:u32,maximum:bool)->(u32,Vec<BoundFactor>) {
+    let mut scalar=0u32;
+    for &v in order {
+        let bit=1u64<<v;
+        let (mut bucket,rest):(Vec<_>,Vec<_>)=factors.into_iter().partition(|f|f.scope&bit!=0);
+        factors=rest;
+        bucket.sort_by_cached_key(|f|(std::cmp::Reverse(f.scope.count_ones()),scope_ids(f.scope)));
+        let mut groups:Vec<(u64,Vec<BoundFactor>)>=Vec::new();
+        for f in bucket {
+            assert!(f.scope.count_ones()<=cap);
+            let best=groups.iter().enumerate().filter_map(|(i,(s,_))|{
+                let size=(*s|f.scope).count_ones();
+                (size<=cap).then_some((size,i))
+            }).min();
+            if let Some((_,i))=best {
+                groups[i].0|=f.scope;
+                groups[i].1.push(f);
+            } else {
+                groups.push((f.scope,vec![f]));
+            }
+        }
+        for (union,group) in groups {
+            let scope=union&!bit;
+            let size=1usize<<scope.count_ones();
+            let mut zero=vec![0u32;size];
+            let mut one=vec![0u32;size];
+            for f in group {
+                let projection=mod11_projection(scope,f.scope);
+                let split=projection.len().min(10);
+                let lo=mod11_indices(&projection[..split]);
+                let hi=mod11_indices(&projection[split..]);
+                let low_mask=lo.len()-1;
+                let offset=1usize<<(f.scope&(bit-1)).count_ones();
+                for (i,(a,b)) in zero.iter_mut().zip(one.iter_mut()).enumerate(){
+                    let index=lo[i&low_mask]|hi[i>>split];
+                    *a=a.checked_add(f.values[index]).unwrap();
+                    *b=b.checked_add(f.values[index|offset]).unwrap();
+                }
+            }
+            for (a,b) in zero.iter_mut().zip(one) {
+                *a=if maximum {(*a).max(b)} else {(*a).min(b)};
+            }
+            if scope==0 {scalar=scalar.checked_add(zero[0]).unwrap();}
+            else {factors.push(BoundFactor{scope,values:zero});}
+        }
+    }
+    (scalar,factors)
+}
+fn conditional_values250(base:Vec<BoundFactor>,cut:&[usize],order:&[usize],cap:u32,maximum:bool)->Vec<u32>{
+    let (scalar,factors)=conditional_extremum250(base,order,cap,maximum);
+    let fixed=cut.iter().fold(0u64,|s,&v|s|(1u64<<v));
+    assert!(factors.iter().all(|f|f.scope&!fixed==0));
+    let mut out=vec![scalar;1usize<<cut.len()];
+    for f in factors{
+        let vars=scope_ids(f.scope);
+        let positions:Vec<_>=vars.iter().map(|v|cut.iter().position(|c|c==v).unwrap()).collect();
+        for (b,value) in out.iter_mut().enumerate(){
+            let index=positions.iter().enumerate().fold(0usize,|a,(i,&p)|a|(((b>>p)&1)<<i));
+            *value=value.checked_add(f.values[index]).unwrap();
+        }
+    }
+    out
+}
+#[test]
+fn cipc250_conditional_bound_controls(){
+    let mut comparisons=0;
+    for seed in 0..64u32{
+        let fs:Vec<_>=[3u64,6,12,9,5,10].into_iter().enumerate().map(|(i,scope)|BoundFactor{
+            scope,values:(0..4).map(|j|(seed*17+i as u32*11+j*7+j*j*seed)%63).collect()
+        }).collect();
+        for cap in [2,4]{
+            let lower=conditional_values250(fs.clone(),&[3,1],&[0,2],cap,false);
+            let upper=conditional_values250(fs.clone(),&[3,1],&[0,2],cap,true);
+            for b in 0..4{
+                let fixed=cut_assignment244(&[3,1],b);
+                let scores:Vec<u32>=(0..16u64).filter(|&a|a&10==fixed).map(|a|fs.iter().map(|f|{
+                    let v=scope_ids(f.scope);
+                    f.values[((a>>v[0])&1) as usize|((((a>>v[1])&1) as usize)<<1)]
+                }).sum()).collect();
+                assert!(lower[b]<=*scores.iter().min().unwrap());
+                assert!(upper[b]>=*scores.iter().max().unwrap());
+                if cap==4{assert_eq!(lower[b],*scores.iter().min().unwrap());assert_eq!(upper[b],*scores.iter().max().unwrap());}
+                comparisons+=1;
+            }
+        }
+    }
+    assert_eq!(comparisons,512);
+    println!("CIPC250_CONTROL|branches={comparisons}|status=PASS");
+}
+#[test]
+fn cipc250_source_branch_bounds(){
+    let Some((base,_,_,source))=source244() else{return;};
+    assert_eq!(source,"4f7fdab43cffd7a7c027d83dd2e782fdf3565bc15f69bd0a551455207a41bb72");
+    let alive=(1u64<<48)-1;
+    let fixed=CRT_CUT.iter().fold(0u64,|s,&v|s|(1u64<<v));
+    let order:Vec<_>=BOUND_ORDER.into_iter().filter(|&v|fixed&(1u64<<v)==0).collect();
+    assert_eq!(order.len(),33);
+    let mut cache=BTreeMap::new();
+    let logs:Vec<_>=base.iter().map(|f|BoundFactor{scope:f.scope,values:f.values.iter().map(|&v|
+        *cache.entry(v).or_insert_with(||log_upper256(v))).collect()}).collect();
+    let upper=conditional_values250(logs,&CRT_CUT,&order,16,true);
+    let max_global=log_bound247(&base,16)-48;
+    let primes=[2u32,3,5,7,11,13,17,19,23];
+    let mut low_logs=vec![0u32;32768];
+    let mut divisor=vec![1u32];
+    for p in primes{
+        let global=weighted_floor247(&base,p,16).max(weighted_floor247(&base,p,12))
+            .max(u32::from(!support245(&base,p,alive).0));
+        for _ in 0..global{multiply_small(&mut divisor,p);}
+        let factors=base.iter().map(|f|BoundFactor{scope:f.scope,values:f.values.iter().map(|&v|valuation(v,p)).collect()}).collect();
+        let lower=conditional_values250(factors,&CRT_CUT,&order,16,false);
+        let log_floor=log_upper256(p)-u32::from(!p.is_power_of_two());
+        for (acc,k) in low_logs.iter_mut().zip(lower){*acc+=global.max(k)*log_floor;}
+    }
+    let global_bits=word_bits(&divisor)-1;
+    let mut modulus=vec![1u32];let mut schedule=Vec::new();let mut bits=vec![word_bits(&modulus)];
+    let mut p=2_147_483_647u32;
+    while schedule.len()<81{
+        if bound_prime(p){schedule.push(p);multiply_small(&mut modulus,p);bits.push(word_bits(&modulus));}
+        p-=2;
+    }
+    let mut histogram=BTreeMap::<usize,usize>::new();
+    let mut ledger=String::new();let mut total=0usize;
+    for (b,(hi,lo)) in upper.into_iter().zip(low_logs).enumerate(){
+        let exp=33+hi.min(max_global).div_ceil(256) as usize;
+        let floor=global_bits.max((lo/256) as usize);
+        assert!(exp>=floor);
+        let q=exp-floor;
+        let n=bits.iter().position(|&v|v>q+1).expect("global schedule must suffice");
+        *histogram.entry(n).or_default()+=1;total+=n;
+        use std::fmt::Write as _;
+        writeln!(&mut ledger,"CIPC250_BRANCH|id={b}|upper_exp={exp}|divisor_floor_exp={floor}|quotient_exp={q}|primes={n}").unwrap();
+    }
+    assert_eq!(histogram.values().sum::<usize>(),32768);
+    assert!(total<=81*32768);
+    if let Ok(path)=std::env::var("CIPC250_BRANCH_OUTPUT"){std::fs::write(path,&ledger).unwrap();}
+    for (n,count) in histogram{println!("CIPC250_HIST|primes={n}|branches={count}");}
+    println!("CIPC250_CENSUS|source={source}|branches=32768|branch_prime_tasks={total}|global_tasks=2654208|sha256={}|status=PASS",hash_bytes(ledger.as_bytes()));
+}
+
+// CIPC251: actual normalized 572-table weighted CNF export. A separate
+// literal evaluator verifies unique extension for all rows of every factor.
+#[test]
+fn cipc251_weighted_cnf_export(){
+    let Some((base,divisor,_,source))=source244() else{return;};
+    assert_eq!(source,"4f7fdab43cffd7a7c027d83dd2e782fdf3565bc15f69bd0a551455207a41bb72");
+    assert_eq!(base.len(),572);
+    let mut cnf=String::from("c CIPC251 normalized weighted source; no projection\np cnf 2336 6864\n");
+    let mut map=String::new();let mut checks=0;
+    use std::fmt::Write as _;
+    for (i,f) in base.iter().enumerate(){
+        let vars=scope_ids(f.scope);
+        assert_eq!(vars.len(),2);
+        let core=[vars[0] as i32+1,vars[1] as i32+1];
+        let selectors=std::array::from_fn::<_,4,_>(|row|49+(4*i+row) as i32);
+        let mut clauses=Vec::<Vec<i32>>::new();
+        for (row,&s) in selectors.iter().enumerate(){
+            let lits=std::array::from_fn::<_,2,_>(|k|if row&(1<<k)==0{-core[k]}else{core[k]});
+            clauses.push(vec![-s,lits[0]]);clauses.push(vec![-s,lits[1]]);
+            clauses.push(vec![s,-lits[0],-lits[1]]);
+            writeln!(&mut map,"CIPC251_ROW|factor={i}|scope={:012x}|row={row}|selector={s}|weight={}",f.scope,f.values[row]).unwrap();
+        }
+        for row in 0..4usize{
+            for mask in 0..16usize{
+                let holds=clauses.iter().all(|c|c.iter().any(|&l|{
+                    let v=l.abs();
+                    let value=if let Some(k)=core.iter().position(|&x|x==v){row&(1<<k)!=0}
+                        else{mask&(1<<selectors.iter().position(|&x|x==v).unwrap())!=0};
+                    value==(l>0)
+                }));
+                assert_eq!(holds,mask==1<<row);
+                if holds{assert_eq!(f.values[mask.trailing_zeros() as usize],f.values[row]);}
+                checks+=1;
+            }
+        }
+        for c in clauses{for l in c{write!(&mut cnf,"{l} ").unwrap();}cnf.push_str("0\n");}
+        for (row,&s) in selectors.iter().enumerate(){
+            writeln!(&mut cnf,"c p weight {s} {} 0",f.values[row]).unwrap();
+            writeln!(&mut cnf,"c p weight {} 1 0",-s).unwrap();
+        }
+    }
+    for v in 1..=48{writeln!(&mut cnf,"c p weight {v} 1 0").unwrap();writeln!(&mut cnf,"c p weight {} 1 0",-v).unwrap();}
+    assert_eq!(checks,36608);
+    assert_eq!(map.lines().count(),2288);
+    assert_eq!(cnf.lines().filter(|l|!l.starts_with('c')&&!l.starts_with('p')).count(),6864);
+    let divisor_hex=divisor.iter().rev().map(|v|format!("{v:08x}")).collect::<Vec<_>>().join("");
+    if let Ok(path)=std::env::var("CIPC251_CNF_OUTPUT"){std::fs::write(path,&cnf).unwrap();}
+    if let Ok(path)=std::env::var("CIPC251_MAP_OUTPUT"){std::fs::write(path,&map).unwrap();}
+    println!("CIPC251_EXPORT|source={source}|factors=572|variables=2336|clauses=6864|local_checks={checks}|cnf_sha256={}|map_sha256={}|local_divisor_hex={divisor_hex}|external_result=HOLD|status=PASS",hash_bytes(cnf.as_bytes()),hash_bytes(map.as_bytes()));
+}
