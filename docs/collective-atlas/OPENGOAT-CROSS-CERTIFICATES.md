@@ -2,7 +2,7 @@
 
 **Status:** SOURCE_REVIEWED; upstream reports its theorem files machine checked. Local Lean replay has not been performed. No imported theorem is automatically a certificate of the Rust implementation. No new P=NP result. This is a source-pinned comparison, not a ranking or comprehensive review of the hive.
 
-[Machine-readable registry](OPENGOAT-CROSS-CERTIFICATES.json) · [External complexity ledger](../EXTERNAL_COMPLEXITY_20261130.md)
+[Machine-readable registry](OPENGOAT-CROSS-CERTIFICATES.hbp) · [External complexity ledger](../EXTERNAL_COMPLEXITY_20261130.md)
 
 ## Source anchors and verification boundaries
 
