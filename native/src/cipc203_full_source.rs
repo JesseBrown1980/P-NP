@@ -7094,3 +7094,210 @@ fn cipc244_weighted_global_pilot(){
     }
     println!("CIPC244_CENSUS|primes=6|branch_states=196608|sha256={}|global_weighted=HOLD|status=PASS",hash_bytes(receipts.as_bytes()));
 }
+
+
+// CIPC245: exact field factor simplification and global zero-support checks.
+// The independent support test proves zero only on a contradictory implication
+// closure. Satisfiable support alone does not determine a modular sum.
+fn support245(base:&[BoundFactor],p:u32,alive:u64)->(bool,usize){
+    let mut reach=[0u128;96];
+    for (i,r) in reach.iter_mut().enumerate(){*r=1u128<<i;}
+    let mut forbidden=0;
+    for f in base{
+        assert_eq!(f.scope&!alive,0);
+        let vars=scope_ids(f.scope);
+        assert!(vars.len()<=2);
+        for (a,&v) in f.values.iter().enumerate(){
+            if v%p!=0{continue;}
+            forbidden+=1;
+            match vars.as_slice(){
+                []=>return (false,forbidden),
+                &[x]=>{let l=2*x+(a&1);reach[l]|=1u128<<(l^1);}
+                &[x,y]=>{
+                    let l=2*x+(a&1);let r=2*y+(a>>1);
+                    reach[l]|=1u128<<(r^1);reach[r]|=1u128<<(l^1);
+                }
+                _=>unreachable!(),
+            }
+        }
+    }
+    for k in 0..96{
+        let row=reach[k];
+        for r in &mut reach{if *r&(1u128<<k)!=0{*r|=row;}}
+    }
+    let sat=scope_ids(alive).into_iter().all(|v|
+        reach[2*v]&(1u128<<(2*v+1))==0||reach[2*v+1]&(1u128<<(2*v))==0);
+    (sat,forbidden)
+}
+fn compress245(mut f:BoundFactor,field:PrimeField)->BoundFactor{
+    for x in &mut f.values{*x%=field.p;}
+    for (i,&v) in scope_ids(f.scope).iter().enumerate().rev(){
+        let bit=1usize<<i;
+        if f.values.iter().enumerate().all(|(j,&x)|j&bit!=0||x==f.values[j|bit]){
+            f.values=f.values.into_iter().enumerate().filter_map(|(j,x)|(j&bit==0).then_some(x)).collect();
+            f.scope&=!(1u64<<v);
+        }
+    }
+    f
+}
+fn prepare245(base:&[BoundFactor],field:PrimeField)->(Vec<BoundFactor>,usize){
+    let mut out=Vec::new();let mut separated=0;
+    for f in base{
+        let f=compress245(f.clone(),field);
+        if f.scope.count_ones()==2&&field.mul(f.values[0],f.values[3])==field.mul(f.values[1],f.values[2]){
+            if let Some(j)=f.values.iter().position(|&v|v!=0){
+                let x=j&1;let y=j&2;
+                let inv=field.pow(f.values[j],field.p-2);
+                let a=[f.values[y],f.values[y|1]];
+                let b=[field.mul(f.values[x],inv),field.mul(f.values[x|2],inv)];
+                for (k,&z) in f.values.iter().enumerate(){assert_eq!(field.mul(a[k&1],b[k>>1]),z);}
+                let low=f.scope&f.scope.wrapping_neg();
+                out.push(compress245(BoundFactor{scope:low,values:a.to_vec()},field));
+                out.push(compress245(BoundFactor{scope:f.scope^low,values:b.to_vec()},field));
+                separated+=1;continue;
+            }
+        }
+        out.push(f);
+    }
+    (out,separated)
+}
+fn merge245(factors:Vec<BoundFactor>,field:PrimeField)->Vec<BoundFactor>{
+    let mut grouped=BTreeMap::<u64,Vec<u32>>::new();
+    for f in factors{
+        let f=compress245(f,field);
+        let row=grouped.entry(f.scope).or_insert_with(||vec![1;f.values.len()]);
+        for (x,y) in row.iter_mut().zip(f.values){*x=field.mul(*x,y);}
+    }
+    grouped.into_iter().map(|(scope,values)|compress245(BoundFactor{scope,values},field)).collect()
+}
+fn restrict245(f:&BoundFactor,bit:u64,one:bool)->BoundFactor{
+    if f.scope&bit==0{return f.clone();}
+    let k=(f.scope&(bit-1)).count_ones();
+    let values=f.values.iter().enumerate().filter_map(|(i,&v)|(((i>>k)&1!=0)==one).then_some(v)).collect();
+    BoundFactor{scope:f.scope&!bit,values}
+}
+#[derive(Default,Debug)]
+struct Work245{cells:u64,products:u64,width:u32,branches:u64,forced:u64,zeros:u64,peak:usize}
+fn contract245(mut factors:Vec<BoundFactor>,mut alive:u64,field:PrimeField,reverse:bool,w:&mut Work245,cap:u64)->Option<u32>{
+    let mut scalar=1u32;
+    loop{
+        factors=merge245(factors,field);
+        if factors.iter().any(|f|f.values.iter().all(|&x|x==0)){w.zeros+=1;return Some(0);}
+        factors.retain(|f|{
+            if f.scope==0{scalar=field.mul(scalar,f.values[0]);false}else{true}
+        });
+        if scalar==0{w.zeros+=1;return Some(0);}
+        if alive==0{assert!(factors.is_empty());return Some(scalar);}
+        if let Some((bit,one))=factors.iter().find_map(|f|{
+            (f.scope.count_ones()==1&&f.values.contains(&0)).then(||(f.scope,f.values[0]==0))
+        }){
+            assert_ne!(alive&bit,0);
+            factors=factors.iter().map(|f|restrict245(f,bit,one)).collect();
+            alive&=!bit;w.forced+=1;continue;
+        }
+        let graph=adjacency220(&factors);
+        let v=if reverse{
+            scope_ids(alive).into_iter().min_by_key(|&v|{
+                let nb=graph[v]&alive;
+                let missing=scope_ids(nb).iter().map(|&u|(nb&!graph[u]&!(1u64<<u)).count_ones()).sum::<u32>()/2;
+                (missing,nb.count_ones(),47-v)
+            }).unwrap()
+        }else{choose220(&graph,alive)};
+        let bit=1u64<<v;
+        let scope=graph[v]&alive;
+        let width=scope.count_ones();
+        if width>16{
+            // Deterministic branching; count both children before claiming a sum.
+            // Branch on maximum live degree to reduce the residual graph.
+            if w.branches>=4096{return None;}
+            let cut=scope_ids(alive).into_iter().max_by_key(|&v|((graph[v]&alive).count_ones(),if reverse{v}else{47-v})).unwrap();
+            let cutbit=1u64<<cut;
+            w.branches+=1;
+            let a=contract245(factors.iter().map(|f|restrict245(f,cutbit,false)).collect(),alive&!cutbit,field,reverse,w,cap)?;
+            let b=contract245(factors.iter().map(|f|restrict245(f,cutbit,true)).collect(),alive&!cutbit,field,reverse,w,cap)?;
+            return Some(field.mul(scalar,field.add(a,b)));
+        }
+        let (bucket,rest):(Vec<_>,Vec<_>)=factors.into_iter().partition(|f|f.scope&bit!=0);
+        factors=rest;alive&=!bit;
+        if bucket.is_empty(){scalar=field.mul(scalar,2);continue;}
+        let size=1usize<<width;
+        let work=2*(size as u64)*(bucket.len() as u64);
+        if work>cap.saturating_sub(w.products){return None;}
+        w.cells+=size as u64;w.products+=work;w.width=w.width.max(width);
+        w.peak=w.peak.max(size);
+        let mut zero=vec![1u32;size];let mut one=zero.clone();
+        for f in bucket{
+            let projection=mod11_projection(scope,f.scope);
+            let offset=1usize<<(f.scope&(bit-1)).count_ones();
+            for ((a,b),i) in zero.iter_mut().zip(&mut one).zip(mod11_indices(&projection)){
+                *a=field.mul(*a,f.values[i]);*b=field.mul(*b,f.values[i|offset]);
+            }
+        }
+        for (a,b) in zero.iter_mut().zip(one){*a=field.add(*a,b);}
+        factors.push(BoundFactor{scope,values:zero});
+    }
+}
+fn direct245(base:&[BoundFactor],alive:u64,field:PrimeField)->u32{
+    let vars=scope_ids(alive);
+    assert!(vars.len()<=12);
+    (0..1usize<<vars.len()).fold(0,|s,a|{
+        let assignment=vars.iter().enumerate().fold(0u64,|m,(i,&v)|m|((((a>>i)&1) as u64)<<v));
+        let weight=base.iter().fold(1,|v,f|{
+            let index=scope_ids(f.scope).iter().enumerate().fold(0,|s,(i,&x)|s|((((assignment>>x)&1) as usize)<<i));
+            field.mul(v,f.values[index]%field.p)
+        });
+        field.add(s,weight)
+    })
+}
+#[test]
+fn cipc245_global_controls(){
+    let mut checks=0;let mut zero=0;
+    for p in [3,5,7,11,65521]{
+        let field=PrimeField::new(p);
+        for seed in 0..64u32{
+            let fs:Vec<_>=[3u64,6,12,9,5,10].into_iter().enumerate().map(|(i,scope)|BoundFactor{
+                scope,values:(0..4).map(|j|(seed.wrapping_mul(17)+(i as u32)*11+j*7+j*j*seed)%19).collect()
+            }).collect();
+            let expected=direct245(&fs,15,field);
+            let (sat,_)=support245(&fs,p,15);
+            if !sat{assert_eq!(expected,0);zero+=1;}
+            let (reduced,_)=prepare245(&fs,field);
+            assert_eq!(direct245(&reduced,15,field),expected);
+            for reverse in [false,true]{
+                assert_eq!(contract245(reduced.clone(),15,field,reverse,&mut Work245::default(),262144),Some(expected));
+                checks+=1;
+            }
+        }
+    }
+    let contradiction=vec![BoundFactor{scope:1,values:vec![1,0]},BoundFactor{scope:1,values:vec![0,1]}];
+    assert!(!support245(&contradiction,3,1).0);
+    let dense=vec![BoundFactor{scope:3,values:vec![1,2,2,2]}];
+    assert_eq!(contract245(dense,3,PrimeField::new(5),false,&mut Work245::default(),0),None);
+    assert_eq!(checks,640);
+    println!("CIPC245_CONTROL|direct={checks}|support_zero={zero}|contradiction=1|refusal=1|status=PASS");
+}
+#[test]
+fn cipc245_complete_small_prime_residues(){
+    let Some((base,divisor,_,source))=source244() else{return;};
+    let alive=(1u64<<48)-1;
+    let mut receipts=String::new();let(mut complete,mut zeros)=(0,0);
+    for p in [3,5,7,11,13,17,19,23]{
+        let field=PrimeField::new(p);
+        let(sat,forbidden)=support245(&base,p,alive);
+        let(reduced,separated)=prepare245(&base,field);
+        let(sat2,_)=support245(&reduced,p,alive);
+        assert_eq!(sat,sat2);
+        let mut w=Work245::default();let mut v=Work245::default();
+        let(a,b)=if sat{
+            (contract245(reduced.clone(),alive,field,false,&mut w,16_000_000),
+             contract245(reduced,alive,field,true,&mut v,16_000_000))
+        }else{zeros+=1;(Some(0),Some(0))};
+        if let (Some(x),Some(y))=(a,b){assert_eq!(x,y);}
+        let agreed=a.zip(b).map(|(x,_)|x);
+        complete+=usize::from(agreed.is_some());
+        let restored=agreed.map(|x|field.mul(x,crt_limb_mod(&divisor,p)));
+        let line=format!("CIPC245_PRIME|prime={p}|support_sat={sat}|forbidden={forbidden}|separated={separated}|normalized={agreed:?}|restored={restored:?}|forward={a:?}|reverse={b:?}|products={}|independent_products={}|width={}|branches={}|forced={}|source_sha256={source}|status={}\n",w.products,v.products,w.width.max(v.width),w.branches+v.branches,w.forced+v.forced,if agreed.is_some(){"COMPLETE_RESIDUE"}else{"HOLD"});
+        print!("{line}");receipts.push_str(&line);
+    }
+    println!("CIPC245_CENSUS|primes=8|complete={complete}|support_zero={zeros}|sha256={}|global_weighted=HOLD|status=PASS",hash_bytes(receipts.as_bytes()));
+}
