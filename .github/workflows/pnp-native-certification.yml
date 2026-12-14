@@ -2259,6 +2259,15 @@ jobs:
           cnf_digest=$(sha256sum evidence/CIPC251_NORMALIZED.wcnf | cut -d' ' -f1)
           map_digest=$(sha256sum evidence/CIPC251_MAP.hbp | cut -d' ' -f1)
           grep -Fq "cnf_sha256=$cnf_digest|map_sha256=$map_digest|" evidence/CIPC251_EXPORT.hbp
+      - name: CIPC252 independently verify serialized weighted CNF
+        env:
+          CIPC252_CNF_INPUT: ${{ github.workspace }}/evidence/CIPC251_NORMALIZED.wcnf
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc252_ -- --nocapture | tee evidence/CIPC252_SEMANTICS.hbp
+          grep -Fq 'CIPC252_CONTROL|semantic=12|mutation_rejections=8|reordered=PASS|status=PASS' evidence/CIPC252_SEMANTICS.hbp
+          digest=$(sha256sum evidence/CIPC251_NORMALIZED.wcnf | cut -d' ' -f1)
+          grep -Fq "clauses=6864|weights=4672|cnf_sha256=$digest|external_count=HOLD|status=PASS" evidence/CIPC252_SEMANTICS.hbp
       - name: CIPC220 normalized full-source scalar samples above valuation floors
         run: |
           set -euo pipefail
