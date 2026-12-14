@@ -349,6 +349,33 @@ jobs:
           digest=$(grep -E '^CIPC238_(PAIR|CLUSTER)\|' evidence/CIPC238_SPLIT.hbp | sha256sum | cut -d' ' -f1)
           grep -Fq "sha256=$digest|status=PASS" evidence/CIPC238_SPLIT.hbp
           ( cd evidence && sha256sum CIPC238_SPLIT.hbp > CIPC238_SPLIT.sha256 )
+      - name: CIPC239 higher coefficient layers with precision compatibility
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc239_ -- --nocapture | tee evidence/CIPC239_HIGHER_LIFT.hbp
+          grep -Fq 'CIPC239_CONTROL|products=131072|inverses=2040|interpolation=96|status=PASS' evidence/CIPC239_HIGHER_LIFT.hbp
+          grep -Eq '^CIPC239_CENSUS\|cases=4\|.*\|sha256=[0-9a-f]{64}\|status=PASS$' evidence/CIPC239_HIGHER_LIFT.hbp
+          test "$(grep -c '^CIPC239_CASE|' evidence/CIPC239_HIGHER_LIFT.hbp)" -eq 4
+          digest=$(grep '^CIPC239_CASE|' evidence/CIPC239_HIGHER_LIFT.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" evidence/CIPC239_HIGHER_LIFT.hbp
+          ( cd evidence && sha256sum CIPC239_HIGHER_LIFT.hbp > CIPC239_HIGHER_LIFT.sha256 )
+      - name: CIPC240-243 lossless source lane codebook and matched contraction work
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc240_243_ -- --nocapture | tee evidence/CIPC240_243_CODEBOOK.hbp
+          grep -Fq 'CIPC240_243_CONTROL|matrices=256|bilinear=1536|truncations=257|bad_index=1|status=PASS' evidence/CIPC240_243_CODEBOOK.hbp
+          grep -Eq '^CIPC243_CENSUS\|matrices=716\|entries=27552\|bilinear=34368\|sha256=[0-9a-f]{64}\|status=PASS$' evidence/CIPC240_243_CODEBOOK.hbp
+          test "$(grep -c '^CIPC240_CASE|' evidence/CIPC240_243_CODEBOOK.hbp)" -eq 716
+          test "$(grep -c '^CIPC241_ARCHIVE|' evidence/CIPC240_243_CODEBOOK.hbp)" -eq 2
+          test "$(grep -c '^CIPC242_WORK|' evidence/CIPC240_243_CODEBOOK.hbp)" -eq 12
+          test "$(grep -c '^CIPC243_FAMILY|' evidence/CIPC240_243_CODEBOOK.hbp)" -eq 2
+          digest=$(grep '^CIPC243_FAMILY|' evidence/CIPC240_243_CODEBOOK.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" evidence/CIPC240_243_CODEBOOK.hbp
+          for family in pair cluster; do
+            digest=$(grep "^CIPC240_CASE|family=$family|" evidence/CIPC240_243_CODEBOOK.hbp | sha256sum | cut -d' ' -f1)
+            grep "^CIPC243_FAMILY|family=$family|" evidence/CIPC240_243_CODEBOOK.hbp | grep -Fq "sha256=$digest|status=PASS"
+          done
+          ( cd evidence && sha256sum CIPC240_243_CODEBOOK.hbp > CIPC240_243_CODEBOOK.sha256 )
       - name: CIPC220 normalized full-source scalar samples above valuation floors
         run: |
           set -euo pipefail
@@ -1572,6 +1599,21 @@ jobs:
           test "$(grep -c '^CIPC237_CASE|' CIPC237_ROOTS.hbp)" -eq 16
           digest=$(grep '^CIPC237_CASE|' CIPC237_ROOTS.hbp | sha256sum | cut -d' ' -f1)
           grep -Fq "sha256=$digest|status=PASS" CIPC237_ROOTS.hbp
+          sha256sum -c CIPC239_HIGHER_LIFT.sha256 >/dev/null
+          test "$(grep -c '^CIPC239_CASE|' CIPC239_HIGHER_LIFT.hbp)" -eq 4
+          digest=$(grep '^CIPC239_CASE|' CIPC239_HIGHER_LIFT.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" CIPC239_HIGHER_LIFT.hbp
+          sha256sum -c CIPC240_243_CODEBOOK.sha256 >/dev/null
+          test "$(grep -c '^CIPC240_CASE|' CIPC240_243_CODEBOOK.hbp)" -eq 716
+          test "$(grep -c '^CIPC241_ARCHIVE|' CIPC240_243_CODEBOOK.hbp)" -eq 2
+          test "$(grep -c '^CIPC242_WORK|' CIPC240_243_CODEBOOK.hbp)" -eq 12
+          test "$(grep -c '^CIPC243_FAMILY|' CIPC240_243_CODEBOOK.hbp)" -eq 2
+          digest=$(grep '^CIPC243_FAMILY|' CIPC240_243_CODEBOOK.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" CIPC240_243_CODEBOOK.hbp
+          for family in pair cluster; do
+            digest=$(grep "^CIPC240_CASE|family=$family|" CIPC240_243_CODEBOOK.hbp | sha256sum | cut -d' ' -f1)
+            grep "^CIPC243_FAMILY|family=$family|" CIPC240_243_CODEBOOK.hbp | grep -Fq "sha256=$digest|status=PASS"
+          done
           sha256sum -c CIPC238_SPLIT.sha256 >/dev/null
           test "$(grep -c '^CIPC238_PAIR|' CIPC238_SPLIT.hbp)" -eq 2288
           test "$(grep -c '^CIPC238_CLUSTER|' CIPC238_SPLIT.hbp)" -eq 576
