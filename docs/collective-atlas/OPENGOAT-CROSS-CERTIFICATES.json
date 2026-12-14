@@ -159,7 +159,7 @@
   "og_g5": {
     "status": "INTEGRAL_DERIVATION_AND_INDEPENDENT_FINITE_AUDIT_PASS_SOURCE_MODEL_MATCH_OPEN",
     "document": "OG-G5-PATH-SPLIT-RANK.md",
-    "script": "OG-G5-RANK-AUDIT.py",
+    "script": "https://github.com/JesseBrown1980/P-NP/blob/2164d8032b0497f13e1abc761ba0621a34357b85/docs/collective-atlas/OG-G5-RANK-AUDIT.py",
     "configurations": 30,
     "matrix_cells": 58498,
     "dual_checks": 1636,
