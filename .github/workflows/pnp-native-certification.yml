@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, 'cipc246/weighted-prime0-clean']
   merge_group:
   workflow_dispatch:
     inputs:
@@ -34,7 +34,7 @@ permissions:
   actions: read
 jobs:
   pnp-native-rust181-gate:
-    if: ${{ github.event_name != 'workflow_dispatch' }}
+    if: ${{ github.event_name != 'workflow_dispatch' && github.ref != 'refs/heads/cipc246/weighted-prime0-clean' }}
     name: native-rust181-int-only-clippy-sources-replay
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -1517,7 +1517,7 @@ jobs:
           retention-days: 90
           if-no-files-found: error
   archive-independent-recheck:
-    if: ${{ github.event_name != 'workflow_dispatch' }}
+    if: ${{ github.event_name != 'workflow_dispatch' && github.ref != 'refs/heads/cipc246/weighted-prime0-clean' }}
     name: published-evidence-independent-check
     needs: pnp-native-rust181-gate
     runs-on: ubuntu-24.04
@@ -2109,5 +2109,99 @@ jobs:
           path: |
             CIPC209_GLOBAL.hbp
             CIPC209_GLOBAL.sha256
+          retention-days: 90
+          if-no-files-found: error
+
+  cipc246-weighted-preflight:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/cipc246/weighted-prime0-clean' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Strict native preflight
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.81.0 --profile minimal --component clippy
+          cargo +1.81.0 clippy --manifest-path native/Cargo.toml --all-targets --offline --locked -- -D warnings
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc246_schedule_and_receipt_controls -- --nocapture | tee CIPC246_CONTROL.hbp
+          grep -Fq 'CIPC246_CONTROL|bound=1|receipt=1|mutations=6|status=PASS' CIPC246_CONTROL.hbp
+  cipc246-weighted-shard:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/cipc246/weighted-prime0-clean' }}
+    needs: cipc246-weighted-preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31]
+    name: cipc246-weighted-shard-${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Authenticate weighted source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.81.0 --profile minimal
+          curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/16228962279/zip" --output "$RUNNER_TEMP/cipc246-source.zip"
+          echo "4e4ea7ce1c32dcf9da627f807fdf7f15992d1c34db0df0d384813f58867fbee5  $RUNNER_TEMP/cipc246-source.zip" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/cipc246-source"
+          unzip -q "$RUNNER_TEMP/cipc246-source.zip" -d "$RUNNER_TEMP/cipc246-source"
+          echo "CIPC203_REQUIRED=1" >> "$GITHUB_ENV"
+          echo "CIPC203_ARCHIVE_PATH=$RUNNER_TEMP/cipc246-source.zip" >> "$GITHUB_ENV"
+          echo "CIPC203_SOURCE_DIR=$RUNNER_TEMP/cipc246-source/inputs" >> "$GITHUB_ENV"
+      - name: Execute weighted prime lane
+        env:
+          CIPC246_SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc246_weighted_prime_shard -- --nocapture | tee CIPC246_SHARD.hbp
+          test "$(grep -c '^CIPC246_SLICE|' CIPC246_SHARD.hbp)" -eq 1024
+          sha256sum CIPC246_SHARD.hbp > CIPC246_SHARD.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cipc246-weighted-shard-${{ matrix.shard }}
+          path: |
+            CIPC246_SHARD.hbp
+            CIPC246_SHARD.sha256
+          retention-days: 90
+          if-no-files-found: error
+  cipc246-weighted-aggregate:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/cipc246/weighted-prime0-clean' }}
+    needs: cipc246-weighted-shard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cipc246-weighted-shard-*
+          path: cipc246-artifacts
+      - name: Reauthenticate source and verify all lanes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.81.0 --profile minimal
+          curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/16228962279/zip" --output "$RUNNER_TEMP/cipc246-source.zip"
+          echo "4e4ea7ce1c32dcf9da627f807fdf7f15992d1c34db0df0d384813f58867fbee5  $RUNNER_TEMP/cipc246-source.zip" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/cipc246-source"
+          unzip -q "$RUNNER_TEMP/cipc246-source.zip" -d "$RUNNER_TEMP/cipc246-source"
+          for lane in cipc246-artifacts/cipc246-weighted-shard-*; do ( cd "$lane" && sha256sum -c CIPC246_SHARD.sha256 ); done
+          CIPC203_REQUIRED=1 CIPC203_ARCHIVE_PATH="$RUNNER_TEMP/cipc246-source.zip" CIPC203_SOURCE_DIR="$RUNNER_TEMP/cipc246-source/inputs" CIPC246_AGGREGATE_DIR="$GITHUB_WORKSPACE/cipc246-artifacts" cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc246_weighted_prime_aggregate -- --nocapture | tee CIPC246_GLOBAL.hbp
+          grep -Eq '^CIPC246_GLOBAL\|prime=2147483647\|shards=32\|branch_ids=32768\|sample_replays=32\|.*\|status=COMPLETE_RESIDUE$' CIPC246_GLOBAL.hbp
+          sha256sum CIPC246_GLOBAL.hbp > CIPC246_GLOBAL.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cipc246-weighted-prime0-global
+          path: |
+            CIPC246_GLOBAL.hbp
+            CIPC246_GLOBAL.sha256
           retention-days: 90
           if-no-files-found: error
