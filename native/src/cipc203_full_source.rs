@@ -7598,15 +7598,18 @@ fn cipc250_source_branch_bounds(){
     let max_global=log_bound247(&base,16)-48;
     let primes=[2u32,3,5,7,11,13,17,19,23];
     let mut low_logs=vec![0u32;32768];
+    let mut exponents=vec![[0u32;9];32768];
     let mut divisor=vec![1u32];
-    for p in primes{
+    for (pi,p) in primes.into_iter().enumerate(){
         let global=weighted_floor247(&base,p,16).max(weighted_floor247(&base,p,12))
             .max(u32::from(!support245(&base,p,alive).0));
         for _ in 0..global{multiply_small(&mut divisor,p);}
         let factors=base.iter().map(|f|BoundFactor{scope:f.scope,values:f.values.iter().map(|&v|valuation(v,p)).collect()}).collect();
         let lower=conditional_values250(factors,&CRT_CUT,&order,16,false);
         let log_floor=log_upper256(p)-u32::from(!p.is_power_of_two());
-        for (acc,k) in low_logs.iter_mut().zip(lower){*acc+=global.max(k)*log_floor;}
+        for ((acc,e),k) in low_logs.iter_mut().zip(&mut exponents).zip(lower){
+            e[pi]=global.max(k);*acc+=e[pi]*log_floor;
+        }
     }
     let global_bits=word_bits(&divisor)-1;
     let mut modulus=vec![1u32];let mut schedule=Vec::new();let mut bits=vec![word_bits(&modulus)];
@@ -7625,7 +7628,8 @@ fn cipc250_source_branch_bounds(){
         let n=bits.iter().position(|&v|v>q+1).expect("global schedule must suffice");
         *histogram.entry(n).or_default()+=1;total+=n;
         use std::fmt::Write as _;
-        writeln!(&mut ledger,"CIPC250_BRANCH|id={b}|upper_exp={exp}|divisor_floor_exp={floor}|quotient_exp={q}|primes={n}").unwrap();
+        let powers=exponents[b].iter().map(u32::to_string).collect::<Vec<_>>().join(",");
+        writeln!(&mut ledger,"CIPC250_BRANCH|id={b}|upper_exp={exp}|divisor_floor_exp={floor}|quotient_exp={q}|primes={n}|exponents={powers}").unwrap();
     }
     assert_eq!(histogram.values().sum::<usize>(),32768);
     assert!(total<=81*32768);
@@ -7641,7 +7645,7 @@ fn cipc251_weighted_cnf_export(){
     let Some((base,divisor,_,source))=source244() else{return;};
     assert_eq!(source,"4f7fdab43cffd7a7c027d83dd2e782fdf3565bc15f69bd0a551455207a41bb72");
     assert_eq!(base.len(),572);
-    let mut cnf=String::from("c CIPC251 normalized weighted source; no projection\np cnf 2336 6864\n");
+    let mut cnf=String::from("c t wmc\nc CIPC251 normalized weighted source; no projection\np cnf 2336 6864\n");
     let mut map=String::new();let mut checks=0;
     use std::fmt::Write as _;
     for (i,f) in base.iter().enumerate(){
