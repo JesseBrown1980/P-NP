@@ -1,0 +1,13 @@
+OPENGOAT_ATLAS|schema=pnp-cross-certificate-atlas-v1|status=SOURCE_REVIEWED_NOT_LOCAL_LEAN_REPLAY
+SOURCE|repository=https://github.com/open-goat/pequalnp-proofs|commit=4db4bf951404b36631eab8311508cfb712268273|lean=v4.36.0|mathlib=fc4f59e577feb1a4956671bc04ac18aaaf8cd842|license=Apache-2.0
+RECORD|id=OG01|theorem=L_lib_491|blob=4493c14475e2ba8fe44ac830e29e3459377ca8be|path=lean/PEqualNP/Outside/L_lib_491.lean|local=CIPC224,CIPC229,CIPC233,CIPC234|relation=SPECIAL_CASE|transfer=UNPROVED_IMPLEMENTATION_LINK
+RECORD|id=OG02|theorem=L079|blob=9ab62e7c93cd341d301a33d2982a152bbbda613a|path=lean/PEqualNP/Library/L079.lean|local=CIPC203,CIPC229,CIPC230|relation=RELATED|transfer=UNPROVED_IMPLEMENTATION_LINK
+RECORD|id=OG03|theorem=L063|blob=38d146582c9559b68e67b11ca336f570de390db0|path=lean/PEqualNP/Library/L063.lean|local=CIPC213,CIPC227,CIPC230,CIPC235,CIPC236|relation=LIMITATION|transfer=UNPROVED_IMPLEMENTATION_LINK
+RECORD|id=OG04|theorem=L_lib_3121|blob=055ee8d8a53ee8e3b69ca908ddf6958ab450f3ac|path=lean/PEqualNP/Outside/L_lib_3121.lean|local=CIPC217,CIPC226,CIPC231|relation=ANALOGY|transfer=UNPROVED_IMPLEMENTATION_LINK
+RECORD|id=OG05|theorem=L037|blob=90240441900c2eb22c03fd3d621f1e2f8d8fbd4c|path=lean/PEqualNP/Library/L037.lean|local=CIPC203,CIPC204|relation=LIMITATION|transfer=UNPROVED_IMPLEMENTATION_LINK
+RECORD|id=OG06|theorem=L111|blob=1e7e1a126a7d0f5a648ef4d0c4266c5343549264|path=lean/PEqualNP/Library/L111.lean|local=CIPC203,CIPC205|relation=CONDITIONAL|transfer=UNPROVED_IMPLEMENTATION_LINK
+RECORD|id=OG07|theorem=Defs.Base|blob=0ccca47235ea568599d880b39b094e50adb7e21d|path=lean/PEqualNP/Defs/Base.lean|local=EXT01-07,CIPC206,CIPC208,CIPC209|relation=DEFINITIONS|transfer=UNPROVED_IMPLEMENTATION_LINK
+RECORD|id=OG08|theorem=Defs.SyntacticMultilinear|blob=c7c976b45e9d1e388a1fb865228fb03c19026baf|path=lean/PEqualNP/Defs/SyntacticMultilinear.lean|local=CIPC224,CIPC225,CIPC226,CIPC234|relation=DEFINITIONS|transfer=UNPROVED_IMPLEMENTATION_LINK
+AUDIT|exact=256|negative_local_scalings=448|zero_shortcuts=295|residual_checks=1449|sha256=fb2d0c5ea6b90d1c40da77724de2b9b74a5594476c5824bcd4f6af279841ec99
+OG_G5|status=INTEGRAL_DERIVATION_AND_INDEPENDENT_FINITE_AUDIT_PASS_SOURCE_MODEL_MATCH_OPEN|configs=30|cells=58498|dual=1636|split=818|field_ranks=150|sha256=7e7992a5f138e47d0306f16e5d821e8bfaa50be29605895749adb736437f355b
+END|records=8
