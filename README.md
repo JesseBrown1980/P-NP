@@ -14,7 +14,7 @@ A source-authenticated, integer-only research program for constructive SAT, exac
 | CIPC247–248 | 81-prime global envelope; reversible 54,342-formula finite-domain census |
 | CIPC249–252 | All 32,768 branch bounds; 2,223,844 scheduled tasks (64–71 primes/branch) vs 2,654,208; 572 tables exported and serialized semantics checked |
 | CIPC253 | Deterministic Ganak 2.10.1 timeout HOLD: exit 124, 1,200.19 s, peak RSS 2,645,620 KiB; downloaded ZIP digest verified; no exact count |
-| CIPC254–255 | PR #136 reconciled with main; previous dedicated stages PASS, exact new-head acceptance [running](https://github.com/JesseBrown1980/P-NP/actions/runs/49323360905); no accepted source savings claimed |
+| CIPC254–255 | PR #136 dedicated stages PASS; repository-wide audit failed on a second workflow wrapper (now consolidated without weakening policy); [corrected acceptance](https://github.com/JesseBrown1980/P-NP/actions/runs/49327320051) pending; no accepted speedup claimed |
 | CIPC256 | Four complete exact normalized-weight branch integers (0, 1, 16384, 32767); 274 residue checks including four extra witness primes; native preflight and arithmetic reconciliation PASS |
 | Full fixed-weight integer | HOLD: four of 32,768 exact branch integers; historical checkpoint36 / 8,192-base correspondence separately OPEN |
 
@@ -22,7 +22,7 @@ A source-authenticated, integer-only research program for constructive SAT, exac
 
 Priority: reuse authenticated CIPC246 per-branch residues, reconcile accepted CIPC254–255 improvements, batch resumable exact branch recovery, and assemble the disjoint sum. Include preprocessing, memory, verification and whole-process costs. No general P=NP claim; #96 tuple provenance and #4 complexity obligations remain open. Dated checkpoints below are historical and may describe superseded pending statuses.
 
-[Competitive execution and universal closure obligations](docs/collective-atlas/COMPETITIVE-PORTFOLIO-CLOSURE-20261214.md) (merged #133). [PR reconciliation ledger](docs/RECONCILIATION_20261214.md).
+[Competitive execution and universal closure obligations](docs/collective-atlas/COMPETITIVE-PORTFOLIO-CLOSURE-20261214.md) (merged #133). [PR reconciliation ledger](docs/RECONCILIATION_20261214.md). Historical P-NP PR queue closed (22 preserved research PRs; [tracker #138](https://github.com/JesseBrown1980/P-NP/issues/138)); #136 remains the active integration.
 
 ## OpenGoat cross-certificate atlas
 
