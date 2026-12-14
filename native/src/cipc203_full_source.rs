@@ -7778,3 +7778,167 @@ fn cipc252_source_serialized_semantics(){
     assert_eq!(verify_wcnf252(&text,&base,48),Some(6864));
     println!("CIPC252_SOURCE|source={source}|clauses=6864|weights=4672|cnf_sha256={}|external_count=HOLD|status=PASS",hash_bytes(text.as_bytes()));
 }
+
+
+// CIPC254: a fixed prime and fixed compiled plan determine each intermediate
+// message as a function of only the cut variables in its dependency cone.
+// The cache key retains the complete relevant cut assignment, not a hash.
+fn dependencies254(plan:&PrimePlan)->Vec<usize>{
+    let mut masks=vec![0usize;plan.slots];
+    for (i,input) in plan.inputs.iter().enumerate(){
+        let union=input.factors.iter().fold(0u64,|a,f|a|f.scope);
+        for (k,&v) in plan.cut.iter().enumerate(){
+            if union&(1u64<<v)!=0{masks[i]|=1usize<<k;}
+        }
+    }
+    for step in &plan.steps{
+        masks[step.output]=step.ops.iter().fold(0,|s,op|s|masks[op.input]);
+    }
+    masks
+}
+fn cache_selection254(plan:&PrimePlan,masks:&[usize],budget:u64)->(Vec<bool>,u64,u64,u64){
+    let branches=1u64<<plan.cut.len();
+    let mut candidates=Vec::new();
+    let mut baseline=0u64;
+    for (i,step) in plan.steps.iter().enumerate(){
+        let unique=1u64<<masks[step.output].count_ones();
+        let cells=unique*step.size as u64;
+        let work=2*step.size as u64*step.ops.len() as u64;
+        baseline+=branches*work;
+        let savings=(branches-unique)*work;
+        if savings>0&&cells<=budget{candidates.push((i,cells,savings));}
+    }
+    candidates.sort_by_key(|&(i,_,s)|(std::cmp::Reverse(s),i));
+    let mut selected=vec![false;plan.steps.len()];
+    let(mut used,mut saved)=(0u64,0u64);
+    for (i,cells,savings) in candidates{
+        if cells<=budget-used{
+            selected[i]=true;used+=cells;saved+=savings;
+        }
+    }
+    (selected,used,baseline,saved)
+}
+#[derive(Default)]
+struct ReuseWork254{
+    hits:u64,misses:u64,products:u64,copied_cells:u64,retained_cells:u64,
+}
+struct Reuse254<'a>{
+    plan:&'a PrimePlan,
+    field:PrimeField,
+    masks:Vec<usize>,
+    selected:Vec<bool>,
+    cache:Vec<BTreeMap<usize,Vec<u32>>>,
+    work:ReuseWork254,
+}
+impl<'a> Reuse254<'a>{
+    fn new(plan:&'a PrimePlan,field:PrimeField,budget:u64)->Self{
+        let masks=dependencies254(plan);
+        let (selected,_,_,_)=cache_selection254(plan,&masks,budget);
+        Self{plan,field,masks,selected,cache:(0..plan.steps.len()).map(|_|BTreeMap::new()).collect(),work:ReuseWork254::default()}
+    }
+    fn play(&mut self,branch:usize)->u32{
+        let plan=self.plan;
+        let field=self.field;
+        assert!(branch<1usize<<plan.cut.len());
+        let assignment=cut_assignment244(&plan.cut,branch);
+        let mut values:Vec<Option<Vec<u32>>>=vec![None;plan.slots];
+        for (i,g) in plan.inputs.iter().enumerate(){
+            let mut row=vec![1;1usize<<g.scope.count_ones()];
+            for f in &g.factors{
+                let fixed=scope_ids(f.scope).into_iter().enumerate().fold(0usize,|s,(k,v)|{
+                    if f.scope&!g.scope&assignment&(1u64<<v)!=0{s|(1usize<<k)}else{s}
+                });
+                for (a,index) in row.iter_mut().zip(mod11_indices(&mod11_projection(g.scope,f.scope))){
+                    *a=field.mul(*a,f.values[fixed|index]%field.p);
+                }
+            }
+            values[i]=Some(row);
+        }
+        for (i,step) in plan.steps.iter().enumerate(){
+            let key=branch&self.masks[step.output];
+            if self.selected[i]{
+                if let Some(table)=self.cache[i].get(&key){
+                    for op in &step.ops{assert!(values[op.input].take().is_some());}
+                    values[step.output]=Some(table.clone());
+                    self.work.hits+=1;self.work.copied_cells+=table.len() as u64;
+                    continue;
+                }
+                self.work.misses+=1;
+            }
+            let mut zero=vec![1;step.size];
+            let mut one=vec![1;step.size];
+            for op in &step.ops{
+                let table=values[op.input].take().unwrap();
+                let mask=op.lo.len()-1;
+                let shift=op.lo.len().trailing_zeros();
+                for (j,(a,b)) in zero.iter_mut().zip(one.iter_mut()).enumerate(){
+                    let index=op.lo[j&mask]|op.hi[j>>shift];
+                    *a=field.mul(*a,table[index]);
+                    *b=field.mul(*b,table[index|op.offset]);
+                }
+            }
+            self.work.products+=2*step.size as u64*step.ops.len() as u64;
+            for (a,b) in zero.iter_mut().zip(one){*a=field.add(*a,b);}
+            if self.selected[i]{
+                assert!(self.cache[i].insert(key,zero.clone()).is_none());
+                self.work.retained_cells+=zero.len() as u64;
+                self.work.copied_cells+=zero.len() as u64;
+            }
+            values[step.output]=Some(zero);
+        }
+        plan.final_slots.iter().fold(1,|a,&i|field.mul(a,values[i].as_ref().unwrap()[0]))
+    }
+}
+#[test]
+fn cipc254_dependency_controls(){
+    let mut checks=0;
+    let mut hits=0;
+    for seed in 0..32u32{
+        let base:Vec<_>=[5u64,10,20,40,48,3].into_iter().enumerate().map(|(i,scope)|BoundFactor{
+            scope,values:(0..4).map(|j|1+(seed*17+i as u32*11+j*7+j*j*seed)%31).collect()
+        }).collect();
+        let plan=PrimePlan::compile(base,&[1,0],&[2,3,4,5]);
+        for p in [17,65521]{
+            let field=PrimeField::new(p);
+            let (_,cells,baseline,saved)=cache_selection254(&plan,&dependencies254(&plan),1024);
+            let mut reuse=Reuse254::new(&plan,field,1024);
+            for branch in 0..4{
+                assert_eq!(reuse.play(branch),plan.play(field,branch));
+                checks+=1;
+            }
+            assert!(reuse.work.retained_cells<=cells);
+            assert_eq!(reuse.work.products,baseline-saved);
+            hits+=reuse.work.hits;
+        }
+    }
+    assert_eq!(checks,256);
+    assert!(hits>0);
+    println!("CIPC254_CONTROL|comparisons={checks}|hits={hits}|status=PASS");
+}
+#[test]
+fn cipc254_weighted_source_reuse(){
+    if std::env::var("CIPC254_RUN").as_deref()!=Ok("1"){return;}
+    let (base,_,_,source)=source244().expect("authenticated source required");
+    assert_eq!(source,"4f7fdab43cffd7a7c027d83dd2e782fdf3565bc15f69bd0a551455207a41bb72");
+    let plan=PrimePlan::compile(base,&CRT_CUT,&CRT_ORDER);
+    let masks=dependencies254(&plan);
+    let budget=4_194_304u64;
+    let (selected,cells,baseline,saved)=cache_selection254(&plan,&masks,budget);
+    let mut receipt=String::new();
+    use std::fmt::Write as _;
+    for (i,step) in plan.steps.iter().enumerate(){
+        writeln!(&mut receipt,"CIPC254_STEP|step={i}|cut_mask={:04x}|unique_keys={}|cells={}|operands={}|cached={}",masks[step.output],1u64<<masks[step.output].count_ones(),step.size,step.ops.len(),selected[i]).unwrap();
+    }
+    print!("{receipt}");
+    let field=PrimeField::new(2_147_483_647);
+    let mut reuse=Reuse254::new(&plan,field,budget);
+    let sample=[0,1,2,3,4,5,6,7];
+    for branch in sample{
+        assert_eq!(reuse.play(branch),plan.play(field,branch));
+    }
+    let sample_baseline=2*plan.operand_cells*sample.len() as u64;
+    assert!(reuse.work.products<=sample_baseline);
+    assert!(reuse.work.retained_cells<=cells);
+    println!("CIPC254_SOURCE|source={source}|branches=32768|steps={}|selected={}|cache_cells_bound={cells}|baseline_products={baseline}|projected_saved_products={saved}|sample=8|sample_baseline_products={sample_baseline}|sample_products={}|sample_hits={}|copied_cells={}|retained_cells={}|sha256={}|status=PASS",
+        plan.steps.len(),selected.iter().filter(|&&s|s).count(),reuse.work.products,reuse.work.hits,reuse.work.copied_cells,reuse.work.retained_cells,hash_bytes(receipt.as_bytes()));
+}
