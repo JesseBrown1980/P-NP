@@ -7189,7 +7189,7 @@ fn contract245(mut factors:Vec<BoundFactor>,mut alive:u64,field:PrimeField,rever
         if scalar==0{w.zeros+=1;return Some(0);}
         if alive==0{assert!(factors.is_empty());return Some(scalar);}
         if let Some((bit,one))=factors.iter().find_map(|f|{
-            (f.scope.count_ones()==1&&f.values.contains(&0)).then(||(f.scope,f.values[0]==0))
+            (f.scope.count_ones()==1&&f.values.contains(&0)).then_some((f.scope,f.values[0]==0))
         }){
             assert_ne!(alive&bit,0);
             factors=factors.iter().map(|f|restrict245(f,bit,one)).collect();
