@@ -7688,3 +7688,93 @@ fn cipc251_weighted_cnf_export(){
     if let Ok(path)=std::env::var("CIPC251_MAP_OUTPUT"){std::fs::write(path,&map).unwrap();}
     println!("CIPC251_EXPORT|source={source}|factors=572|variables=2336|clauses=6864|local_checks={checks}|cnf_sha256={}|map_sha256={}|local_divisor_hex={divisor_hex}|external_result=HOLD|status=PASS",hash_bytes(cnf.as_bytes()),hash_bytes(map.as_bytes()));
 }
+
+
+// CIPC252: reparse actual serialized WMC bytes, independent of the
+// exporter's clause ordering and row-map formatting. Every auxiliary is
+// used by exactly its own three defining clauses; all literal weights
+// are explicit. Compare each block to the authenticated source table.
+fn verify_wcnf252(text:&str,base:&[BoundFactor],core_count:usize)->Option<usize>{
+    let n=core_count.checked_add(base.len().checked_mul(4)?)?;
+    let m=base.len().checked_mul(12)?;
+    let n_i32=i32::try_from(n).ok()?;
+    let mut header=false;
+    let mut kind=false;
+    let mut weights=BTreeMap::<i32,u32>::new();
+    let mut clauses=BTreeSet::<Vec<i32>>::new();
+    for line in text.lines(){
+        let tokens:Vec<_>=line.split_whitespace().collect();
+        if tokens.is_empty(){continue;}
+        match tokens.as_slice(){
+            ["c","t","wmc"] if !kind=>kind=true,
+            ["c","p","weight",l,w,"0"]=>{
+                let lit=l.parse::<i32>().ok()?;
+                if lit==0||lit.checked_abs()? > n_i32{return None;}
+                if weights.insert(lit,w.parse::<u32>().ok()?).is_some(){return None;}
+            }
+            ["p","cnf",v,c] if !header=>{
+                if v.parse::<usize>().ok()?!=n||c.parse::<usize>().ok()?!=m{return None;}
+                header=true;
+            }
+            ["c",rest @ ..] if !matches!(rest.first(),Some(&"p")|Some(&"t"))=>{},
+            _=>{
+                if !header||tokens.last()!=Some(&"0"){return None;}
+                let mut lits=tokens[..tokens.len()-1].iter().map(|t|t.parse::<i32>()).collect::<Result<Vec<_>,_>>().ok()?;
+                if lits.is_empty()||lits.iter().any(|&l|l==0||!matches!(l.checked_abs(),Some(a) if a<=n_i32)){return None;}
+                lits.sort_unstable();
+                if lits.windows(2).any(|w|w[0]==w[1])||!clauses.insert(lits){return None;}
+            }
+        }
+    }
+    if !header||!kind||weights.len()!=2*n||clauses.len()!=m{return None;}
+    for v in 1..=i32::try_from(core_count).ok()?{
+        if weights.remove(&v)!=Some(1)||weights.remove(&-v)!=Some(1){return None;}
+    }
+    let mut checks=0;
+    for (i,f) in base.iter().enumerate(){
+        let ids=scope_ids(f.scope);
+        if ids.len()!=2||ids[1]>=core_count||f.values.len()!=4{return None;}
+        let x=i32::try_from(ids[0]+1).ok()?;
+        let y=i32::try_from(ids[1]+1).ok()?;
+        for (row,&value) in f.values.iter().enumerate(){
+            let selector=i32::try_from(core_count+4*i+row+1).ok()?;
+            if weights.remove(&selector)!=Some(value)||weights.remove(&-selector)!=Some(1){return None;}
+            let a=if row&1==0{-x}else{x};
+            let b=if row&2==0{-y}else{y};
+            for mut clause in [vec![a,-selector],vec![b,-selector],vec![-a,-b,selector]]{
+                clause.sort_unstable();
+                if !clauses.remove(&clause){return None;}
+                checks+=1;
+            }
+        }
+    }
+    if !clauses.is_empty()||!weights.is_empty(){return None;}
+    Some(checks)
+}
+#[test]
+fn cipc252_serialized_semantic_control(){
+    let f=vec![BoundFactor{scope:3,values:vec![2,3,5,7]}];
+    let mut text=String::from("c t wmc\np cnf 6 12\n-3 -1 0\n-3 -2 0\n3 1 2 0\n-4 1 0\n-4 -2 0\n4 -1 2 0\n-5 -1 0\n-5 2 0\n5 1 -2 0\n-6 1 0\n-6 2 0\n6 -1 -2 0\n");
+    for (v,w) in [1,1,2,3,5,7].into_iter().enumerate(){
+        use std::fmt::Write as _;
+        writeln!(&mut text,"c p weight {} {w} 0\nc p weight -{} 1 0",v+1,v+1).unwrap();
+    }
+    assert_eq!(verify_wcnf252(&text,&f,2),Some(12));
+    for (old,new) in [("-3 -1 0","-3 1 0"),("c p weight 4 3 0","c p weight 4 7 0"),
+        ("c p weight -4 1 0","c p weight -3 1 0"),("p cnf 6 12","p cnf 7 12"),
+        ("c t wmc","c t pwmc"),("6 -1 -2 0","6 -1 -2 0\n6 -1 -2 0"),
+        ("-5 2 0","-5 2 -2147483648 0"),("c p weight 1 1 0","c p weight 1 0 0")]{
+        assert!(verify_wcnf252(&text.replace(old,new),&f,2).is_none());
+    }
+    let reversed=format!("c t wmc\np cnf 6 12\n{}",text.lines().skip(2).rev().collect::<Vec<_>>().join("\n"));
+    assert_eq!(verify_wcnf252(&reversed,&f,2),Some(12));
+    println!("CIPC252_CONTROL|semantic=12|mutation_rejections=8|reordered=PASS|status=PASS");
+}
+#[test]
+fn cipc252_source_serialized_semantics(){
+    let Ok(path)=std::env::var("CIPC252_CNF_INPUT") else{return;};
+    let (base,_,_,source)=source244().expect("CIPC252 requires authenticated source");
+    let text=std::fs::read_to_string(path).unwrap();
+    assert_eq!(verify_wcnf252(&text,&base,48),Some(6864));
+    println!("CIPC252_SOURCE|source={source}|clauses=6864|weights=4672|cnf_sha256={}|external_count=HOLD|status=PASS",hash_bytes(text.as_bytes()));
+}
