@@ -8,6 +8,12 @@ A source-authenticated, integer-only research program for constructive SAT, exac
 
 [Source-pinned theorem map and transfer gates](docs/collective-atlas/OPENGOAT-CROSS-CERTIFICATES.md) · [Machine-readable registry](docs/collective-atlas/OPENGOAT-CROSS-CERTIFICATES.hbp) · [Integral path factorization and split-rank audit](docs/collective-atlas/OG-G5-PATH-SPLIT-RANK.md). Eight external source records; distinct upstream Lean verification, independent integer audit and native Rust acceptance. CIPC238 is the next source-specific rank bridge.
 
+## December 14 — integrated computation priorities
+
+**Global weighted contraction, collective retrieval, and end-to-end costs are the primary directions.** Do not repeat the completed CIPC209 ordinary #SAT count. CIPC244 uses the exact fixed six-slot weights already replayed in CIPC203 (not an assumption that an older checkpoint36 production weighting or 8,192-base partition is identical). Authenticate archive and CNF, reconstruct all 572 weighted local tables independently using direct enumeration and registered DAG playback, extract positive local GCDs, register exact primitive table IDs, and prove a source-only integer bound on the normalized global sum. Reuse the accepted width-20 plan and account for all 32,768 branch IDs for each of six odd primes. Prove zero conditional residues by a local factor vanishing on every compatible row; for remaining branches evaluate up to four per prime and compare reversed cut-coordinate order. Publish branch ledger digests, completed IDs, counts of pending branches and complete residues only when all branches are resolved. Global weighted CRT reconstruction remains HOLD. The separate historical checkpoint36 / 8,192-base target in [#97](https://github.com/JesseBrown1980/P-NP/issues/97) still needs exact weighting and partition correspondence.
+
+CIPC239–243 are retained as bounded support experiments; compare their actual cost and exact reconstruction before admitting a lane representation to the global engine. No more new algebraic primitives solely to expand the atlas. Acceptance remains Rust 1.81, integer only, no new Python, JSON or Node. The historical atlas audit is linked by immutable commit; the machine-readable registry is HBP.
+
 ## Current results at a glance
 
 | Accepted result | Coverage |
