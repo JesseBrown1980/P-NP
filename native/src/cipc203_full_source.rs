@@ -7780,3 +7780,153 @@ fn cipc252_source_serialized_semantics(){
     assert_eq!(verify_wcnf252(&text,&base,48),Some(6864));
     println!("CIPC252_SOURCE|source={source}|clauses=6864|weights=4672|cnf_sha256={}|external_count=HOLD|status=PASS",hash_bytes(text.as_bytes()));
 }
+
+
+// CIPC256: execute the accepted adaptive schedule through exact branch
+// recovery. Reuse CIPC209's limb arithmetic, rather than the older 64-lane
+// interface, which cannot represent all of CIPC250's 64..71-prime schedules.
+const CIPC256_SOURCE:&str="4f7fdab43cffd7a7c027d83dd2e782fdf3565bc15f69bd0a551455207a41bb72";
+const CIPC256_LEDGER:&str="7462ab0e135fc98305d65baec55ba5199d06e8f7fc9f07109a9379a01ed71a96";
+const CIPC256_FACTORS:[u32;9]=[2,3,5,7,11,13,17,19,23];
+
+fn large_primes256(count:usize)->Vec<u32>{
+    let mut ps=Vec::new();
+    let mut p=2_147_483_647u32;
+    while ps.len()<count{
+        if bound_prime(p){ps.push(p);}
+        p-=2;
+    }
+    ps
+}
+fn in_bound256(x:&[u32],exp:usize)->bool{
+    let bits=word_bits(x);
+    bits<=exp||(bits==exp+1&&x.iter().map(|w|w.count_ones()).sum::<u32>()==1)
+}
+fn reconstruct256(lanes:&[(u32,u32)],exp:usize,witness:(u32,u32))->Option<Vec<u32>>{
+    if lanes.is_empty()||lanes.len()>81||exp>4096{return None;}
+    let mut seen=BTreeSet::new();
+    let mut x=vec![0u32];
+    let mut modulus=vec![1u32];
+    for &(p,r) in lanes{
+        if p<=2||p>=1u32<<31||r>=p||!bound_prime(p)||!seen.insert(p){return None;}
+        let field=PrimeField::new(p);
+        let mm=crt_limb_mod(&modulus,p);
+        if mm==0{return None;}
+        let current=crt_limb_mod(&x,p);
+        let delta=if r>=current{r-current}else{p-(current-r)};
+        let k=field.mul(delta,field.pow(mm,p-2));
+        crt_add_scaled(&mut x,&modulus,k);
+        multiply_small(&mut modulus,p);
+    }
+    let (p,r)=witness;
+    if p<=2||p>=1u32<<31||r>=p||!bound_prime(p)||seen.contains(&p){return None;}
+    if word_bits(&modulus)<=exp+1||!in_bound256(&x,exp)||crt_limb_mod(&x,p)!=r{return None;}
+    if lanes.iter().any(|&(p,r)|crt_limb_mod(&x,p)!=r){return None;}
+    Some(x)
+}
+fn divisor256(exponents:&[u32;9])->Vec<u32>{
+    let mut d=vec![1];
+    for (&p,&e) in CIPC256_FACTORS.iter().zip(exponents){
+        for _ in 0..e{multiply_small(&mut d,p);}
+    }
+    d
+}
+fn hex256(x:&[u32])->String{
+    x.iter().rev().map(|w|format!("{w:08x}")).collect::<Vec<_>>().join("")
+}
+#[derive(Debug)]
+struct BranchBound256{upper:usize,floor:usize,quotient:usize,lanes:usize,exponents:[u32;9]}
+fn read_bound256(text:&str,branch:usize)->Option<BranchBound256>{
+    if branch>=32768||hash_bytes(text.as_bytes())!=CIPC256_LEDGER{return None;}
+    let mut found=None;
+    let mut count=0usize;
+    let mut tasks=0usize;
+    for (id,line) in text.lines().enumerate(){
+        let fields:Vec<_>=line.split('|').collect();
+        if fields.len()!=7||fields[0]!="CIPC250_BRANCH"||fields[1].strip_prefix("id=")?.parse::<usize>().ok()?!=id{return None;}
+        let upper=fields[2].strip_prefix("upper_exp=")?.parse::<usize>().ok()?;
+        let floor=fields[3].strip_prefix("divisor_floor_exp=")?.parse::<usize>().ok()?;
+        let quotient=fields[4].strip_prefix("quotient_exp=")?.parse::<usize>().ok()?;
+        let lanes=fields[5].strip_prefix("primes=")?.parse::<usize>().ok()?;
+        let exponents:[u32;9]=fields[6].strip_prefix("exponents=")?.split(',').map(str::parse::<u32>)
+            .collect::<Result<Vec<_>,_>>().ok()?.try_into().ok()?;
+        if upper>4075||floor>upper||upper-floor!=quotient||!(64..=71).contains(&lanes)
+            ||exponents.iter().any(|&e|e>10000){return None;}
+        if id==branch{found=Some(BranchBound256{upper,floor,quotient,lanes,exponents});}
+        count+=1;tasks+=lanes;
+    }
+    if count!=32768||tasks!=2223844{return None;}
+    found
+}
+#[test]
+fn cipc256_wide_recovery_controls(){
+    let ps=large_primes256(72);
+    let mut x=vec![1u32];
+    for _ in 0..2050{multiply_small(&mut x,2);}
+    crt_add_scaled(&mut x,&[1],12345);
+    let lanes:Vec<_>=ps[..69].iter().map(|&p|(p,crt_limb_mod(&x,p))).collect();
+    let p=ps[69];let witness=(p,crt_limb_mod(&x,p));
+    assert_eq!(reconstruct256(&lanes,2110,witness),Some(x.clone()));
+    assert!(reconstruct256(&lanes[..64],2110,witness).is_none());
+    assert!(reconstruct256(&lanes,2049,witness).is_none());
+    assert!(reconstruct256(&lanes,2110,(p,(witness.1+1)%p)).is_none());
+    let mut duplicate=lanes.clone();duplicate[1]=duplicate[0];
+    assert!(reconstruct256(&duplicate,2110,witness).is_none());
+    let mut changed=lanes.clone();changed[0].1=(changed[0].1+1)%changed[0].0;
+    assert!(reconstruct256(&changed,2110,witness).is_none());
+    assert!(reconstruct256(&lanes,2110,lanes[0]).is_none());
+    assert!(read_bound256("",0).is_none());
+    println!("CIPC256_CONTROL|lanes=69|value_bits=2051|negative_controls=7|status=PASS");
+}
+#[test]
+fn cipc256_adaptive_source_branch(){
+    let Ok(id)=std::env::var("CIPC256_BRANCH") else{return;};
+    let branch=id.parse::<usize>().unwrap();
+    let text=std::fs::read_to_string(std::env::var("CIPC256_LEDGER_INPUT").unwrap()).unwrap();
+    let bound=read_bound256(&text,branch).expect("accepted CIPC250 branch ledger");
+    let (base,_,_,source)=source244().expect("original weighted source required");
+    assert_eq!(source,CIPC256_SOURCE);
+    let divisor=divisor256(&bound.exponents);
+    assert!(word_bits(&divisor)>bound.floor);
+    let ps=large_primes256(bound.lanes+1);
+    let mut modulus=vec![1u32];
+    for &p in &ps[..bound.lanes-1]{multiply_small(&mut modulus,p);}
+    assert!(word_bits(&modulus)<=bound.quotient+1);
+    multiply_small(&mut modulus,ps[bound.lanes-1]);
+    assert!(word_bits(&modulus)>bound.quotient+1);
+    let plan=PrimePlan::compile(base.clone(),&CRT_CUT,&CRT_ORDER);
+    let mut reversed=CRT_CUT;reversed.reverse();
+    let replay=PrimePlan::compile(base,&reversed,&CRT_ORDER);
+    let reverse_id=branch.reverse_bits()>>(usize::BITS-15);
+    assert_eq!(cut_assignment244(&CRT_CUT,branch),cut_assignment244(&reversed,reverse_id));
+    let mut lanes=Vec::new();
+    let mut raw=Vec::new();
+    let mut receipt=String::new();
+    use std::fmt::Write as _;
+    for (index,&p) in ps.iter().enumerate(){
+        let field=PrimeField::new(p);
+        let residue=if index==bound.lanes{replay.play(field,reverse_id)}else{plan.play(field,branch)};
+        let d=crt_limb_mod(&divisor,p);
+        assert_ne!(d,0);
+        let normalized=field.mul(residue,field.pow(d,p-2));
+        assert_eq!(field.mul(normalized,d),residue);
+        let line=format!("CIPC256_LANE|branch={branch}|index={index}|prime={p}|raw={residue}|reduced={normalized}|witness={}\n",index==bound.lanes);
+        print!("{line}");receipt.push_str(&line);
+        lanes.push((p,normalized));raw.push((p,residue));
+    }
+    let witness=lanes.pop().unwrap();
+    let x=reconstruct256(&lanes,bound.quotient,witness).expect("complete bounded CRT with witness");
+    let mut restored=x.clone();
+    for (&p,&e) in CIPC256_FACTORS.iter().zip(&bound.exponents){
+        for _ in 0..e{multiply_small(&mut restored,p);}
+    }
+    assert!(in_bound256(&restored,bound.upper));
+    assert!(raw.iter().all(|&(p,r)|crt_limb_mod(&restored,p)==r));
+    assert_ne!(restored,[0]);
+    writeln!(&mut receipt,"CIPC256_BRANCH|id={branch}|source={source}|ledger={CIPC256_LEDGER}|lanes={}|witness_prime={}|upper_exp={}|quotient_exp={}|divisor_bits={}|quotient_bits={}|count_bits={}|divisor_hex={}|quotient_hex={}|count_hex={}|status=EXACT_BRANCH",
+        bound.lanes,witness.0,bound.upper,bound.quotient,word_bits(&divisor),word_bits(&x),word_bits(&restored),hex256(&divisor),hex256(&x),hex256(&restored)).unwrap();
+    if let Ok(path)=std::env::var("CIPC256_OUTPUT"){std::fs::write(path,&receipt).unwrap();}
+    print!("{}",receipt.lines().last().unwrap());
+    println!();
+    println!("CIPC256_RECEIPT|branch={branch}|sha256={}|global_weighted=HOLD|status=PASS",hash_bytes(receipt.as_bytes()));
+}
