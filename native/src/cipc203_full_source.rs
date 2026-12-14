@@ -6919,7 +6919,7 @@ fn run_family243<const N:usize>(name:&str,matrices:&[(String,Mat238<N>)])->Strin
                 let b=std::array::from_fn(|i|seed.wrapping_mul(13).wrapping_add((5*i+3) as u128));
                 let mut w=Work242::default();
                 contract242(m,&decoded,&a,&b,p,&mut w);
-                if w.graded<w.dense{saved+=1;}else if w.graded==w.dense{tied+=1;}else{worse+=1;}
+                match w.graded.cmp(&w.dense){std::cmp::Ordering::Less=>saved+=1,std::cmp::Ordering::Equal=>tied+=1,std::cmp::Ordering::Greater=>worse+=1,}
                 operations[pi].dense+=w.dense;operations[pi].graded+=w.graded;
                 operations[pi].shifts+=w.shifts;operations[pi].active+=w.active;
                 checks+=1;
