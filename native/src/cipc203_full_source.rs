@@ -7766,7 +7766,9 @@ fn cipc252_serialized_semantic_control(){
         ("-5 2 0","-5 2 -2147483648 0"),("c p weight 1 1 0","c p weight 1 0 0")]{
         assert!(verify_wcnf252(&text.replace(old,new),&f,2).is_none());
     }
-    let reversed=format!("c t wmc\np cnf 6 12\n{}",text.lines().skip(2).rev().collect::<Vec<_>>().join("\n"));
+    let mut body:Vec<_>=text.lines().skip(2).collect();
+    body.reverse();
+    let reversed=format!("c t wmc\np cnf 6 12\n{}",body.join("\n"));
     assert_eq!(verify_wcnf252(&reversed,&f,2),Some(12));
     println!("CIPC252_CONTROL|semantic=12|mutation_rejections=8|reordered=PASS|status=PASS");
 }
