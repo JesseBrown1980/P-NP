@@ -6488,7 +6488,7 @@ impl<const Q:u32> Ring239<Q>{
     fn lift(x:u8)->Self{Self((0..8).fold(0,|a,i|a|(u32::from((x>>i)&1)<<(4*i))))}
     fn residue(self)->u8{(0..8).fold(0,|a,i|a|(((self.0>>(4*i))&1) as u8)<<i)}
     fn add(self,b:Self)->Self{
-        Self((0..8).fold(0,|a,i|a|((((self.0>>(4*i))+(b.0>>(4*i)))&Self::mask())<<(4*i))))
+        Self((0..8).fold(0,|a,i|a|(((self.0>>(4*i)).wrapping_add(b.0>>(4*i))&Self::mask())<<(4*i))))
     }
     fn neg(self)->Self{
         Self((0..8).fold(0,|a,i|a|((0u32.wrapping_sub(self.0>>(4*i))&Self::mask())<<(4*i))))
@@ -6674,7 +6674,7 @@ fn lift_source239<const Q:u32>(tables:&[JetTable229],r:usize,alive:u64)->(String
     let mut root_values=Vec::new();
     // Attempt all required points independently; refusal at one point does not
     // suppress the other source checks. Recover only with every required point.
-    for i in 0..n+8{
+    for (i,slot) in values.iter_mut().enumerate(){
         let z=Ring239::lift(i as u8);
         let mut powers=vec![Ring239(1);max_local+1];
         for j in 1..powers.len(){powers[j]=powers[j-1].mul(z);}
@@ -6686,7 +6686,7 @@ fn lift_source239<const Q:u32>(tables:&[JetTable229],r:usize,alive:u64)->(String
         pairs+=w.pairs;width=width.max(w.width);peak=peak.max(w.peak);
         if let Some(v)=v{
             assert_eq!(v.0&0x33333333,eval239(&known,z).0&0x33333333);
-            values[i]=Some(v);completed+=1;
+            *slot=Some(v);completed+=1;
         }
         if i<=1{root_values.push(v.map(|v|v.0));}
     }
