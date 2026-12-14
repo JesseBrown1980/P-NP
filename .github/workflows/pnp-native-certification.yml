@@ -288,6 +288,46 @@ jobs:
           digest=$(grep '^CIPC231_CASE|' evidence/CIPC231_232_REPLAY.hbp | sha256sum | cut -d' ' -f1)
           grep -Fq "sha256=$digest|status=PASS" evidence/CIPC231_232_REPLAY.hbp
           ( cd evidence && sha256sum CIPC231_232_REPLAY.hbp > CIPC231_232_REPLAY.sha256 )
+      - name: CIPC233 valuation-graded direct coefficient recovery
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc233_ -- --nocapture | tee evidence/CIPC233_GRADED.hbp
+          grep -Fq 'CIPC233_CONTROL|exact=96|refusals=2|status=PASS' evidence/CIPC233_GRADED.hbp
+          grep -Eq '^CIPC233_CENSUS\|cases=16\|.*\|sha256=[0-9a-f]{64}\|status=PASS$' evidence/CIPC233_GRADED.hbp
+          test "$(grep -c '^CIPC233_CASE|' evidence/CIPC233_GRADED.hbp)" -eq 16
+          digest=$(grep '^CIPC233_CASE|' evidence/CIPC233_GRADED.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" evidence/CIPC233_GRADED.hbp
+          ( cd evidence && sha256sum CIPC233_GRADED.hbp > CIPC233_GRADED.sha256 )
+      - name: CIPC234 weighted Boolean quotient coefficient recovery
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc234_ -- --nocapture | tee evidence/CIPC234_WEIGHTED.hbp
+          grep -Fq 'CIPC234_CONTROL|exact=96|overlap=2|scaling=2|refusals=2|status=PASS' evidence/CIPC234_WEIGHTED.hbp
+          grep -Eq '^CIPC234_CENSUS\|cases=20\|.*\|sha256=[0-9a-f]{64}\|status=PASS$' evidence/CIPC234_WEIGHTED.hbp
+          test "$(grep -c '^CIPC234_CASE|' evidence/CIPC234_WEIGHTED.hbp)" -eq 20
+          digest=$(grep '^CIPC234_CASE|' evidence/CIPC234_WEIGHTED.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" evidence/CIPC234_WEIGHTED.hbp
+          ( cd evidence && sha256sum CIPC234_WEIGHTED.hbp > CIPC234_WEIGHTED.sha256 )
+      - name: CIPC235 independent GF256 first coefficient layer recovery
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc235_ -- --nocapture | tee evidence/CIPC235_FIELD.hbp
+          grep -Fq 'CIPC235_CONTROL|inverses=255|interpolation=96|functional=2|status=PASS' evidence/CIPC235_FIELD.hbp
+          grep -Eq '^CIPC235_CENSUS\|cases=2\|.*\|sha256=[0-9a-f]{64}\|status=PASS$' evidence/CIPC235_FIELD.hbp
+          test "$(grep -c '^CIPC235_CASE|' evidence/CIPC235_FIELD.hbp)" -eq 2
+          digest=$(grep '^CIPC235_CASE|' evidence/CIPC235_FIELD.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" evidence/CIPC235_FIELD.hbp
+          ( cd evidence && sha256sum CIPC235_FIELD.hbp > CIPC235_FIELD.sha256 )
+      - name: CIPC236 two-bit dyadic extension ring coefficient recovery
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc236_ -- --nocapture | tee evidence/CIPC236_LIFT.hbp
+          grep -Fq 'CIPC236_CONTROL|products=65536|inverses=1020|interpolation=96|functional=2|status=PASS' evidence/CIPC236_LIFT.hbp
+          grep -Eq '^CIPC236_CENSUS\|cases=2\|.*\|sha256=[0-9a-f]{64}\|status=PASS$' evidence/CIPC236_LIFT.hbp
+          test "$(grep -c '^CIPC236_CASE|' evidence/CIPC236_LIFT.hbp)" -eq 2
+          digest=$(grep '^CIPC236_CASE|' evidence/CIPC236_LIFT.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" evidence/CIPC236_LIFT.hbp
+          ( cd evidence && sha256sum CIPC236_LIFT.hbp > CIPC236_LIFT.sha256 )
       - name: CIPC220 normalized full-source scalar samples above valuation floors
         run: |
           set -euo pipefail
@@ -1507,6 +1547,22 @@ jobs:
           sha256sum -c CIPC219_FLOOR.sha256 >/dev/null
           sha256sum -c CIPC220_NORMALIZED.sha256 >/dev/null
           sha256sum -c CIPC218_MODE.sha256 >/dev/null
+          sha256sum -c CIPC236_LIFT.sha256 >/dev/null
+          test "$(grep -c '^CIPC236_CASE|' CIPC236_LIFT.hbp)" -eq 2
+          digest=$(grep '^CIPC236_CASE|' CIPC236_LIFT.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" CIPC236_LIFT.hbp
+          sha256sum -c CIPC235_FIELD.sha256 >/dev/null
+          test "$(grep -c '^CIPC235_CASE|' CIPC235_FIELD.hbp)" -eq 2
+          digest=$(grep '^CIPC235_CASE|' CIPC235_FIELD.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" CIPC235_FIELD.hbp
+          sha256sum -c CIPC234_WEIGHTED.sha256 >/dev/null
+          test "$(grep -c '^CIPC234_CASE|' CIPC234_WEIGHTED.hbp)" -eq 20
+          digest=$(grep '^CIPC234_CASE|' CIPC234_WEIGHTED.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" CIPC234_WEIGHTED.hbp
+          sha256sum -c CIPC233_GRADED.sha256 >/dev/null
+          test "$(grep -c '^CIPC233_CASE|' CIPC233_GRADED.hbp)" -eq 16
+          digest=$(grep '^CIPC233_CASE|' CIPC233_GRADED.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|status=PASS" CIPC233_GRADED.hbp
           sha256sum -c CIPC231_232_REPLAY.sha256 >/dev/null
           test "$(grep -c '^CIPC231_CASE|' CIPC231_232_REPLAY.hbp)" -eq 192
           digest=$(grep '^CIPC231_CASE|' CIPC231_232_REPLAY.hbp | sha256sum | cut -d' ' -f1)
