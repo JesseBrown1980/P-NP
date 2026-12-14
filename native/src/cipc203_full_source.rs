@@ -6174,3 +6174,198 @@ fn cipc236_source_second_layer(){
     assert_eq!(cases,2);
     println!("CIPC236_CENSUS|cases={cases}|recovered={recovered}|points={points}|sha256={}|status=PASS",hash_bytes(receipts.as_bytes()));
 }
+
+
+// CIPC246: full first weighted residue, using only the accepted CIPC209
+// contraction engine and the authenticated fixed CIPC203 local weights.
+fn gcd244(mut a:u32,mut b:u32)->u32{
+    while b!=0{let r=a%b;a=b;b=r;}a
+}
+fn source244()->Option<(Vec<BoundFactor>,Vec<u32>,usize,String)>{
+    let ap=std::env::var("CIPC203_ARCHIVE_PATH");
+    let sp=std::env::var("CIPC203_SOURCE_DIR");
+    if ap.is_err()||sp.is_err(){
+        assert_ne!(std::env::var("CIPC203_REQUIRED").as_deref(),Ok("1"),"source required");return None;
+    }
+    assert_eq!(hash_bytes(&std::fs::read(ap.unwrap()).unwrap()),ARCHIVE_SHA);
+    let bytes=std::fs::read(Path::new(&sp.unwrap()).join("net_dense_w48_unseen_r2.cnf")).unwrap();
+    assert_eq!(hash_bytes(&bytes),SOURCES[3].4);
+    let cnf=Cnf::parse(std::str::from_utf8(&bytes).unwrap()).unwrap();
+    assert_eq!((cnf.variables,cnf.clauses.len()),(3480,13543));
+    let blocks=split(&cnf);assert_eq!(blocks.len(),572);
+    let core:Vec<_>=blocks.iter().flat_map(|b|b.registration[..2].iter().copied()).collect::<BTreeSet<_>>().into_iter().collect();
+    assert_eq!(core.len(),48);
+    let weights:[[u128;2];6]=std::array::from_fn(|i|[1+(i%3) as u128,2+((i+1)%4) as u128]);
+    let mut registered=FunctionBank::default();
+    let mut base=Vec::new();let mut divisor=vec![1u32];let mut stream=Vec::new();
+    let mut bound=48usize;
+    let mut book=BTreeMap::<[u32;4],usize>::new();
+    let mut index=Vec::new();
+    for b in blocks{
+        let r=registered.compile_registered(&b.clauses,b.registration).unwrap();
+        let row=table(&b.local,&weights);
+        assert_eq!(registered.play_registered(r,&weights),Some(row));
+        let [a,c,e,d]=row.map(|x|u32::try_from(x).unwrap());
+        let vals=[a,e,c,d];assert!(vals.iter().all(|&v|v>0));
+        let g=vals.iter().copied().fold(0,gcd244);assert!(g>0);
+        multiply_small(&mut divisor,g);
+        let norm=vals.map(|x|x/g);
+        assert_eq!(norm.map(|x|x*g),vals);
+        let max=*norm.iter().max().unwrap();
+        bound+=(32-(max-1).leading_zeros()) as usize;
+        let next=book.len();let id=*book.entry(norm).or_insert(next);
+        index.push((id,g,vals));
+        let u=core.binary_search(&b.registration[0]).unwrap();
+        let v=core.binary_search(&b.registration[1]).unwrap();
+        let scope=(1u64<<u)|(1u64<<v);
+        stream.extend_from_slice(&scope.to_le_bytes());
+        for x in vals{stream.extend_from_slice(&x.to_le_bytes());}
+        base.push(BoundFactor{scope,values:norm.to_vec()});
+    }
+    let mut records=vec![[0u32;4];book.len()];
+    for (row,id) in book{records[id]=row;}
+    for (f,(id,g,original)) in base.iter().zip(&index){
+        assert_eq!(f.values,records[*id]);assert_eq!(records[*id].map(|x|x*g),*original);
+    }
+    let digest=hash_bytes(&stream);
+    println!("CIPC244_SOURCE|factors=572|weighted_cells=2288|unique_primitive_tables={}|divisor_bits={}|quotient_bound_exp={bound}|sha256={digest}|status=PASS",records.len(),word_bits(&divisor));
+    Some((base,divisor,bound,digest))
+}
+fn cut_assignment244(cut:&[usize],branch:usize)->u64{
+    cut.iter().enumerate().fold(0u64,|a,(i,&v)|a|((((branch>>i)&1) as u64)<<v))
+}
+
+fn cmp246(a:&[u32],b:&[u32])->std::cmp::Ordering{
+    a.len().cmp(&b.len()).then_with(||a.iter().rev().cmp(b.iter().rev()))
+}
+fn schedule246(base:&[BoundFactor],variables:usize)->(Vec<u32>,Vec<u32>,Vec<u32>){
+    // Exact integer upper bound on the normalized weighted sum:
+    // every assignment contributes at most the product of local maxima.
+    let mut upper=vec![1u32];
+    for _ in 0..variables{multiply_small(&mut upper,2);}
+    for f in base{multiply_small(&mut upper,*f.values.iter().max().unwrap());}
+    let mut modulus=vec![1u32];let mut primes=Vec::new();let mut p=2_147_483_647u32;
+    while cmp246(&modulus,&upper)!=std::cmp::Ordering::Greater{
+        if bound_prime(p){primes.push(p);multiply_small(&mut modulus,p);}
+        p-=2;
+    }
+    (upper,primes,modulus)
+}
+fn limb_hex246(x:&[u32])->String{
+    x.iter().rev().map(|v|format!("{v:08x}")).collect::<Vec<_>>().join("")
+}
+fn plan_line246(base:&[BoundFactor],divisor:&[u32],source:&str)->String{
+    let (upper,primes,modulus)=schedule246(base,48);
+    assert_eq!(primes[0],2147483647);
+    let list=primes.iter().map(u32::to_string).collect::<Vec<_>>().join(",");
+    format!("CIPC246_PLAN|source={source}|bound_bits={}|bound_hex={}|divisor_hex={}|crt_primes={}|modulus_bits={}|prime_list={list}|status=PASS",word_bits(&upper),limb_hex246(&upper),limb_hex246(divisor),primes.len(),word_bits(&modulus))
+}
+// Independent sample arithmetic: original unmerged factors, explicit
+// restriction, ordinary u64 remainder multiplication rather than reciprocal.
+fn reference246(base:&[BoundFactor],branch:usize,p:u32)->u32{
+    let fixed=CRT_CUT.iter().fold(0u64,|s,&v|s|(1u64<<v));
+    let assignment=cut_assignment244(&CRT_CUT,branch);
+    let mul=|a:u32,b:u32|(u64::from(a)*u64::from(b)%u64::from(p)) as u32;
+    let mut fs:Vec<_>=base.iter().rev().map(|f|{
+        let scope=f.scope&!fixed;
+        let ix=scope_ids(f.scope).iter().enumerate().fold(0usize,|a,(i,&v)|a|if fixed&assignment&(1u64<<v)!=0{1<<i}else{0});
+        let values=mod11_indices(&mod11_projection(scope,f.scope)).into_iter().map(|j|f.values[ix|j]%p).collect();
+        BoundFactor{scope,values}
+    }).collect();
+    for v in CRT_ORDER{
+        let bit=1u64<<v;
+        let (bucket,rest):(Vec<_>,Vec<_>)=fs.into_iter().partition(|f|f.scope&bit!=0);
+        fs=rest;
+        let scope=bucket.iter().fold(0u64,|a,f|a|f.scope)&!bit;
+        assert!(scope.count_ones()<=20);
+        let n=1usize<<scope.count_ones();
+        let mut zero=vec![1u32;n];let mut one=zero.clone();
+        for f in bucket{
+            let projection=mod11_projection(scope,f.scope);
+            let offset=1usize<<(f.scope&(bit-1)).count_ones();
+            let split=projection.len().min(10);
+            let lo=mod11_indices(&projection[..split]);
+            let hi=mod11_indices(&projection[split..]);
+            for (i,(a,b)) in zero.iter_mut().zip(&mut one).enumerate(){
+                let j=lo[i&(lo.len()-1)]|hi[i>>split];
+                *a=mul(*a,f.values[j]);*b=mul(*b,f.values[j|offset]);
+            }
+        }
+        for(a,b)in zero.iter_mut().zip(one){*a=(*a+b)%p;}
+        fs.push(BoundFactor{scope,values:zero});
+    }
+    assert!(fs.iter().all(|f|f.scope==0));
+    fs.iter().fold(1,|a,f|mul(a,f.values[0]))
+}
+fn read246(input:&str,shard:usize,branches:usize,p:u32,plan:&str)->Result<(u32,u32),String>{
+    if shard>=32||branches%32!=0{return Err("invalid partition".into());}
+    let field=PrimeField::new(p);
+    let mut count=0;let mut total=0;let mut first=None;
+    let mut header=0;let mut summary=None;
+    for l in input.lines(){
+        if l.starts_with("CIPC246_PLAN|"){
+            if l!=plan{return Err("source or bound mismatch".into());}header+=1;
+        }
+        if let Some(t)=l.strip_prefix("CIPC246_SLICE|id="){
+            let (id,r)=t.split_once("|residue=").ok_or("bad slice")?;
+            let id:usize=id.parse().map_err(|_|"bad id")?;
+            let r:u32=r.parse().map_err(|_|"bad residue")?;
+            if id!=shard+32*count||id>=branches||r>=p{return Err("bad branch order or residue".into());}
+            if first.is_none(){first=Some(r);}
+            total=field.add(total,r);count+=1;
+        }
+        if l.starts_with("CIPC246_SHARD|")&&summary.replace(l).is_some(){return Err("duplicate summary".into());}
+    }
+    let expected=format!("CIPC246_SHARD|prime={p}|shard={shard}|branches={count}|residue={total}|status=PASS");
+    if header!=1||count!=branches/32||summary!=Some(expected.as_str()){return Err("incomplete shard or wrong total".into());}
+    Ok((total,first.ok_or("empty shard")?))
+}
+#[test]
+fn cipc246_schedule_and_receipt_controls(){
+    let fs=vec![BoundFactor{scope:3,values:vec![1,2,3,4]},BoundFactor{scope:6,values:vec![1,2,3,5]}];
+    let (u,p,m)=schedule246(&fs,3);
+    assert_eq!(u,vec![160]);assert_eq!(p,vec![2147483647]);assert_eq!(m,p);
+    assert_eq!(cmp246(&u,&m),std::cmp::Ordering::Less);
+    let header="CIPC246_PLAN|control";
+    let good=format!("{header}\nCIPC246_SLICE|id=0|residue=3\nCIPC246_SLICE|id=32|residue=4\nCIPC246_SHARD|prime=2147483647|shard=0|branches=2|residue=7|status=PASS\n");
+    assert_eq!(read246(&good,0,64,2147483647,header),Ok((7,3)));
+    for bad in [good.replace("id=32","id=0"),good.replace("residue=7","residue=8"),good.replace("id=32","id=64"),good.replace("residue=4","residue=2147483647"),good.replace("control","other"),good.replace("CIPC246_SLICE|id=32|residue=4\n","")]{assert!(read246(&bad,0,64,2147483647,header).is_err());}
+    println!("CIPC246_CONTROL|bound=1|receipt=1|mutations=6|status=PASS");
+}
+#[test]
+fn cipc246_weighted_prime_shard(){
+    let Ok(value)=std::env::var("CIPC246_SHARD") else{return;};
+    let shard:usize=value.parse().unwrap();assert!(shard<32);
+    let (base,divisor,_,source)=source244().expect("authenticated weighted source");
+    let p=2_147_483_647u32;let field=PrimeField::new(p);
+    println!("{}",plan_line246(&base,&divisor,&source));
+    let plan=PrimePlan::compile(base,&CRT_CUT,&CRT_ORDER);
+    assert_eq!((plan.width,plan.work),(20,4389919));
+    let mut total=0;
+    for branch in (shard..32768).step_by(32){
+        let r=plan.play(field,branch);
+        total=field.add(total,r);
+        println!("CIPC246_SLICE|id={branch}|residue={r}");
+    }
+    println!("CIPC246_SHARD|prime={p}|shard={shard}|branches=1024|residue={total}|status=PASS");
+}
+#[test]
+fn cipc246_weighted_prime_aggregate(){
+    let Ok(root)=std::env::var("CIPC246_AGGREGATE_DIR") else{return;};
+    let (base,divisor,_,source)=source244().expect("authenticated weighted source");
+    let p=2_147_483_647u32;let field=PrimeField::new(p);
+    let plan=plan_line246(&base,&divisor,&source);
+    println!("{plan}");
+    let mut total=0;let mut receipts=String::new();
+    for shard in 0..32{
+        let path=Path::new(&root).join(format!("cipc246-weighted-shard-{shard}/CIPC246_SHARD.hbp"));
+        let input=std::fs::read_to_string(path).unwrap();
+        let (r,first)=read246(&input,shard,32768,p,&plan).unwrap();
+        assert_eq!(reference246(&base,shard,p),first);
+        total=field.add(total,r);
+        let line=format!("CIPC246_LANE|shard={shard}|residue={r}|first={first}|sha256={}\n",hash_bytes(input.as_bytes()));
+        print!("{line}");receipts.push_str(&line);
+    }
+    let restored=field.mul(total,crt_limb_mod(&divisor,p));
+    println!("CIPC246_GLOBAL|prime={p}|shards=32|branch_ids=32768|sample_replays=32|normalized={total}|restored={restored}|source={source}|sha256={}|status=COMPLETE_RESIDUE",hash_bytes(receipts.as_bytes()));
+}
