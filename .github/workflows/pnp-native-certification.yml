@@ -386,6 +386,16 @@ jobs:
           digest=$(grep '^CIPC244_PRIME|' evidence/CIPC244_GLOBAL.hbp | sha256sum | cut -d' ' -f1)
           grep -Fq "CIPC244_CENSUS|primes=6|branch_states=196608|sha256=$digest|global_weighted=HOLD|status=PASS" evidence/CIPC244_GLOBAL.hbp
           ( cd evidence && sha256sum CIPC244_GLOBAL.hbp > CIPC244_GLOBAL.sha256 )
+      - name: CIPC245 complete bounded weighted small-prime residues
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc245_ -- --nocapture | tee evidence/CIPC245_COMPLETE.hbp
+          grep -Eq '^CIPC245_CONTROL\|direct=640\|support_zero=[0-9]+\|contradiction=1\|refusal=1\|status=PASS$' evidence/CIPC245_COMPLETE.hbp
+          grep -Eq '^CIPC245_CENSUS\|primes=8\|.*\|sha256=[0-9a-f]{64}\|global_weighted=HOLD\|status=PASS$' evidence/CIPC245_COMPLETE.hbp
+          test "$(grep -c '^CIPC245_PRIME|' evidence/CIPC245_COMPLETE.hbp)" -eq 8
+          digest=$(grep '^CIPC245_PRIME|' evidence/CIPC245_COMPLETE.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|global_weighted=HOLD|status=PASS" evidence/CIPC245_COMPLETE.hbp
+          ( cd evidence && sha256sum CIPC245_COMPLETE.hbp > CIPC245_COMPLETE.sha256 )
       - name: CIPC220 normalized full-source scalar samples above valuation floors
         run: |
           set -euo pipefail
@@ -1613,6 +1623,10 @@ jobs:
           test "$(grep -c '^CIPC239_CASE|' CIPC239_HIGHER_LIFT.hbp)" -eq 4
           digest=$(grep '^CIPC239_CASE|' CIPC239_HIGHER_LIFT.hbp | sha256sum | cut -d' ' -f1)
           grep -Fq "sha256=$digest|status=PASS" CIPC239_HIGHER_LIFT.hbp
+          sha256sum -c CIPC245_COMPLETE.sha256 >/dev/null
+          test "$(grep -c '^CIPC245_PRIME|' CIPC245_COMPLETE.hbp)" -eq 8
+          digest=$(grep '^CIPC245_PRIME|' CIPC245_COMPLETE.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "sha256=$digest|global_weighted=HOLD|status=PASS" CIPC245_COMPLETE.hbp
           sha256sum -c CIPC244_GLOBAL.sha256 >/dev/null
           test "$(grep -c '^CIPC244_PRIME|' CIPC244_GLOBAL.hbp)" -eq 6
           digest=$(grep '^CIPC244_PRIME|' CIPC244_GLOBAL.hbp | sha256sum | cut -d' ' -f1)
