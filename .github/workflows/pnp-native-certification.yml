@@ -376,6 +376,16 @@ jobs:
             grep "^CIPC243_FAMILY|family=$family|" evidence/CIPC240_243_CODEBOOK.hbp | grep -Fq "sha256=$digest|status=PASS"
           done
           ( cd evidence && sha256sum CIPC240_243_CODEBOOK.hbp > CIPC240_243_CODEBOOK.sha256 )
+      - name: CIPC244 authenticated weighted global branch census and pilot
+        run: |
+          set -euo pipefail
+          cargo +1.81.0 test --manifest-path native/Cargo.toml --release --offline --locked cipc244_ -- --nocapture | tee evidence/CIPC244_GLOBAL.hbp
+          grep -Eq '^CIPC244_SOURCE\|factors=572\|weighted_cells=2288\|.*\|sha256=[0-9a-f]{64}\|status=PASS$' evidence/CIPC244_GLOBAL.hbp
+          grep -Eq '^CIPC244_PLAN\|branches=32768\|.*\|status=PASS$' evidence/CIPC244_GLOBAL.hbp
+          test "$(grep -c '^CIPC244_PRIME|' evidence/CIPC244_GLOBAL.hbp)" -eq 6
+          digest=$(grep '^CIPC244_PRIME|' evidence/CIPC244_GLOBAL.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "CIPC244_CENSUS|primes=6|branch_states=196608|sha256=$digest|global_weighted=HOLD|status=PASS" evidence/CIPC244_GLOBAL.hbp
+          ( cd evidence && sha256sum CIPC244_GLOBAL.hbp > CIPC244_GLOBAL.sha256 )
       - name: CIPC220 normalized full-source scalar samples above valuation floors
         run: |
           set -euo pipefail
@@ -1603,6 +1613,10 @@ jobs:
           test "$(grep -c '^CIPC239_CASE|' CIPC239_HIGHER_LIFT.hbp)" -eq 4
           digest=$(grep '^CIPC239_CASE|' CIPC239_HIGHER_LIFT.hbp | sha256sum | cut -d' ' -f1)
           grep -Fq "sha256=$digest|status=PASS" CIPC239_HIGHER_LIFT.hbp
+          sha256sum -c CIPC244_GLOBAL.sha256 >/dev/null
+          test "$(grep -c '^CIPC244_PRIME|' CIPC244_GLOBAL.hbp)" -eq 6
+          digest=$(grep '^CIPC244_PRIME|' CIPC244_GLOBAL.hbp | sha256sum | cut -d' ' -f1)
+          grep -Fq "CIPC244_CENSUS|primes=6|branch_states=196608|sha256=$digest|global_weighted=HOLD|status=PASS" CIPC244_GLOBAL.hbp
           sha256sum -c CIPC240_243_CODEBOOK.sha256 >/dev/null
           test "$(grep -c '^CIPC240_CASE|' CIPC240_243_CODEBOOK.hbp)" -eq 716
           test "$(grep -c '^CIPC241_ARCHIVE|' CIPC240_243_CODEBOOK.hbp)" -eq 2
