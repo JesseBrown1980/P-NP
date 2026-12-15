@@ -8231,3 +8231,153 @@ fn cipc255_source_order_competition(){
     println!("CIPC255_SOURCE|source={source}|trials=512|valid={valid}|improvements={improvements}|baseline_width={}|selected_width={}|baseline_products={}|selected_products={}|baseline_after_cache={}|selected_after_cache={}|cache_cells={}|comparisons={comparisons}|order={sequence}|status=PASS",
         baseline.width,score.width,baseline.products,score.products,baseline.products-baseline.saved,score.products-score.saved,score.cache_cells);
 }
+
+
+// CIPC257: native inheritance of the already computed first-prime branch
+// residues. Authenticate the canonical byte stream, not merely its sum.
+const PRIME0_257:u32=2_147_483_647;
+const LEDGER257:&str="bc61310940b3d77f978a04f60554da51d1c4f232939469a32ca87a68506e69c6";
+fn parse_residue257(line:&str)->Option<(usize,u32)>{
+    let mut f=line.split('|');
+    if f.next()? != "CIPC246_SLICE"{return None;}
+    let id=f.next()?.strip_prefix("id=")?.parse::<usize>().ok()?;
+    let r=f.next()?.strip_prefix("residue=")?.parse::<u32>().ok()?;
+    if f.next().is_some()||r>=PRIME0_257{return None;}
+    Some((id,r))
+}
+fn canonical257(text:&str,n:usize,digest:&str,expected:u32)->Option<Vec<u32>>{
+    if hash_bytes(text.as_bytes())!=digest||!text.ends_with('\n'){return None;}
+    let mut values=Vec::with_capacity(n);
+    for (i,line) in text.lines().enumerate(){
+        let (id,r)=parse_residue257(line)?;
+        if id!=i||line!=format!("CIPC246_SLICE|id={id}|residue={r}"){return None;}
+        values.push(r);
+    }
+    let sum=values.iter().map(|&r|u64::from(r)).sum::<u64>()%u64::from(PRIME0_257);
+    if values.len()!=n||sum!=u64::from(expected){return None;}
+    Some(values)
+}
+#[test]
+fn cipc257_import_controls(){
+    let valid="CIPC246_SLICE|id=0|residue=9\nCIPC246_SLICE|id=1|residue=13\n";
+    let digest=hash_bytes(valid.as_bytes());
+    assert_eq!(canonical257(valid,2,&digest,22),Some(vec![9,13]));
+    for bad in [valid.replace("id=1","id=0"),valid.replace("residue=13","residue=2147483647"),
+        valid.replace("id=1","id=2"),valid.replace("id=1","id=01"),valid.trim_end().to_owned(),
+        valid.replace("residue=9","residue=8")]{
+        let h=hash_bytes(bad.as_bytes());
+        assert!(canonical257(&bad,2,&h,22).is_none());
+    }
+    assert!(canonical257(valid,2,&"0".repeat(64),22).is_none());
+    println!("CIPC257_CONTROL|negative=7|status=PASS");
+}
+#[test]
+fn cipc257_native_archive_import(){
+    let Ok(dir)=std::env::var("CIPC257_SHARDS") else{return;};
+    let mut values=vec![None;32768];
+    for shard in 0..32{
+        let text=std::fs::read_to_string(Path::new(&dir).join(format!("shard-{shard}.hbp"))).unwrap();
+        let mut n=0;
+        for line in text.lines().filter(|l|l.starts_with("CIPC246_SLICE|")){
+            let (id,r)=parse_residue257(line).unwrap();
+            assert_eq!(id,shard+32*n);
+            assert!(values[id].replace(r).is_none());
+            n+=1;
+        }
+        assert_eq!(n,1024);
+    }
+    let mut canonical=String::new();
+    use std::fmt::Write as _;
+    for (id,r) in values.into_iter().enumerate(){
+        writeln!(&mut canonical,"CIPC246_SLICE|id={id}|residue={}",r.unwrap()).unwrap();
+    }
+    assert_eq!(canonical.len(),1_348_199);
+    let raw=canonical257(&canonical,32768,LEDGER257,508857695).expect("accepted canonical branch ledger");
+    assert_eq!(raw.len(),32768);
+    std::fs::write(std::env::var("CIPC257_OUTPUT").unwrap(),canonical).unwrap();
+    println!("CIPC257_IMPORT|source={CIPC256_SOURCE}|prime={PRIME0_257}|branches=32768|shards=32|sum=508857695|sha256={LEDGER257}|new_contractions=0|status=PASS");
+}
+
+// CIPC258: eight new complete branches per batch, prime-major scheduling
+// permits reuse across branches. The original plan on reversed cut order
+// remains the extra-prime witness. Existing four exact branches are excluded.
+const ORDER258:[usize;33]=[8,23,0,42,3,9,1,43,34,46,40,13,31,10,15,16,26,27,20,11,29,18,12,22,33,24,14,35,39,38,36,37,19];
+struct Recovery258{
+    id:usize,bound:BranchBound256,divisor:Vec<u32>,lanes:Vec<(u32,u32)>,raw:Vec<(u32,u32)>,
+}
+#[test]
+fn cipc258_inherited_batch(){
+    let Ok(group)=std::env::var("CIPC258_GROUP") else{return;};
+    let group=group.parse::<usize>().unwrap();
+    assert!(group<4);
+    let ledger=std::fs::read_to_string(std::env::var("CIPC257_INPUT").unwrap()).unwrap();
+    let inherited=canonical257(&ledger,32768,LEDGER257,508857695).unwrap();
+    let bounds=std::fs::read_to_string(std::env::var("CIPC256_LEDGER_INPUT").unwrap()).unwrap();
+    let (base,_,_,source)=source244().expect("authenticated original weighted source");
+    assert_eq!(source,CIPC256_SOURCE);
+    let plan=PrimePlan::compile(base.clone(),&CRT_CUT,&ORDER258);
+    let score=plan_score255(&base,&CRT_CUT,&ORDER258,4_194_304).unwrap();
+    check_plan_score255(&plan,4_194_304,&score);
+    assert_eq!(score.products-score.saved,3_441_789_960_192);
+    let mut reversed=CRT_CUT;reversed.reverse();
+    let witness_plan=PrimePlan::compile(base,&reversed,&CRT_ORDER);
+    let mut states=Vec::new();
+    for id in 2+group*8..10+group*8{
+        let bound=read_bound256(&bounds,id).unwrap();
+        let divisor=divisor256(&bound.exponents);
+        assert!(word_bits(&divisor)>bound.floor);
+        states.push(Recovery258{id,bound,divisor,lanes:Vec::new(),raw:Vec::new()});
+    }
+    let maximum=states.iter().map(|s|s.bound.lanes).max().unwrap();
+    let primes=large_primes256(maximum+1);
+    assert_eq!(primes[0],PRIME0_257);
+    let output=std::env::var("CIPC258_OUTPUT").unwrap();
+    std::fs::create_dir_all(&output).unwrap();
+    let mut new_lanes=0usize;let mut witness_lanes=0usize;
+    let mut products=0u64;let mut hits=0u64;let mut copies=0u64;
+    use std::fmt::Write as _;
+    for (index,&p) in primes.iter().enumerate(){
+        let field=PrimeField::new(p);
+        let mut cache=Reuse254::new(&plan,field,4_194_304);
+        let mut receipt=String::new();
+        for s in &mut states{
+            if index>s.bound.lanes{continue;}
+            let witness=index==s.bound.lanes;
+            let raw=if index==0{inherited[s.id]}else if witness{
+                let rev=s.id.reverse_bits()>>(usize::BITS-15);
+                assert_eq!(cut_assignment244(&CRT_CUT,s.id),cut_assignment244(&reversed,rev));
+                witness_lanes+=1;
+                witness_plan.play(field,rev)
+            }else{new_lanes+=1;cache.play(s.id)};
+            let d=crt_limb_mod(&s.divisor,p);
+            assert_ne!(d,0);
+            let r=field.mul(raw,field.pow(d,p-2));
+            assert_eq!(field.mul(r,d),raw);
+            s.lanes.push((p,r));s.raw.push((p,raw));
+            writeln!(&mut receipt,"CIPC258_LANE|branch={}|index={index}|prime={p}|raw={raw}|reduced={r}|inherited={}|witness={witness}",s.id,index==0).unwrap();
+        }
+        products+=cache.work.products;hits+=cache.work.hits;copies+=cache.work.copied_cells;
+        assert!(cache.work.retained_cells<=4_194_304);
+        let digest=hash_bytes(receipt.as_bytes());
+        std::fs::write(Path::new(&output).join(format!("prime-{index:02}.hbp")),&receipt).unwrap();
+        println!("CIPC258_PRIME|group={group}|index={index}|prime={p}|sha256={digest}|status=PASS");
+    }
+    let mut complete=String::new();
+    for s in &mut states{
+        assert_eq!(s.lanes.len(),s.bound.lanes+1);
+        let witness=s.lanes.pop().unwrap();
+        let q=reconstruct256(&s.lanes,s.bound.quotient,witness).expect("exact adaptive CRT");
+        let mut count=q.clone();
+        for (&p,&e) in CIPC256_FACTORS.iter().zip(&s.bound.exponents){
+            for _ in 0..e{multiply_small(&mut count,p);}
+        }
+        assert!(in_bound256(&count,s.bound.upper));
+        assert!(s.raw.iter().all(|&(p,r)|crt_limb_mod(&count,p)==r));
+        assert_ne!(count,[0]);
+        writeln!(&mut complete,"CIPC258_BRANCH|id={}|lanes={}|witness_prime={}|upper_exp={}|quotient_exp={}|count_bits={}|divisor_hex={}|quotient_hex={}|count_hex={}|status=EXACT_BRANCH",s.id,s.bound.lanes,witness.0,s.bound.upper,s.bound.quotient,word_bits(&count),hex256(&s.divisor),hex256(&q),hex256(&count)).unwrap();
+    }
+    assert_eq!(witness_lanes,8);
+    assert_eq!(new_lanes+8,states.iter().map(|s|s.bound.lanes).sum::<usize>());
+    std::fs::write(Path::new(&output).join("EXACT_BRANCHES.hbp"),&complete).unwrap();
+    println!("CIPC258_BATCH|group={group}|branches=8|inherited=8|new_lanes={new_lanes}|witness={witness_lanes}|products={products}|hits={hits}|copied_cells={copies}|sha256={}|global_weighted=HOLD|status=PASS",hash_bytes(complete.as_bytes()));
+}
