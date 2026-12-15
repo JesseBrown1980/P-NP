@@ -7930,3 +7930,304 @@ fn cipc256_adaptive_source_branch(){
     println!();
     println!("CIPC256_RECEIPT|branch={branch}|sha256={}|global_weighted=HOLD|status=PASS",hash_bytes(receipt.as_bytes()));
 }
+
+// CIPC254: a fixed prime and fixed compiled plan determine each intermediate
+// message as a function of only the cut variables in its dependency cone.
+// The cache key retains the complete relevant cut assignment, not a hash.
+fn dependencies254(plan:&PrimePlan)->Vec<usize>{
+    let mut masks=vec![0usize;plan.slots];
+    for (i,input) in plan.inputs.iter().enumerate(){
+        let union=input.factors.iter().fold(0u64,|a,f|a|f.scope);
+        for (k,&v) in plan.cut.iter().enumerate(){
+            if union&(1u64<<v)!=0{masks[i]|=1usize<<k;}
+        }
+    }
+    for step in &plan.steps{
+        masks[step.output]=step.ops.iter().fold(0,|s,op|s|masks[op.input]);
+    }
+    masks
+}
+fn cache_selection254(plan:&PrimePlan,masks:&[usize],budget:u64)->(Vec<bool>,u64,u64,u64){
+    let branches=1u64<<plan.cut.len();
+    let mut candidates=Vec::new();
+    let mut baseline=0u64;
+    for (i,step) in plan.steps.iter().enumerate(){
+        let unique=1u64<<masks[step.output].count_ones();
+        let cells=unique*step.size as u64;
+        let work=2*step.size as u64*step.ops.len() as u64;
+        baseline+=branches*work;
+        let savings=(branches-unique)*work;
+        if savings>0&&cells<=budget{candidates.push((i,cells,savings));}
+    }
+    candidates.sort_by_key(|&(i,_,s)|(std::cmp::Reverse(s),i));
+    let mut selected=vec![false;plan.steps.len()];
+    let(mut used,mut saved)=(0u64,0u64);
+    for (i,cells,savings) in candidates{
+        if cells<=budget-used{
+            selected[i]=true;used+=cells;saved+=savings;
+        }
+    }
+    (selected,used,baseline,saved)
+}
+#[derive(Default)]
+struct ReuseWork254{
+    hits:u64,misses:u64,products:u64,copied_cells:u64,retained_cells:u64,
+}
+struct Reuse254<'a>{
+    plan:&'a PrimePlan,
+    field:PrimeField,
+    masks:Vec<usize>,
+    selected:Vec<bool>,
+    cache:Vec<BTreeMap<usize,Vec<u32>>>,
+    work:ReuseWork254,
+}
+impl<'a> Reuse254<'a>{
+    fn new(plan:&'a PrimePlan,field:PrimeField,budget:u64)->Self{
+        let masks=dependencies254(plan);
+        let (selected,_,_,_)=cache_selection254(plan,&masks,budget);
+        Self{plan,field,masks,selected,cache:(0..plan.steps.len()).map(|_|BTreeMap::new()).collect(),work:ReuseWork254::default()}
+    }
+    fn play(&mut self,branch:usize)->u32{
+        let plan=self.plan;
+        let field=self.field;
+        assert!(branch<1usize<<plan.cut.len());
+        let assignment=cut_assignment244(&plan.cut,branch);
+        let mut values:Vec<Option<Vec<u32>>>=vec![None;plan.slots];
+        for (i,g) in plan.inputs.iter().enumerate(){
+            let mut row=vec![1;1usize<<g.scope.count_ones()];
+            for f in &g.factors{
+                let fixed=scope_ids(f.scope).into_iter().enumerate().fold(0usize,|s,(k,v)|{
+                    if f.scope&!g.scope&assignment&(1u64<<v)!=0{s|(1usize<<k)}else{s}
+                });
+                for (a,index) in row.iter_mut().zip(mod11_indices(&mod11_projection(g.scope,f.scope))){
+                    *a=field.mul(*a,f.values[fixed|index]%field.p);
+                }
+            }
+            values[i]=Some(row);
+        }
+        for (i,step) in plan.steps.iter().enumerate(){
+            let key=branch&self.masks[step.output];
+            if self.selected[i]{
+                if let Some(table)=self.cache[i].get(&key){
+                    for op in &step.ops{assert!(values[op.input].take().is_some());}
+                    values[step.output]=Some(table.clone());
+                    self.work.hits+=1;self.work.copied_cells+=table.len() as u64;
+                    continue;
+                }
+                self.work.misses+=1;
+            }
+            let mut zero=vec![1;step.size];
+            let mut one=vec![1;step.size];
+            for op in &step.ops{
+                let table=values[op.input].take().unwrap();
+                let mask=op.lo.len()-1;
+                let shift=op.lo.len().trailing_zeros();
+                for (j,(a,b)) in zero.iter_mut().zip(one.iter_mut()).enumerate(){
+                    let index=op.lo[j&mask]|op.hi[j>>shift];
+                    *a=field.mul(*a,table[index]);
+                    *b=field.mul(*b,table[index|op.offset]);
+                }
+            }
+            self.work.products+=2*step.size as u64*step.ops.len() as u64;
+            for (a,b) in zero.iter_mut().zip(one){*a=field.add(*a,b);}
+            if self.selected[i]{
+                assert!(self.cache[i].insert(key,zero.clone()).is_none());
+                self.work.retained_cells+=zero.len() as u64;
+                self.work.copied_cells+=zero.len() as u64;
+            }
+            values[step.output]=Some(zero);
+        }
+        plan.final_slots.iter().fold(1,|a,&i|field.mul(a,values[i].as_ref().unwrap()[0]))
+    }
+}
+#[test]
+fn cipc254_dependency_controls(){
+    let mut checks=0;
+    let mut hits=0;
+    for seed in 0..32u32{
+        let base:Vec<_>=[5u64,10,20,40,48,3].into_iter().enumerate().map(|(i,scope)|BoundFactor{
+            scope,values:(0..4).map(|j|1+(seed*17+i as u32*11+j*7+j*j*seed)%31).collect()
+        }).collect();
+        let plan=PrimePlan::compile(base,&[1,0],&[2,3,4,5]);
+        for p in [17,65521]{
+            let field=PrimeField::new(p);
+            let (_,cells,baseline,saved)=cache_selection254(&plan,&dependencies254(&plan),1024);
+            let mut reuse=Reuse254::new(&plan,field,1024);
+            for branch in 0..4{
+                assert_eq!(reuse.play(branch),plan.play(field,branch));
+                checks+=1;
+            }
+            assert!(reuse.work.retained_cells<=cells);
+            assert_eq!(reuse.work.products,baseline-saved);
+            hits+=reuse.work.hits;
+        }
+    }
+    assert_eq!(checks,256);
+    assert!(hits>0);
+    println!("CIPC254_CONTROL|comparisons={checks}|hits={hits}|status=PASS");
+}
+#[test]
+fn cipc254_weighted_source_reuse(){
+    if std::env::var("CIPC254_RUN").as_deref()!=Ok("1"){return;}
+    let (base,_,_,source)=source244().expect("authenticated source required");
+    assert_eq!(source,"4f7fdab43cffd7a7c027d83dd2e782fdf3565bc15f69bd0a551455207a41bb72");
+    let plan=PrimePlan::compile(base,&CRT_CUT,&CRT_ORDER);
+    let masks=dependencies254(&plan);
+    let budget=4_194_304u64;
+    let (selected,cells,baseline,saved)=cache_selection254(&plan,&masks,budget);
+    let mut receipt=String::new();
+    use std::fmt::Write as _;
+    for (i,step) in plan.steps.iter().enumerate(){
+        writeln!(&mut receipt,"CIPC254_STEP|step={i}|cut_mask={:04x}|unique_keys={}|cells={}|operands={}|cached={}",masks[step.output],1u64<<masks[step.output].count_ones(),step.size,step.ops.len(),selected[i]).unwrap();
+    }
+    print!("{receipt}");
+    let field=PrimeField::new(2_147_483_647);
+    let mut reuse=Reuse254::new(&plan,field,budget);
+    let sample=[0,1,2,3,4,5,6,7];
+    for branch in sample{
+        assert_eq!(reuse.play(branch),plan.play(field,branch));
+    }
+    let sample_baseline=2*plan.operand_cells*sample.len() as u64;
+    assert!(reuse.work.products<=sample_baseline);
+    assert!(reuse.work.retained_cells<=cells);
+    println!("CIPC254_SOURCE|source={source}|branches=32768|steps={}|selected={}|cache_cells_bound={cells}|baseline_products={baseline}|projected_saved_products={saved}|sample=8|sample_baseline_products={sample_baseline}|sample_products={}|sample_hits={}|copied_cells={}|retained_cells={}|sha256={}|status=PASS",
+        plan.steps.len(),selected.iter().filter(|&&s|s).count(),reuse.work.products,reuse.work.hits,reuse.work.copied_cells,reuse.work.retained_cells,hash_bytes(receipt.as_bytes()));
+}
+
+
+// CIPC255: evaluate contraction orders without materializing tensors.
+// The score mirrors PrimePlan's grouped input scopes and CIPC254 masks.
+// Only complete permutations of the residual variables are admissible.
+#[derive(Clone,Debug,PartialEq,Eq)]
+struct PlanScore255{
+    width:u32,products:u64,saved:u64,cache_cells:u64,output_cells:u64,
+}
+impl PlanScore255{
+    fn cost(&self)->(u64,u64,u32,u64){
+        (self.products-self.saved,self.output_cells,self.width,self.cache_cells)
+    }
+}
+fn plan_score255(base:&[BoundFactor],cut:&[usize],order:&[usize],budget:u64)->Option<PlanScore255>{
+    let mut fixed=0u64;
+    for &v in cut{
+        if v>=48||fixed&(1u64<<v)!=0{return None;}
+        fixed|=1u64<<v;
+    }
+    let mut active=BTreeMap::<u64,usize>::new();
+    let mut universe=0u64;
+    for f in base{
+        universe|=f.scope;
+        let mut mask=0usize;
+        for (i,&v) in cut.iter().enumerate(){
+            if f.scope&(1u64<<v)!=0{mask|=1usize<<i;}
+        }
+        *active.entry(f.scope&!fixed).or_default()|=mask;
+    }
+    let mut seen=fixed;
+    let branches=1u64<<cut.len();
+    let mut messages:Vec<_>=active.into_iter().collect();
+    let mut score=PlanScore255{width:0,products:0,saved:0,cache_cells:0,output_cells:0};
+    let mut choices=Vec::new();
+    for (i,&v) in order.iter().enumerate(){
+        if v>=48||seen&(1u64<<v)!=0{return None;}
+        let bit=1u64<<v;seen|=bit;
+        let (bucket,rest):(Vec<_>,Vec<_>)=messages.into_iter().partition(|&(s,_)|s&bit!=0);
+        let scope=bucket.iter().fold(0u64,|a,(s,_)|a|s)&!bit;
+        let mask=bucket.iter().fold(0usize,|a,(_,m)|a|m);
+        let width=scope.count_ones();
+        if width>20{return None;}
+        let size=1u64<<width;
+        let work=2*size*bucket.len() as u64;
+        let unique=1u64<<mask.count_ones();
+        let cells=unique*size;
+        let saved=(branches-unique)*work;
+        score.width=score.width.max(width);
+        score.products+=branches*work;
+        score.output_cells+=size;
+        if saved>0&&cells<=budget{choices.push((i,cells,saved));}
+        messages=rest;messages.push((scope,mask));
+    }
+    if universe&!seen!=0||messages.iter().any(|&(s,_)|s!=0){return None;}
+    choices.sort_by_key(|&(i,_,saved)|(std::cmp::Reverse(saved),i));
+    for (_,cells,saved) in choices{
+        if cells<=budget-score.cache_cells{score.cache_cells+=cells;score.saved+=saved;}
+    }
+    Some(score)
+}
+fn optimize255(base:&[BoundFactor],cut:&[usize],initial:&[usize],budget:u64,rounds:usize)
+    ->(Vec<usize>,PlanScore255,usize,usize){
+    let mut best=initial.to_vec();
+    let mut score=plan_score255(base,cut,&best,budget).unwrap();
+    let mut valid=0;let mut improvements=0;
+    let mut state=0x7e49_81c5_291a_5e3bu64;
+    for k in 0..rounds{
+        let mut trial=best.clone();
+        state=state.wrapping_mul(6364136223846793005).wrapping_add(1);
+        let i=(state>>32) as usize%trial.len();
+        state=state.wrapping_mul(6364136223846793005).wrapping_add(1);
+        let j=(state>>32) as usize%trial.len();
+        if k%3==0{let v=trial.remove(i);trial.insert(j,v);}else{trial.swap(i,j);}
+        if let Some(next)=plan_score255(base,cut,&trial,budget){
+            valid+=1;
+            if next.cost()<score.cost(){best=trial;score=next;improvements+=1;}
+        }
+    }
+    (best,score,valid,improvements)
+}
+fn check_plan_score255(plan:&PrimePlan,budget:u64,score:&PlanScore255){
+    let (_,cells,baseline,saved)=cache_selection254(plan,&dependencies254(plan),budget);
+    assert_eq!((plan.width,baseline,saved,cells,plan.work),
+        (score.width,score.products,score.saved,score.cache_cells,score.output_cells));
+}
+#[test]
+fn cipc255_order_controls(){
+    let mut checks=0;
+    for seed in 0..32u32{
+        let base:Vec<_>=[3u64,5,6,12,24,48,33,10].into_iter().enumerate().map(|(i,scope)|BoundFactor{
+            scope,values:(0..4).map(|j|1+(seed*17+i as u32*11+j*7+j*j*seed)%31).collect()
+        }).collect();
+        let cut=[1,0];let initial=[2,3,4,5];let budget=1024;
+        assert!(plan_score255(&base,&cut,&[2,2,4,5],budget).is_none());
+        assert!(plan_score255(&base,&cut,&[2,3,4],budget).is_none());
+        let baseline=plan_score255(&base,&cut,&initial,budget).unwrap();
+        let (order,score,_,_)=optimize255(&base,&cut,&initial,budget,64);
+        assert!(score.cost()<=baseline.cost());
+        let plan=PrimePlan::compile(base.clone(),&cut,&order);
+        check_plan_score255(&plan,budget,&score);
+        let old=PrimePlan::compile(base,&cut,&initial);
+        for p in [17,65521]{
+            let field=PrimeField::new(p);
+            for branch in 0..4{
+                assert_eq!(plan.play(field,branch),old.play(field,branch));
+                checks+=1;
+            }
+        }
+    }
+    assert_eq!(checks,256);
+    println!("CIPC255_CONTROL|comparisons={checks}|invalid_orders=64|status=PASS");
+}
+#[test]
+fn cipc255_source_order_competition(){
+    if std::env::var("CIPC255_RUN").as_deref()!=Ok("1"){return;}
+    let (base,_,_,source)=source244().expect("authenticated source required");
+    assert_eq!(source,"4f7fdab43cffd7a7c027d83dd2e782fdf3565bc15f69bd0a551455207a41bb72");
+    let budget=4_194_304;
+    let baseline=plan_score255(&base,&CRT_CUT,&CRT_ORDER,budget).unwrap();
+    let (order,score,valid,improvements)=optimize255(&base,&CRT_CUT,&CRT_ORDER,budget,512);
+    assert!(score.cost()<=baseline.cost());
+    let old=PrimePlan::compile(base.clone(),&CRT_CUT,&CRT_ORDER);
+    check_plan_score255(&old,budget,&baseline);
+    let new=PrimePlan::compile(base,&CRT_CUT,&order);
+    check_plan_score255(&new,budget,&score);
+    let mut comparisons=0;
+    for p in [65521,2_147_483_647]{
+        let field=PrimeField::new(p);
+        for branch in [0,1,16384,32767]{
+            assert_eq!(new.play(field,branch),old.play(field,branch));
+            comparisons+=1;
+        }
+    }
+    let sequence=order.iter().map(usize::to_string).collect::<Vec<_>>().join(",");
+    println!("CIPC255_SOURCE|source={source}|trials=512|valid={valid}|improvements={improvements}|baseline_width={}|selected_width={}|baseline_products={}|selected_products={}|baseline_after_cache={}|selected_after_cache={}|cache_cells={}|comparisons={comparisons}|order={sequence}|status=PASS",
+        baseline.width,score.width,baseline.products,score.products,baseline.products-baseline.saved,score.products-score.saved,score.cache_cells);
+}
